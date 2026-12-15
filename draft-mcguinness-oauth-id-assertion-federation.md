@@ -427,9 +427,10 @@ This document registers the following Trust Method category
 ({{iana-category}}), in addition to those of Section 3.1 of {{TRUST-FRAMEWORK}}:
 
 `client_recognition`
-: Is the OAuth client presenting the assertion, as authenticated at the
-  token endpoint, recognized by an authority the Resource Authorization
-  Server accepts? Methods in this category are listed in
+: Establishes that the OAuth client presenting the assertion, as
+  authenticated at the token endpoint, is recognized by an authority
+  that the Resource Authorization Server accepts. Methods in this
+  category are listed in
   `client_trust_methods`. They evaluate the authenticated client, never
   a claim in the assertion ({{client-recognition-processing}}).
   Recognition does not authorize the client to act for a particular
@@ -472,7 +473,7 @@ This document registers the following Trust Policy member
   the trust requirements the Resource Authorization Server enforces
   against the client presenting an identity assertion. An assertion is
   rejected unless the authenticated client satisfies the Trust Method
-  combination rule in Section 5.2 of {{TRUST-FRAMEWORK}} against the
+  combination rule in Section 3.2 of {{TRUST-FRAMEWORK}} against the
   methods listed here. An object in this member counts only toward the
   `client_recognition` category. A method outside that category is
   malformed here.
@@ -485,8 +486,9 @@ Authorization Server that implements only {{TRUST-FRAMEWORK}} rejects a
 policy that lists the member in `crit` instead of ignoring its
 requirements on clients, and a client that does not implement the member
 cannot read that policy as placing no requirement on clients. A policy
-that omits the member from `crit` gets neither protection: a server that
-implements only {{TRUST-FRAMEWORK}} ignores the member (Section 4.2 of
+that omits the member from `crit` gets neither protection: a Resource
+Authorization Server that implements only {{TRUST-FRAMEWORK}} ignores
+the member (Section 4.2 of
 {{TRUST-FRAMEWORK}}) and can accept assertions presented by clients that
 the member would reject.
 

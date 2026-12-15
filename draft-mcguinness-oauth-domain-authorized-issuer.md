@@ -108,28 +108,16 @@ informative:
 --- abstract
 
 This document defines the Domain-Authorized Issuer (DAI) Trust
-Method: a `subject_namespace_authorization` Trust Method for the
-OAuth Identity Assertion Trust Framework in which the owner of a
-subject namespace (typically a DNS domain) publishes a policy
-listing the OAuth authorization servers it authorizes to assert
-identities in that namespace. The mechanism uses the DNS-based
-authority-publication pattern operators already deploy for CAA,
-MTA-STS, SPF, and DKIM. A Resource Authorization Server uses the
-published policy to verify that an identity assertion's issuer is
-authorized for the asserted subject namespace.
-
-The lookup defined by this document is verifier-side: given an
-identity assertion in hand, the Resource Authorization Server
-locates the Subject Authority's issuer authorization policy.
-Client-side discovery of which Assertion Issuer to use before an
-assertion exists is a separate use case and is deferred to future
-work.
-
-This document also defines the Issuer Authorization Policy wire
-format that the Trust Method consumes. The parent trust framework
-specification owns the generic Trust Policy document, Trust Method
-category structure, cross-category combination rule, and Subject
-Authority Determination concept.
+Method, a `subject_namespace_authorization` Trust Method for the
+OAuth Identity Assertion Trust Framework. The owner of a DNS domain
+publishes, in DNS and optionally in an HTTPS document, an Issuer
+Authorization Policy that lists the OAuth authorization servers it
+authorizes to assert identities in that domain, following the
+authority-publication pattern of CAA, MTA-STS, SPF, and DKIM. A
+Resource Authorization Server that receives an identity assertion
+uses the policy to verify that the assertion's issuer is authorized
+for the subject's domain. This document also defines the format of
+the Issuer Authorization Policy.
 
 --- middle
 

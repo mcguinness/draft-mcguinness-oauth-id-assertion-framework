@@ -246,11 +246,13 @@ domain check with other uses of DNS.
 # Terminology {#terminology}
 
 This document uses OAuth 2.0 terminology {{RFC6749}}. The following
-terms distinguish the parties, their policies, and the evidence that a Resource Authorization Server evaluates.
+terms distinguish the parties, their policies, and the evidence that a
+Resource Authorization Server evaluates.
 
 Resource Authorization Server:
-: The OAuth authorization server that receives an identity assertion as an authorization grant, evaluates its Trust Policy, and issues access tokens
-  for a protected resource.
+: The OAuth authorization server that receives an identity assertion as
+  an authorization grant, evaluates its Trust Policy, and issues access
+  tokens for a protected resource.
 
 Identity assertion:
 : A signed statement about a subject that a client presents as an
@@ -264,7 +266,8 @@ Assertion Issuer:
   Issuer and client.
 
 Grant profile:
-: The OAuth specification governing how a client presents the assertion as an authorization grant, such as {{ID-JAG}}.
+: The OAuth specification governing how a client presents the assertion
+  as an authorization grant, such as {{ID-JAG}}.
 
 Subject Identifier:
 : A value that identifies the subject in a named format, such as
@@ -291,10 +294,10 @@ Issuer Authorization Policy:
   format, publication channel, and integrity protection.
 
 Consumer:
-: A party that retrieves and processes either policy. This includes
-  a client discovering the Resource Authorization Server's requirements and a Resource
-  Authorization Server evaluating an assertion. Unless stated
-  otherwise, requirements for consumers apply to both.
+: A party that retrieves and processes either policy. This includes a
+  client discovering the Resource Authorization Server's requirements
+  and a Resource Authorization Server evaluating an assertion. Unless
+  stated otherwise, requirements for consumers apply to both.
 
 Decision-affecting member:
 : A policy member that can affect acceptance of an assertion.
@@ -538,14 +541,15 @@ Consumers apply the following rules to the document.
 ### Members
 
 `resource_authorization_server`
-: REQUIRED. The Resource Authorization Server's issuer identifier.
-  It MUST exactly match the `issuer` value in the Resource Authorization Server's metadata
-  {{RFC8414}}.
+: REQUIRED. The Resource Authorization Server's issuer identifier. It
+  MUST exactly match the `issuer` value in the Resource Authorization
+  Server's metadata {{RFC8414}}.
 
 `authorization_grant_profiles_supported`
-: REQUIRED. A JSON array of grant profile identifiers as defined
-  in Section 7.2 of {{ID-JAG}}. If the Resource Authorization Server's metadata includes the parameter of the same name, every identifier in the policy MUST
-  also appear in that parameter.
+: REQUIRED. A JSON array of grant profile identifiers as defined in
+  Section 7.2 of {{ID-JAG}}. If the Resource Authorization Server's
+  metadata includes the parameter of the same name, every identifier in
+  the policy MUST also appear in that parameter.
 
 `subject_identifier_formats_supported`
 : OPTIONAL. A JSON array of accepted Subject Identifier format
@@ -586,9 +590,9 @@ A consumer applies three checks.
   as malformed if it does not recognize the named member or has
   not implemented its processing rules.
 
-A Trust Method specification MAY adopt these rules for its own
-policy documents, as {{DAI}} does. JSON Web Signature uses a
-similar mechanism for critical header parameters ({{Section 4.1.11 of RFC7515}}).
+A Trust Method specification MAY adopt these rules for its own policy
+documents, as {{DAI}} does. JSON Web Signature uses a similar mechanism
+for critical header parameters ({{Section 4.1.11 of RFC7515}}).
 
 ## Trust Methods {#trust-methods}
 
@@ -659,7 +663,8 @@ under the local-policy exception in {{subject-use}}:
    claim is present.
 2. Apply the extraction procedure for that format
    ({{iana-authority-registry}}). If the claim maps to no registered
-   format, the Resource Authorization Server cannot determine a Subject Authority.
+   format, the Resource Authorization Server cannot determine a Subject
+   Authority.
 
 If the policy requires namespace authorization, a failure to
 determine the Subject Authority causes the assertion to be rejected
@@ -936,9 +941,11 @@ identifiers.
 
 ## Outbound Fetches {#outbound-fetches}
 
-An assertion or a piece of evidence can direct the Resource Authorization Server to a location that an attacker controls. The following rules cover issuer
-metadata, key sets, and all evidence a method retrieves, including
-policy documents. Each redirect hop counts as a separate fetch.
+An assertion or a piece of evidence can direct the Resource
+Authorization Server to a location that an attacker controls. The
+following rules cover issuer metadata, key sets, and all evidence a
+method retrieves, including policy documents. Each redirect hop counts
+as a separate fetch.
 
 - The Resource Authorization Server MUST NOT connect to private,
   loopback, link-local, unique-local, or other non-globally routable
@@ -957,10 +964,11 @@ For example, {{DAI}} prohibits redirects for policy fetches.
 
 # Grant Profile Bindings {#bindings}
 
-A binding identifies the grant profile, the claim carrying the
-Subject Identifier, and any other profile-specific JWT claims used
-to evaluate Trust Methods. If a namespace method can apply, the
-binding MUST name a claim from which the Resource Authorization Server can determine the Subject Authority.
+A binding identifies the grant profile, the claim carrying the Subject
+Identifier, and any other profile-specific JWT claims used to evaluate
+Trust Methods. If a namespace method can apply, the binding MUST name a
+claim from which the Resource Authorization Server can determine the
+Subject Authority.
 
 This document defines only the ID-JAG binding. For another profile,
 {{rasp}} step 2 requires both a binding defined by another
@@ -980,11 +988,12 @@ For an ID-JAG, the Resource Authorization Server uses the following values:
   method, step 3 rejects a missing or unresolvable identifier.
 
 Section 3.1 of {{ID-JAG}} does not define `email_verified`. This binding
-requires the issuer to include it with the boolean value `true`
-whenever the Resource Authorization Server uses the `email` claim ({{email-extraction}}).
-The Resource Authorization Server uses the address only to determine the Subject Authority
-and as permitted by {{subject-use}}. It MUST NOT treat the presence
-or value of `email` as proof of the issuer's authority.
+requires the issuer to include it with the boolean value `true` whenever
+the Resource Authorization Server uses the `email` claim
+({{email-extraction}}). The Resource Authorization Server uses the
+address only to determine the Subject Authority and as permitted by
+{{subject-use}}. It MUST NOT treat the presence or value of `email` as
+proof of the issuer's authority.
 
 Step 4 of {{rasp}} establishes trust in the issuer identified by
 `iss` for Section 4.4.1 of {{ID-JAG}}. For a multi-tenant issuer, two
@@ -1341,7 +1350,8 @@ _oauth-issuer-policy.example.com. IN TXT (
     "issuer=https://agentprovider.example/example-com" )
 ~~~
 
-For a shared issuer, the platform would include the `tenant` claim in each ID-JAG and the employer would use the DNS pointer form to authorize
+For a shared issuer, the platform would include the `tenant` claim in
+each ID-JAG and the employer would use the DNS pointer form to authorize
 the issuer and tenant together ({{DAI}} §Single-Issuer Multi-Tenant
 Identity Providers).
 
@@ -1364,9 +1374,12 @@ derives `example.com` from the verified address and queries
 `iss` value. Assuming local access checks also pass, the tool
 provider issues an access token.
 
-**Rejection.** Now suppose `https://attacker.example` signs an ID-JAG for the same address and audience using its own key. The signature verifies, and the ID-JAG contains the `email_verified` claim with the value `true`.
-The tool provider still queries the policy for `example.com`. The policy
-does not list that issuer, so the tool provider responds with the `invalid_grant` error code.
+**Rejection.** Now suppose `https://attacker.example` signs an ID-JAG
+for the same address and audience using its own key. The signature
+verifies, and the ID-JAG contains the `email_verified` claim with the
+value `true`. The tool provider still queries the policy for
+`example.com`. The policy does not list that issuer, so the tool
+provider responds with the `invalid_grant` error code.
 
 # Open Questions {#questions}
 
@@ -1391,9 +1404,10 @@ the same tracker as {{questions}}.
 
 -01
 
-  * Limit the binding to ID-JAG. Require an independent binding
-    between the verification key and `iss` (#38). Clarify how the
-    server establishes issuer trust (#46) and rely on Section 6.1 of {{ID-JAG}} for the multi-tenant `tenant` requirement (#26).
+  * Limit the binding to ID-JAG. Require an independent binding between
+    the verification key and `iss` (#38). Clarify how the server
+    establishes issuer trust (#46) and rely on Section 6.1 of {{ID-JAG}}
+    for the multi-tenant `tenant` requirement (#26).
   * Use only authorization server metadata for Trust Policy
     discovery. Remove the Protected Resource Metadata parameter
     and the dedicated well-known URI.

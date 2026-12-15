@@ -906,7 +906,7 @@ and the grant profile defines no different format selection rule.
 
 | Namespace method in the policy | The assertion carries | The assertion | Identifiers the server may use for the subject |
 |-|-|-|-|
-| Yes | A Subject Identifier whose Subject Authority authorizes the Assertion Issuer | Continues to step 6 | Issuer-scoped identifiers and the evaluated Subject Identifier |
+| Yes | A Subject Identifier for which the `subject_namespace_authorization` category is satisfied | Continues to step 6 | Issuer-scoped identifiers and the evaluated Subject Identifier |
 | Yes | No Subject Identifier, or one from which no Subject Authority can be determined, such as an `email` whose `email_verified` is not `true` | Rejected (step 5c) | None |
 | Yes | A Subject Identifier, but the `subject_namespace_authorization` category is not satisfied ({{multiple-sources}}) | Rejected (step 5b) | None |
 | No | No namespace-bound Subject Identifier | Continues to step 6 | Issuer-scoped identifiers |

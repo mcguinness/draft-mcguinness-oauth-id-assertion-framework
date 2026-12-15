@@ -398,6 +398,12 @@ time every signed policy with an earlier `iat` has expired. It MUST
 reject a `signed_policy` for that Subject Authority
 with an earlier `iat`, even after the cached policy itself is gone.
 
+A party that signs policies for a Subject Authority MUST give each
+new `signed_policy` an `iat` later than that of every earlier
+`signed_policy` for that Subject Authority. Consumers reject only an
+earlier `iat`, so a policy host could otherwise replay a superseded
+policy issued in the same second.
+
 The JOSE header SHOULD contain a `kid` identifying the signing key.
 The JWT payload SHOULD NOT contain a `signed_policy` claim. The outer
 document carries `subject_authority` and `authorized_issuers`
@@ -1027,7 +1033,12 @@ Freshness and cache limits for the Issuer Authorization Policy:
   successful live retrieval (Affirmative or Negative) replaces the
   cached entry. The bound keeps an attacker who can
   sustain denial of service against the publication channel from
-  extending revocation latency toward the absolute ceiling.
+  extending revocation latency toward the absolute ceiling. Under the
+  HTTPS-only lookup mode, a DNS response that is `affirmative`, is
+  not `malformed`, and has no remaining record carrying the default
+  `uri=` (step 2 of {{trust-method-https-authorized-issuer}})
+  withdraws the opt-in. The consumer MUST discard any policy it has
+  cached for that Subject Authority.
 - **Negative results** SHOULD be cached, to bound lookup work under
   load ({{dos-ssrf}}). Negative results MUST NOT be cached for longer
   than the lesser of 1 hour and the lifetime of the DNS answer that
@@ -2391,6 +2402,10 @@ details of that change.
     `key=` with a critical `signed_policy`; recommend DNSSEC, not the
     pointer form, against DNS compromise; forbid userinfo in `uri=`
     (#46).
+  * Stop using a cached policy once a DNS response withdraws the
+    HTTPS-only opt-in.
+  * Require each new signed policy to carry a later `iat` than every
+    earlier one for the same Subject Authority.
   * Editorial changes for readability.
 
 -00

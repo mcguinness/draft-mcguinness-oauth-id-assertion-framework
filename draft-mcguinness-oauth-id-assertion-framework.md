@@ -33,9 +33,7 @@ normative:
   RFC7521:
   RFC7523:
   RFC8414:
-  RFC8615:
   RFC9493:
-  RFC9728:
   RFC9700:
   RFC9111:
   RFC5891:
@@ -362,26 +360,7 @@ relationship with it. {{FEDERATION}} defines how a policy is
 selected by authenticated client. How a registered client learns its
 own policy is out of scope.
 
-A Protected Resource that publishes OAuth 2.0 Protected Resource
-Metadata {{RFC9728}} MAY include the same member to advertise the
-policy applied by its Resource Authorization Server. Clients that
-obtain the URI from Protected Resource Metadata MUST verify that the
-policy document's `resource_authorization_server` value identifies an
-authorization server listed in the Protected Resource's
-`authorization_servers` array. If both metadata documents carry the
-member, the authorization server metadata value is authoritative.
-
-A Resource Authorization Server may also publish the Trust Policy at
-the well-known URI registered in {{iana-trust-policy-well-known}}. The
-URI is derived from its issuer identifier as in {{RFC8414}} Section 3:
-the well-known path component `identity-assertion-trust-policy` is
-inserted between the host (and port, if any) and any path component.
-For an issuer with no path component this yields
-`https://{host}/.well-known/identity-assertion-trust-policy`. If the
-metadata member and the well-known URI identify different documents,
-the metadata member is authoritative.
-
-A consumer fetches a Trust Policy document, from either source, by
+A consumer fetches the Trust Policy at the advertised URI by
 HTTP GET over HTTPS with TLS server authentication, under the rules
 below. The consumer MUST NOT act on a policy it could not retrieve
 and validate. A retrieval failure differs from a retrieved policy
@@ -1543,45 +1522,6 @@ Change Controller:
 Specification Document:
 : This document
 
-### OAuth Protected Resource Metadata Registry
-
-Registers the same parameter in the IANA "OAuth Protected Resource
-Metadata" registry {{RFC9728}}:
-
-Metadata Name:
-: `identity_assertion_trust_policy_uri`
-
-Metadata Description:
-: HTTPS URI identifying the Identity Assertion Issuer Trust Policy
-document applied by the Resource Authorization Server associated
-with this Protected Resource.
-
-Change Controller:
-: IETF
-
-Specification Document:
-: This document
-
-### Well-Known URI for Trust Policy {#iana-trust-policy-well-known}
-
-Registers the following well-known URI in the IANA "Well-Known URIs"
-registry {{RFC8615}}:
-
-URI Suffix:
-: `identity-assertion-trust-policy`
-
-Change Controller:
-: IETF
-
-Specification Document:
-: This document
-
-Status:
-: permanent
-
-Related Information:
-: None
-
 ### Identity Assertion Trust Method Categories Registry {#iana-trust-method-categories-registry}
 
 IANA is requested to establish a new registry titled "Identity
@@ -1819,6 +1759,9 @@ for this document, which holds the details of that change.
 
 -01
 
+  * Discover the Trust Policy through authorization server metadata
+    alone. Remove the Protected Resource Metadata parameter and the
+    dedicated well-known URI for the Trust Policy.
   * Move the `openid_federation` Trust Method, including its OpenID
     Federation 1.1 alignment (#20), and client recognition (#32) to
     {{FEDERATION}} (#38). A policy written against an earlier

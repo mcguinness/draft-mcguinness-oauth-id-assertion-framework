@@ -435,7 +435,7 @@ its publication channel that produce each state.
 
 Affirmative:
 : The authoritative publication channel supplied well-formed
-  evidence whose signature, if any, verifies and whose validity
+  evidence whose signature, if applicable, verifies and whose validity
   bounds hold at evaluation time. The Resource Authorization Server
   then evaluates the evidence, including any validity bounds on
   individual entries.

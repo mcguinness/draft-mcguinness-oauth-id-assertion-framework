@@ -501,8 +501,7 @@ Consumers apply the following rules to the document.
 - They MUST ignore unrecognized members unless `crit` names them
   ({{critical-members}}).
 
-The policy MAY include `crit`. {{iana-trust-policy-members-registry}}
-lists the registered members.
+{{iana-trust-policy-members-registry}} lists the registered members.
 
 ### Members
 
@@ -531,6 +530,35 @@ lists the registered members.
   `subject_namespace_authorization` methods belong in this array.
   A method from any other category is malformed here. Local policy
   can impose additional requirements ({{downgrade}}).
+
+`crit`
+: The policy MAY identify members that consumers have to understand
+  ({{critical-members}}).
+
+## Critical Members {#critical-members}
+
+The `crit` member identifies members whose processing is REQUIRED
+for safe interpretation. No member is critical by default. For
+example, {{FEDERATION}} requires a policy that includes
+`client_trust_methods` to name it in `crit`.
+
+When present, `crit` MUST be a non-empty array of strings. Each
+string names a member of the same object and SHOULD name a member
+that is present. Names do not refer to members of nested objects.
+
+A consumer applies three checks.
+
+- It MUST reject the document if `crit` is present but is not a
+  non-empty array of strings.
+- It MUST reject the document if `crit` names itself.
+- For each name in `crit`, the consumer MUST reject the document
+  as malformed if it does not recognize the named member or has
+  not implemented its processing rules.
+
+A Trust Method specification MAY adopt these rules for its own
+policy documents, as {{DAI}} does. JSON Web Signature uses a
+similar mechanism for critical header parameters ({{RFC7515}}
+Section 4.1.11).
 
 ## Trust Methods {#trust-methods}
 
@@ -593,157 +621,100 @@ method.
 
 ## Subject Authority Determination {#subject-authority-determination}
 
-Determining the Subject Authority has two steps: identify which
-registered Subject Identifier format the assertion carries, then apply
-that format's extraction procedure. A Resource Authorization Server
-does both whenever it uses a namespace-bound Subject Identifier: when
-a `subject_namespace_authorization` method evaluates it, or under the
-local-policy exception of {{subject-use}}. An extraction failure
-rejects the assertion only in the first case. Under the local-policy
-exception the server discards the identifier and evaluates the rest
-of the assertion as usual. The grant-profile binding
-({{bindings}}) designates which claim conveys the Subject Identifier
-and thus which format applies. A format is "used by the assertion"
-when the designated claim for that format is present. If the
-designated claim maps to no format registered in
-{{iana-authority-registry}}, the assertion yields no
-Subject Authority, the `subject_namespace_authorization` category
-cannot be evaluated, and processing follows {{rasp}} step 3.
+The server determines the Subject Authority whenever it uses a
+namespace-bound Subject Identifier. This includes use under the
+local-policy exception in {{subject-use}}.
 
-Extraction procedures are registered in {{iana-authority-registry}};
-this document registers the `email` extraction as the initial entry.
-Future specifications can register further formats without changing
-the rest of the framework, once a grant-profile binding designates
-the claim that carries the format ({{bindings}}).
+1. Identify the claim and its format from the grant profile binding
+   ({{bindings}}). An assertion uses a format when the designated
+   claim is present.
+2. Apply the extraction procedure for that format
+   ({{iana-authority-registry}}). If the claim maps to no registered
+   format, the server cannot determine a Subject Authority.
 
-Initial extractions:
+If the policy requires namespace authorization, failure to determine
+the Subject Authority rejects the assertion ({{rasp}} step 3).
+Under the local-policy exception, the server discards the unusable
+identifier and continues evaluating the assertion.
 
-`email`
-: The Subject Authority is derived from the assertion's top-level
-  `email` claim. That claim MUST be accompanied by a top-level
-  `email_verified` claim with the boolean value `true`. If the
-  `email_verified` claim is absent or has any value other than
-  `true`, consumers MUST treat the `email` Subject Identifier as
-  invalid for Subject Authority determination and MUST reject the
-  assertion when `email` is the Subject Identifier being evaluated.
-  Consumers MUST NOT treat an unverified `email` claim as though the
-  assertion carried no Subject Identifier.
+Consumers MUST match the resulting Subject Authority exactly.
+Wildcard, suffix, regular expression, and substring matches are
+forbidden unless the format's extraction procedure explicitly
+permits them.
 
-  The domain is the substring after the single `@`. Consumers MUST
-  reject an `email` claim value that does not contain exactly one `@`
-  character or whose domain part is empty. This document uses this
-  single-`@` rule, not the full {{RFC5321}} Mailbox grammar. Quoted
-  local-parts and other forms that do not reduce to a single unquoted
-  `@` are out of scope for the `email` extraction. The local-part is
-  not used. A trailing dot on the domain is removed.
+### Email Extraction {#email-extraction}
 
-  The domain is converted to A-label form ({{RFC5891}}) by UTS #46
-  `ToASCII` processing {{UTS46}} with these flags:
+For `alice@sales.example.com`, the server checks the policy of
+`example.com`. It retains `sales.example.com` for account linking.
+The following procedure explains how consumers obtain both values
+from the top-level `email` claim.
 
-  - `Transitional_Processing=false` (nontransitional processing).
-    Transitional processing is deprecated in UTS #46.
-  - `IgnoreInvalidPunycode=false`
-  - `UseSTD3ASCIIRules=true`
-  - `CheckHyphens=true`
-  - `CheckBidi=true`
-  - `CheckJoiners=true`
-  - `VerifyDnsLength=true`
+1. **Check verification.** The assertion MUST include the top-level
+   `email_verified` claim with the JSON boolean value `true`. If
+   the claim is missing or has any other value, consumers MUST
+   treat the email identifier as invalid for Subject Authority
+   determination. They MUST reject the assertion when evaluating
+   `email` for a required namespace check. Consumers MUST NOT treat
+   an unverified address as an absent Subject Identifier.
 
-  Consumers MUST reject a domain for which `ToASCII` reports an
-  error. `UseSTD3ASCIIRules` rejects characters not valid in host
-  names, such as `_`, which an email domain does not need. These
-  flags pin one mapping, so that two consumers compute the same
-  A-label. Transitional processing or IDNA2003 maps some characters,
-  such as U+00DF, differently and would select a different Subject
-  Authority.
+2. **Isolate the domain.** Consumers MUST reject an `email` value
+   unless it contains exactly one `@` and a nonempty domain after
+   it. Remove a trailing dot from the domain. The local part plays
+   no role in extraction. This procedure supports a single unquoted
+   `@` and excludes quoted local parts and other mailbox forms
+   that require the full grammar in {{RFC5321}}.
 
-  The A-label domain is then normalized to its registrable domain
-  ("eTLD+1") by applying the Public Suffix List matching algorithm
-  {{PSL}}, including its wildcard `*` and exception `!` rules. The
-  Subject Authority is the shortest suffix of the domain that is one
-  label longer than the longest matching public suffix. Consumers
-  MUST use both the ICANN and PRIVATE divisions of the list. A
-  delegated namespace listed in the PRIVATE division, such as
-  `team.example-pages.example`, resolves to that namespace. Using
-  only the ICANN division would compute a coarser Subject Authority
-  and query a different name.
+3. **Convert the full domain to A-label form.** Apply `ToASCII`
+   from {{UTS46}} with the following settings ({{RFC5891}}).
 
-  The result is compared using case-insensitive ASCII comparison of
-  A-labels. Consumers MUST reject an email whose domain is itself a
-  public suffix (no registrable domain exists). Consumers MUST also
-  reject an email whose domain no rule of the list matches, so that
-  only the algorithm's default `*` rule would apply, such as a domain
-  under a top-level domain that the list does not include (for
-  example, `corp.internal`).
+   - `Transitional_Processing=false`
+   - `IgnoreInvalidPunycode=false`
+   - `UseSTD3ASCIIRules=true`
+   - `CheckHyphens=true`
+   - `CheckBidi=true`
+   - `CheckJoiners=true`
+   - `VerifyDnsLength=true`
 
-Subject Authority extraction MUST be exact-match: wildcard, suffix,
-regular-expression, and substring matching against Subject Authority
-values are forbidden unless explicitly specified by the relevant
-Subject Identifier format's extraction procedure.
+   Consumers MUST reject a domain if `ToASCII` reports an error.
+   Different mappings can select different authorities. For
+   example, transitional processing maps U+00DF differently.
+
+4. **Find the registrable domain.** Apply the Public Suffix List
+   (PSL) matching algorithm {{PSL}} to the A-label domain, including
+   wildcard (`*`) and exception (`!`) rules. Consumers MUST use
+   both the ICANN and PRIVATE divisions. Omitting PRIVATE can
+   direct the lookup to a hosting provider instead of its tenant.
+
+   Consumers MUST reject an address whose domain is itself a public
+   suffix. They MUST also reject an address if no explicit rule
+   matches its domain and only the implicit default `*` applies.
+
+   The Subject Authority is the public suffix together with the
+   label immediately to its left. Compare A-labels using
+   case-insensitive ASCII comparison.
 
 ### Public Suffix List Versioning {#psl-versioning}
 
-No IETF standard defines how to derive a registrable domain from a
-DNS name. The IETF
-DBOUND working group studied administrative (organizational)
-boundaries in the DNS and concluded without a standard. The Public
-Suffix List is the de facto mechanism, and browsers use it for
-cookie same-site rules. DMARC, however, replaced its use of the list
-with a DNS tree walk in {{RFC9989}} (Section 4.10). This framework
-knowingly inherits the PSL's limitations. Whether a DNS tree walk
-suits Subject Authority determination is left to future work.
+A change to the PSL can change whose policy a server consults.
+Two servers using different snapshots can query different domains
+for the same address and reach different trust decisions.
+The source selection rule in {{multiple-sources}} is deterministic
+for a given Subject Authority.
 
-The PSL {{PSL}} is updated continuously, and snapshots taken at
-different times can yield different registrable domains for the same
-email. The Subject Authority is the DNS name queried. So two Resource
-Authorization Servers using different PSL snapshots can compute
-different Subject Authorities for the same assertion, query
-different names, and reach different decisions. While a label's
-public-suffix status is changing, this divergence is a
-deterministic-source-selection hazard ({{multiple-sources}}) and a
-security consideration, not merely an operational one. Consumers
-SHOULD use a snapshot of the {{PSL}} no older than 30 days.
+Consumers SHOULD use a PSL snapshot no older than 30 days. Parties
+that need identical results across verifiers SHOULD agree on or
+pin a snapshot. Subject Authorities SHOULD monitor changes to the
+list that affect their namespaces.
 
-The determinism that this framework claims holds for a given
-computed Subject Authority. Parties that require identical Subject
-Authority computation across verifiers, such as a Subject Authority
-and the Resource Authorization Servers that consume its policy,
-SHOULD agree on, or pin, a PSL snapshot. Subject Authorities SHOULD
-monitor PSL changes affecting their namespace.
+DMARC uses a DNS tree walk ({{RFC9989}} Section 4.10). Whether a
+tree walk suits this framework remains open.
 
 ### Subdomain Authority {#subdomain-authority}
 
-The registrable-domain default prevents an attacker who controls a
-subdomain, for example through subdomain takeover, from overriding
-the record at the registrable domain. A future subdomain-exact
-variant would require explicit delegation from the registrable-domain
-authority.
-
-## Critical Members {#critical-members}
-
-The Trust Policy MAY include a `crit` member. It is a JSON array of
-strings naming other members of the same document whose correct
-processing is REQUIRED for safe interpretation. A Trust Method
-specification MAY adopt this mechanism, with the rules of this section,
-for the policy documents it defines (for example, {{DAI}}).
-
-A consumer that does not recognize, or does not implement processing
-for, any member named in `crit` MUST reject the document as malformed.
-`crit` names members of the object that carries it, not members of
-nested objects.
-
-When present, `crit` MUST be a non-empty array of strings. Each
-string SHOULD name a member that is present in the document. A
-consumer MUST reject the document if `crit` is present but not a
-non-empty array of strings, and MUST reject if `crit` names `crit`
-itself. JWS uses the same fail-closed pattern for critical header
-parameters ({{RFC7515}} Section 4.1.11).
-
-This document defines `crit` but names no member critical by
-default. Defining it here lets a future extension mark a new
-decision-affecting member critical and have already-deployed
-consumers honor it, as {{FEDERATION}} does for
-`client_trust_methods`.
+Control of `sales.example.com` alone does not let a party override
+the policy at `example.com`. A future procedure that assigns
+authority to a subdomain would need explicit delegation from the
+registrable domain's authority.
 
 # Trust Policy Processing
 

@@ -647,9 +647,9 @@ A Trust Method specification MUST define the following:
   caches nothing.
 - Signed evidence: how the signer and verification key are bound to
   the party whose authority the evidence represents, through a
-  channel independent of the signed evidence, so that a party that
-  controls the evidence or its delivery channel cannot substitute
-  either the signer or the key.
+  channel independent of the signed evidence and such that a party
+  that controls the evidence or its delivery channel cannot
+  substitute either the signer or the key.
 
 Evidence about an Assertion Issuer MUST identify the party whose
 authority it represents, the Assertion Issuer, the claim type or

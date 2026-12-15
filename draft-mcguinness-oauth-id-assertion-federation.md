@@ -514,8 +514,8 @@ that presents an identity assertion, the Resource Authorization
 Server proceeds in the order below. Stages 2 and 3 apply only when
 the Trust Policy selected in stage 1 contains `client_trust_methods`.
 
-1. **Select and validate the Trust Policy (step 1).** Call the policy that applies
-   without regard to the client, such as the one the Resource
+1. **Select and validate the Trust Policy (step 1).** Call the policy
+   that applies without regard to the client, such as the one the Resource
    Authorization Server publishes ({{TRUST-FRAMEWORK}} §Metadata
    Publication), the default policy. A Resource Authorization Server
    that holds more than one Trust Policy selects in this order:
@@ -549,8 +549,8 @@ the Trust Policy selected in stage 1 contains `client_trust_methods`.
 
 2. **Authenticate the client (before step 2).** The Resource
    Authorization Server MUST then authenticate the client, and
-   evaluate the `client_recognition` category (stage 3), before step 2. If the
-   request carries no client authentication that the Resource
+   evaluate the `client_recognition` category (stage 3), before step 2.
+   If the request carries no client authentication that the Resource
    Authorization Server accepts, it MUST reject the request with an
    `invalid_client` error ({{RFC6749}} Section 5.2). {{ID-JAG}} §4.4.1
    lets a client that does not authenticate prove possession of the
@@ -576,8 +576,8 @@ the Trust Policy selected in stage 1 contains `client_trust_methods`.
    the other categories that the policy lists, as the framework
    specifies.
 
-**Errors.** A malformed policy document or an unrecognized or
-malformed object in `client_trust_methods` fails framework step 1
+**Errors.** A structurally malformed policy document or an
+unrecognized or malformed object in `client_trust_methods` fails framework step 1
 with the error that {{TRUST-FRAMEWORK}} §Resource Authorization
 Server Processing specifies, even when client authentication is
 absent. Otherwise an error from stage 2 or 3 or a

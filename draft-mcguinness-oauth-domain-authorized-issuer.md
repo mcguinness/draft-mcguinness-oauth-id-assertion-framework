@@ -924,8 +924,8 @@ Under {{TRUST-FRAMEWORK}} §Fail-Closed Requirements, neither a
 Negative nor an Indeterminate outcome satisfies the Trust Method. A
 cached Affirmative policy can serve during an Indeterminate live
 retrieval only within the stale-if-error bound of {{dii-caching}}.
-The Trust
-Policy permits only one namespace method ({{TRUST-FRAMEWORK}}
+The Trust Policy permits only one namespace method
+({{TRUST-FRAMEWORK}}
 §Trust Method Categories). If this method fails, the category fails.
 
 # Verification {#dii-verification}
@@ -934,9 +934,9 @@ When the `domain_authorized_issuer` Trust Method is evaluated, the
 Resource Authorization Server MUST:
 
 1. Determine the Subject Authority from the assertion's Subject
-   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination. If no Subject Authority
-   results, the assertion is rejected ({{TRUST-FRAMEWORK}}
-   §Use of Subject Identifiers).
+   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination.
+   If no Subject Authority results, the assertion is rejected
+   ({{TRUST-FRAMEWORK}} §Use of Subject Identifiers).
 
 2. Retrieve the Issuer Authorization Policy by applying the
    procedure in {{dii-lookup}}. Negative and Indeterminate
@@ -1163,9 +1163,9 @@ This variant takes no issuers or policy location from DNS.
 When evaluated, the Resource Authorization Server MUST:
 
 1. Determine the Subject Authority `A` from the assertion's Subject
-   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination. If no Subject Authority results,
-   the assertion is rejected ({{TRUST-FRAMEWORK}}
-   §Use of Subject Identifiers).
+   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination.
+   If no Subject Authority results, the assertion is rejected
+   ({{TRUST-FRAMEWORK}} §Use of Subject Identifiers).
 
 2. Query `_oauth-issuer-policy.{A}` and classify the response as in
    steps 1 and 2a of {{dii-lookup}}; more than one distinct `uri=`
@@ -1884,9 +1884,9 @@ This appendix is non-normative.
 DAI applies the authority-publication pattern that domain owners
 already use for CAA {{RFC8659}}, MTA-STS {{RFC8461}}, SPF, DKIM,
 DMARC, and the Email Verification Protocol
-{{I-D.hardt-email-verification}}; {{TRUST-FRAMEWORK}} §Trust
-Evaluation Rules states how a Resource Authorization Server
-evaluates such evidence. The `name=value`
+{{I-D.hardt-email-verification}}. {{TRUST-FRAMEWORK}} §Trust Model
+describes how a Resource Authorization Server evaluates such
+evidence. The `name=value`
 record syntax is closest to DMARC's, and DMARC's experience with the
 organizational-domain boundary informs {{TRUST-FRAMEWORK}} §Subject
 Authority Determination. DMARC has since replaced the Public Suffix

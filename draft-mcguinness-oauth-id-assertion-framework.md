@@ -390,11 +390,10 @@ assertion.
 
 ## Cross-Category Combination Rule {#combination-rule}
 
-Step 4 of {{rasp}} states the cross-category combination rule:
-*and* across categories, *or* within a category. An evidence item is
-the outcome of evaluating one Trust Method that the Trust Policy
-lists. Each category that the policy lists needs at least one
-satisfying evidence item. If the policy lists a namespace method,
+The server requires every listed category to pass. A category
+passes when at least one method in it succeeds ({{rasp}} step 4).
+This is *and* across categories and *or* within a category.
+If the policy lists a namespace method,
 that method alone must satisfy its category
 ({{trust-method-categories}}).
 
@@ -947,8 +946,8 @@ request, the Resource Authorization Server MUST:
 
    When the policy lists a `subject_namespace_authorization`
    method, determine the Subject Authority as required by
-   {{subject-use}}. Otherwise apply the local-policy exception in
-   that section only if the server intends to use the identifier.
+   {{subject-use}}. If the policy lists no such method, the rules
+   in that section govern any use or disclosure of the identifier.
 
 4. **Evaluate the Trust Methods.** Apply {{combination-rule}} to
    the Assertion Issuer identified by `iss` and any other party a
@@ -1052,7 +1051,7 @@ format selection rule.
 |-|-|-|-|
 | Yes | A Subject Identifier for which the `subject_namespace_authorization` category is satisfied | Continues to step 5 | Issuer-scoped identifiers and the evaluated Subject Identifier |
 | Yes | No Subject Identifier, or one from which no Subject Authority can be determined, such as an `email` whose `email_verified` is not `true` | Rejected (step 3) | None |
-| Yes | A Subject Identifier, but the `subject_namespace_authorization` category is not satisfied ({{combination-rule}}) | Rejected (step 4) | None |
+| Yes | A Subject Identifier with a determined Subject Authority, but the `subject_namespace_authorization` category is not satisfied ({{combination-rule}}) | Rejected (step 4) | None |
 | No | No namespace-bound Subject Identifier | Continues to step 5 | Issuer-scoped identifiers |
 | No | A namespace-bound Subject Identifier, and local policy establishes that the Assertion Issuer has authority over its namespace | Continues to step 5 | Issuer-scoped identifiers, and the Subject Identifier if its extraction succeeds |
 | No | A namespace-bound Subject Identifier, otherwise | Continues to step 5 | Issuer-scoped identifiers; the Subject Identifier is neither used nor conveyed |
@@ -1302,6 +1301,8 @@ bounded by a local maximum cache lifetime. Each Trust Method
 specification bounds the caching of the evidence it retrieves
 ({{trust-method-spec-requirements}}), independently of the Trust
 Policy's cache. Transport integrity is addressed in {{integrity}}.
+
+## Observability
 
 For troubleshooting, deployments can record the Trust Policy
 version, issuer, methods evaluated, evidence sources, Subject

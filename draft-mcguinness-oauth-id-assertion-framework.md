@@ -364,13 +364,13 @@ membership in a federation.
 ### Category Applicability {#category-applicability}
 
 Category applicability is a property of the Trust Policy, not of
-the assertion. Only the categories and Trust Methods that the
-policy lists apply. The server selects the policy independently of
-the assertion
-({{rasp}} step 1). The assertion MUST NOT be able to waive any
-category in that policy. For example, omitting the Subject
-Identifier when the policy requires namespace authorization causes
-rejection in {{rasp}} step 3.
+the assertion: only the categories and Trust Methods that the policy
+lists apply, and the Resource Authorization Server selects the
+policy independently of the assertion ({{rasp}} step 1). The
+assertion MUST NOT be able to waive any category in that policy. For
+example, an assertion that omits the Subject Identifier when the
+policy requires namespace authorization is rejected in {{rasp}}
+step 3.
 
 Trust Method specifications MUST NOT make a category's
 applicability depend on properties of the assertion. Rules based
@@ -379,14 +379,15 @@ on those properties can impose additional restrictions
 
 A Trust Method specification MUST NOT define a published state
 that lets an unauthorized issuer satisfy the category. For
-example, a Subject Authority cannot waive the server's requirement
-by publishing a monitoring mode ({{applicability-bypass}}).
+example, a Subject Authority cannot waive the Resource Authorization
+Server's requirement by publishing a monitoring mode
+({{applicability-bypass}}).
 
 ## Multiple Evidence Sources Within a Category {#multiple-sources}
 
 A Resource Authorization Server MAY accept evidence from multiple
-sources in one category. The category determines how a method can
-choose among them.
+evidence sources in one category; the category determines how a
+Trust Method can choose among them.
 
 For `subject_namespace_authorization`, the Trust Method
 specification MUST define a deterministic selection rule
@@ -410,10 +411,10 @@ listed trust anchor ({{FEDERATION}}).
 
 ## Lookup States and Fail-Closed {#exception-handling}
 
-A lookup establishes what evidence is available. The method then
-decides what that evidence establishes about the party it evaluates.
-For example, a server can retrieve a valid policy that denies the
-issuer authority over a domain.
+A lookup establishes what evidence is available; the Trust Method
+then decides what that evidence establishes about the party it
+evaluates. For example, a Resource Authorization Server can retrieve
+a valid policy that denies the issuer authority over a domain.
 
 ### Lookup States
 
@@ -421,24 +422,26 @@ A Trust Method specification MUST map every lookup outcome to
 exactly one of the following states and enumerate the signals on
 its publication channel that produce each state.
 
-**Affirmative**
-: The authoritative channel supplied well-formed evidence. Its
-  signature, if applicable, verifies and its validity bounds hold
-  at evaluation time. The server evaluates the evidence, including
-  any validity bounds on individual entries.
+Affirmative:
+: The authoritative publication channel supplied well-formed
+  evidence whose signature, if any, verifies and whose validity
+  bounds hold at evaluation time. The Resource Authorization Server
+  then evaluates the evidence, including any validity bounds on
+  individual entries.
 
-**Negative**
+Negative:
 : The publication channel authoritatively reports that evidence is
-  absent. For a method with multiple publication channels for the
-  same source, every channel the lookup procedure consults must
-  authoritatively report no authorization for the result to be
-  Negative.
+  absent. For a Trust Method with multiple publication channels for
+  the same evidence source, the result is Negative only if every
+  channel that the lookup procedure consults authoritatively reports
+  no authorization.
 
-**Indeterminate**
-: The lookup established neither of the above. This includes a
-  failure to retrieve the evidence or to validate it as a whole,
-  including its signature and validity bounds. The server learns
-  nothing about the publishing party's intent.
+Indeterminate:
+: The lookup established neither of the above, for example because
+  the evidence could not be retrieved or could not be validated as a
+  whole, including its signature and validity bounds. An
+  Indeterminate result carries no information about the intent of
+  the publishing party.
 
 A Trust Method specification MAY define an explicit denial. For a
 `subject_namespace_authorization` method, a published denial MUST
@@ -449,19 +452,20 @@ or to an Affirmative retrieval that denies authorization.
 ### Fail-Closed Requirements {#fail-closed-requirements}
 
 Before deciding whether to accept the assertion, the Resource
-Authorization Server MUST assign each lookup exactly one state.
-It MUST fail closed on Negative and Indeterminate results. Neither
-satisfies the method. The combination rule ({{combination-rule}})
-determines the effect on the category.
+Authorization Server MUST assign each lookup exactly one state, and
+it MUST fail closed on Negative and Indeterminate results: neither
+satisfies the Trust Method, and the combination rule
+({{combination-rule}}) determines the effect on the category.
 
-Trust Method specifications MUST NOT allow a server to treat an
-Indeterminate result as Affirmative. During a transient
-Indeterminate result on the live channel, the server MAY rely on
-previously cached Affirmative evidence within the method's
-stale-serving bound. Repeated Indeterminate results MUST NOT
-extend the cache lifetime beyond the method's stated maximum.
-Once that evidence expires, a live lookup that remains
-Indeterminate cannot satisfy the method.
+Trust Method specifications MUST NOT allow a Resource Authorization
+Server to treat an Indeterminate result as Affirmative. During a
+transient Indeterminate result on the live publication channel, the
+Resource Authorization Server MAY rely on previously cached
+Affirmative evidence within the Trust Method's stale-serving bound,
+but repeated Indeterminate results MUST NOT extend the cache lifetime
+beyond the Trust Method's stated maximum. Once that evidence
+expires, a live lookup that remains Indeterminate cannot satisfy the
+Trust Method.
 
 # Trust Policy
 
@@ -473,13 +477,15 @@ Trust Policy in its authorization server metadata {{RFC8414}}.
 `identity_assertion_trust_policy_uri`
 : OPTIONAL. HTTPS URI of the Trust Policy document.
 
-If the server uses different policies for different clients, it
-publishes the policy for clients with no prior relationship.
-{{FEDERATION}} defines how the server selects a policy based on
-client authentication. How a registered client learns its own
-policy is out of scope.
+A Resource Authorization Server that applies different Trust
+Policies to different clients publishes the policy that applies to
+clients with which it has no prior relationship. {{FEDERATION}}
+defines how a policy is selected based on client authentication;
+how a registered client learns its own policy is out of scope for
+this document.
 
-The following example shows the relevant metadata.
+The following is an example of the relevant authorization server
+metadata:
 
 ~~~ json
 {
@@ -604,34 +610,33 @@ enforcement.
 
 - A client discovering capabilities MAY skip objects it does
   not recognize.
-- A Resource Authorization Server evaluating a grant MUST reject
-  the assertion if any object is unrecognized or malformed
-  ({{rasp}} step 1).
+- A Resource Authorization Server evaluating an identity assertion
+  MUST reject the assertion if any object is unrecognized or
+  malformed ({{rasp}} step 1).
 
 ### Requirements on Trust Method Specifications {#trust-method-spec-requirements}
 
-A Trust Method specification MUST define the following.
+A Trust Method specification MUST define the following:
 
-- **Registration.** Give the method identifier, category, and
-  parameters. Specify each parameter's JSON type and whether it
-  is REQUIRED or OPTIONAL.
-- **Evaluation.** Identify the evidence and give a precise
-  procedure for deciding whether the issuer satisfies the method
-  for the subject. If the category evaluates another party, give
-  the procedure for that party.
-- **Source selection.** For a namespace method, specify the
-  deterministic mapping from Subject Identifier to Subject
-  Authority ({{multiple-sources}}).
-- **Lookup outcomes.** Map retrieval and evaluation results to
-  the states in {{exception-handling}} and identify which
-  conditions fail closed.
-- **Caching.** Bound evidence lifetimes, including any stale use
-  during an Indeterminate lookup, or state that the method
+- Registration: the method identifier, its category, and its
+  parameters, with each parameter's JSON type and whether it is
+  REQUIRED or OPTIONAL.
+- Evaluation: the evidence, and a precise procedure for deciding
+  whether the issuer satisfies the method for the subject or, if the
+  category evaluates another party, whether that party does.
+- Source selection: for a namespace method, the deterministic
+  mapping from Subject Identifier to Subject Authority
+  ({{multiple-sources}}).
+- Lookup outcomes: the mapping of retrieval and evaluation results
+  to the states in {{exception-handling}}, and which conditions fail
+  closed.
+- Caching: bounds on evidence lifetimes, including any stale use
+  during an Indeterminate lookup, or a statement that the method
   caches nothing.
-- **Signed evidence.** Bind the signer and verification key to the
-  party whose authority the evidence represents through a channel
-  independent of the signed evidence. A party that controls the
-  evidence or its delivery channel must be unable to substitute
+- Signed evidence: how the signer and verification key are bound to
+  the party whose authority the evidence represents, through a
+  channel independent of the signed evidence, so that a party that
+  controls the evidence or its delivery channel cannot substitute
   either the signer or the key.
 
 Evidence about an Assertion Issuer MUST identify the party whose
@@ -640,18 +645,18 @@ scope covered, and any applicable validity bounds.
 
 ### Subject Namespace Authorization Methods {#subject-namespace-authorization-methods}
 
-These methods use evidence from the Subject Authority itself,
-typically published under its domain through DNS or HTTPS. The
-Subject Authority lists each issuer directly. An authorized issuer
+These Trust Methods use evidence published by the Subject Authority
+itself, typically under its domain through DNS or HTTPS. The Subject
+Authority lists each issuer directly, and an authorized issuer
 cannot delegate that authority to another issuer
 ({{scope-of-namespace-authorization}}). {{DAI}} defines one such
 method.
 
 ## Subject Authority Determination {#subject-authority-determination}
 
-The server determines the Subject Authority whenever it uses a
-namespace-bound Subject Identifier. This includes use under the
-local-policy exception in {{subject-use}}.
+The Resource Authorization Server determines the Subject Authority
+whenever it uses a namespace-bound Subject Identifier, including use
+under the local-policy exception in {{subject-use}}:
 
 1. Identify the claim and its format from the grant profile binding
    ({{bindings}}). An assertion uses a format when the designated
@@ -660,22 +665,23 @@ local-policy exception in {{subject-use}}.
    ({{iana-authority-registry}}). If the claim maps to no registered
    format, the server cannot determine a Subject Authority.
 
-If the policy requires namespace authorization, failure to determine
-the Subject Authority rejects the assertion ({{rasp}} step 3).
-Under the local-policy exception, the server discards the unusable
-identifier and continues evaluating the assertion.
+If the policy requires namespace authorization, a failure to
+determine the Subject Authority causes the assertion to be rejected
+({{rasp}} step 3); under the local-policy exception, the Resource
+Authorization Server instead discards the identifier and continues
+evaluating the assertion.
 
-Consumers MUST match the resulting Subject Authority exactly.
-Wildcard, suffix, regular expression, and substring matches are
-forbidden unless the format's extraction procedure explicitly
-permits them.
+Consumers MUST match the resulting Subject Authority exactly;
+wildcard, suffix, regular expression, and substring matches are not
+permitted unless the format's extraction procedure explicitly allows
+them.
 
 ### Email Extraction {#email-extraction}
 
-For `alice@sales.example.com`, the server checks the policy of
-`example.com`. It retains `sales.example.com` for account linking.
-The following procedure explains how consumers obtain both values
-from the top-level `email` claim.
+For the address `alice@sales.example.com`, the Resource
+Authorization Server consults the policy of `example.com` and
+retains `sales.example.com` for account linking. Consumers obtain
+both values from the top-level `email` claim as follows:
 
 1. **Check verification.** The assertion MUST include the top-level
    `email_verified` claim with the JSON boolean value `true`. If
@@ -704,7 +710,7 @@ from the top-level `email` claim.
    - `VerifyDnsLength=true`
 
    Consumers MUST reject a domain if `ToASCII` reports an error.
-   Different mappings can select different authorities. For
+   Different mappings can select different authorities; for
    example, transitional processing maps U+00DF (sharp s) to `ss`.
 
 4. **Find the registrable domain.** Apply the Public Suffix List
@@ -723,19 +729,19 @@ from the top-level `email` claim.
 
 ### Public Suffix List Versioning {#psl-versioning}
 
-A change to the PSL can change whose policy a server consults.
-Two servers using different snapshots can query different domains
-for the same address and reach different trust decisions.
-The source selection rule in {{multiple-sources}} is deterministic
-for a given Subject Authority.
+A change to the PSL can change whose policy a Resource Authorization
+Server consults, so two Resource Authorization Servers using
+different snapshots can query different domains for the same address
+and reach different trust decisions. The source selection rule in
+{{multiple-sources}} is deterministic for a given Subject Authority.
 
 Consumers SHOULD use a PSL snapshot no older than 30 days. Parties
 that need identical results across verifiers SHOULD agree on or
 pin a snapshot. Subject Authorities SHOULD monitor changes to the
 list that affect their namespaces.
 
-DMARC uses a DNS tree walk ({{Section 4.10 of RFC9989}}). Whether a
-tree walk suits this framework remains open.
+DMARC uses a DNS tree walk instead ({{Section 4.10 of RFC9989}});
+whether a tree walk suits this framework is an open question.
 
 ### Subdomain Authority {#subdomain-authority}
 
@@ -746,17 +752,18 @@ registrable domain's authority.
 
 # Trust Policy Processing
 
-The client uses the published policy to choose an issuer. The
-Resource Authorization Server enforces the policy from its own
-configuration. Local policy governs access, scopes, roles,
-attributes, and account linking, subject to {{subject-use}}.
+A client uses the published Trust Policy to choose an Assertion
+Issuer, while the Resource Authorization Server enforces the policy
+from its own configuration. Local policy governs access, scopes,
+roles, attributes, and account linking, subject to {{subject-use}}.
 
 ## Client Processing {#client-processing}
 
 To obtain an identity assertion for a Resource Authorization Server,
 the client takes the following steps.
 
-1. Discover the server's metadata {{RFC8414}}.
+1. Discover the Resource Authorization Server's metadata
+   {{RFC8414}}.
 2. Confirm that `authorization_grant_profiles_supported` in the
    metadata lists the desired grant profile (Section 7.2 of {{ID-JAG}}).
 3. Retrieve the Trust Policy at `identity_assertion_trust_policy_uri`
@@ -768,8 +775,8 @@ the client takes the following steps.
    includes `subject_identifier_formats_supported`.
 6. Request the identity assertion JWT from the selected issuer.
 
-The client MUST NOT treat the policy as a guarantee that the server
-will accept a particular assertion.
+The client MUST NOT treat the policy as a guarantee that the
+Resource Authorization Server will accept a particular assertion.
 
 ## Resource Authorization Server Processing {#rasp}
 
@@ -1008,15 +1015,14 @@ and client authentication.
 
 ## Unverified Claim Exploitation {#unverified-claim}
 
-Before a server can check an issuer's authority, it has to choose
-whose evidence to consult. Even a correctly signed assertion can
-contain claims the issuer has no authority to make.
-
-Suppose an assertion contains `email` set to `alice@example.com`
-and `tenant_context` set to `attacker.example`. A method that
-prefers `tenant_context` when present lets the issuer direct the
-server to a policy it controls for an address in someone else's
-domain.
+Before checking an issuer's authority, a Resource Authorization
+Server chooses whose evidence to consult, and even a correctly
+signed assertion can contain claims that the issuer has no authority
+to make. For example, an assertion can contain the `email` claim
+`alice@example.com` and a `tenant_context` claim `attacker.example`.
+A Trust Method that prefers `tenant_context` when present lets the
+issuer direct the Resource Authorization Server to a policy that the
+issuer controls, for an address in someone else's domain.
 
 The `email` extraction derives the Subject Authority
 deterministically from a single claim, `email`, and does not fall
@@ -1025,11 +1031,12 @@ preserve this property ({{multiple-sources}}).
 
 ## Applicability Bypass {#applicability-bypass}
 
-Suppose a server skips namespace authorization for assertions that
-carry a legacy flag. An issuer can then set the flag to bypass
-the check. During a migration, select the policy independently of
-the assertion ({{category-applicability}}). The same rule applies
-to exceptions for particular issuers.
+A Resource Authorization Server that skips namespace authorization
+for assertions carrying a legacy flag allows any issuer to bypass
+the check by setting the flag. During a migration, the Resource
+Authorization Server selects the policy independently of the
+assertion ({{category-applicability}}), and the same applies to
+exceptions for particular issuers.
 
 ## Evidence Source Compromise {#authority-source-compromise}
 
@@ -1095,33 +1102,37 @@ and {{RFC7662}} for token revocation and introspection.
 ## Policy Document Integrity {#integrity}
 
 The Resource Authorization Server MUST serve its unsigned Trust
-Policy over HTTPS with TLS server authentication. A substituted
-copy can mislead a client choosing an issuer. The server enforces
-its own configuration, so changing the published copy alone cannot
-change which assertions it accepts.
+Policy over HTTPS with TLS server authentication. A substituted copy
+can mislead a client that is choosing an issuer, but because the
+Resource Authorization Server enforces its own configuration,
+changing the published copy alone does not change which assertions
+it accepts.
 
-An Issuer Authorization Policy can directly affect that decision.
-Its Trust Method defines the integrity protection and limits on
-caching and stale use ({{trust-method-spec-requirements}}). For
-example, see {{DAI}} §Signed Policy.
+An Issuer Authorization Policy, by contrast, directly affects that
+decision. Its Trust Method defines its integrity protection and the
+limits on caching and stale use
+({{trust-method-spec-requirements}}); see, for example, {{DAI}}
+§Signed Policy.
 
 ## Downgrade Attacks {#downgrade}
 
-When a policy offers several methods in one category, a client
-can choose an issuer that satisfies only the weakest method.
-The client might have no way to discover stricter local rules for
-a particular subject. A Resource Authorization Server that supports
-multiple Trust Methods SHOULD define local precedence rules.
-Resource Authorization Servers MUST enforce requirements specific
-to a client, subject, or scope at token request time. Every listed
-category still has to pass ({{combination-rule}}).
+When a policy offers several methods in one category, a client can
+choose an issuer that satisfies only the weakest of them, and it
+might have no way to discover stricter local rules for a particular
+subject. A Resource Authorization Server that supports multiple
+Trust Methods SHOULD define local precedence rules. Resource
+Authorization Servers MUST enforce requirements specific to a
+client, subject, or scope when processing the token request, in
+addition to requiring that every listed category is satisfied
+({{combination-rule}}).
 
 ## Trust Policy Caching {#caching}
 
-Consumers use HTTP caching {{RFC9111}} subject to a local maximum
-lifetime. They MUST NOT rely on a mirrored or cached Trust Policy
-past its HTTP cache lifetime. Each method sets separate limits for
-the evidence it retrieves ({{trust-method-spec-requirements}}).
+Consumers cache the Trust Policy using HTTP caching {{RFC9111}},
+subject to a local maximum lifetime, and MUST NOT rely on a mirrored
+or cached Trust Policy past its HTTP cache lifetime. Each Trust
+Method sets separate limits for the evidence it retrieves
+({{trust-method-spec-requirements}}).
 
 ## Observability
 
@@ -1147,22 +1158,22 @@ or telemetry.
 
 # Internationalization Considerations
 
-For an internationalized email domain, {{email-extraction}} uses
+For an internationalized email domain, {{email-extraction}} applies
 nontransitional UTS #46 processing before Public Suffix List
-matching. Consumers compare A-labels using case-insensitive ASCII
-comparison. The server retains the full A-label domain for account
-linking ({{subject-use}}).
+matching, and consumers compare A-labels using case-insensitive
+ASCII comparison. The Resource Authorization Server retains the full
+A-label domain for account linking ({{subject-use}}).
 
-Two domains that look alike can have different A-labels. Applications
-that display addresses or ask users to link accounts still need to
-consider visual confusion. A-label comparison alone cannot prevent
-it.
+Two domains that look alike can have different A-labels, so A-label
+comparison alone does not prevent visual confusion; applications
+that display addresses or ask users to link accounts need to
+consider it separately.
 
-The `email` procedure supports internationalized domains. Addresses
-whose local parts require UTF-8 (SMTPUTF8, {{RFC6530}}) are outside
-its scope. Once isolated, the domain of such an address undergoes
-the same processing. Other address formats can register their own
-procedures ({{iana-authority-registry}}).
+The `email` procedure supports internationalized domains, but
+addresses whose local parts require UTF-8 (SMTPUTF8, {{RFC6530}})
+are outside its scope; once isolated, the domain of such an address
+undergoes the same processing. Other address formats can register
+their own procedures ({{iana-authority-registry}}).
 
 # IANA Considerations
 

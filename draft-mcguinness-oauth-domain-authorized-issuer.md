@@ -1027,7 +1027,12 @@ Freshness and cache limits for the Issuer Authorization Policy:
   successful live retrieval (Affirmative or Negative) replaces the
   cached entry. The bound keeps an attacker who can
   sustain denial of service against the publication channel from
-  extending revocation latency toward the absolute ceiling.
+  extending revocation latency toward the absolute ceiling. Under the
+  HTTPS-only lookup mode, a DNS response whose recognized records
+  include none that opts in (step 2 of
+  {{trust-method-https-authorized-issuer}}) is Indeterminate but is
+  not a failed retrieval: the Subject Authority has withdrawn the
+  opt-in, and the consumer MUST NOT continue to use a cached policy.
 - **Negative results** SHOULD be cached, to bound lookup work under
   load ({{dos-ssrf}}). Negative results MUST NOT be cached for longer
   than the lesser of 1 hour and the lifetime of the DNS answer that
@@ -2391,6 +2396,8 @@ details of that change.
     `key=` with a critical `signed_policy`; recommend DNSSEC, not the
     pointer form, against DNS compromise; forbid userinfo in `uri=`
     (#46).
+  * Stop using a cached policy once a DNS response withdraws the
+    HTTPS-only opt-in.
   * Editorial changes for readability.
 
 -00

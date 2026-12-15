@@ -209,7 +209,7 @@ client-side discovery use case are sketched in {{future-extensions}}.
 This document uses these terms as defined in {{TRUST-FRAMEWORK}}:
 
 - **Subject Authority**: the owner of a subject namespace, such as
-  the DNS domain `acme.example` for `alice@acme.example`.
+  the DNS domain `example.com` for `alice@example.com`.
 - **Assertion Issuer**: the authorization server that issues
   identity assertions, typically an organization's Identity Provider.
 - **Resource Authorization Server**: the authorization server that
@@ -444,7 +444,7 @@ directive pins the verification key, a signature that verifies with
 that key binds the signer to the Subject Authority, and the JWT `iss`
 claim is not further constrained. Otherwise, the JWT `iss` claim MUST
 either equal the `subject_authority` value (for example,
-`acme.example`, not `https://acme.example`) or identify a signing authority that
+`example.com`, not `https://example.com`) or identify a signing authority that
 local policy or an applicable Trust Method establishes as controlled
 by the Subject Authority. Consumers MUST NOT treat a signature by an
 Assertion Issuer the policy authorizes as proof of Subject Authority
@@ -1660,8 +1660,8 @@ infrastructure. Specific guidance:
   pointer form a document, for each.
 - **Users from other namespaces.** An assertion about a user whose
   email is in another organization's namespace (for example, a guest
-  at `partner.example` signing in through the host organization's
-  Identity Provider) is accepted only if `partner.example` authorizes
+  at `example.org` signing in through the host organization's
+  Identity Provider) is accepted only if `example.org` authorizes
   that Identity Provider. This follows from namespace authorization
   and is not a defect.
 - **Consumer mail domains.** This Trust Method is designed for
@@ -2139,10 +2139,10 @@ record satisfying `domain_authorized_issuer` and its existing
 
 The same DAI records could let a client discover, before any
 assertion exists, which Assertion Issuer is authoritative for a
-subject identifier's namespace. Given `alice@acme.example`, a client
+subject identifier's namespace. Given `alice@example.com`, a client
 can:
 
-- query `_oauth-issuer-policy.acme.example`;
+- query `_oauth-issuer-policy.example.com`;
 - retrieve the Issuer Authorization Policy; and
 - resolve an authorized issuer's authorization server metadata to
   find its token endpoint.
@@ -2173,27 +2173,27 @@ asserted namespace.
 
 ## Cast
 
-- **Subject Authority**, `acme.example`. A small organization that owns
+- **Subject Authority**, `example.com`. A small organization that owns
   its DNS but does not operate an authorization server capable of
   issuing identity assertions.
 - **Assertion Issuer**, `https://idp.example.net`. A managed
-  authorization server service `acme.example` has contracted with.
+  authorization server service `example.com` has contracted with.
 - **Resource Authorization Server**, `https://api.resource.example`.
 - **Client**, a backend SaaS integration.
-- **End user**, Alice (`alice@acme.example`).
+- **End user**, Alice (`alice@example.com`).
 
 ## Publication
 
 The Subject Authority publishes a single DNS TXT record:
 
 ~~~
-_oauth-issuer-policy.acme.example. IN TXT ( "v=oauth-issuer-policy1;"
-    "authority=acme.example;"
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;"
     "issuer=https://idp.example.net" )
 ~~~
 
 The quoted segments form one record ({{dii-dns-record}}). No HTTPS
-endpoint is operated on `acme.example`.
+endpoint is operated on `example.com`.
 
 The Resource Authorization Server publishes a Trust Policy that lists
 `domain_authorized_issuer` with canonical lookup:
@@ -2229,7 +2229,7 @@ The Resource Authorization Server publishes a Trust Policy that lists
      "jti": "5a17...",
      "sub": "user-9241ab",
      "client_id": "8d0c63e1a2b4",
-     "email": "alice@acme.example",
+     "email": "alice@example.com",
      "email_verified": true
    }
    ~~~
@@ -2262,14 +2262,14 @@ The Resource Authorization Server publishes a Trust Policy that lists
    `domain_authorized_issuer` Trust Method.
 
    a. It extracts the Subject Authority from the top-level `email`
-      claim (with `email_verified=true`): `acme.example`.
+      claim (with `email_verified=true`): `example.com`.
 
    b. Applying the canonical lookup procedure ({{dii-lookup}}), it
-      queries DNS TXT at `_oauth-issuer-policy.acme.example` and
+      queries DNS TXT at `_oauth-issuer-policy.example.com` and
       parses the record published above.
 
-   c. The `authority=acme.example` directive matches and no `uri=` is
-      present, so it constructs a virtual policy for `acme.example`
+   c. The `authority=example.com` directive matches and no `uri=` is
+      present, so it constructs a virtual policy for `example.com`
       with one `authorized_issuers` entry for
       `https://idp.example.net`.
 
@@ -2281,14 +2281,14 @@ The Resource Authorization Server publishes a Trust Policy that lists
 
 ## Migration Variant: Pointer Form
 
-If `acme.example` later wants to express validity windows, format
+If `example.com` later wants to express validity windows, format
 restrictions, or tenant binding, it can switch to the pointer form
 without changing any consumer behavior:
 
 ~~~
-_oauth-issuer-policy.acme.example. IN TXT ( "v=oauth-issuer-policy1;"
-    "authority=acme.example;"
-    "uri=https://oauth-issuer-policy.acme.example"
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;"
+    "uri=https://oauth-issuer-policy.example.com"
     "/.well-known/oauth-issuer-policy" )
 ~~~
 
@@ -2298,7 +2298,7 @@ Servers that use the HTTPS-only lookup mode:
 
 ~~~ json
 {
-  "subject_authority": "acme.example",
+  "subject_authority": "example.com",
   "authorized_issuers": [
     {
       "issuer": "https://idp.example.net",
@@ -2329,7 +2329,7 @@ pointer form, pointing at this JSON:
 
 ~~~ json
 {
-  "subject_authority": "acme.example",
+  "subject_authority": "example.com",
   "authorized_issuers": [
     {
       "issuer": "https://accounts.shared.example",
@@ -2349,25 +2349,25 @@ top-level `tenant` claim to equal `"acme-corp"`. An assertion from
 
 ## Failure Variants
 
-- A DNS SERVFAIL at `_oauth-issuer-policy.acme.example` is
+- A DNS SERVFAIL at `_oauth-issuer-policy.example.com` is
   classified as `indeterminate` ({{dii-failures}}). The Resource
   Authorization Server consults no HTTPS location; it returns
   `invalid_grant`.
 
-- If `acme.example` published no TXT record, the lookup would be
+- If `example.com` published no TXT record, the lookup would be
   Negative and the assertion rejected, even if a document existed at
-  the default URL on `oauth-issuer-policy.acme.example`: the TXT
+  the default URL on `oauth-issuer-policy.example.com`: the TXT
   record is the opt-in.
 
-- A wildcard record at `*.acme.example`, which DNS uses to answer a
-  query for `_oauth-issuer-policy.acme.example` when no record exists
-  at that name, would have to carry `authority=acme.example` to be
+- A wildcard record at `*.example.com`, which DNS uses to answer a
+  query for `_oauth-issuer-policy.example.com` when no record exists
+  at that name, would have to carry `authority=example.com` to be
   accepted. A wildcard
   with a different `authority=` is discarded; if no other recognized
   record remains, the response is `malformed` (Indeterminate) and
   the assertion is rejected.
 
-- If `acme.example` rotates its authorized Assertion Issuer, a
+- If `example.com` rotates its authorized Assertion Issuer, a
   Resource Authorization Server holding a cached virtual policy can
   keep accepting assertions from the old issuer until its cache
   expires. Short DNS TTLs during rotation shorten that window, and
@@ -2386,6 +2386,10 @@ details of that change.
   * Align failure handling, rollout guidance, and the one-object rule
     with the framework's limit of one namespace method per Trust
     Policy.
+  * Use `example.com` and `example.org` as the example namespaces.
+    The Public Suffix List has no rule for `.example`, so the
+    framework rejects addresses under it
+    ({{TRUST-FRAMEWORK}} §Subject Authority Determination).
   * Carry the framework's shared-infrastructure hosting guidance into
     Policy Hosts ({{third-party-policy-hosts}}).
   * Make the DNS TXT record an explicit opt-in with no HTTPS fallback;

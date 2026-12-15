@@ -904,11 +904,12 @@ the following identifiers, subject to the exceptions below:
 - Issuer-scoped identifiers: the `iss` and `sub` claims together,
   with the `tenant` claim when present (Section 6.3 of {{ID-JAG}}).
 - The evaluated Subject Identifier: only the Subject Identifier that
-  the namespace method evaluated in step 4. When linking an account
-  by email address, the Resource Authorization Server MUST use the
-  address with its full domain in the A-label form computed in
-  {{email-extraction}}; substituting the registrable domain or
-  another Unicode mapping can link the wrong account.
+  the namespace method evaluated in step 4.
+
+Whenever the Resource Authorization Server links an account by email
+address, it MUST use the address with its full domain in the A-label
+form computed in {{email-extraction}}; substituting the registrable
+domain or another Unicode mapping can link the wrong account.
 
 If the policy requires namespace authorization and the Resource
 Authorization Server cannot evaluate it, the Resource Authorization

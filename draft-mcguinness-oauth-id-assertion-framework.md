@@ -249,8 +249,7 @@ This document uses OAuth 2.0 terminology {{RFC6749}}. The following
 terms distinguish the parties, their policies, and the evidence that a Resource Authorization Server evaluates.
 
 Resource Authorization Server:
-: The OAuth authorization server that receives an identity assertion
-  as a grant, evaluates its Trust Policy, and issues access tokens
+: The OAuth authorization server that receives an identity assertion as an authorization grant, evaluates its Trust Policy, and issues access tokens
   for a protected resource.
 
 Identity assertion:
@@ -265,8 +264,7 @@ Assertion Issuer:
   Issuer and client.
 
 Grant profile:
-: The OAuth specification governing how a client presents the
-  assertion as a grant, such as {{ID-JAG}}.
+: The OAuth specification governing how a client presents the assertion as an authorization grant, such as {{ID-JAG}}.
 
 Subject Identifier:
 : A value that identifies the subject in a named format, such as
@@ -1339,8 +1337,7 @@ _oauth-issuer-policy.example.com. IN TXT (
     "issuer=https://agentprovider.example/example-com" )
 ~~~
 
-For a shared issuer, the platform would include `tenant` in each
-grant and the employer would use the DNS pointer form to authorize
+For a shared issuer, the platform would include the `tenant` claim in each ID-JAG and the employer would use the DNS pointer form to authorize
 the issuer and tenant together ({{DAI}} §Single-Issuer Multi-Tenant
 Identity Providers).
 
@@ -1357,17 +1354,15 @@ Identity Providers).
 ~~~
 
 **Verification.** The tool provider authenticates the client with
-`private_key_jwt` and validates the grant under {{ID-JAG}}. It
+`private_key_jwt` and validates the ID-JAG as specified in {{ID-JAG}}. It
 derives `example.com` from the verified address and queries
 `_oauth-issuer-policy.example.com`. The record lists the exact
 `iss` value. Assuming local access checks also pass, the tool
 provider issues an access token.
 
-**Rejection.** Now suppose `https://attacker.example` signs a
-grant for the same address and audience using its own key. The
-signature verifies and the grant says `email_verified` is true.
-The server still queries the policy for `example.com`. The policy
-does not list that issuer, so the server returns `invalid_grant`.
+**Rejection.** Now suppose `https://attacker.example` signs an ID-JAG for the same address and audience using its own key. The signature verifies, and the ID-JAG contains the `email_verified` claim with the value `true`.
+The tool provider still queries the policy for `example.com`. The policy
+does not list that issuer, so the tool provider responds with the `invalid_grant` error code.
 
 # Open Questions {#questions}
 
@@ -1379,7 +1374,7 @@ while the questions remain open. Issue numbers refer to the
 |-|-|
 | Mixed deployments (#14) | Could bilateral configuration cover domains with no policy? How could a server distinguish absence from a suppressed denial? |
 | Client recognition (#47) | What evidence identifies a client named by DNS or one whose registered `client_id` differs from its federation Entity Identifier? |
-| Transient failures | Can the server signal when to retry without revealing a trust decision? |
+| Transient failures | Can the Resource Authorization Server signal when to retry without revealing a trust decision? |
 | Outbound fetches | Are 20 fetches enough when neither the client nor the issuer has a cached federation chain? |
 | Domain boundaries | How can publishers and servers agree on a PSL snapshot when a domain changes status? |
 | Terminology | Would a shorter name for the Identity Assertion Issuer Trust Policy clarify who publishes it? |

@@ -2,12 +2,21 @@
   "DAI": {
     "10": "Privacy Considerations",
     "3.1": "Signed Policy",
+    "4.4": "HTTPS Document URL",
     "7": "Caching",
     "9": "Security Considerations",
     "9.8": "Unauthenticated Email Local-Part",
     "9.9": "Single-Issuer Multi-Tenant Identity Providers",
     "A.1": "Following Existing DNS Authority Patterns",
     "C.6": "Shared Issuer Variant: Multi-Tenant Identity Provider"
+  },
+  "FEDERATION": {
+    "3.2": "Chain Requirements",
+    "4": "The openid_federation Trust Method",
+    "5.2": "The client_trust_methods Member",
+    "5.3": "Processing",
+    "7.1": "Trust Anchor Key Rollover",
+    "7.2": "Key Substitution by a Superior"
   },
   "TRUST-FRAMEWORK": {
     "1.1": "Overview",
@@ -17,6 +26,7 @@
     "2": "Terminology",
     "3": "Trust Model",
     "3.1": "Trust Method Categories",
+    "3.2": "Cross-Category Combination Rule",
     "3.2.1": "Category Applicability",
     "3.3": "Multiple Evidence Sources Within a Category",
     "3.4": "Lookup States and Fail-Closed",

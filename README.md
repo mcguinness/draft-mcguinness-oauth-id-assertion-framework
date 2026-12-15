@@ -79,3 +79,15 @@ $ make
 
 Command line usage requires that you have the necessary software installed.  See
 [the instructions](https://github.com/martinthomson/i-d-template/blob/main/doc/SETUP.md).
+
+The drafts cite each other by section number ("Section 5.2 of
+[TRUST-FRAMEWORK]"). After `make next`, check that every such citation
+still names the section it was written for:
+
+```sh
+$ python3 tools/check-family-refs.py
+```
+
+If a draft has been renumbered, `--renumber` rewrites the affected
+citations, and `--record` records new citations once you have checked
+where they point.

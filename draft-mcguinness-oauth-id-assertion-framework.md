@@ -516,7 +516,7 @@ Consumers apply the following rules to the document.
 
 `authorization_grant_profiles_supported`
 : REQUIRED. A JSON array of grant profile identifiers as defined
-  in {{ID-JAG}} §7.2. If the server's metadata includes the
+  in Section 7.2 of {{ID-JAG}}. If the server's metadata includes the
   parameter of the same name, every identifier in the policy MUST
   also appear in that parameter.
 
@@ -561,8 +561,7 @@ A consumer applies three checks.
 
 A Trust Method specification MAY adopt these rules for its own
 policy documents, as {{DAI}} does. JSON Web Signature uses a
-similar mechanism for critical header parameters ({{RFC7515}}
-Section 4.1.11).
+similar mechanism for critical header parameters ({{Section 4.1.11 of RFC7515}}).
 
 ## Trust Methods {#trust-methods}
 
@@ -710,7 +709,7 @@ that need identical results across verifiers SHOULD agree on or
 pin a snapshot. Subject Authorities SHOULD monitor changes to the
 list that affect their namespaces.
 
-DMARC uses a DNS tree walk ({{RFC9989}} Section 4.10). Whether a
+DMARC uses a DNS tree walk ({{Section 4.10 of RFC9989}}). Whether a
 tree walk suits this framework remains open.
 
 ### Subdomain Authority {#subdomain-authority}
@@ -734,7 +733,7 @@ the client takes the following steps.
 
 1. Discover the server's metadata {{RFC8414}}.
 2. Confirm that `authorization_grant_profiles_supported` in the
-   metadata lists the desired grant profile ({{ID-JAG}} §7.2).
+   metadata lists the desired grant profile (Section 7.2 of {{ID-JAG}}).
 3. Retrieve the Trust Policy at `identity_assertion_trust_policy_uri`
    ({{metadata-publication}}).
 4. Determine whether an available Assertion Issuer can satisfy
@@ -783,7 +782,7 @@ the Resource Authorization Server MUST perform the following steps.
    one of these sources.
 
    - The `jwks_uri` in the issuer's metadata, located as specified
-     in {{ID-JAG}} §7.1, including its fallback to OpenID Connect
+     in Section 7.1 of {{ID-JAG}}, including its fallback to OpenID Connect
      Discovery.
    - Local configuration for that issuer.
    - A key source authenticated by a Trust Method satisfied in
@@ -791,7 +790,7 @@ the Resource Authorization Server MUST perform the following steps.
 
    Use a key or key location from a JOSE header parameter such
    as `jwk`, `jku`, or `x5u` only if one of these sources authenticates
-   it. This strengthens {{ID-JAG}} §4.4.1, which recommends
+   it. This strengthens Section 4.4.1 of {{ID-JAG}}, which recommends
    `jwks_uri`.
 
    A Trust Method MAY restrict the source of the verification key.
@@ -846,7 +845,7 @@ Resource Authorization Server MUST identify the subject using only
 the following identifiers, subject to the exceptions below.
 
 - **Issuer-scoped identifiers.** Use `iss` and `sub` together,
-  including `tenant` when present ({{ID-JAG}} §6.3).
+  including `tenant` when present (Section 6.3 of {{ID-JAG}}).
 - **The evaluated Subject Identifier.** Use only the identifier
   the namespace method evaluated in step 4. When linking an account
   by email, the server MUST use the address with its full domain in
@@ -871,7 +870,7 @@ membership alone cannot establish that authority. Evaluate the rest
 of the assertion as usual.
 
 **Other claims.** The server can use another subject claim, such
-as `aud_sub` or `sub_id` ({{ID-JAG}} §3.1), only if local
+as `aud_sub` or `sub_id` (Section 3.1 of {{ID-JAG}}), only if local
 configuration trusts the issuer for that claim. This exception
 cannot authorize use of an unevaluated namespace-bound identifier.
 
@@ -934,14 +933,14 @@ For an ID-JAG, the server uses the following values.
 
 - The profile identifier in `authorization_grant_profiles_supported`
   is `urn:ietf:params:oauth:grant-profile:id-jag`.
-- The token request uses a `grant_type` from {{ID-JAG}} §4.4.
+- The token request uses a `grant_type` from Section 4.4 of {{ID-JAG}}.
   The JWT `typ` header parameter is `oauth-id-jag+jwt`
-  ({{ID-JAG}} §4.4.1).
+  (Section 4.4.1 of {{ID-JAG}}).
 - The Subject Identifier is the top-level `email` claim. Step 2 of
   {{rasp}} checks the format. If the policy lists a namespace
   method, step 3 rejects a missing or unresolvable identifier.
 
-{{ID-JAG}} §3.1 does not define `email_verified`. This binding
+Section 3.1 of {{ID-JAG}} does not define `email_verified`. This binding
 requires the issuer to include it with the boolean value `true`
 whenever the server uses `email` ({{email-extraction}}).
 The server uses the address only to determine the Subject Authority
@@ -949,17 +948,17 @@ and as permitted by {{subject-use}}. It MUST NOT treat the presence
 or value of `email` as proof of the issuer's authority.
 
 Step 4 of {{rasp}} establishes trust in the issuer identified by
-`iss` for {{ID-JAG}} §4.4.1. For a multi-tenant issuer, two
+`iss` for Section 4.4.1 of {{ID-JAG}}. For a multi-tenant issuer, two
 decisions remain distinct.
 
-- **Namespace authorization.** {{ID-JAG}} §6.1 requires the issuer
+- **Namespace authorization.** Section 6.1 of {{ID-JAG}} requires the issuer
   to include `tenant`. A namespace method can check whether the
   Subject Authority authorized this particular (`iss`, `tenant`)
   pair ({{DAI}} §Shared Issuer Variant: Multi-Tenant Identity
   Provider).
 - **Recipient tenant trust.** The Resource Authorization Server
   uses its own configuration to decide whether it trusts that pair
-  for the recipient tenant, as required by {{ID-JAG}} §4.4.1.
+  for the recipient tenant, as required by Section 4.4.1 of {{ID-JAG}}.
   The `aud` claim, `aud_tenant` when present, or the server's trust
   relationship with the issuer identifies the recipient tenant.
   A successful namespace check cannot make this decision.
@@ -1132,7 +1131,7 @@ procedures ({{iana-authority-registry}}).
 This document requests one registration in the OAuth Authorization
 Server Metadata registry and four new registries in the OAuth
 Parameters registry group. All four new registries use the
-Specification Required policy ({{RFC8126}} Section 4.6).
+Specification Required policy ({{Section 4.6 of RFC8126}}).
 The following sections give the registration fields, review
 criteria, and initial entries.
 
@@ -1352,8 +1351,7 @@ the same tracker as {{questions}}.
 
   * Limit the binding to ID-JAG. Require an independent binding
     between the verification key and `iss` (#38). Clarify how the
-    server establishes issuer trust (#46) and rely on {{ID-JAG}}
-    §6.1 for the multi-tenant `tenant` requirement (#26).
+    server establishes issuer trust (#46) and rely on Section 6.1 of {{ID-JAG}} for the multi-tenant `tenant` requirement (#26).
   * Use only authorization server metadata for Trust Policy
     discovery. Remove the Protected Resource Metadata parameter
     and the dedicated well-known URI.

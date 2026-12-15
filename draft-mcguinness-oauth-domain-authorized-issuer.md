@@ -275,7 +275,7 @@ channel on encountering a denial. Each object has:
   : REQUIRED. String. The Assertion Issuer identifier. For OAuth
   authorization server issuer identifiers, this value MUST be an
   absolute HTTPS URL with no query or fragment component
-  ({{RFC8414}} Section 2). The URL MAY contain a path component.
+  ({{Section 2 of RFC8414}}). The URL MAY contain a path component.
 
     The value and the JWT `iss` claim are compared by exact
     case-sensitive string equality (octet-for-octet), with no
@@ -290,7 +290,7 @@ channel on encountering a denial. Each object has:
   `tenant`
   : OPTIONAL. Non-empty string. The issuer-side tenant identifier
   authorized for this Subject Authority, corresponding to a top-level
-  `tenant` claim carried by the assertion (in ID-JAG, {{ID-JAG}} §6.1).
+  `tenant` claim carried by the assertion (for ID-JAG, Section 6.1 of {{ID-JAG}}).
   When present, the assertion's top-level `tenant` claim MUST be
   present and MUST exactly match this value using case-sensitive
   string comparison. An assertion that lacks the `tenant` claim or
@@ -316,7 +316,7 @@ channel on encountering a denial. Each object has:
   : OPTIONAL. {{RFC3339}} date-time. The delegation MUST NOT be treated
   as valid before this time. A consumer MAY apply a clock-skew
   tolerance of at most 5 minutes, consistent with JWT `nbf`
-  conventions ({{RFC7519}} Section 4.1.5). This tolerance applies only
+  conventions ({{Section 4.1.5 of RFC7519}}). This tolerance applies only
   to `valid_from` and MUST NOT be applied to `valid_until`.
 
   `valid_until`
@@ -363,7 +363,7 @@ failing any of them is malformed:
 
 For OAuth authorization server issuer identifiers, a non-HTTPS URL,
 a relative URL, or a URL with a query or fragment component is a
-malformed `issuer` value ({{RFC8414}} Section 2).
+malformed `issuer` value ({{Section 2 of RFC8414}}).
 
 Example:
 
@@ -434,10 +434,10 @@ Authorization Server. Implementations MUST support ES256 and SHOULD
 support EdDSA and ES384; RS256 with >=2048-bit keys MAY be supported for
 compatibility.
 
-Per {{RFC8725}} §3.11 (cross-context confusion), the JWT `typ`
+Per {{Section 3.11 of RFC8725}} (cross-context confusion), the JWT `typ`
 header MUST be `issuer-authorization-policy+jwt`. This is the media
 type registered in {{iana-dii-media-type}}, with the `application/`
-prefix omitted per the {{RFC8725}} §3.11 convention.
+prefix omitted, following the convention of {{Section 3.11 of RFC8725}}.
 
 The JWT payload MUST contain `subject_authority`. When a `key=`
 directive pins the verification key, a signature that verifies with
@@ -555,7 +555,7 @@ canonical lookups to the same document.
 The host name alone is not an opt-in. Some domains let untrusted
 users claim subdomains or serve content on them. On such a domain,
 an attacker could claim `oauth-issuer-policy`
-({{RFC8461}} Section 10.3). Subject Authorities whose domains let
+({{Section 10.3 of RFC8461}}). Subject Authorities whose domains let
 others claim subdomains SHOULD reserve the `oauth-issuer-policy`
 label, in addition to publishing the opt-in record. Nor is every TXT
 record at `_oauth-issuer-policy.{A}` an opt-in. An inline record, or
@@ -672,8 +672,7 @@ policy-signing key, not an Assertion Issuer's assertion-signing key.
   When `key=` is present:
 
   - the fetched document MUST carry a `signed_policy` whose JWS header
-    carries the signing key in its `jwk` parameter ({{RFC7515}}
-    Section 4.1.3);
+    carries the signing key in its `jwk` parameter ({{Section 4.1.3 of RFC7515}});
   - the thumbprint of that key MUST equal one of the `key=` values;
     and
   - the signature MUST verify with that key ({{signed-policy}}).
@@ -719,7 +718,7 @@ Every policy fetch defined here is an outbound fetch subject to
 {{TRUST-FRAMEWORK}} §Outbound Fetches; see also {{dos-ssrf}}.
 
 Consumers MUST NOT follow HTTP redirects when fetching a policy, as
-in MTA-STS ({{RFC8461}} Section 3.3). A 3xx response other than a
+in MTA-STS ({{Section 3.3 of RFC8461}}). A 3xx response other than a
 304 validating a held cached policy is Indeterminate
 ({{dii-failures}}). Hosting the policy elsewhere is expressed only
 through the `uri=` pointer, which publishes the delegation in DNS.
@@ -955,7 +954,7 @@ Resource Authorization Server MUST:
 
    b. If the entry contains a `tenant` member, its value exactly
       matches the assertion's top-level `tenant` claim (in ID-JAG,
-      {{ID-JAG}} §6.1) under case-sensitive string comparison. An
+      Section 6.1 of {{ID-JAG}}) under case-sensitive string comparison. An
       entry with `tenant` does not match an assertion that lacks the
       `tenant` claim. Under any grant profile, an entry without
       `tenant` does not match an assertion that carries a `tenant`
@@ -1024,8 +1023,7 @@ Freshness and cache limits for the Issuer Authorization Policy:
     lookup mode is fresh for the lesser of the opt-in record's TTL
     and its HTTP freshness lifetime.
 
-  A document for which the freshness calculation of {{RFC9111}}
-  Section 4.2.1 yields no explicit lifetime is fresh for a local
+  A document for which the freshness calculation of {{Section 4.2.1 of RFC9111}} yields no explicit lifetime is fresh for a local
   default that MUST NOT exceed 1 hour. Consumers MUST NOT treat
   a cached policy as fresh beyond these lifetimes, except that they
   MAY apply a minimum freshness lifetime of up to 5 minutes even when
@@ -1077,7 +1075,7 @@ accept it for up to the sum of:
 
 - the time for the change to reach every authoritative server;
 - upstream cache lifetimes: recursive resolvers can serve the old
-  record for its full advertised TTL ({{RFC1035}} Section 4.1.3),
+  record for its full advertised TTL ({{Section 4.1.3 of RFC1035}}),
   and HTTP caches the old document for its freshness lifetime; and
 - one consumer freshness lifetime plus up to 1 hour of
   stale-if-error use, never beyond the absolute ceiling.
@@ -1121,7 +1119,7 @@ multi-tenant Assertion Issuer:
   tenant of the shared issuer, with the security properties in
   {{dii-multi-tenant}}. For example, `https://accounts.shared.example`
   serves many tenants and identifies each one with the top-level
-  `tenant` claim of {{ID-JAG}} §6.1.
+  `tenant` claim (Section 6.1 of {{ID-JAG}}).
 
 ~~~ json
 {
@@ -1286,7 +1284,7 @@ differ from those of canonical DNS-first lookup:
   opt-in record's `uri=` is the default URL, and its `issuer=` values
   are not used.
 - A domain that lets untrusted users claim subdomains could lose
-  the dedicated host name to an attacker ({{RFC8461}} Section 10.3).
+  the dedicated host name to an attacker ({{Section 10.3 of RFC8461}}).
   Only a record whose `uri=` is the default URL opts in, so a domain
   that publishes only an inline record, or a pointer to another
   host, is not exposed. A domain that opts in has set up the
@@ -1498,7 +1496,7 @@ the shared-issuer case and its `tenant` binding. Security points:
   tenants. A Subject Authority instead authorizes a tenant by listing
   the (issuer, tenant) pair. Listing (issuer, tenant) pairs relies on a
   multi-tenant Identity Provider sending the `tenant` claim, as
-  {{ID-JAG}} §6.1 requires. A shared issuer that omits the claim
+  Section 6.1 of {{ID-JAG}} requires. A shared issuer that omits the claim
   anyway would again match an entry without `tenant`, so Subject
   Authorities SHOULD list a shared issuer only with `tenant`.
 
@@ -1628,7 +1626,7 @@ infrastructure. Specific guidance:
   thumbprints has reached every authoritative server, and then for
   the full TTL the old record advertised, plus any minimum freshness
   lifetime consumers apply. Recursive resolvers can serve
-  the old record for its whole TTL ({{RFC1035}} Section 4.1.3),
+  the old record for its whole TTL ({{Section 4.1.3 of RFC1035}}),
   whatever cap a consumer places on its own cache. Then re-sign the
   policy with the new key, and remove the old thumbprint once cached
   copies of the policy signed with the old key have expired.
@@ -1835,8 +1833,7 @@ Optional parameters:
 
 Encoding considerations:
 : 8bit; the value is a JWT in JWS Compact Serialization, a sequence
-  of base64url-encoded values separated by periods ({{RFC7519}}
-  Section 10.3.1).
+  of base64url-encoded values separated by periods ({{Section 10.3.1 of RFC7519}}).
 
 Security considerations:
 : See {{signed-policy}} and {{dii-security}} of this document.
@@ -1981,7 +1978,7 @@ assertions that carry no `tenant` claim.
 
 The `tenant` member of an `authorized_issuers[]` entry binds
 authorization to the tenant identifier in the top-level `tenant`
-claim ({{ID-JAG}} §3.1, §6.1). The Subject Authority's choice of
+claim (Sections 3.1 and 6.1 of {{ID-JAG}}). The Subject Authority's choice of
 tenant becomes observable on the wire and verifiable per assertion.
 The Identity Provider's tenant isolation is still trusted
 ({{dii-multi-tenant}}).
@@ -2319,7 +2316,7 @@ Servers that use the HTTPS-only lookup mode:
 The example above uses an issuer identifier dedicated to Acme. Some
 Identity Providers serve every tenant under one shared issuer (for
 example, `https://accounts.shared.example`) and distinguish tenants
-by the ID-JAG top-level `tenant` claim ({{ID-JAG}} §6.1). For these,
+by the ID-JAG top-level `tenant` claim (Section 6.1 of {{ID-JAG}}). For these,
 the `authorized_issuers[].tenant` member binds the authorization to
 one tenant of the shared issuer.
 

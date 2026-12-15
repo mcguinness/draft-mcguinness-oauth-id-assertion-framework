@@ -1636,6 +1636,10 @@ for this document, which holds the details of that change.
 
   * Group token processing into five steps and collect the rules
     for using subject identifiers in {{subject-use}}.
+  * Drop the provision for Trust Method specifications to define
+    additional lookup states; the three states remain. Consolidate
+    the namespace security considerations, move the shared-hosting
+    guidance to {{DAI}}, and add Open Questions ({{questions}}).
   * Limit each Trust Policy to one subject namespace authorization
     method. This removes the need to resolve conflicts between
     methods in that category.

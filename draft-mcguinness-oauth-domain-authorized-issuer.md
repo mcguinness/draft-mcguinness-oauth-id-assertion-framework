@@ -2387,6 +2387,8 @@ details of that change.
 
   * Align failure handling and rollout guidance with the framework's
     limit of one namespace method per Trust Policy.
+  * Carry the framework's shared-infrastructure hosting guidance into
+    Policy Hosts ({{third-party-policy-hosts}}).
   * Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
     fetch HTTPS-only policies from the dedicated host
     `oauth-issuer-policy.{A}`; stop following redirects (#23).

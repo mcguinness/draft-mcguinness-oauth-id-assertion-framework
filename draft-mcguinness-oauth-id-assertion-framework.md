@@ -250,18 +250,10 @@ Decision-affecting member:
 
 # Trust Model {#delegation-model}
 
-A Trust Method evaluates one condition about a party to the exchange.
-The information that a Trust Method evaluates, such as a federation
-trust chain or an Issuer Authorization Policy, is its "evidence".
-The "evidence source" is the trust anchor, registry, publication
-channel, or local configuration from which the Resource
-Authorization Server accepts that evidence.
-
-The Resource Authorization Server publishes or configures the
-evidence sources it accepts; for example, it can trust a federation
-trust anchor without knowing every member of the federation in
-advance. The rules in this section apply both to Trust Method
-specifications and to the decision in {{rasp}}.
+A Trust Method evaluates evidence, such as a federation trust chain
+or an Issuer Authorization Policy. An evidence source is the trust
+anchor, registry, publication channel, or local configuration from
+which the Resource Authorization Server accepts that evidence.
 
 ## Trust Method Categories {#trust-method-categories}
 
@@ -278,88 +270,54 @@ categories, both of which evaluate the Assertion Issuer:
 : Establishes that the Subject Authority has authorized the issuer
   to assert identities in the subject's namespace.
 
-A Resource Authorization Server that accepts assertions about
-namespace-bound subjects SHOULD list a
-`subject_namespace_authorization` method in its Trust Policy. A Trust
-Policy MUST NOT list more than one object in that category, even if
-the objects name different methods; such a policy is malformed
-(step 1 of {{rasp}}).
+A Resource Authorization Server accepting assertions about
+namespace-bound subjects SHOULD list a namespace method. A Trust
+Policy MUST NOT list more than one namespace method object.
+A second object makes the policy malformed (step 1 of {{rasp}}).
 
-Other specifications MAY register additional categories
+Other specifications can register categories
 ({{iana-trust-method-categories-registry}}). For example,
-{{FEDERATION}} registers `client_recognition`, which evaluates the
-client that presents the assertion.
+{{FEDERATION}} registers `client_recognition` for the client
+presenting the assertion.
 
 ## Cross-Category Combination Rule {#combination-rule}
 
-In step 4 of {{rasp}}, the Resource Authorization Server requires every
-category in the policy to be satisfied (AND across categories), and
-a category is satisfied when at least one method listed in it
-succeeds (OR within a category). When the policy lists a namespace
-method, that method alone determines whether its category is
-satisfied, because it is the only method in that category.
+Every listed category must pass. A category passes if at least one
+method listed in it succeeds (step 4 of {{rasp}}).
 
-Satisfying one category MUST NOT be treated as satisfying another.
-Federation membership alone does not establish authority over a
-domain, and listing an issuer in a domain's Issuer Authorization
-Policy does not by itself authenticate the issuer or establish its
-membership in a federation.
+The Resource Authorization Server MUST NOT count satisfaction of one
+category toward another. Federation membership alone cannot establish
+authority over a domain. A domain's authorization alone cannot
+authenticate an issuer.
 
 ### Category Applicability {#category-applicability}
 
-Category applicability is a property of the Trust Policy, not of
-the assertion: only the categories and Trust Methods that the policy
-lists apply, and the Resource Authorization Server selects the
-policy independently of the assertion (step 1 of {{rasp}}). The
-Resource Authorization Server MUST NOT omit a category in that policy
-from evaluation because of anything the assertion contains or omits.
-For
-example, an assertion that omits the Subject Identifier when the
-policy requires namespace authorization is rejected in step 3
-of {{rasp}}.
+Only the categories and methods listed in the Trust Policy apply.
+The Resource Authorization Server MUST NOT skip a listed category
+based on what the assertion contains or omits. Local policy can
+require additional methods ({{downgrade}}).
 
-Trust Method specifications MUST NOT make a category's
-applicability depend on properties of the assertion. Rules based
-on those properties can impose additional restrictions
-({{subject-use}}).
-
-A Trust Method specification MUST NOT define a published state
-that lets an unauthorized issuer satisfy the category. For
-example, a Subject Authority cannot waive the Resource Authorization
-Server's requirement by publishing a monitoring mode.
+Trust Method specifications MUST NOT make a category's applicability
+depend on the assertion or define a published state that lets an
+unauthorized issuer satisfy it. For example, a domain owner cannot
+waive a required check by publishing a monitoring policy.
 
 ## Multiple Evidence Sources Within a Category {#multiple-sources}
 
-A Resource Authorization Server MAY accept evidence from multiple
-evidence sources in one category; the category determines how a
-Trust Method can choose among them.
+A namespace method specification MUST define which inputs select
+the evidence source. The same inputs always select exactly one
+source or produce the same failure, regardless of any other input
+({{unverified-claim}}). There is no preference order or fallback.
+If evaluation fails or is Indeterminate, the Resource Authorization
+Server MUST NOT try another source within that method.
 
-For `subject_namespace_authorization`, the Trust Method
-specification MUST define a deterministic selection rule
-({{unverified-claim}}).
-
-- The rule names its inputs, which can be a claim, a header, a
-  request parameter, or a fixed tuple of values.
-- The same inputs always select exactly one evidence source or
-  produce the same failure. The presence, absence, or value of
-  any other input cannot affect the result.
-- The rule admits no preference order or fallback among candidates.
-
-Within a namespace method, if evaluation of the selected source
-fails or is Indeterminate, the Resource Authorization Server
-MUST NOT try a different source ({{exception-handling}}).
-
-For `issuer_authentication`, the policy trusts every listed source
-equally. A Trust Method specification MAY accept evidence from any
-of them. For example, `openid_federation` accepts a chain to any
+For `issuer_authentication`, all listed sources are equally
+trusted. For example, `openid_federation` accepts a chain to any
 listed trust anchor (Section 3.2 of {{FEDERATION}}).
 
 ## Lookup States and Fail-Closed {#exception-handling}
 
-A lookup establishes what evidence is available; the Trust Method
-then decides what that evidence establishes about the party it
-evaluates. For example, a Resource Authorization Server can retrieve
-a valid policy that denies the issuer authority over a domain.
+A successful lookup can return evidence that denies authorization.
 
 ### Lookup States
 
@@ -375,42 +333,31 @@ Affirmative:
   individual entries.
 
 Negative:
-: The publication channel authoritatively reports that evidence is
-  absent. For a Trust Method with multiple publication channels for
-  the same evidence source, the result is Negative only if every
-  channel that the lookup procedure consults authoritatively reports
-  that no evidence is published.
+: The channel authoritatively reports that evidence is absent.
+  If a method consults several channels for one source, every
+  channel consulted must report authoritative absence.
 
 Indeterminate:
-: The lookup established neither of the above, for example because
-  the evidence could not be retrieved or could not be validated as a
-  whole, including its signature and validity bounds. An
-  Indeterminate result carries no information about the intent of
-  the publishing party.
+: The lookup established neither result. Retrieval or validation
+  of the evidence as a whole may have failed. This result says
+  nothing about the publisher's intent.
 
-A Trust Method specification MAY define an explicit denial. For a
-`subject_namespace_authorization` method, a published denial MUST
-map to an Affirmative retrieval of evidence that does not authorize
-the issuer. Other methods specify whether a denial maps to Negative
-or to an Affirmative retrieval that denies authorization.
+A namespace method MUST classify an explicit denial as Affirmative
+evidence that does not authorize the issuer. Other methods specify
+whether a denial is Negative or an Affirmative retrieval of a denial.
 
 ### Fail-Closed Requirements {#fail-closed-requirements}
 
-Before deciding whether to accept the assertion, the Resource
-Authorization Server MUST assign each lookup exactly one state, and
-it MUST fail closed on Negative and Indeterminate results: neither
-satisfies the Trust Method, and the combination rule
-({{combination-rule}}) determines the effect on the category.
+The Resource Authorization Server MUST assign each lookup one
+state before deciding whether to accept an assertion. It MUST
+fail closed on Negative and Indeterminate results. Neither satisfies
+the method. A method specification MUST NOT permit treating
+Indeterminate as Affirmative.
 
-Trust Method specifications MUST NOT allow a Resource Authorization
-Server to treat an Indeterminate result as Affirmative. During a
-transient Indeterminate result on the live publication channel, the
+During a transient Indeterminate result on the live channel, the
 Resource Authorization Server MAY rely on previously cached
-Affirmative evidence within the Trust Method's stale-serving bound,
-but it MUST NOT let repeated Indeterminate results extend the cache
-lifetime beyond the Trust Method's stated maximum. Once that evidence
-expires, a live lookup that remains Indeterminate cannot satisfy the
-Trust Method.
+Affirmative evidence within the method's stale-serving bound.
+Repeated failures MUST NOT extend that bound.
 
 # Trust Policy
 

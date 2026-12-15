@@ -967,214 +967,161 @@ and client authentication.
 
 ## Unverified Claim Exploitation {#unverified-claim}
 
-Source selection ({{multiple-sources}}) runs before the identity
-assertion's claims are validated against any Trust Method's
-evidence, so it acts on an untrusted payload. A Trust Method whose
-selection considers multiple claims, applies preference ordering, or
-falls back from one input to another gives an attacker a selection
-lever. The attacker constructs an identity assertion whose claims
-satisfy several bindings, so that selection picks the weakest or
-most attacker-favorable evidence source.
+Before a server can check an issuer's authority, it has to choose
+whose evidence to consult. Even a correctly signed assertion can
+contain claims the issuer has no authority to make.
 
-For example, an identity assertion carries
-`sub: alice@victim.example` and
-`tenant_context: attacker-tenant.example`, and a Trust Method selects
-the evidence source by tenant context when present, falling back to
-subject domain. The Resource Authorization Server validates the
-identity assertion against the attacker-controlled Issuer
-Authorization Policy of attacker-tenant.example and accepts a claim
-about a victim.example subject.
+Suppose an assertion contains `email` set to `alice@example.com`
+and `tenant_context` set to `attacker.example`. A method that
+prefers `tenant_context` when present lets the issuer direct the
+server to a policy it controls for an address in someone else's
+domain.
 
-Deterministic source selection ({{multiple-sources}}) removes the
-lever. The `email` extraction registered by this document derives the
-Subject Authority deterministically from a single claim and does
-not fall back; specifications registering additional extractions
-MUST preserve this property.
-
+The `email` extraction selects the authority from the email domain
+alone. Specifications registering additional extractions MUST
+preserve deterministic selection without fallback
+({{multiple-sources}}).
 
 ## Applicability Bypass {#applicability-bypass}
 
-The combination rule ({{combination-rule}}) requires the Resource
-Authorization Server to evaluate every applicable category. If a
-Trust Method specification or local configuration lets
-applicability depend on the incoming identity assertion, an attacker
-can waive a category by constructing a matching identity assertion.
-For example, if namespace authorization does not apply to an
-assertion from a legacy issuer, or to one carrying a legacy-flag
-claim, the attacker sends such an assertion, and the Resource
-Authorization Server relies on issuer authentication alone.
-{{category-applicability}} therefore makes applicability a property
-of the published Trust Policy. Traffic that legitimately predates a
-category's availability is handled at the policy layer, not by
-waiving the category. Policy per deployment phase is a configuration
-boundary, while a waiver driven by the identity assertion is a
-boundary the attacker controls.
-
+Suppose a server skips namespace authorization for assertions that
+carry a legacy flag. An issuer can then set the flag to bypass
+the check. During a migration, select the policy independently of
+the assertion ({{category-applicability}}). The same rule applies
+to exceptions for particular issuers.
 
 ## Evidence Source Compromise {#authority-source-compromise}
 
-The publication channel is the authority binding and the
-highest-value target. An attacker who compromises it (DNS hijack,
-TLS misissuance plus DNS redirect, registrar account takeover,
-compromise of the federation operator's signing key) speaks as the
-party whose evidence the Trust Method consults, and the evidence it
-publishes is indistinguishable from legitimate evidence.
+An attacker who takes over a domain registration, redirects DNS
+and obtains a fraudulent TLS certificate, or steals a federation
+operator's signing key may be able to publish evidence that
+verifiers accept as authentic. The framework provides no
+cryptographic recovery from such a compromise.
 
-This framework provides no cryptographic recovery from
-publication-channel compromise. Recovery is operational. Trust
-Method specifications SHOULD recommend operational defenses
-appropriate to their
-publication channel (DNSSEC, registry-lock, CAA records,
-Certificate Transparency monitoring, federation key rotation).
-{{DAI}} §Security Considerations gives the DNS+HTTPS
-publication-channel compromise model.
-
-{{FEDERATION}} covers trust anchor key rollover.
+Trust Method specifications SHOULD recommend operational defenses
+appropriate to their publication channels. Examples include DNSSEC,
+registrar locks, certificate monitoring, and key rotation. See
+{{DAI}} §Security Considerations for DNS and HTTPS and
+{{FEDERATION}} for trust anchor key rollover.
 
 ## Scope of Namespace Authorization {#scope-of-namespace-authorization}
 
-A Subject Authority directly lists the Assertion Issuers it
-authorizes. A federation chain can authenticate a listed issuer
-through intermediaries. It cannot extend the list to other members
-of the federation.
+A Subject Authority lists issuers directly. Membership in a
+federation does not extend that list to other members.
 
-Each authorization identifies an issuer. The source of the key
-that speaks for that issuer is a separate trust decision
-({{rasp}} step 2). A federation superior can supply the issuer's
-key source under {{FEDERATION}}. Without federation, the party
-that controls the issuer's metadata controls its key unless the
-server configures the key locally. A policy host named by a
-{{DAI}} `uri=` pointer can change the list itself unless the
-Subject Authority pins the policy's signing key. Each of these
-parties is trusted for every namespace that lists the issuer. The
-combination rule does not defend against them: the first two act as
-a listed issuer, and the third decides the list.
+**Control of keys and policies.** The server separately establishes
+which key represents a listed issuer ({{rasp}} step 2). The
+combination rule cannot protect against compromise of the parties
+that control the key or the list.
 
-The grant profile's replay and client-binding checks still apply.
-Resource Authorization Servers
-MUST NOT infer any of the following from a successful trust-policy
-evaluation:
+- A federation superior can supply the issuer's key source
+  ({{FEDERATION}}).
+- Without federation, whoever controls the issuer's metadata
+  controls its key unless the server configures the key locally.
+- A policy host named by a {{DAI}} `uri=` pointer can change the
+  list unless the Subject Authority pins the policy's signing key.
 
-- The named subject exists at the Assertion Issuer or controls
-  the email local-part ({{DAI}} §Email Local-Part Is Not Authenticated).
-- The subject's current employment, enrollment, or organizational
-  status.
-- The strength, freshness, or method of the Assertion Issuer's
-  authentication.
-- Account-linking semantics (case sensitivity, plus-address or
-  alias handling) compatible with this Resource Authorization
-  Server's.
-- Suitability for any specific risk class, scope sensitivity, or
-  compliance regime.
+The server trusts each of these parties for every namespace that
+lists the issuer.
 
-The server applies its own account-linking rules. An issuer
-authorized for `attacker.example` can send a verified email address
-in that domain alongside an `aud_sub` or `sub_id` that names an
-account elsewhere. {{subject-use}} limits which claims the server
-can use. Audience restrictions come from the grant profile and
-the assertion's `aud` claim. A compromised authorized issuer can
-target any consumer that trusts it.
+**Limits on inference.** The grant profile's replay and client
+binding checks still apply. Resource Authorization Servers MUST NOT
+infer any of the following from successful Trust Policy evaluation.
 
-Withdrawing an issuer's authority takes effect as cached evidence
-expires ({{DAI}} §Caching). It does not revoke individual grants
-or tokens already issued. See {{RFC7009}} and {{RFC7662}} for
-token revocation and introspection.
+- The subject exists at the issuer or controls the email local part
+  ({{DAI}} §Email Local-Part Is Not Authenticated).
+- The subject has any particular employment, enrollment, or
+  organizational status.
+- The issuer used a particular authentication method or achieved
+  a particular strength or freshness of authentication.
+- The issuer and server apply compatible rules for case, aliases,
+  or plus addressing when linking accounts.
+- The assertion is suitable for a particular risk class, scope,
+  or compliance regime.
+
+**Other claims and audiences.** An issuer authorized for one domain
+can include a verified address in that domain alongside an
+`aud_sub` or `sub_id` naming an unrelated account. Apply the
+limits in {{subject-use}}. A compromised authorized issuer can
+target any server that trusts it. The grant profile and `aud`
+restrict the audience of each assertion.
+
+**Withdrawal.** Cached evidence can delay the effect of withdrawing
+an issuer's authority ({{DAI}} §Caching). Withdrawal does not
+revoke individual grants or tokens already issued. See {{RFC7009}}
+and {{RFC7662}} for token revocation and introspection.
 
 ## Policy Document Integrity {#integrity}
 
-The Trust Policy MUST be served over HTTPS with TLS server
-authentication, and its integrity rests on TLS. It carries no
-signature. Mirrored or cached copies of a Trust Policy MUST NOT be
-relied on beyond their HTTP cache lifetime ({{caching}}). A Resource
-Authorization Server enforces its Trust Policy from its own
-configuration, and a client uses the published copy only for
-discovery ({{client-processing}}). A substituted Trust Policy can
-therefore mislead a client's choice of Assertion Issuer but not
-change what the Resource Authorization Server accepts.
+The Resource Authorization Server MUST serve its unsigned Trust
+Policy over HTTPS with TLS server authentication. A substituted
+copy can mislead a client choosing an issuer. The server enforces
+its own configuration, so changing the published copy alone cannot
+change which assertions it accepts.
 
-An Issuer Authorization Policy decides acceptance. The Trust Method
-specification that defines it supplies its integrity protection, such
-as {{DAI}} §Signed Policy, and its cache and stale-use bounds
-({{trust-method-spec-requirements}}).
+An Issuer Authorization Policy can directly affect that decision.
+Its Trust Method defines the integrity protection and limits on
+caching and stale use ({{trust-method-spec-requirements}}). For
+example, see {{DAI}} §Signed Policy.
 
 ## Downgrade Attacks {#downgrade}
 
-Or-semantics apply within a category, and a client cannot observe
-per-subject local requirements. A client can therefore choose a
-weaker listed Trust Method. That choice is not a protocol violation
-the client can be held to but a condition the Resource Authorization
-Server rejects. A Resource Authorization Server that supports
+When a policy offers several methods in one category, a client
+can choose an issuer that satisfies only the weakest method.
+The client might have no way to discover stricter local rules for
+a particular subject. A Resource Authorization Server that supports
 multiple Trust Methods SHOULD define local precedence rules.
-Resource Authorization Servers MUST enforce differentiated
-requirements at token request time rather than relying on the policy
-document alone. The combination rule in {{rasp}} prevents downgrade
-across categories, such as satisfying only an
-`issuer_authentication` method when a
-`subject_namespace_authorization` method also applies.
+Resource Authorization Servers MUST enforce requirements specific
+to a client, subject, or scope at token request time. Every listed category still
+has to pass ({{combination-rule}}).
 
 ## Trust Policy Caching {#caching}
 
-Consumers cache the Trust Policy using HTTP caching ({{RFC9111}}),
-bounded by a local maximum cache lifetime. Each Trust Method
-specification bounds the caching of the evidence it retrieves
-({{trust-method-spec-requirements}}), independently of the Trust
-Policy's cache. Transport integrity is addressed in {{integrity}}.
+Consumers use HTTP caching {{RFC9111}} subject to a local maximum
+lifetime. They MUST NOT rely on a mirrored or cached Trust Policy
+past its HTTP cache lifetime. Each method sets separate limits for
+the evidence it retrieves ({{trust-method-spec-requirements}}).
 
 ## Observability
 
-For troubleshooting, deployments can record the Trust Policy
-version, issuer, methods evaluated, evidence sources, Subject
-Identifier format, and decision, subject to the privacy
-considerations below.
+To diagnose a decision, operators can record the policy version,
+issuer, methods evaluated, evidence sources, Subject Identifier
+format, and outcome. The privacy considerations below also apply
+to these records.
 
 # Privacy Considerations
 
-Trust policies are typically unauthenticated HTTPS resources. An
-adversary can scrape them across many Resource Authorization Servers
-to learn:
+Public Trust Policies can reveal which servers rely on the same
+trust anchors, which checks they require, and which Subject
+Identifier formats they accept. An attacker can use this information
+to identify widely trusted targets. Operators SHOULD publish only
+what clients need to decide whether to request an assertion.
 
-- which Trust Methods, and which evidence sources such as federation
-  trust anchors, each one accepts; and
-- which Subject Identifier formats each one honors.
-
-This aids targeted attacks, such as prioritizing compromise of a
-heavily relied-upon evidence source. Operators SHOULD publish only
-what clients need to determine whether they can attempt issuance.
-
-A Subject Authority lookup by a Resource Authorization Server reveals
-the queried Subject Authority to the parties on the Trust Method's
-publication channel, such as DNS resolvers and a policy host
-({{DAI}} §Privacy Considerations). Resource Authorization Servers
-should treat the relationship between a Subject Authority and an
-Assertion Issuer as sensitive operational data and avoid sending
-full Subject Identifiers in policy URLs, query parameters, logs, or
-telemetry.
+Looking up a domain's policy reveals the domain to DNS resolvers
+and policy hosts ({{DAI}} §Privacy Considerations). Resource
+Authorization Servers should treat the relationship between a
+Subject Authority and an Assertion Issuer as sensitive and avoid
+including full Subject Identifiers in URLs, query parameters, logs,
+or telemetry.
 
 # Internationalization Considerations
 
-The `email` format can carry an internationalized domain. Consumers
-convert the domain to A-label form by UTS #46 nontransitional
-processing before Public Suffix List matching, and compare A-labels
-using case-insensitive ASCII comparison
-({{subject-authority-determination}}).
+For an internationalized email domain, {{email-extraction}} uses
+nontransitional UTS #46 processing before Public Suffix List
+matching. Consumers compare A-labels using case-insensitive ASCII
+comparison. The server retains the full A-label domain for account
+linking ({{subject-use}}).
 
-Because comparison uses the A-label form, Unicode domains that map
-to different A-labels are different Subject Authorities, however
-similar they look. A-label comparison does not by itself defend
-against homograph confusion shown to a human at account-linking or
-display time, which is out of scope and left to the consuming
-application. A Resource Authorization Server that links accounts by
-email compares the full domain in this A-label form ({{subject-use}}),
-so that a Unicode string that maps to a different Subject Authority
-cannot land on another user's account.
+Two domains that look alike can have different A-labels. Applications
+that display addresses or ask users to link accounts still need to
+consider visual confusion. A-label comparison alone cannot prevent
+it.
 
-The `email` extraction uses the simple single-`@` rule, not the full
-{{RFC5321}} Mailbox grammar. Internationalized email addresses
-(SMTPUTF8, {{RFC6530}}) whose local-part requires UTF-8 are outside
-its scope. The domain of such an address is handled normally once
-isolated. A future Subject Identifier format could define richer
-address handling by registering its own extraction procedure
-({{iana-authority-registry}}).
+The `email` procedure supports internationalized domains. Addresses
+whose local parts require UTF-8 (SMTPUTF8, {{RFC6530}}) are outside
+its scope. Once isolated, the domain of such an address undergoes
+the same processing. Other address formats can register their own
+procedures ({{iana-authority-registry}}).
 
 # IANA Considerations
 

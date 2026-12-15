@@ -123,9 +123,10 @@ the Issuer Authorization Policy.
 
 # Introduction
 
-OAuth deployments using identity-assertion grants need to answer
-"is this Assertion Issuer authorized to assert about subjects in
-this namespace?". One such grant is the Identity Assertion JWT
+OAuth deployments that accept identity-assertion grants need to
+determine whether an Assertion Issuer is authorized to assert
+identities in a subject's namespace. One such grant is the Identity
+Assertion JWT
 Authorization Grant (ID-JAG), to which {{TRUST-FRAMEWORK}} applies.
 Federation
 membership authenticates an issuer but does not by itself entitle
@@ -193,25 +194,12 @@ client-side discovery use case are sketched in {{future-extensions}}.
 
 # Terminology
 
-This document uses these terms as defined in {{TRUST-FRAMEWORK}}:
-
-- **Subject Authority**: the owner of a subject namespace, such as
-  the DNS domain `example.com` for `alice@example.com`.
-- **Assertion Issuer**: the authorization server that issues
-  identity assertions, typically an organization's identity provider.
-- **Resource Authorization Server**: the authorization server that
-  receives an identity assertion and decides whether to accept it.
-- **Trust Policy**: the document in which a Resource Authorization
-  Server states the Trust Methods it requires.
-- **Trust Method**: a procedure for evaluating evidence about an
-  Assertion Issuer.
-- **Issuer Authorization Policy**: the document in which a Subject
-  Authority lists the Assertion Issuers it authorizes
-  ({{dii-document}}).
-- **Consumer**: a party that retrieves and processes a policy
-  document.
-- **Decision-affecting member**: a policy member whose value can
-  change whether a consumer accepts an assertion.
+This document uses the terms Resource Authorization Server,
+identity assertion, Assertion Issuer, Subject Identifier, Subject
+Authority, Trust Policy, Trust Method, Issuer Authorization Policy,
+Consumer, decision-affecting member, and namespace method as
+defined in Section 2 of {{TRUST-FRAMEWORK}}. {{dii-document}} defines the format of the
+Issuer Authorization Policy for this Trust Method.
 
 Subject Identifier formats follow {{RFC9493}}.
 

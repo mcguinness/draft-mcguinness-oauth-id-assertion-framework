@@ -569,7 +569,10 @@ the Trust Policy selected in stage 1 contains `client_trust_methods`.
    specifies.
 
 **Errors.** An error from stage 2 or 3, or from a `client_recognition`
-method, takes precedence over any other error.
+method, takes precedence over any other error. Within stage 2, the
+step 5a rejection comes first: a request under a policy whose
+`client_trust_methods` holds an unrecognized or malformed object gets
+that error even when it carries no client authentication.
 
 {{example-client-recognition}} walks through first contact,
 rejection, cached trust, and coexistence with registered clients.
@@ -669,8 +672,11 @@ verifies client authentication. The error for a failure depends on
 the condition, not on when it is detected. When more than one
 condition applies, the first row of this table that applies
 determines the error ({{RFC6749}} Section 5.2 defines
-`invalid_client` and `unauthorized_client`). "Authenticated" means
-authenticated under a key that this method permits:
+`invalid_client` and `unauthorized_client`). The rejection of an
+unrecognized or malformed object in `client_trust_methods`
+({{client-recognition-processing}}, stage 2) precedes every row.
+"Authenticated" means authenticated under a key that this method
+permits:
 
 | What the server observes | What it has established | Error |
 |-|-|-|

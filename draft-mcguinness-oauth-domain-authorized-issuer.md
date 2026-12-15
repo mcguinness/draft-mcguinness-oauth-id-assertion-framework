@@ -1221,11 +1221,9 @@ selects one lookup mode:
   policy itself to come over TLS-authenticated HTTPS from the
   dedicated host. It still requires the DNS record as the opt-in.
 
-A Trust Policy MUST NOT list more than one `domain_authorized_issuer`
-object. A Resource Authorization Server treats a policy that does as
-listing a malformed Trust Method object ({{TRUST-FRAMEWORK}}
-§Resource Authorization Server Processing, step 1), and rejects the
-assertion.
+A Trust Policy lists at most one `domain_authorized_issuer` object,
+because it lists at most one namespace method ({{TRUST-FRAMEWORK}}
+§Trust Method Categories).
 
 Resource Authorization Servers MUST NOT evaluate both lookup modes
 as alternatives for the same assertion. If they did, an attacker who
@@ -2385,8 +2383,9 @@ details of that change.
 
 -01
 
-  * Align failure handling and rollout guidance with the framework's
-    limit of one namespace method per Trust Policy.
+  * Align failure handling, rollout guidance, and the one-object rule
+    with the framework's limit of one namespace method per Trust
+    Policy.
   * Carry the framework's shared-infrastructure hosting guidance into
     Policy Hosts ({{third-party-policy-hosts}}).
   * Make the DNS TXT record an explicit opt-in with no HTTPS fallback;

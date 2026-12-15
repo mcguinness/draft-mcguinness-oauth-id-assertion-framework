@@ -923,13 +923,10 @@ The following deterministic conflict rules apply:
 Under {{TRUST-FRAMEWORK}} §Fail-Closed Requirements, neither a
 Negative nor an Indeterminate outcome satisfies the Trust Method. A
 cached Affirmative policy can serve during an Indeterminate live
-retrieval only within the stale-if-error bound of {{dii-caching}}. Whether the assertion is
-then rejected follows {{TRUST-FRAMEWORK}} §Multiple Evidence Sources
-Within a Category. An Indeterminate outcome, like a policy that does
-not authorize the issuer, leaves the `subject_namespace_authorization`
-category unsatisfied whatever other methods yield. A Negative
-outcome, by contrast, lets another method in that category supply
-evidence.
+retrieval only within the stale-if-error bound of {{dii-caching}}.
+The Trust
+Policy permits only one namespace method ({{TRUST-FRAMEWORK}}
+§Trust Method Categories). If this method fails, the category fails.
 
 # Verification {#dii-verification}
 
@@ -978,14 +975,10 @@ Resource Authorization Server MUST:
    depend on array order or on which matching entry a consumer
    examines first.
 
-If step 2 does
-not yield a policy, the Trust Method is not satisfied, with the
-category-level effect stated in {{dii-failures}}. If the Trust Method
-is not satisfied and, as a result, the cross-category combination
-rule ({{TRUST-FRAMEWORK}} §Cross-Category Combination Rule) is not
-met, the assertion is rejected with the error that
-{{TRUST-FRAMEWORK}} §Resource Authorization Server Processing
-specifies.
+If step 2 yields no usable policy, or if the policy does not
+authorize the issuer, the method fails. The Resource Authorization
+Server rejects the assertion with the error specified in
+{{TRUST-FRAMEWORK}} §Resource Authorization Server Processing.
 
 Step 4b, for a grant profile that carries `tenant` (such as ID-JAG):
 
@@ -1363,22 +1356,11 @@ Required framework defenses:
   vetted resolver).
 
 Forged negative answers: a `negative-authoritative` DNS result is
-Negative ({{dii-lookup}}). When `domain_authorized_issuer` is the
-Trust Policy's only `subject_namespace_authorization` method, an
-attacker who spoofs a negative answer can deny service for the
-namespace but cannot substitute a policy. Negative caching is capped
-({{dii-caching}}), so the denial ends soon after the spoofing does.
-
-When the Trust Policy also lists another namespace method, a
-Negative lets that method supply evidence ({{TRUST-FRAMEWORK}}
-§Multiple Evidence Sources Within a Category). A spoofed negative
-answer can then suppress a published policy that does not authorize
-the issuer, and let the other method authorize it. In that
-configuration, only a consumer that authenticates the absence, for
-example by validating DNSSEC, protects the Subject Authority's
-denial. Signing the zone does not help a consumer that accepts
-unvalidated negative answers. The cache cap limits reuse of one
-forged answer, not an attacker who keeps forging fresh ones.
+Negative ({{dii-lookup}}). A forged negative answer can deny service
+for the namespace. It cannot substitute a policy or cause another
+method to authorize the issuer. The cache limit ({{dii-caching}})
+bounds the effect of one forged answer. It cannot prevent an
+attacker from forging fresh answers.
 
 Subject Authorities are encouraged to apply these operational
 defenses:
@@ -1618,18 +1600,10 @@ authorize an attacker. Subject Authorities SHOULD operate the record
 and any policy host with the same rigor as other sign-in-path
 infrastructure. Specific guidance:
 
-- **Rollout.** A namespace without a policy is Negative
-  ({{dii-failures}}), so a first publication withdraws no acceptance
-  that this Trust Method granted. However, at a Resource
-  Authorization Server that also lists another namespace method, the
-  new policy becomes final for the namespace ({{TRUST-FRAMEWORK}}
-  §Multiple Evidence Sources Within a Category). The policy
-  therefore needs to list every issuer that method accepted. Before
-  publishing, check the issuer list for completeness. Forgotten
-  regional tenants and departing Identity Providers are the usual
-  omissions, and they surface as rejections at such servers. Every
-  published decision carries the full weight of the publication
-  channel's integrity, so sign the zone with DNSSEC
+- **Rollout.** Before publishing, check that the policy lists
+  every issuer and tenant the domain authorizes. A missing regional
+  tenant or an Identity Provider still in use during a migration
+  can cause legitimate assertions to fail. Sign the zone with DNSSEC
   ({{dns-integrity-and-compromise}}).
 - **Change management and TTLs.** Reduce DNS TTLs before any planned
   change to the record or `uri=` pointer
@@ -1686,7 +1660,7 @@ infrastructure. Specific guidance:
 - **Consumer mail domains.** This Trust Method is designed for
   organizational namespaces. A consumer mail provider is unlikely to
   authorize the Identity Providers its users sign in with elsewhere,
-  so under a Trust Policy whose only namespace method is
+  so when the Trust Policy requires
   `domain_authorized_issuer`, assertions about those users are
   rejected.
 
@@ -2402,6 +2376,8 @@ details of that change.
 
 -01
 
+  * Align failure handling and rollout guidance with the framework's
+    limit of one namespace method per Trust Policy.
   * Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
     fetch HTTPS-only policies from the dedicated host
     `oauth-issuer-policy.{A}`; stop following redirects (#23).

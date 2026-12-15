@@ -33,9 +33,7 @@ normative:
   RFC7521:
   RFC7523:
   RFC8414:
-  RFC8615:
   RFC9493:
-  RFC9728:
   RFC9700:
   RFC9111:
   RFC5891:
@@ -362,26 +360,7 @@ relationship with it. {{FEDERATION}} defines how a policy is
 selected by authenticated client. How a registered client learns its
 own policy is out of scope.
 
-A Protected Resource that publishes OAuth 2.0 Protected Resource
-Metadata {{RFC9728}} MAY include the same member to advertise the
-policy applied by its Resource Authorization Server. Clients that
-obtain the URI from Protected Resource Metadata MUST verify that the
-policy document's `resource_authorization_server` value identifies an
-authorization server listed in the Protected Resource's
-`authorization_servers` array. If both metadata documents carry the
-member, the authorization server metadata value is authoritative.
-
-A Resource Authorization Server may also publish the Trust Policy at
-the well-known URI registered in {{iana-trust-policy-well-known}}. The
-URI is derived from its issuer identifier as in {{RFC8414}} Section 3:
-the well-known path component `identity-assertion-trust-policy` is
-inserted between the host (and port, if any) and any path component.
-For an issuer with no path component this yields
-`https://{host}/.well-known/identity-assertion-trust-policy`. If the
-metadata member and the well-known URI identify different documents,
-the metadata member is authoritative.
-
-A consumer fetches a Trust Policy document, from either source, by
+A consumer fetches the Trust Policy at the advertised URI by
 HTTP GET over HTTPS with TLS server authentication, under the rules
 below. The consumer MUST NOT act on a policy it could not retrieve
 and validate. A retrieval failure differs from a retrieved policy
@@ -519,7 +498,11 @@ member of a recognized ecosystem?
 named namespace?
 
 Deployments accepting assertions about namespace-bound subjects
-SHOULD list at least one `subject_namespace_authorization` method.
+SHOULD list a `subject_namespace_authorization` method. A Trust
+Policy MUST NOT list more than one Trust Method object in that
+category. A policy that does so is malformed ({{rasp}} step 1).
+This limit applies even when the objects name different methods.
+
 Future specifications MAY register additional categories
 ({{iana-trust-method-categories-registry}}). {{FEDERATION}} registers
 `client_recognition`, which evaluates the client that presents the
@@ -836,7 +819,7 @@ request, the Resource Authorization Server MUST:
       present category, the party that the category evaluates, which
       for the categories this document defines is the Assertion
       Issuer, MUST satisfy at least one Trust Method from that
-      category, subject to the finality rule of {{multiple-sources}}.
+      category.
 
    c. Whatever categories the policy lists, the Resource Authorization
       Server MUST identify the subject, for subject resolution, account
@@ -908,7 +891,7 @@ and the grant profile defines no different format selection rule.
 |-|-|-|-|
 | Yes | A Subject Identifier for which the `subject_namespace_authorization` category is satisfied | Continues to step 6 | Issuer-scoped identifiers and the evaluated Subject Identifier |
 | Yes | No Subject Identifier, or one from which no Subject Authority can be determined, such as an `email` whose `email_verified` is not `true` | Rejected (step 5c) | None |
-| Yes | A Subject Identifier, but the `subject_namespace_authorization` category is not satisfied ({{multiple-sources}}) | Rejected (step 5b) | None |
+| Yes | A Subject Identifier, but the `subject_namespace_authorization` category is not satisfied ({{combination-rule}}) | Rejected (step 5b) | None |
 | No | No namespace-bound Subject Identifier | Continues to step 6 | Issuer-scoped identifiers |
 | No | A namespace-bound Subject Identifier, and local policy establishes that the Assertion Issuer has authority over its namespace | Continues to step 6 | Issuer-scoped identifiers, and the Subject Identifier if its extraction succeeds |
 | No | A namespace-bound Subject Identifier, otherwise | Continues to step 6 | Issuer-scoped identifiers; the Subject Identifier is neither used nor conveyed (step 5e) |
@@ -952,8 +935,9 @@ Step 5b of {{rasp}} states the cross-category combination rule:
 *and* across categories, *or* within a category. An evidence item is
 the outcome of evaluating one Trust Method that the Trust Policy
 lists. Each category that the policy lists needs at least one
-satisfying evidence item, subject to the finality rule of
-{{multiple-sources}}.
+satisfying evidence item. If the policy lists a namespace method,
+that method alone must satisfy its category
+({{trust-method-categories}}).
 
 Satisfying one category MUST NOT be treated as satisfying another.
 Federation membership does not authorize an Assertion Issuer for a
@@ -1005,33 +989,6 @@ lists is equally trusted, so a Trust Method specification MAY accept
 evidence from any of them. For `openid_federation`, this means a
 chain to any listed trust anchor ({{FEDERATION}}).
 
-Across Trust Methods in the same category, or-semantics apply, with
-one exception, the finality rule. When a
-`subject_namespace_authorization` method retrieves Affirmative
-evidence from the Subject Authority that does not authorize the
-Assertion Issuer, or explicitly denies it, the category is not
-satisfied, whatever other methods in the category yield: the Subject
-Authority's published decision is final for its namespace. An
-Indeterminate state from such a method that consults the Subject
-Authority's own publication has the same effect, because it may hide
-that decision. A Negative state, in which the Subject Authority has
-published nothing through that method's channel, does not: other
-methods in the category can still supply evidence. If that channel
-does not authenticate negative answers, as with DNS without DNSSEC,
-an attacker who forges one can turn a published denial into a
-Negative and let another method decide ({{DAI}} §DNS Integrity and
-Compromise).
-
-For a `subject_namespace_authorization` method that consults the
-Subject Authority's own publication:
-
-| Outcome of that method | Effect on the category |
-|-|-|
-| Affirmative, issuer authorized | Satisfies it, unless another method in the category yields one of the next two outcomes |
-| Affirmative, issuer not authorized (including an explicit denial) | Final: the category is not satisfied, whatever other methods yield |
-| Indeterminate | Final, as above: it may hide a published decision |
-| Negative: nothing published through that channel | None: other methods in the category decide |
-
 ### Lookup States and Fail-Closed {#exception-handling}
 
 Every lookup of a Trust Method's evidence, in any category, produces
@@ -1058,13 +1015,9 @@ channel that map to each state.
   Trust Method specification MAY additionally define an explicitly
   published denial. For a `subject_namespace_authorization` method,
   such a denial MUST map to an Affirmative retrieval that does not
-  authorize the denied issuer, so that it is final
-  ({{multiple-sources}}). For other
-  methods, the specification's state mapping decides whether it maps
-  to Negative or to such an Affirmative retrieval. A Negative state
-  records that no authorization is in effect through that channel and
-  is final for that Trust Method;
-  {{multiple-sources}} states its effect on other methods.
+  authorize the denied issuer. For other methods, the specification's
+  state mapping decides whether a denial maps to Negative or to an
+  Affirmative retrieval that does not authorize the issuer.
 
 - **Indeterminate**: the lookup did not produce an authoritative
   Affirmative or Negative result, for example on DNS SERVFAIL, a
@@ -1083,7 +1036,7 @@ A Resource Authorization Server MUST classify every lookup outcome
 into exactly one of the three states above before producing an
 accept-or-reject decision. It MUST fail closed on both Negative and
 Indeterminate states: neither state satisfies the Trust Method that
-produced it. {{rasp}} step 5b and {{multiple-sources}} then decide
+produced it. {{rasp}} step 5b and {{combination-rule}} then decide
 the category. Trust Method specifications MUST NOT permit any
 condition under which an Indeterminate state is treated as
 Affirmative.
@@ -1543,45 +1496,6 @@ Change Controller:
 Specification Document:
 : This document
 
-### OAuth Protected Resource Metadata Registry
-
-Registers the same parameter in the IANA "OAuth Protected Resource
-Metadata" registry {{RFC9728}}:
-
-Metadata Name:
-: `identity_assertion_trust_policy_uri`
-
-Metadata Description:
-: HTTPS URI identifying the Identity Assertion Issuer Trust Policy
-document applied by the Resource Authorization Server associated
-with this Protected Resource.
-
-Change Controller:
-: IETF
-
-Specification Document:
-: This document
-
-### Well-Known URI for Trust Policy {#iana-trust-policy-well-known}
-
-Registers the following well-known URI in the IANA "Well-Known URIs"
-registry {{RFC8615}}:
-
-URI Suffix:
-: `identity-assertion-trust-policy`
-
-Change Controller:
-: IETF
-
-Specification Document:
-: This document
-
-Status:
-: permanent
-
-Related Information:
-: None
-
 ### Identity Assertion Trust Method Categories Registry {#iana-trust-method-categories-registry}
 
 IANA is requested to establish a new registry titled "Identity
@@ -1819,6 +1733,12 @@ for this document, which holds the details of that change.
 
 -01
 
+  * Limit each Trust Policy to one subject namespace authorization
+    method. This removes the need to resolve conflicts between
+    methods in that category.
+  * Discover the Trust Policy through authorization server metadata
+    alone. Remove the Protected Resource Metadata parameter and the
+    dedicated well-known URI for the Trust Policy.
   * Move the `openid_federation` Trust Method, including its OpenID
     Federation 1.1 alignment (#20), and client recognition (#32) to
     {{FEDERATION}} (#38). A policy written against an earlier
@@ -1852,10 +1772,9 @@ for this document, which holds the details of that change.
   * Require that an assertion's verification key be bound to `iss`
     independently of the assertion (#38).
   * Limit subject resolution under every Trust Policy; link accounts
-    by the full A-label email domain; make a namespace method's
-    explicit denial final; limit the no-fall-through rule to namespace
-    methods; state that passing the Trust Policy is how a server
-    trusts an ID-JAG's issuer (#46).
+    by the full A-label email domain. Limit the no-fall-through rule
+    to namespace methods. State that passing the Trust Policy is how a
+    server trusts an ID-JAG's issuer (#46).
   * Under a policy with no namespace method, stop using or conveying
     an unevaluated `email` instead of rejecting the assertion; reject
     an email domain matched only by the Public Suffix List's default

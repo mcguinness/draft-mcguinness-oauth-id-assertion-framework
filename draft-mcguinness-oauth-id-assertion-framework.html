@@ -1349,19 +1349,13 @@ OAuth client presenting an assertion, are also defined separately.<a href="#sect
                     <p id="section-toc.1-1.9.2.1.2.1.1"><a href="#section-9.1.1" class="auto internal xref">9.1.1</a>.  <a href="#name-oauth-authorization-server-" class="internal xref">OAuth Authorization Server Metadata Registry</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1.2.2">
-                    <p id="section-toc.1-1.9.2.1.2.2.1"><a href="#section-9.1.2" class="auto internal xref">9.1.2</a>.  <a href="#name-oauth-protected-resource-me" class="internal xref">OAuth Protected Resource Metadata Registry</a></p>
+                    <p id="section-toc.1-1.9.2.1.2.2.1"><a href="#section-9.1.2" class="auto internal xref">9.1.2</a>.  <a href="#name-identity-assertion-trust-me" class="internal xref">Identity Assertion Trust Method Categories Registry</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1.2.3">
-                    <p id="section-toc.1-1.9.2.1.2.3.1"><a href="#section-9.1.3" class="auto internal xref">9.1.3</a>.  <a href="#name-well-known-uri-for-trust-po" class="internal xref">Well-Known URI for Trust Policy</a></p>
+                    <p id="section-toc.1-1.9.2.1.2.3.1"><a href="#section-9.1.3" class="auto internal xref">9.1.3</a>.  <a href="#name-identity-assertion-trust-met" class="internal xref">Identity Assertion Trust Methods Registry</a></p>
 </li>
                   <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1.2.4">
-                    <p id="section-toc.1-1.9.2.1.2.4.1"><a href="#section-9.1.4" class="auto internal xref">9.1.4</a>.  <a href="#name-identity-assertion-trust-me" class="internal xref">Identity Assertion Trust Method Categories Registry</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1.2.5">
-                    <p id="section-toc.1-1.9.2.1.2.5.1"><a href="#section-9.1.5" class="auto internal xref">9.1.5</a>.  <a href="#name-identity-assertion-trust-met" class="internal xref">Identity Assertion Trust Methods Registry</a></p>
-</li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1.2.6">
-                    <p id="section-toc.1-1.9.2.1.2.6.1"><a href="#section-9.1.6" class="auto internal xref">9.1.6</a>.  <a href="#name-trust-policy-members-regist" class="internal xref">Trust Policy Members Registry</a></p>
+                    <p id="section-toc.1-1.9.2.1.2.4.1"><a href="#section-9.1.4" class="auto internal xref">9.1.4</a>.  <a href="#name-trust-policy-members-regist" class="internal xref">Trust Policy Members Registry</a></p>
 </li>
                 </ul>
 </li>
@@ -1588,7 +1582,7 @@ appear in all capitals, as shown here.<a href="#section-1.4-1" class="pilcrow">�
       </h2>
 <p id="section-2-1">This document uses OAuth 2.0 <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> terminology. Subject
 Identifier formats follow <span>[<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>; Trust Method identifiers are
-registered in <a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.5</a>. This document defines
+registered in <a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.3</a>. This document defines
 the following terms.<a href="#section-2-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-2">
         <dt id="section-2-2.1">Resource Authorization Server:</dt>
@@ -1705,47 +1699,30 @@ to different clients publishes the one for clients without a prior
 relationship with it. <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> defines how a policy is
 selected by authenticated client. How a registered client learns its
 own policy is out of scope.<a href="#section-3.1-3" class="pilcrow">¶</a></p>
-<p id="section-3.1-4">A Protected Resource that publishes OAuth 2.0 Protected Resource
-Metadata <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span> <span class="bcp14">MAY</span> include the same member to advertise the
-policy applied by its Resource Authorization Server. Clients that
-obtain the URI from Protected Resource Metadata <span class="bcp14">MUST</span> verify that the
-policy document's <code>resource_authorization_server</code> value identifies an
-authorization server listed in the Protected Resource's
-<code>authorization_servers</code> array. If both metadata documents carry the
-member, the authorization server metadata value is authoritative.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
-<p id="section-3.1-5">A Resource Authorization Server may also publish the Trust Policy at
-the well-known URI registered in <a href="#iana-trust-policy-well-known" class="auto internal xref">Section 9.1.3</a>. The
-URI is derived from its issuer identifier as in <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> Section 3:
-the well-known path component <code>identity-assertion-trust-policy</code> is
-inserted between the host (and port, if any) and any path component.
-For an issuer with no path component this yields
-<code>https://{host}/.well-known/identity-assertion-trust-policy</code>. If the
-metadata member and the well-known URI identify different documents,
-the metadata member is authoritative.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
-<p id="section-3.1-6">A consumer fetches a Trust Policy document, from either source, by
+<p id="section-3.1-4">A consumer fetches the Trust Policy at the advertised URI by
 HTTP GET over HTTPS with TLS server authentication, under the rules
 below. The consumer <span class="bcp14">MUST NOT</span> act on a policy it could not retrieve
 and validate. A retrieval failure differs from a retrieved policy
-that rejects an assertion.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
+that rejects an assertion.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.1-7.1">
-            <p id="section-3.1-7.1.1">The response <span class="bcp14">MUST</span> have status 200 and a media type of
-<code>application/json</code> or a <code>+json</code>-suffixed type.<a href="#section-3.1-7.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.1-5.1">
+            <p id="section-3.1-5.1.1">The response <span class="bcp14">MUST</span> have status 200 and a media type of
+<code>application/json</code> or a <code>+json</code>-suffixed type.<a href="#section-3.1-5.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-7.2">
-            <p id="section-3.1-7.2.1">Consumers <span class="bcp14">MUST</span> follow HTTPS redirects up to a limit of 5 hops.
+          <li class="normal" id="section-3.1-5.2">
+            <p id="section-3.1-5.2.1">Consumers <span class="bcp14">MUST</span> follow HTTPS redirects up to a limit of 5 hops.
 Every redirect target <span class="bcp14">MUST</span> use the <code>https</code> scheme and <span class="bcp14">MUST</span> remain
 within the origin of the URI being fetched. A redirect to a
-different origin, or beyond the hop limit, is a retrieval failure.<a href="#section-3.1-7.2.1" class="pilcrow">¶</a></p>
+different origin, or beyond the hop limit, is a retrieval failure.<a href="#section-3.1-5.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-7.3">
-            <p id="section-3.1-7.3.1">Any other status, a TLS failure, an unparseable body, or a body
+          <li class="normal" id="section-3.1-5.3">
+            <p id="section-3.1-5.3.1">Any other status, a TLS failure, an unparseable body, or a body
 exceeding the consumer's limit is a retrieval failure. That limit
-<span class="bcp14">MUST</span> allow at least 64 KiB.<a href="#section-3.1-7.3.1" class="pilcrow">¶</a></p>
+<span class="bcp14">MUST</span> allow at least 64 KiB.<a href="#section-3.1-5.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.1-8">Example authorization server metadata:<a href="#section-3.1-8" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-3.1-9">
+<p id="section-3.1-6">Example authorization server metadata:<a href="#section-3.1-6" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.1-7">
 <pre>
 {
   "issuer": "https://api.resource.example",
@@ -1759,7 +1736,7 @@ exceeding the consumer's limit is a retrieval failure. That limit
   "identity_assertion_trust_policy_uri":
     "https://api.resource.example/trust-policy"
 }
-</pre><a href="#section-3.1-9" class="pilcrow">¶</a>
+</pre><a href="#section-3.1-7" class="pilcrow">¶</a>
 </div>
 </section>
 </div>
@@ -1785,7 +1762,7 @@ object level; and<a href="#section-3.2-2.2.1" class="pilcrow">¶</a></p>
         </ul>
 <p id="section-3.2-3">The policy <span class="bcp14">MAY</span> include a <code>crit</code> member (<a href="#critical-members" class="auto internal xref">Section 3.5</a>). It
 carries no signature (<a href="#integrity" class="auto internal xref">Section 6.9</a>). Members are registered in
-<a href="#iana-trust-policy-members-registry" class="auto internal xref">Section 9.1.6</a>.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+<a href="#iana-trust-policy-members-registry" class="auto internal xref">Section 9.1.4</a>.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
 <p id="section-3.2-4">Example, using <code>openid_federation</code> (<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>) and
 <code>domain_authorized_issuer</code> (<span>[<a href="#DAI" class="cite xref">DAI</a>]</span>):<a href="#section-3.2-4" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-3.2-5">
@@ -1872,7 +1849,7 @@ method that belongs to no issuer category is malformed here.<a href="#section-3.
           </h4>
 <p id="section-3.3.1-1">A Trust Method object is a JSON object with a string-valued <code>method</code>
 member naming a Trust Method identifier registered in
-<a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.5</a> plus any members required by that
+<a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.3</a> plus any members required by that
 identifier. An object whose required members are absent, wrong-typed,
 or out-of-constraint is malformed. Unrecognized members of a
 recognized object are ignored.<a href="#section-3.3.1-1" class="pilcrow">¶</a></p>
@@ -1889,8 +1866,8 @@ assertion.<a href="#section-3.3.1-2" class="pilcrow">¶</a></p>
 <a href="#section-3.3.2" class="section-number selfRef">3.3.2. </a><a href="#name-trust-method-categories" class="section-name selfRef">Trust Method Categories</a>
           </h4>
 <p id="section-3.3.2-1">Each Trust Method belongs to exactly one category registered in
-<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 9.1.4</a>, such as the two below, and
-is itself registered in <a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.5</a>. Evidence is
+<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 9.1.2</a>, such as the two below, and
+is itself registered in <a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.3</a>. Evidence is
 combined across categories per <a href="#combination-rule" class="auto internal xref">Section 4.3.1</a>.<a href="#section-3.3.2-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.3.2-2">
             <dt id="section-3.3.2-2.1"><code>issuer_authentication</code></dt>
@@ -1907,11 +1884,14 @@ named namespace?<a href="#section-3.3.2-2.4.1" class="pilcrow">¶</a></p>
           <dd class="break"></dd>
 </dl>
 <p id="section-3.3.2-3">Deployments accepting assertions about namespace-bound subjects
-<span class="bcp14">SHOULD</span> list at least one <code>subject_namespace_authorization</code> method.
-Future specifications <span class="bcp14">MAY</span> register additional categories
-(<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 9.1.4</a>). <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> registers
+<span class="bcp14">SHOULD</span> list a <code>subject_namespace_authorization</code> method. A Trust
+Policy <span class="bcp14">MUST NOT</span> list more than one Trust Method object in that
+category. A policy that does so is malformed (<a href="#rasp" class="auto internal xref">Section 4.2</a> step 1).
+This limit applies even when the objects name different methods.<a href="#section-3.3.2-3" class="pilcrow">¶</a></p>
+<p id="section-3.3.2-4">Future specifications <span class="bcp14">MAY</span> register additional categories
+(<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 9.1.2</a>). <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> registers
 <code>client_recognition</code>, which evaluates the client that presents the
-assertion.<a href="#section-3.3.2-3" class="pilcrow">¶</a></p>
+assertion.<a href="#section-3.3.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="trust-method-spec-requirements">
@@ -1925,7 +1905,7 @@ the framework's deferral to the method is testable:<a href="#section-3.3.3-1" cl
 <ul class="normal">
 <li class="normal" id="section-3.3.3-2.1">
               <p id="section-3.3.3-2.1.1">The Trust Method identifier and its category
-(<a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.5</a>).<a href="#section-3.3.3-2.1.1" class="pilcrow">¶</a></p>
+(<a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.3</a>).<a href="#section-3.3.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-3.3.3-2.2">
               <p id="section-3.3.3-2.2.1">The evidence consumed and the exact procedure by which a Resource
@@ -1982,7 +1962,7 @@ at depth one: the Subject Authority directly lists every authorized
 Assertion Issuer, and no further delegation is permitted
 (<a href="#transitive-authz-bounded" class="auto internal xref">Section 6.5</a>).
 Companion specifications define the concrete methods in this
-category and register them in <a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.5</a>.<a href="#section-3.3.4-1" class="pilcrow">¶</a></p>
+category and register them in <a href="#iana-trust-methods-registry" class="auto internal xref">Section 9.1.3</a>.<a href="#section-3.3.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2293,7 +2273,7 @@ b. Each category present in the partitioned policy is applicable to
    present category, the party that the category evaluates, which
    for the categories this document defines is the Assertion
    Issuer, <span class="bcp14">MUST</span> satisfy at least one Trust Method from that
-   category, subject to the finality rule of <a href="#multiple-sources" class="auto internal xref">Section 4.3.2</a>.<a href="#section-4.2-3.5.3" class="pilcrow">¶</a></p>
+   category.<a href="#section-4.2-3.5.3" class="pilcrow">¶</a></p>
 <p id="section-4.2-3.5.4">
 c. Whatever categories the policy lists, the Resource Authorization
    Server <span class="bcp14">MUST</span> identify the subject, for subject resolution, account
@@ -2395,7 +2375,7 @@ and the grant profile defines no different format selection rule.<a href="#secti
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Yes</td>
-              <td class="text-left" rowspan="1" colspan="1">A Subject Identifier, but the <code>subject_namespace_authorization</code> category is not satisfied (<a href="#multiple-sources" class="auto internal xref">Section 4.3.2</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">A Subject Identifier, but the <code>subject_namespace_authorization</code> category is not satisfied (<a href="#combination-rule" class="auto internal xref">Section 4.3.1</a>)</td>
               <td class="text-left" rowspan="1" colspan="1">Rejected (step 5b)</td>
               <td class="text-left" rowspan="1" colspan="1">None</td>
             </tr>
@@ -2468,8 +2448,9 @@ evidence sources it accepts.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <em>and</em> across categories, <em>or</em> within a category. An evidence item is
 the outcome of evaluating one Trust Method that the Trust Policy
 lists. Each category that the policy lists needs at least one
-satisfying evidence item, subject to the finality rule of
-<a href="#multiple-sources" class="auto internal xref">Section 4.3.2</a>.<a href="#section-4.3.1-1" class="pilcrow">¶</a></p>
+satisfying evidence item. If the policy lists a namespace method,
+that method alone must satisfy its category
+(<a href="#trust-method-categories" class="auto internal xref">Section 3.3.2</a>).<a href="#section-4.3.1-1" class="pilcrow">¶</a></p>
 <p id="section-4.3.1-2">Satisfying one category <span class="bcp14">MUST NOT</span> be treated as satisfying another.
 Federation membership does not authorize an Assertion Issuer for a
 namespace, and a Subject Authority's authorization does not
@@ -2525,51 +2506,6 @@ indeterminate (<a href="#exception-handling" class="auto internal xref">Section 
 lists is equally trusted, so a Trust Method specification <span class="bcp14">MAY</span> accept
 evidence from any of them. For <code>openid_federation</code>, this means a
 chain to any listed trust anchor (<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-4.3.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.3.2-3">Across Trust Methods in the same category, or-semantics apply, with
-one exception, the finality rule. When a
-<code>subject_namespace_authorization</code> method retrieves Affirmative
-evidence from the Subject Authority that does not authorize the
-Assertion Issuer, or explicitly denies it, the category is not
-satisfied, whatever other methods in the category yield: the Subject
-Authority's published decision is final for its namespace. An
-Indeterminate state from such a method that consults the Subject
-Authority's own publication has the same effect, because it may hide
-that decision. A Negative state, in which the Subject Authority has
-published nothing through that method's channel, does not: other
-methods in the category can still supply evidence. If that channel
-does not authenticate negative answers, as with DNS without DNSSEC,
-an attacker who forges one can turn a published denial into a
-Negative and let another method decide (<span>[<a href="#DAI" class="cite xref">DAI</a>]</span> §DNS Integrity and
-Compromise).<a href="#section-4.3.2-3" class="pilcrow">¶</a></p>
-<p id="section-4.3.2-4">For a <code>subject_namespace_authorization</code> method that consults the
-Subject Authority's own publication:<a href="#section-4.3.2-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-            <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
-<thead>
-              <tr>
-                <th class="text-left" rowspan="1" colspan="1">Outcome of that method</th>
-                <th class="text-left" rowspan="1" colspan="1">Effect on the category</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Affirmative, issuer authorized</td>
-                <td class="text-left" rowspan="1" colspan="1">Satisfies it, unless another method in the category yields one of the next two outcomes</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Affirmative, issuer not authorized (including an explicit denial)</td>
-                <td class="text-left" rowspan="1" colspan="1">Final: the category is not satisfied, whatever other methods yield</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
-                <td class="text-left" rowspan="1" colspan="1">Final, as above: it may hide a published decision</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Negative: nothing published through that channel</td>
-                <td class="text-left" rowspan="1" colspan="1">None: other methods in the category decide</td>
-              </tr>
-            </tbody>
-          </table>
 </section>
 </div>
 <div id="exception-handling">
@@ -2606,13 +2542,9 @@ procedure consults authoritatively report no authorization. A
 Trust Method specification <span class="bcp14">MAY</span> additionally define an explicitly
 published denial. For a <code>subject_namespace_authorization</code> method,
 such a denial <span class="bcp14">MUST</span> map to an Affirmative retrieval that does not
-authorize the denied issuer, so that it is final
-(<a href="#multiple-sources" class="auto internal xref">Section 4.3.2</a>). For other
-methods, the specification's state mapping decides whether it maps
-to Negative or to such an Affirmative retrieval. A Negative state
-records that no authorization is in effect through that channel and
-is final for that Trust Method;
-<a href="#multiple-sources" class="auto internal xref">Section 4.3.2</a> states its effect on other methods.<a href="#section-4.3.3.1-1.2.1" class="pilcrow">¶</a></p>
+authorize the denied issuer. For other methods, the specification's
+state mapping decides whether a denial maps to Negative or to an
+Affirmative retrieval that does not authorize the issuer.<a href="#section-4.3.3.1-1.2.1" class="pilcrow">¶</a></p>
 </li>
               <li class="normal" id="section-4.3.3.1-1.3">
                 <p id="section-4.3.3.1-1.3.1"><strong>Indeterminate</strong>: the lookup did not produce an authoritative
@@ -2638,7 +2570,7 @@ the Trust Method consults.<a href="#section-4.3.3.1-1.3.1" class="pilcrow">¶</a
 into exactly one of the three states above before producing an
 accept-or-reject decision. It <span class="bcp14">MUST</span> fail closed on both Negative and
 Indeterminate states: neither state satisfies the Trust Method that
-produced it. <a href="#rasp" class="auto internal xref">Section 4.2</a> step 5b and <a href="#multiple-sources" class="auto internal xref">Section 4.3.2</a> then decide
+produced it. <a href="#rasp" class="auto internal xref">Section 4.2</a> step 5b and <a href="#combination-rule" class="auto internal xref">Section 4.3.1</a> then decide
 the category. Trust Method specifications <span class="bcp14">MUST NOT</span> permit any
 condition under which an Indeterminate state is treated as
 Affirmative.<a href="#section-4.3.3.2-1" class="pilcrow">¶</a></p>
@@ -3219,98 +3151,29 @@ Assertion Issuer Trust Policy document.<a href="#section-9.1.1-2.4.1" class="pil
 </dl>
 </section>
 </div>
-<div id="oauth-protected-resource-metadata-registry">
-<section id="section-9.1.2">
-          <h4 id="name-oauth-protected-resource-me">
-<a href="#section-9.1.2" class="section-number selfRef">9.1.2. </a><a href="#name-oauth-protected-resource-me" class="section-name selfRef">OAuth Protected Resource Metadata Registry</a>
-          </h4>
-<p id="section-9.1.2-1">Registers the same parameter in the IANA "OAuth Protected Resource
-Metadata" registry <span>[<a href="#RFC9728" class="cite xref">RFC9728</a>]</span>:<a href="#section-9.1.2-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-9.1.2-2">
-            <dt id="section-9.1.2-2.1">Metadata Name:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.2-2.2">
-              <p id="section-9.1.2-2.2.1"><code>identity_assertion_trust_policy_uri</code><a href="#section-9.1.2-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-            <dd class="break"></dd>
-<dt id="section-9.1.2-2.3">Metadata Description:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.2-2.4">
-              <p id="section-9.1.2-2.4.1">HTTPS URI identifying the Identity Assertion Issuer Trust Policy
-document applied by the Resource Authorization Server associated
-with this Protected Resource.<a href="#section-9.1.2-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-            <dd class="break"></dd>
-<dt id="section-9.1.2-2.5">Change Controller:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.2-2.6">
-              <p id="section-9.1.2-2.6.1">IETF<a href="#section-9.1.2-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-            <dd class="break"></dd>
-<dt id="section-9.1.2-2.7">Specification Document:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.2-2.8">
-              <p id="section-9.1.2-2.8.1">This document<a href="#section-9.1.2-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-</dl>
-</section>
-</div>
-<div id="iana-trust-policy-well-known">
-<section id="section-9.1.3">
-          <h4 id="name-well-known-uri-for-trust-po">
-<a href="#section-9.1.3" class="section-number selfRef">9.1.3. </a><a href="#name-well-known-uri-for-trust-po" class="section-name selfRef">Well-Known URI for Trust Policy</a>
-          </h4>
-<p id="section-9.1.3-1">Registers the following well-known URI in the IANA "Well-Known URIs"
-registry <span>[<a href="#RFC8615" class="cite xref">RFC8615</a>]</span>:<a href="#section-9.1.3-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-9.1.3-2">
-            <dt id="section-9.1.3-2.1">URI Suffix:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.3-2.2">
-              <p id="section-9.1.3-2.2.1"><code>identity-assertion-trust-policy</code><a href="#section-9.1.3-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-            <dd class="break"></dd>
-<dt id="section-9.1.3-2.3">Change Controller:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.3-2.4">
-              <p id="section-9.1.3-2.4.1">IETF<a href="#section-9.1.3-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-            <dd class="break"></dd>
-<dt id="section-9.1.3-2.5">Specification Document:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.3-2.6">
-              <p id="section-9.1.3-2.6.1">This document<a href="#section-9.1.3-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-            <dd class="break"></dd>
-<dt id="section-9.1.3-2.7">Status:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.3-2.8">
-              <p id="section-9.1.3-2.8.1">permanent<a href="#section-9.1.3-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-            <dd class="break"></dd>
-<dt id="section-9.1.3-2.9">Related Information:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.3-2.10">
-              <p id="section-9.1.3-2.10.1">None<a href="#section-9.1.3-2.10.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-</dl>
-</section>
-</div>
 <div id="iana-trust-method-categories-registry">
-<section id="section-9.1.4">
+<section id="section-9.1.2">
           <h4 id="name-identity-assertion-trust-me">
-<a href="#section-9.1.4" class="section-number selfRef">9.1.4. </a><a href="#name-identity-assertion-trust-me" class="section-name selfRef">Identity Assertion Trust Method Categories Registry</a>
+<a href="#section-9.1.2" class="section-number selfRef">9.1.2. </a><a href="#name-identity-assertion-trust-me" class="section-name selfRef">Identity Assertion Trust Method Categories Registry</a>
           </h4>
-<p id="section-9.1.4-1">IANA is requested to establish a new registry titled "Identity
+<p id="section-9.1.2-1">IANA is requested to establish a new registry titled "Identity
 Assertion Trust Method Categories" under the "OAuth Parameters"
 registry group. This registry backs the category values used by the
-Trust Methods registry.<a href="#section-9.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-9.1.4-2">Registration policy: Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-9.1.4-2" class="pilcrow">¶</a></p>
-<p id="section-9.1.4-3">Each registry entry contains a Category Name (character set <code>[a-z0-9_]</code>),
+Trust Methods registry.<a href="#section-9.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-9.1.2-2">Registration policy: Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-9.1.2-2" class="pilcrow">¶</a></p>
+<p id="section-9.1.2-3">Each registry entry contains a Category Name (character set <code>[a-z0-9_]</code>),
 a Description of the trust question the category answers, a Change
-Controller, and a Specification Document.<a href="#section-9.1.4-3" class="pilcrow">¶</a></p>
-<p id="section-9.1.4-4">Designated Expert instructions: the expert verifies that the proposed
+Controller, and a Specification Document.<a href="#section-9.1.2-3" class="pilcrow">¶</a></p>
+<p id="section-9.1.2-4">Designated Expert instructions: the expert verifies that the proposed
 category answers a trust question distinct from existing categories,
 so that the cross-category AND semantics of <a href="#combination-rule" class="auto internal xref">Section 4.3.1</a>
 remain meaningful, and that the description makes clear what
 evidence satisfies it. Categories that merely rename or subdivide an
-existing category <span class="bcp14">SHOULD</span> be rejected.<a href="#section-9.1.4-4" class="pilcrow">¶</a></p>
-<p id="section-9.1.4-5">Initial entries, each with Change Controller IETF and Specification
-Document this document:<a href="#section-9.1.4-5" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-            <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+existing category <span class="bcp14">SHOULD</span> be rejected.<a href="#section-9.1.2-4" class="pilcrow">¶</a></p>
+<p id="section-9.1.2-5">Initial entries, each with Change Controller IETF and Specification
+Document this document:<a href="#section-9.1.2-5" class="pilcrow">¶</a></p>
+<table class="center" id="table-2">
+            <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Category Name</th>
@@ -3335,131 +3198,131 @@ Document this document:<a href="#section-9.1.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-trust-methods-registry">
-<section id="section-9.1.5">
+<section id="section-9.1.3">
           <h4 id="name-identity-assertion-trust-met">
-<a href="#section-9.1.5" class="section-number selfRef">9.1.5. </a><a href="#name-identity-assertion-trust-met" class="section-name selfRef">Identity Assertion Trust Methods Registry</a>
+<a href="#section-9.1.3" class="section-number selfRef">9.1.3. </a><a href="#name-identity-assertion-trust-met" class="section-name selfRef">Identity Assertion Trust Methods Registry</a>
           </h4>
-<p id="section-9.1.5-1">IANA is requested to establish a new registry titled "Identity
+<p id="section-9.1.3-1">IANA is requested to establish a new registry titled "Identity
 Assertion Trust Methods" under the "OAuth Parameters"
-registry group.<a href="#section-9.1.5-1" class="pilcrow">¶</a></p>
-<p id="section-9.1.5-2">Registration policy: Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-9.1.5-2" class="pilcrow">¶</a></p>
-<p id="section-9.1.5-3">Each registry entry contains:<a href="#section-9.1.5-3" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-9.1.5-4">
-            <dt id="section-9.1.5-4.1">Identifier:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.5-4.2">
-              <p id="section-9.1.5-4.2.1">Short string used as the <code>method</code> value in a Trust Method object.
+registry group.<a href="#section-9.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-9.1.3-2">Registration policy: Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-9.1.3-2" class="pilcrow">¶</a></p>
+<p id="section-9.1.3-3">Each registry entry contains:<a href="#section-9.1.3-3" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-9.1.3-4">
+            <dt id="section-9.1.3-4.1">Identifier:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.3-4.2">
+              <p id="section-9.1.3-4.2.1">Short string used as the <code>method</code> value in a Trust Method object.
 Identifiers <span class="bcp14">MUST</span> use the character set <code>[a-z0-9_]</code> and <span class="bcp14">SHOULD</span>
-describe the trust evaluation procedure.<a href="#section-9.1.5-4.2.1" class="pilcrow">¶</a></p>
+describe the trust evaluation procedure.<a href="#section-9.1.3-4.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.5-4.3">Category:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.5-4.4">
-              <p id="section-9.1.5-4.4.1">One value registered in the Trust Method Categories registry
-(<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 9.1.4</a>).<a href="#section-9.1.5-4.4.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.3-4.3">Category:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.3-4.4">
+              <p id="section-9.1.3-4.4.1">One value registered in the Trust Method Categories registry
+(<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 9.1.2</a>).<a href="#section-9.1.3-4.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.5-4.5">Parameters:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.5-4.6">
-              <p id="section-9.1.5-4.6.1">Additional JSON members defined for this Trust Method, with their
-JSON types and whether each is <span class="bcp14">REQUIRED</span> or <span class="bcp14">OPTIONAL</span>.<a href="#section-9.1.5-4.6.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.3-4.5">Parameters:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.3-4.6">
+              <p id="section-9.1.3-4.6.1">Additional JSON members defined for this Trust Method, with their
+JSON types and whether each is <span class="bcp14">REQUIRED</span> or <span class="bcp14">OPTIONAL</span>.<a href="#section-9.1.3-4.6.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.5-4.7">Change Controller:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.5-4.8">
-              <p id="section-9.1.5-4.8.1">The party responsible for change control.<a href="#section-9.1.5-4.8.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.3-4.7">Change Controller:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.3-4.8">
+              <p id="section-9.1.3-4.8.1">The party responsible for change control.<a href="#section-9.1.3-4.8.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.5-4.9">Reference:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.5-4.10">
-              <p id="section-9.1.5-4.10.1">A reference to the specification defining the Trust Method.<a href="#section-9.1.5-4.10.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.3-4.9">Reference:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.3-4.10">
+              <p id="section-9.1.3-4.10.1">A reference to the specification defining the Trust Method.<a href="#section-9.1.3-4.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-9.1.5-5">Designated Expert instructions: the expert verifies that:<a href="#section-9.1.5-5" class="pilcrow">¶</a></p>
+<p id="section-9.1.3-5">Designated Expert instructions: the expert verifies that:<a href="#section-9.1.3-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-9.1.5-6.1">
-              <p id="section-9.1.5-6.1.1">the identifier is unique and descriptive;<a href="#section-9.1.5-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-9.1.3-6.1">
+              <p id="section-9.1.3-6.1.1">the identifier is unique and descriptive;<a href="#section-9.1.3-6.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-9.1.5-6.2">
-              <p id="section-9.1.5-6.2.1">the category is registered;<a href="#section-9.1.5-6.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-9.1.3-6.2">
+              <p id="section-9.1.3-6.2.1">the category is registered;<a href="#section-9.1.3-6.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-9.1.5-6.3">
-              <p id="section-9.1.5-6.3.1">the Trust Method's evidence and evaluation procedure are specified
+            <li class="normal" id="section-9.1.3-6.3">
+              <p id="section-9.1.3-6.3.1">the Trust Method's evidence and evaluation procedure are specified
 precisely enough for interoperable implementation (including its
 mapping onto the Affirmative/Negative/Indeterminate lookup states
 and any cache-lifetime bounds, per
-<a href="#trust-method-spec-requirements" class="auto internal xref">Section 3.3.3</a>); and<a href="#section-9.1.5-6.3.1" class="pilcrow">¶</a></p>
+<a href="#trust-method-spec-requirements" class="auto internal xref">Section 3.3.3</a>); and<a href="#section-9.1.3-6.3.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-9.1.5-6.4">
-              <p id="section-9.1.5-6.4.1">parameter names do not collide in meaning with parameters of other
-methods in a way that would be ambiguous when methods are combined.<a href="#section-9.1.5-6.4.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-9.1.3-6.4">
+              <p id="section-9.1.3-6.4.1">parameter names do not collide in meaning with parameters of other
+methods in a way that would be ambiguous when methods are combined.<a href="#section-9.1.3-6.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-9.1.5-7">This document registers no initial entries. <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> and
-<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> register the first Trust Methods.<a href="#section-9.1.5-7" class="pilcrow">¶</a></p>
+<p id="section-9.1.3-7">This document registers no initial entries. <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> and
+<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> register the first Trust Methods.<a href="#section-9.1.3-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-trust-policy-members-registry">
-<section id="section-9.1.6">
+<section id="section-9.1.4">
           <h4 id="name-trust-policy-members-regist">
-<a href="#section-9.1.6" class="section-number selfRef">9.1.6. </a><a href="#name-trust-policy-members-regist" class="section-name selfRef">Trust Policy Members Registry</a>
+<a href="#section-9.1.4" class="section-number selfRef">9.1.4. </a><a href="#name-trust-policy-members-regist" class="section-name selfRef">Trust Policy Members Registry</a>
           </h4>
-<p id="section-9.1.6-1">IANA is requested to establish a new registry titled "Identity
+<p id="section-9.1.4-1">IANA is requested to establish a new registry titled "Identity
 Assertion Issuer Trust Policy Members" under the "OAuth Parameters"
-registry group.<a href="#section-9.1.6-1" class="pilcrow">¶</a></p>
-<p id="section-9.1.6-2">Registration policy: Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-9.1.6-2" class="pilcrow">¶</a></p>
-<p id="section-9.1.6-3">Each registry entry contains:<a href="#section-9.1.6-3" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-9.1.6-4">
-            <dt id="section-9.1.6-4.1">Member Name:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.6-4.2">
-              <p id="section-9.1.6-4.2.1">JSON member name used in the Trust Policy document.<a href="#section-9.1.6-4.2.1" class="pilcrow">¶</a></p>
+registry group.<a href="#section-9.1.4-1" class="pilcrow">¶</a></p>
+<p id="section-9.1.4-2">Registration policy: Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>.<a href="#section-9.1.4-2" class="pilcrow">¶</a></p>
+<p id="section-9.1.4-3">Each registry entry contains:<a href="#section-9.1.4-3" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-9.1.4-4">
+            <dt id="section-9.1.4-4.1">Member Name:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.4-4.2">
+              <p id="section-9.1.4-4.2.1">JSON member name used in the Trust Policy document.<a href="#section-9.1.4-4.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.6-4.3">Member Description:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.6-4.4">
-              <p id="section-9.1.6-4.4.1">A short description of the member's semantics.<a href="#section-9.1.6-4.4.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.4-4.3">Member Description:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.4-4.4">
+              <p id="section-9.1.4-4.4.1">A short description of the member's semantics.<a href="#section-9.1.4-4.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.6-4.5">Decision-Affecting:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.6-4.6">
-              <p id="section-9.1.6-4.6.1">Whether the member is decision-affecting (<a href="#terminology" class="auto internal xref">Section 2</a>).<a href="#section-9.1.6-4.6.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.4-4.5">Decision-Affecting:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.4-4.6">
+              <p id="section-9.1.4-4.6.1">Whether the member is decision-affecting (<a href="#terminology" class="auto internal xref">Section 2</a>).<a href="#section-9.1.4-4.6.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.6-4.7">Change Controller:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.6-4.8">
-              <p id="section-9.1.6-4.8.1">The party responsible for change control.<a href="#section-9.1.6-4.8.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.4-4.7">Change Controller:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.4-4.8">
+              <p id="section-9.1.4-4.8.1">The party responsible for change control.<a href="#section-9.1.4-4.8.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
-<dt id="section-9.1.6-4.9">Specification Document:</dt>
-            <dd style="margin-left: 1.5em" id="section-9.1.6-4.10">
-              <p id="section-9.1.6-4.10.1">A reference to the specification defining the member.<a href="#section-9.1.6-4.10.1" class="pilcrow">¶</a></p>
+<dt id="section-9.1.4-4.9">Specification Document:</dt>
+            <dd style="margin-left: 1.5em" id="section-9.1.4-4.10">
+              <p id="section-9.1.4-4.10.1">A reference to the specification defining the member.<a href="#section-9.1.4-4.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-9.1.6-5">Designated Expert instructions: the expert verifies that:<a href="#section-9.1.6-5" class="pilcrow">¶</a></p>
+<p id="section-9.1.4-5">Designated Expert instructions: the expert verifies that:<a href="#section-9.1.4-5" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-9.1.6-6.1">
-              <p id="section-9.1.6-6.1.1">the member name does not collide with an existing member;<a href="#section-9.1.6-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-9.1.4-6.1">
+              <p id="section-9.1.4-6.1.1">the member name does not collide with an existing member;<a href="#section-9.1.4-6.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-9.1.6-6.2">
-              <p id="section-9.1.6-6.2.1">the member's semantics and JSON type are specified;<a href="#section-9.1.6-6.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-9.1.4-6.2">
+              <p id="section-9.1.4-6.2.1">the member's semantics and JSON type are specified;<a href="#section-9.1.4-6.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-9.1.6-6.3">
-              <p id="section-9.1.6-6.3.1">the registration states whether the member is decision-affecting
-(<a href="#terminology" class="auto internal xref">Section 2</a>); and<a href="#section-9.1.6-6.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-9.1.4-6.3">
+              <p id="section-9.1.4-6.3.1">the registration states whether the member is decision-affecting
+(<a href="#terminology" class="auto internal xref">Section 2</a>); and<a href="#section-9.1.4-6.3.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-9.1.6-6.4">
-              <p id="section-9.1.6-6.4.1">any decision-affecting member states how a consumer that does not
-recognize it behaves.<a href="#section-9.1.6-6.4.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-9.1.4-6.4">
+              <p id="section-9.1.4-6.4.1">any decision-affecting member states how a consumer that does not
+recognize it behaves.<a href="#section-9.1.4-6.4.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-9.1.6-7">Unrecognized members are ignored by default. A member requiring
+<p id="section-9.1.4-7">Unrecognized members are ignored by default. A member requiring
 fail-closed handling needs the criticality mechanism of
-<a href="#critical-members" class="auto internal xref">Section 3.5</a>.<a href="#section-9.1.6-7" class="pilcrow">¶</a></p>
-<p id="section-9.1.6-8">Initial entries, each decision-affecting, with Change Controller IETF
-and Specification Document this document:<a href="#section-9.1.6-8" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-            <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<a href="#critical-members" class="auto internal xref">Section 3.5</a>.<a href="#section-9.1.4-7" class="pilcrow">¶</a></p>
+<p id="section-9.1.4-8">Initial entries, each decision-affecting, with Change Controller IETF
+and Specification Document this document:<a href="#section-9.1.4-8" class="pilcrow">¶</a></p>
+<table class="center" id="table-3">
+            <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
               <tr>
                 <th class="text-left" rowspan="1" colspan="1">Member Name</th>
@@ -3556,8 +3419,8 @@ the same Subject Authority from the same Subject Identifier); and<a href="#secti
 <p id="section-9.2-7">Specifications that define a Subject Identifier format with a
 well-defined namespace authority are expected to register it here.<a href="#section-9.2-7" class="pilcrow">¶</a></p>
 <p id="section-9.2-8">Initial entries:<a href="#section-9.2-8" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Subject Identifier Format</th>
@@ -3637,10 +3500,6 @@ well-defined namespace authority are expected to register it here.<a href="#sect
         <dd>
 <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Sakimura, N.</span>, and <span class="refAuthor">J. Bradley</span>, <span class="refTitle">"OAuth 2.0 Authorization Server Metadata"</span>, <span class="seriesInfo">RFC 8414</span>, <span class="seriesInfo">DOI 10.17487/RFC8414</span>, <time datetime="2018-06" class="refDate">June 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8414">https://www.rfc-editor.org/rfc/rfc8414</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC8615">[RFC8615]</dt>
-        <dd>
-<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Well-Known Uniform Resource Identifiers (URIs)"</span>, <span class="seriesInfo">RFC 8615</span>, <span class="seriesInfo">DOI 10.17487/RFC8615</span>, <time datetime="2019-05" class="refDate">May 2019</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8615">https://www.rfc-editor.org/rfc/rfc8615</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC9111">[RFC9111]</dt>
         <dd>
 <span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Caching"</span>, <span class="seriesInfo">STD 98</span>, <span class="seriesInfo">RFC 9111</span>, <span class="seriesInfo">DOI 10.17487/RFC9111</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9111">https://www.rfc-editor.org/rfc/rfc9111</a>&gt;</span>. </dd>
@@ -3652,10 +3511,6 @@ well-defined namespace authority are expected to register it here.<a href="#sect
 <dt id="RFC9700">[RFC9700]</dt>
         <dd>
 <span class="refAuthor">Lodderstedt, T.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Labunets, A.</span>, and <span class="refAuthor">D. Fett</span>, <span class="refTitle">"Best Current Practice for OAuth 2.0 Security"</span>, <span class="seriesInfo">BCP 240</span>, <span class="seriesInfo">RFC 9700</span>, <span class="seriesInfo">DOI 10.17487/RFC9700</span>, <time datetime="2025-01" class="refDate">January 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9700">https://www.rfc-editor.org/rfc/rfc9700</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9728">[RFC9728]</dt>
-        <dd>
-<span class="refAuthor">Jones, M.B.</span>, <span class="refAuthor">Hunt, P.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth 2.0 Protected Resource Metadata"</span>, <span class="seriesInfo">RFC 9728</span>, <span class="seriesInfo">DOI 10.17487/RFC9728</span>, <time datetime="2025-04" class="refDate">April 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9728">https://www.rfc-editor.org/rfc/rfc9728</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="UTS46">[UTS46]</dt>
       <dd>
@@ -3813,74 +3668,83 @@ for this document, which holds the details of that change.<a href="#appendix-B-1
 <p id="appendix-B-2">-01<a href="#appendix-B-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B-3.1">
-          <p id="appendix-B-3.1.1">Move the <code>openid_federation</code> Trust Method, including its OpenID
+          <p id="appendix-B-3.1.1">Limit each Trust Policy to one subject namespace authorization
+method. This removes the need to resolve conflicts between
+methods in that category.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.2">
+          <p id="appendix-B-3.2.1">Discover the Trust Policy through authorization server metadata
+alone. Remove the Protected Resource Metadata parameter and the
+dedicated well-known URI for the Trust Policy.<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.3">
+          <p id="appendix-B-3.3.1">Move the <code>openid_federation</code> Trust Method, including its OpenID
 Federation 1.1 alignment (#20), and client recognition (#32) to
 <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#38). A policy written against an earlier
 editor's copy that uses <code>client_trust_methods</code> needs the member
 added to <code>crit</code> before a server that implements only this document
-consumes it.<a href="#appendix-B-3.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.2">
-          <p id="appendix-B-3.2.1">Remove <code>signed_policy</code> and the <code>trust-policy+jwt</code> media type from
-the Trust Policy; signed-policy processing moves to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-B-3.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-B-3.3">
-          <p id="appendix-B-3.3.1">Forbid waivers that a Subject Authority publishes, such as a
-monitoring mode, and define how methods in one category combine
-(#22).<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
+consumes it.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.4">
-          <p id="appendix-B-3.4.1">Rely on <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> §6.1, which requires a multi-tenant Assertion
-Issuer to send <code>tenant</code> in every ID-JAG (#26).<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.4.1">Remove <code>signed_policy</code> and the <code>trust-policy+jwt</code> media type from
+the Trust Policy; signed-policy processing moves to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.5">
-          <p id="appendix-B-3.5.1">Return <code>invalid_grant</code> for a rejection in steps 1 through 5 of
-Resource Authorization Server processing, and recommend client
-authentication before Trust Method lookups (#28).<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.5.1">Forbid waivers that a Subject Authority publishes, such as a
+monitoring mode, and define how methods in one category combine
+(#22).<a href="#appendix-B-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.6">
-          <p id="appendix-B-3.6.1">Add outbound-fetch requirements, UTS #46 processing for
-internationalized domains, and a key-binding security
-consideration (#27).<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.6.1">Rely on <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> §6.1, which requires a multi-tenant Assertion
+Issuer to send <code>tenant</code> in every ID-JAG (#26).<a href="#appendix-B-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.7">
-          <p id="appendix-B-3.7.1">Expand the motivation, and add tables and explanations for
-readers (#29).<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.7.1">Return <code>invalid_grant</code> for a rejection in steps 1 through 5 of
+Resource Authorization Server processing, and recommend client
+authentication before Trust Method lookups (#28).<a href="#appendix-B-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.8">
-          <p id="appendix-B-3.8.1">Limit subject resolution to the evaluated identifier, bound reuse
-of federation evidence to 24 hours, and evaluate client
-recognition before the assertion (#34).<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.8.1">Add outbound-fetch requirements, UTS #46 processing for
+internationalized domains, and a key-binding security
+consideration (#27).<a href="#appendix-B-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.9">
-          <p id="appendix-B-3.9.1">State the trust decision once, in OAuth terms, as part of
-processing; open with one example exchange (#38).<a href="#appendix-B-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.9.1">Expand the motivation, and add tables and explanations for
+readers (#29).<a href="#appendix-B-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.10">
-          <p id="appendix-B-3.10.1">Apply the framework to ID-JAG only, removing the generic
-JWT-bearer binding; keep one worked example; move the Future
-Extensions and FAQ appendices to the issue tracker; trim the
-Introduction and Security Considerations (#38).<a href="#appendix-B-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.10.1">Limit subject resolution to the evaluated identifier, bound reuse
+of federation evidence to 24 hours, and evaluate client
+recognition before the assertion (#34).<a href="#appendix-B-3.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.11">
-          <p id="appendix-B-3.11.1">Require that an assertion's verification key be bound to <code>iss</code>
-independently of the assertion (#38).<a href="#appendix-B-3.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.11.1">State the trust decision once, in OAuth terms, as part of
+processing; open with one example exchange (#38).<a href="#appendix-B-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.12">
-          <p id="appendix-B-3.12.1">Limit subject resolution under every Trust Policy; link accounts
-by the full A-label email domain; make a namespace method's
-explicit denial final; limit the no-fall-through rule to namespace
-methods; state that passing the Trust Policy is how a server
-trusts an ID-JAG's issuer (#46).<a href="#appendix-B-3.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.12.1">Apply the framework to ID-JAG only, removing the generic
+JWT-bearer binding; keep one worked example; move the Future
+Extensions and FAQ appendices to the issue tracker; trim the
+Introduction and Security Considerations (#38).<a href="#appendix-B-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.13">
-          <p id="appendix-B-3.13.1">Under a policy with no namespace method, stop using or conveying
-an unevaluated <code>email</code> instead of rejecting the assertion; reject
-an email domain matched only by the Public Suffix List's default
-rule; allow one category per Trust Method (#46).<a href="#appendix-B-3.13.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.13.1">Require that an assertion's verification key be bound to <code>iss</code>
+independently of the assertion (#38).<a href="#appendix-B-3.13.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.14">
-          <p id="appendix-B-3.14.1">Editorial changes for readability.<a href="#appendix-B-3.14.1" class="pilcrow">¶</a></p>
+          <p id="appendix-B-3.14.1">Limit subject resolution under every Trust Policy; link accounts
+by the full A-label email domain. Limit the no-fall-through rule
+to namespace methods. State that passing the Trust Policy is how a
+server trusts an ID-JAG's issuer (#46).<a href="#appendix-B-3.14.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.15">
+          <p id="appendix-B-3.15.1">Under a policy with no namespace method, stop using or conveying
+an unevaluated <code>email</code> instead of rejecting the assertion; reject
+an email domain matched only by the Public Suffix List's default
+rule; allow one category per Trust Method (#46).<a href="#appendix-B-3.15.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-3.16">
+          <p id="appendix-B-3.16.1">Editorial changes for readability.<a href="#appendix-B-3.16.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-B-4">-00<a href="#appendix-B-4" class="pilcrow">¶</a></p>

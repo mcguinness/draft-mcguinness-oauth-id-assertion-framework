@@ -679,7 +679,7 @@ Authorization Server consults the policy of `example.com` and
 retains `sales.example.com` for account linking. Consumers obtain
 both values from the top-level `email` claim as follows:
 
-1. **Check verification.** The assertion MUST include the top-level
+1. Check verification. The assertion MUST include the top-level
    `email_verified` claim with the JSON boolean value `true`. If
    the claim is missing or has any other value, consumers MUST
    treat the email identifier as invalid for Subject Authority
@@ -687,14 +687,14 @@ both values from the top-level `email` claim as follows:
    `email` for a required namespace check. Consumers MUST NOT treat
    an unverified address as an absent Subject Identifier.
 
-2. **Isolate the domain.** Consumers MUST reject an `email` value
+2. Isolate the domain. Consumers MUST reject an `email` value
    unless it contains exactly one `@` and a nonempty domain after
    it. Remove a trailing dot from the domain. The local part plays
    no role in extraction. This procedure supports a single unquoted
    `@` and excludes quoted local parts and other mailbox forms
    that require the full grammar in {{RFC5321}}.
 
-3. **Convert the full domain to A-label form.** Apply `ToASCII`
+3. Convert the full domain to A-label form. Apply `ToASCII`
    from {{UTS46}} with the following settings ({{RFC5891}}).
 
    - `Transitional_Processing=false`
@@ -709,7 +709,7 @@ both values from the top-level `email` claim as follows:
    Different mappings can select different authorities; for
    example, transitional processing maps U+00DF (sharp s) to `ss`.
 
-4. **Find the registrable domain.** Apply the Public Suffix List
+4. Find the registrable domain. Apply the Public Suffix List
    (PSL) matching algorithm {{PSL}} to the A-label domain, including
    wildcard (`*`) and exception (`!`) rules. Consumers MUST use
    both the ICANN and PRIVATE divisions. Omitting PRIVATE can
@@ -990,16 +990,18 @@ Step 4 of {{rasp}} establishes trust in the issuer identified by
 `iss` for Section 4.4.1 of {{ID-JAG}}. For a multi-tenant issuer, two
 decisions remain distinct.
 
-- **Namespace authorization.** Section 6.1 of {{ID-JAG}} requires the issuer
-  to include `tenant`. A namespace method can check whether the
-  Subject Authority authorized this particular (`iss`, `tenant`)
-  pair ({{DAI}} §Shared Issuer Variant: Multi-Tenant Identity
-  Provider).
-- **Recipient tenant trust.** The Resource Authorization Server
-  uses its own configuration to decide whether it trusts that pair
-  for the recipient tenant, as required by Section 4.4.1 of {{ID-JAG}}.
-  The `aud` claim, `aud_tenant` when present, or the Resource Authorization Server's trust relationship with the issuer identifies the recipient tenant.
-  A successful namespace check cannot make this decision.
+- Namespace authorization: Section 6.1 of {{ID-JAG}} requires the
+  issuer to include the `tenant` claim, and a namespace method can
+  check whether the Subject Authority authorized this particular
+  (`iss`, `tenant`) pair ({{DAI}} §Shared Issuer Variant: Multi-Tenant
+  Identity Provider).
+- Recipient tenant trust: the Resource Authorization Server uses its
+  own configuration to decide whether it trusts that pair for the
+  recipient tenant, as required by Section 4.4.1 of {{ID-JAG}}. The
+  `aud` claim, the `aud_tenant` claim when present, or the Resource
+  Authorization Server's trust relationship with the issuer
+  identifies the recipient tenant. A successful namespace check does
+  not make this decision.
 
 # Security Considerations
 
@@ -1050,23 +1052,25 @@ registrar locks, certificate monitoring, and key rotation. See
 A Subject Authority lists issuers directly. Membership in a
 federation does not extend that list to other members.
 
-**Control of keys and policies.** The Resource Authorization Server separately establishes which key represents a listed issuer ({{rasp}} step 2). The
-combination rule cannot protect against compromise of the parties
-that control the key or the list.
+The Resource Authorization Server separately establishes which key
+represents a listed issuer ({{rasp}} step 2), and the combination
+rule does not protect against compromise of the parties that control
+the key or the list:
 
 - A federation superior can supply the issuer's key source
   ({{FEDERATION}}).
 - Without federation, whoever controls the issuer's metadata
-  controls its key unless the Resource Authorization Server configures the key locally.
+  controls its key, unless the Resource Authorization Server
+  configures the key locally.
 - A policy host named by a {{DAI}} `uri=` pointer can change the
-  list unless the Subject Authority pins the policy's signing key.
+  list, unless the Subject Authority pins the policy's signing key.
 
-The Resource Authorization Server trusts each of these parties for every namespace that
-lists the issuer.
+The Resource Authorization Server trusts each of these parties for
+every namespace that lists the issuer.
 
-**Limits on inference.** The grant profile's replay and client
-binding checks still apply. Resource Authorization Servers MUST NOT
-infer any of the following from successful Trust Policy evaluation.
+The grant profile's replay and client-binding checks still apply.
+Resource Authorization Servers MUST NOT infer any of the following
+from a successful Trust Policy evaluation:
 
 - The subject exists at the issuer or controls the email local part
   ({{DAI}} §Email Local-Part Is Not Authenticated).
@@ -1074,22 +1078,22 @@ infer any of the following from successful Trust Policy evaluation.
   organizational status.
 - The issuer used a particular authentication method or achieved
   a particular strength or freshness of authentication.
-- The issuer and server apply compatible rules for case, aliases,
-  or plus addressing when linking accounts.
+- The issuer and the Resource Authorization Server apply compatible
+  rules for case, aliases, or plus addressing when linking accounts.
 - The assertion is suitable for a particular risk class, scope,
   or compliance regime.
 
-**Other claims and audiences.** An issuer authorized for one domain
-can include a verified address in that domain alongside an
-`aud_sub` or `sub_id` naming an unrelated account. Apply the
-limits in {{subject-use}}. A compromised authorized issuer can
-target any server that trusts it. The grant profile and `aud`
-restrict the audience of each assertion.
+An issuer authorized for one domain can include a verified address
+in that domain alongside an `aud_sub` or `sub_id` claim naming an
+unrelated account; the limits in {{subject-use}} apply to such
+claims. A compromised authorized issuer can target any Resource
+Authorization Server that trusts it, and the grant profile and the
+`aud` claim restrict the audience of each assertion.
 
-**Withdrawal.** Cached evidence can delay the effect of withdrawing
-an issuer's authority ({{DAI}} §Caching). Withdrawal does not
-revoke individual grants or tokens already issued. See {{RFC7009}}
-and {{RFC7662}} for token revocation and introspection.
+Cached evidence can delay the effect of withdrawing an issuer's
+authority ({{DAI}} §Caching), and withdrawal does not revoke
+identity assertions or tokens already issued. See {{RFC7009}} and
+{{RFC7662}} for token revocation and introspection.
 
 ## Policy Document Integrity {#integrity}
 

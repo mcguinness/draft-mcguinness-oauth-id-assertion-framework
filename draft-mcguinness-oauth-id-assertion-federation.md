@@ -89,7 +89,7 @@ with the `client_recognition` Trust Method category and the
 # Introduction
 
 A client presents an ID-JAG {{ID-JAG}} that an identity provider, the
-Assertion Issuer, issued for `alice@partner.example`. The token
+Assertion Issuer, issued for `alice@example.com`. The token
 request carries two JWTs: the client signed one to authenticate
 itself, and the identity provider signed the ID-JAG to make a claim
 about Alice. The Resource Authorization Server has to know whose key
@@ -100,7 +100,7 @@ identity provider's signing key and check that the provider belongs
 to a federation it accepts. It can also require the client to
 authenticate with a key from the client's own federation metadata,
 even on the client's first token request. Neither check says whether
-the identity provider may assert identities for `partner.example`.
+the identity provider may assert identities for `example.com`.
 Federation answers "is this issuer an authentic member of the
 ecosystem?", not "is it authorized for this namespace?". A separate
 namespace check, such as {{DAI}}, answers that.
@@ -923,9 +923,9 @@ Mark satisfaction, and federation-bound JWKS resolution.
 `https://api.resource.example`; Federation Trust Anchor
 `https://federation.example.org`; Federation Intermediate
 `https://sector.example.org` (chained under the Trust Anchor);
-Assertion Issuer `https://idp.partner.example` (federation leaf
+Assertion Issuer `https://idp.example.com` (federation leaf
 holding a Level-of-Assurance-3 Trust Mark); end user
-`alice@partner.example`; Subject Authority `partner.example`.
+`alice@example.com`; Subject Authority `example.com`.
 
 **Publication.** The Resource Authorization Server's Trust Policy:
 
@@ -955,13 +955,13 @@ illustrative) declares its authority hint and its Trust Mark:
 
 ~~~ json
 {
-  "iss": "https://idp.partner.example",
-  "sub": "https://idp.partner.example",
+  "iss": "https://idp.example.com",
+  "sub": "https://idp.example.com",
   "authority_hints": ["https://sector.example.org"],
   "metadata": {
     "openid_provider": {
-      "issuer": "https://idp.partner.example",
-      "jwks_uri": "https://idp.partner.example/jwks"
+      "issuer": "https://idp.example.com",
+      "jwks_uri": "https://idp.example.com/jwks"
     }
   },
   "trust_marks": [
@@ -979,7 +979,7 @@ The `trust_mark` value is a JWT with JOSE header `typ`
 ~~~ json
 {
   "iss": "https://federation.example.org",
-  "sub": "https://idp.partner.example",
+  "sub": "https://idp.example.com",
   "trust_mark_type": "https://federation.example.org/tm/loa3",
   "iat": 1790236800,
   "exp": 1821772800
@@ -1000,10 +1000,10 @@ constrains `issuer` and requires `jwks_uri` via `metadata_policy`
 ~~~ json
 {
   "iss": "https://sector.example.org",
-  "sub": "https://idp.partner.example",
+  "sub": "https://idp.example.com",
   "metadata_policy": {
     "openid_provider": {
-      "issuer": { "value": "https://idp.partner.example" },
+      "issuer": { "value": "https://idp.example.com" },
       "jwks_uri": { "essential": true }
     }
   }
@@ -1013,7 +1013,7 @@ constrains `issuer` and requires `jwks_uri` via `metadata_policy`
 
 
 **Verification.** When an ID-JAG arrives with
-`iss: https://idp.partner.example`, `email: alice@partner.example`,
+`iss: https://idp.example.com`, `email: alice@example.com`,
 and `email_verified: true`, the Resource Authorization Server:
 
 1. **`issuer_authentication` (openid_federation).** Walks the
@@ -1032,8 +1032,8 @@ and `email_verified: true`, the Resource Authorization Server:
    `.well-known/oauth-authorization-server`.
 
 3. **`subject_namespace_authorization` (domain_authorized_issuer).**
-   Finds `https://idp.partner.example` in the Issuer Authorization
-   Policy that `partner.example` publishes ({{DAI}}).
+   Finds `https://idp.example.com` in the Issuer Authorization
+   Policy that `example.com` publishes ({{DAI}}).
 
 4. **Cross-category combination rule.** Both categories succeed;
    the Resource Authorization Server issues an access token.
@@ -1049,7 +1049,7 @@ and `email_verified: true`, the Resource Authorization Server:
   `.well-known/oauth-authorization-server`. An extension-defined key
   source is eligible only when the metadata carries none
   ({{trust-method-openid-federation}}).
-- `partner.example` does not list the Assertion Issuer in DAI:
+- `example.com` does not list the Assertion Issuer in DAI:
   `invalid_grant`, even though federation membership is valid.
 
 ## Trust Mark Requirement Without an Issuer
@@ -1105,8 +1105,8 @@ clients the Resource Authorization Server registered itself.
 - Client `https://agent.example`, an agent platform that is a
   federation Entity of type `oauth_client`. It has never contacted
   the Resource Authorization Server.
-- Assertion Issuer `https://idp.partner.example`, which issues the
-  client an ID-JAG for `alice@partner.example` whose `client_id`
+- Assertion Issuer `https://idp.example.com`, which issues the
+  client an ID-JAG for `alice@example.com` whose `client_id`
   claim is `https://agent.example`.
 
 **Trust Policy.** The Resource Authorization Server publishes:
@@ -1198,8 +1198,8 @@ assertion's JOSE header carries `typ` `client-authentication+jwt`
    authenticated.
 5. Validates the ID-JAG, including that its `client_id` claim is
    `https://agent.example` ({{ID-JAG}} §4.4.1).
-6. Evaluates `openid_federation` for `https://idp.partner.example`
-   and `domain_authorized_issuer` for `partner.example`. With the
+6. Evaluates `openid_federation` for `https://idp.example.com`
+   and `domain_authorized_issuer` for `example.com`. With the
    client recognized in step 4, every category is satisfied, so it
    issues an access token.
 

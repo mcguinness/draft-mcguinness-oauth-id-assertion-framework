@@ -335,8 +335,9 @@ categories, both of which evaluate the Assertion Issuer:
 : Establishes that the Subject Authority has authorized the issuer
   to assert identities in the subject's namespace.
 
-Deployments that accept assertions about namespace-bound subjects
-SHOULD list a `subject_namespace_authorization` method. A Trust
+A Resource Authorization Server that accepts assertions about
+namespace-bound subjects SHOULD list a
+`subject_namespace_authorization` method in its Trust Policy. A Trust
 Policy MUST NOT list more than one object in that category, even if
 the objects name different methods; such a policy is malformed
 ({{rasp}} step 1).
@@ -355,7 +356,8 @@ succeeds (OR within a category). When the policy lists a namespace
 method, that method alone determines whether its category is
 satisfied, because it is the only method in that category.
 
-Satisfying one category MUST NOT be treated as satisfying another.
+The Resource Authorization Server MUST NOT treat a satisfied category
+as satisfying another.
 Federation membership alone does not establish authority over a
 domain, and listing an issuer in a domain's Issuer Authorization
 Policy does not by itself authenticate the issuer or establish its
@@ -367,7 +369,9 @@ Category applicability is a property of the Trust Policy, not of
 the assertion: only the categories and Trust Methods that the policy
 lists apply, and the Resource Authorization Server selects the
 policy independently of the assertion ({{rasp}} step 1). The
-assertion MUST NOT be able to waive any category in that policy. For
+Resource Authorization Server MUST NOT omit a category in that policy
+from evaluation because of anything the assertion contains or omits.
+For
 example, an assertion that omits the Subject Identifier when the
 policy requires namespace authorization is rejected in {{rasp}}
 step 3.
@@ -462,8 +466,8 @@ Server to treat an Indeterminate result as Affirmative. During a
 transient Indeterminate result on the live publication channel, the
 Resource Authorization Server MAY rely on previously cached
 Affirmative evidence within the Trust Method's stale-serving bound,
-but repeated Indeterminate results MUST NOT extend the cache lifetime
-beyond the Trust Method's stated maximum. Once that evidence
+but it MUST NOT let repeated Indeterminate results extend the cache
+lifetime beyond the Trust Method's stated maximum. Once that evidence
 expires, a live lookup that remains Indeterminate cannot satisfy the
 Trust Method.
 
@@ -860,8 +864,9 @@ the Resource Authorization Server MUST perform the following steps:
    any use or disclosure of a namespace-bound Subject Identifier.
 
 4. Trust Method evaluation. For each category in the policy, the
-   party that the category evaluates MUST satisfy at least one
-   method listed in that category ({{combination-rule}}). For both
+   Resource Authorization Server MUST reject the assertion unless the
+   party that the category evaluates satisfies at least one method
+   listed in that category ({{combination-rule}}). For both
    categories that this document defines, that party is the
    Assertion Issuer identified by the `iss` claim. Local policy MAY
    require additional Trust Methods for particular clients, subjects,

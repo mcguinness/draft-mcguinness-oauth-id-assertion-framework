@@ -420,8 +420,8 @@ only tighten it, such as {{subject-use}}, are permitted.
 Nor can published evidence waive the category. A Trust Method
 specification MUST NOT define a published state, such as a
 monitoring mode, under which an identity assertion whose issuer the
-evidence does not authorize satisfies the category. Under {{subject-use}},
-omitting a Subject Identifier does not make the
+evidence does not authorize satisfies the category. Under {{rasp}}
+step 3, omitting a Subject Identifier does not make the
 `subject_namespace_authorization` category inapplicable
 ({{applicability-bypass}}).
 
@@ -707,7 +707,7 @@ when the designated claim for that format is present. If the
 designated claim maps to no format registered in
 {{iana-authority-registry}}, the assertion yields no
 Subject Authority, the `subject_namespace_authorization` category
-cannot be evaluated, and processing follows {{subject-use}}.
+cannot be evaluated, and processing follows {{rasp}} step 3.
 
 Extraction procedures are registered in {{iana-authority-registry}};
 this document registers the `email` extraction as the initial entry.
@@ -936,18 +936,27 @@ request, the Resource Authorization Server MUST:
 
    Verify that the applicable grant profile has a binding
    ({{bindings}}) and is listed in
-   `authorization_grant_profiles_supported`.
-
-3. **Determine the Subject Authority when required.** If
+   `authorization_grant_profiles_supported`. If
    `subject_identifier_formats_supported` is present and the
    assertion uses a Subject Identifier format, verify that the format
    is listed, unless the applicable grant profile defines a different
    format selection rule.
 
-   When the policy lists a `subject_namespace_authorization`
-   method, determine the Subject Authority as required by
-   {{subject-use}}. If the policy lists no such method, the rules
-   in that section govern any use or disclosure of the identifier.
+3. **Determine the Subject Authority when required.** When the
+   policy lists a `subject_namespace_authorization` method:
+
+   - The assertion MUST carry a Subject Identifier from which a
+     Subject Authority can be determined per
+     {{subject-authority-determination}} or an equivalent
+     registry. If the assertion carries no such Subject
+     Identifier, or no Subject Authority can be determined, the
+     Resource Authorization Server MUST reject the assertion.
+   - The Resource Authorization Server MUST NOT treat the
+     `subject_namespace_authorization` category as inapplicable
+     because the assertion omits a Subject Identifier.
+
+   If the policy lists no such method, {{subject-use}} governs any
+   use or disclosure of a namespace-bound Subject Identifier.
 
 4. **Evaluate the Trust Methods.** Apply {{combination-rule}} to
    the Assertion Issuer identified by `iss` and any other party a
@@ -1008,22 +1017,10 @@ the address with its full domain in the A-label form that
 {{subject-authority-determination}} computes, not on the
 registrable domain or the result of any other Unicode mapping.
 
-In addition, when the policy contains a
-`subject_namespace_authorization` Trust Method:
-
-- The assertion MUST carry a Subject Identifier from which a
-  Subject Authority can be determined per
-  {{subject-authority-determination}} or an equivalent
-  registry. If the assertion carries no such Subject
-  Identifier, or no Subject Authority can be determined, the
-  Resource Authorization Server MUST reject the assertion.
-- The Resource Authorization Server MUST NOT treat the
-  `subject_namespace_authorization` category as inapplicable
-  because the assertion omits a Subject Identifier.
-- When the namespace category is present but cannot be
-  evaluated, the Resource Authorization Server MUST NOT consume
-  any subject or identity claim from the assertion for account
-  linking, authorization, or subject resolution.
+When the namespace category is present but cannot be evaluated, the
+Resource Authorization Server MUST NOT consume any subject or
+identity claim from the assertion for account linking,
+authorization, or subject resolution.
 
 When the policy lists no `subject_namespace_authorization`
 method and the assertion carries a namespace-bound Subject
@@ -1042,7 +1039,7 @@ establish authority over a particular subject namespace.
 
 The table summarizes these rules for an assertion that passes the
 other checks. The table is non-normative. "Namespace method" means
-a `subject_namespace_authorization` method. Step 3 checks the
+a `subject_namespace_authorization` method. Step 2 checks the
 format against `subject_identifier_formats_supported` first, when
 that member is present and the grant profile defines no different
 format selection rule.
@@ -1117,7 +1114,7 @@ Identifier for ID-JAG is the top-level `email` claim, accompanied by
 Issuer whose `email` a Resource Authorization Server uses has to send
 it.
 When the Trust Policy contains
-a `subject_namespace_authorization` method, {{subject-use}}
+a `subject_namespace_authorization` method, {{rasp}} step 3
 requires the ID-JAG to carry that Subject Identifier and requires
 rejection if it is absent or unresolvable.
 
@@ -1139,7 +1136,7 @@ namespace, not the recipient-tenant trust above.
 
 The Resource Authorization Server uses the `email` claim only as
 {{subject-use}} permits and for Subject Authority evaluation, and
-step 3 of {{rasp}} checks its format against
+step 2 of {{rasp}} checks its format against
 `subject_identifier_formats_supported`. The Resource Authorization
 Server MUST NOT treat the mere presence or value of the claim as
 proof that the ID-JAG issuer is authoritative for the subject. Issuer

@@ -219,7 +219,7 @@ The binding requires a verification key bound to the `iss` value,
 restricts the claims used to identify the subject, and requires the
 `email_verified` claim to be `true` when the Resource Authorization
 Server uses the `email` claim. Another grant profile requires its
-own binding and an entry in the Trust Policy ({{rasp}} step 2).
+own binding and an entry in the Trust Policy (step 2 of {{rasp}}).
 
 The `email` extraction procedure covers users; other Subject
 Identifier formats can cover workloads and agents

@@ -1227,7 +1227,10 @@ key source under {{FEDERATION}}. Without federation, the party
 that controls the issuer's metadata controls its key unless the
 server configures the key locally. A policy host named by a
 {{DAI}} `uri=` pointer can change the list itself unless the
-Subject Authority pins the policy's signing key.
+Subject Authority pins the policy's signing key. Each of these
+parties is trusted for every namespace that lists the issuer. The
+combination rule does not defend against them: the first two act as
+a listed issuer, and the third decides the list.
 
 The grant profile's replay and client-binding checks still apply.
 Resource Authorization Servers

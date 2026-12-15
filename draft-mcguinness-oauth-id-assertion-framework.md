@@ -1082,7 +1082,7 @@ Resource Authorization Servers MUST NOT infer any of the following
 from a successful Trust Policy evaluation:
 
 - The subject exists at the issuer or controls the email local part
-  ({{DAI}} §Email Local-Part Is Not Authenticated).
+  ({{DAI}} §Unauthenticated Email Local-Part).
 - The subject has any particular employment, enrollment, or
   organizational status.
 - The issuer used a particular authentication method or achieved

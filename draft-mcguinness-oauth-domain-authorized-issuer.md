@@ -1457,7 +1457,7 @@ therefore cannot exploit interpretive ambiguity at the consumer.
   does one that names a per-tenant issuer identifier whose assertions
   also carry `tenant` ({{trust-method-domain-authorized-issuer}}).
 
-## Email Local-Part Is Not Authenticated {#email-local-part}
+## Unauthenticated Email Local-Part {#email-local-part}
 
 `domain_authorized_issuer` evaluates only the email's registrable
 domain and does not authenticate the local-part. It attests that the
@@ -1936,7 +1936,7 @@ contrast:
 Convergence on a shared record or node name is possible future work
 ({{email-verification-protocol-bridge}}).
 
-## Why a Generic Record Name {#rationale-generic-name}
+## Generic Record Name {#rationale-generic-name}
 
 The DNS node name, well-known URI suffix, and version token name the
 document they locate (the Issuer Authorization Policy), not the
@@ -1954,7 +1954,7 @@ name. One
 per-domain policy surface, extended through registered members,
 follows the `oauth-authorization-server` metadata precedent.
 
-## Why First-Class Tenant Binding
+## First-Class Tenant Binding {#rationale-tenant-binding}
 
 Shared-issuer multi-tenant Identity Providers (Google Workspace,
 Auth0 in some configurations, Microsoft Entra B2B in some flows) are
@@ -1992,7 +1992,7 @@ controls favors the inline DNS form. A Subject Authority with
 strong CAA/CT monitoring that prefers to keep its issuer list out of
 DNS favors the dedicated host and HTTPS-only lookup.
 
-## Why a DNS Opt-In and a Dedicated Policy Host {#rationale-opt-in}
+## DNS Opt-In and Dedicated Policy Host {#rationale-opt-in}
 
 Fetching a well-known URL on the Subject Authority's apex whenever
 DNS reports no record would make every domain DAI-covered unless it

@@ -1862,11 +1862,9 @@ cannot list <code>openid_federation_client</code> in its default policy
 without rejecting those clients. This document defines no other
 way to combine registered and federation clients.<a href="#section-5.3-4.1.3" class="pilcrow">¶</a></p>
 <p id="section-5.3-4.1.4">
-Apply the policy checks in step 1 of the framework. Check the
-objects in <code>client_trust_methods</code> before looking up client keys.
-If stages 2 and 3 apply and only issuer method objects fail
-validation, defer reporting the failure until those checks end.
-If those checks pass, reject the request before stage 4.<a href="#section-5.3-4.1.4" class="pilcrow">¶</a></p>
+Framework step 1 then validates the selected policy and every
+Trust Method object in it, including those in
+<code>client_trust_methods</code>, before any client key is looked up.<a href="#section-5.3-4.1.4" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.3-4.2">
             <p id="section-5.3-4.2.1"><strong>Authenticate the client (before step 2).</strong> The Resource
@@ -1901,13 +1899,12 @@ the other categories that the policy lists, as the framework
 specifies.<a href="#section-5.3-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-5.3-5"><strong>Errors.</strong> A structurally malformed policy document or an
-unrecognized or malformed object in <code>client_trust_methods</code> fails framework step 1
-with the error that <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Resource Authorization
-Server Processing specifies, even when client authentication is
-absent. Otherwise an error from stage 2 or 3 or a
-<code>client_recognition</code> method takes precedence over any other error,
-including an invalid object in <code>issuer_trust_methods</code>.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+<p id="section-5.3-5"><strong>Errors.</strong> A malformed policy, or an unrecognized or malformed Trust
+Method object in it, fails framework step 1 with the error that
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Resource Authorization Server Processing
+specifies, even when client authentication is absent. Otherwise an
+error from stage 2 or 3, or from a <code>client_recognition</code> method, takes
+precedence over any other error.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6"><a href="#example-client-recognition" class="auto internal xref">Appendix B</a> walks through first contact,
 rejection, cached trust, and coexistence with registered clients.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 </section>
@@ -2017,8 +2014,8 @@ verifies client authentication. The error for a failure depends on
 the condition, not on when it is detected. When more than one
 condition applies, the first row of this table that applies
 determines the error (<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> Section 5.2 defines
-<code>invalid_client</code> and <code>unauthorized_client</code>). The rejection of an
-unrecognized or malformed object in <code>client_trust_methods</code>
+<code>invalid_client</code> and <code>unauthorized_client</code>). The rejection of a
+malformed policy or Trust Method object
 (<a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a>, stage 1) precedes every row.
 "Authenticated" means authenticated under a key that this method
 permits:<a href="#section-5.4-8" class="pilcrow">¶</a></p>

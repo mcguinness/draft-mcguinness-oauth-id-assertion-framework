@@ -1769,8 +1769,8 @@ only tighten it, such as <a href="#subject-use" class="auto internal xref">Secti
 Nor can published evidence waive the category. A Trust Method
 specification <span class="bcp14">MUST NOT</span> define a published state, such as a
 monitoring mode, under which an identity assertion whose issuer the
-evidence does not authorize satisfies the category. Under <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>,
-omitting a Subject Identifier does not make the
+evidence does not authorize satisfies the category. Under <a href="#rasp" class="auto internal xref">Section 5.2</a>
+step 3, omitting a Subject Identifier does not make the
 <code>subject_namespace_authorization</code> category inapplicable
 (<a href="#applicability-bypass" class="auto internal xref">Section 7.2</a>).<a href="#section-3.2.1-2" class="pilcrow">¶</a></p>
 </section>
@@ -2155,7 +2155,7 @@ when the designated claim for that format is present. If the
 designated claim maps to no format registered in
 <a href="#iana-authority-registry" class="auto internal xref">Section 10.2</a>, the assertion yields no
 Subject Authority, the <code>subject_namespace_authorization</code> category
-cannot be evaluated, and processing follows <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
+cannot be evaluated, and processing follows <a href="#rasp" class="auto internal xref">Section 5.2</a> step 3.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
 <p id="section-4.4-2">Extraction procedures are registered in <a href="#iana-authority-registry" class="auto internal xref">Section 10.2</a>;
 this document registers the <code>email</code> extraction as the initial entry.
 Future specifications can register further formats without changing
@@ -2422,19 +2422,33 @@ the method's key source is resolved.<a href="#section-5.2-3.2.2" class="pilcrow"
 <p id="section-5.2-3.2.3">
 Verify that the applicable grant profile has a binding
 (<a href="#bindings" class="auto internal xref">Section 6</a>) and is listed in
-<code>authorization_grant_profiles_supported</code>.<a href="#section-5.2-3.2.3" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.2-3.3">
-            <p id="section-5.2-3.3.1"><strong>Determine the Subject Authority when required.</strong> If
+<code>authorization_grant_profiles_supported</code>. If
 <code>subject_identifier_formats_supported</code> is present and the
 assertion uses a Subject Identifier format, verify that the format
 is listed, unless the applicable grant profile defines a different
-format selection rule.<a href="#section-5.2-3.3.1" class="pilcrow">¶</a></p>
-<p id="section-5.2-3.3.2">
-When the policy lists a <code>subject_namespace_authorization</code>
-method, determine the Subject Authority as required by
-<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>. If the policy lists no such method, the rules
-in that section govern any use or disclosure of the identifier.<a href="#section-5.2-3.3.2" class="pilcrow">¶</a></p>
+format selection rule.<a href="#section-5.2-3.2.3" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-5.2-3.3">
+            <p id="section-5.2-3.3.1"><strong>Determine the Subject Authority when required.</strong> When the
+policy lists a <code>subject_namespace_authorization</code> method:<a href="#section-5.2-3.3.1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.2-3.3.2.1">
+                <p id="section-5.2-3.3.2.1.1">The assertion <span class="bcp14">MUST</span> carry a Subject Identifier from which a
+Subject Authority can be determined per
+<a href="#subject-authority-determination" class="auto internal xref">Section 4.4</a> or an equivalent
+registry. If the assertion carries no such Subject
+Identifier, or no Subject Authority can be determined, the
+Resource Authorization Server <span class="bcp14">MUST</span> reject the assertion.<a href="#section-5.2-3.3.2.1.1" class="pilcrow">¶</a></p>
+</li>
+              <li class="normal" id="section-5.2-3.3.2.2">
+                <p id="section-5.2-3.3.2.2.1">The Resource Authorization Server <span class="bcp14">MUST NOT</span> treat the
+<code>subject_namespace_authorization</code> category as inapplicable
+because the assertion omits a Subject Identifier.<a href="#section-5.2-3.3.2.2.1" class="pilcrow">¶</a></p>
+</li>
+            </ul>
+<p id="section-5.2-3.3.3">
+If the policy lists no such method, <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> governs any
+use or disclosure of a namespace-bound Subject Identifier.<a href="#section-5.2-3.3.3" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.2-3.4">
             <p id="section-5.2-3.4.1"><strong>Evaluate the Trust Methods.</strong> Apply <a href="#combination-rule" class="auto internal xref">Section 3.2</a> to
@@ -2496,30 +2510,11 @@ namespace check. An account linked by <code>email</code> <span class="bcp14">MUS
 the address with its full domain in the A-label form that
 <a href="#subject-authority-determination" class="auto internal xref">Section 4.4</a> computes, not on the
 registrable domain or the result of any other Unicode mapping.<a href="#section-5.2.1-2" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-3">In addition, when the policy contains a
-<code>subject_namespace_authorization</code> Trust Method:<a href="#section-5.2.1-3" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.2.1-4.1">
-              <p id="section-5.2.1-4.1.1">The assertion <span class="bcp14">MUST</span> carry a Subject Identifier from which a
-Subject Authority can be determined per
-<a href="#subject-authority-determination" class="auto internal xref">Section 4.4</a> or an equivalent
-registry. If the assertion carries no such Subject
-Identifier, or no Subject Authority can be determined, the
-Resource Authorization Server <span class="bcp14">MUST</span> reject the assertion.<a href="#section-5.2.1-4.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-5.2.1-4.2">
-              <p id="section-5.2.1-4.2.1">The Resource Authorization Server <span class="bcp14">MUST NOT</span> treat the
-<code>subject_namespace_authorization</code> category as inapplicable
-because the assertion omits a Subject Identifier.<a href="#section-5.2.1-4.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-5.2.1-4.3">
-              <p id="section-5.2.1-4.3.1">When the namespace category is present but cannot be
-evaluated, the Resource Authorization Server <span class="bcp14">MUST NOT</span> consume
-any subject or identity claim from the assertion for account
-linking, authorization, or subject resolution.<a href="#section-5.2.1-4.3.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-<p id="section-5.2.1-5">When the policy lists no <code>subject_namespace_authorization</code>
+<p id="section-5.2.1-3">When the namespace category is present but cannot be evaluated, the
+Resource Authorization Server <span class="bcp14">MUST NOT</span> consume any subject or
+identity claim from the assertion for account linking,
+authorization, or subject resolution.<a href="#section-5.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-4">When the policy lists no <code>subject_namespace_authorization</code>
 method and the assertion carries a namespace-bound Subject
 Identifier, the Resource Authorization Server <span class="bcp14">MUST NOT</span> use that
 Subject Identifier for subject resolution, account linking, or
@@ -2532,13 +2527,13 @@ Identifier is one whose format has a registered Subject
 Authority extraction procedure (<a href="#iana-authority-registry" class="auto internal xref">Section 10.2</a>), so
 the Resource Authorization Server can recognize one without
 running a namespace method. Federation membership alone does not
-establish authority over a particular subject namespace.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-6">The table summarizes these rules for an assertion that passes the
+establish authority over a particular subject namespace.<a href="#section-5.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-5">The table summarizes these rules for an assertion that passes the
 other checks. The table is non-normative. "Namespace method" means
-a <code>subject_namespace_authorization</code> method. Step 3 checks the
+a <code>subject_namespace_authorization</code> method. Step 2 checks the
 format against <code>subject_identifier_formats_supported</code> first, when
 that member is present and the grant profile defines no different
-format selection rule.<a href="#section-5.2.1-6" class="pilcrow">¶</a></p>
+format selection rule.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
             <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -2682,7 +2677,7 @@ Identifier for ID-JAG is the top-level <code>email</code> claim, accompanied by
 Issuer whose <code>email</code> a Resource Authorization Server uses has to send
 it.
 When the Trust Policy contains
-a <code>subject_namespace_authorization</code> method, <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>
+a <code>subject_namespace_authorization</code> method, <a href="#rasp" class="auto internal xref">Section 5.2</a> step 3
 requires the ID-JAG to carry that Subject Identifier and requires
 rejection if it is absent or unresolvable.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
 <p id="section-6.1-2">Passing step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a> is how the Resource Authorization Server
@@ -2701,7 +2696,7 @@ Subject Authority authorized that (<code>iss</code>, <code>tenant</code>) pair f
 namespace, not the recipient-tenant trust above.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
 <p id="section-6.1-4">The Resource Authorization Server uses the <code>email</code> claim only as
 <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> permits and for Subject Authority evaluation, and
-step 3 of <a href="#rasp" class="auto internal xref">Section 5.2</a> checks its format against
+step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a> checks its format against
 <code>subject_identifier_formats_supported</code>. The Resource Authorization
 Server <span class="bcp14">MUST NOT</span> treat the mere presence or value of the claim as
 proof that the ID-JAG issuer is authoritative for the subject. Issuer
@@ -2805,7 +2800,10 @@ key source under <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]<
 that controls the issuer's metadata controls its key unless the
 server configures the key locally. A policy host named by a
 <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> <code>uri=</code> pointer can change the list itself unless the
-Subject Authority pins the policy's signing key.<a href="#section-7.4-2" class="pilcrow">¶</a></p>
+Subject Authority pins the policy's signing key. Each of these
+parties is trusted for every namespace that lists the issuer. The
+combination rule does not defend against them: the first two act as
+a listed issuer, and the third decides the list.<a href="#section-7.4-2" class="pilcrow">¶</a></p>
 <p id="section-7.4-3">The grant profile's replay and client-binding checks still apply.
 Resource Authorization Servers
 <span class="bcp14">MUST NOT</span> infer any of the following from a successful trust-policy
@@ -3577,83 +3575,89 @@ for this document, which holds the details of that change.<a href="#appendix-C-1
 for using subject identifiers in <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Limit each Trust Policy to one subject namespace authorization
-method. This removes the need to resolve conflicts between
-methods in that category.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Drop the provision for Trust Method specifications to define
+additional lookup states; the three states remain. Consolidate
+the namespace security considerations, move the shared-hosting
+guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>, and add Open Questions (<a href="#questions" class="auto internal xref">Appendix B</a>).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Discover the Trust Policy through authorization server metadata
-alone. Remove the Protected Resource Metadata parameter and the
-dedicated well-known URI for the Trust Policy.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.3.1">Limit each Trust Policy to one subject namespace authorization
+method. This removes the need to resolve conflicts between
+methods in that category.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Move the <code>openid_federation</code> Trust Method, including its OpenID
+          <p id="appendix-C-3.4.1">Discover the Trust Policy through authorization server metadata
+alone. Remove the Protected Resource Metadata parameter and the
+dedicated well-known URI for the Trust Policy.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.5">
+          <p id="appendix-C-3.5.1">Move the <code>openid_federation</code> Trust Method, including its OpenID
 Federation 1.1 alignment (#20), and client recognition (#32) to
 <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#38). A policy written against an earlier
 editor's copy that uses <code>client_trust_methods</code> needs the member
 added to <code>crit</code> before a server that implements only this document
-consumes it.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Remove <code>signed_policy</code> and the <code>trust-policy+jwt</code> media type from
-the Trust Policy; signed-policy processing moves to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+consumes it.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Forbid waivers that a Subject Authority publishes, such as a
-monitoring mode, and define how methods in one category combine
-(#22).<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Remove <code>signed_policy</code> and the <code>trust-policy+jwt</code> media type from
+the Trust Policy; signed-policy processing moves to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Rely on <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> §6.1, which requires a multi-tenant Assertion
-Issuer to send <code>tenant</code> in every ID-JAG (#26).<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.7.1">Forbid waivers that a Subject Authority publishes, such as a
+monitoring mode, and define how methods in one category combine
+(#22).<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.8">
-          <p id="appendix-C-3.8.1">Return <code>invalid_grant</code> for a rejection in steps 1 through 4 of
-Resource Authorization Server processing, and recommend client
-authentication before Trust Method lookups (#28).<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.8.1">Rely on <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> §6.1, which requires a multi-tenant Assertion
+Issuer to send <code>tenant</code> in every ID-JAG (#26).<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.9">
-          <p id="appendix-C-3.9.1">Add outbound-fetch requirements, UTS #46 processing for
-internationalized domains, and a key-binding security
-consideration (#27).<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.9.1">Return <code>invalid_grant</code> for a rejection in steps 1 through 4 of
+Resource Authorization Server processing, and recommend client
+authentication before Trust Method lookups (#28).<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.10">
-          <p id="appendix-C-3.10.1">Expand the motivation, and add tables and explanations for
-readers (#29).<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.10.1">Add outbound-fetch requirements, UTS #46 processing for
+internationalized domains, and a key-binding security
+consideration (#27).<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.11">
-          <p id="appendix-C-3.11.1">Limit subject resolution to the evaluated identifier, bound reuse
-of federation evidence to 24 hours, and evaluate client
-recognition before the assertion (#34).<a href="#appendix-C-3.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.11.1">Expand the motivation, and add tables and explanations for
+readers (#29).<a href="#appendix-C-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.12">
-          <p id="appendix-C-3.12.1">State the trust decision once, in OAuth terms, as part of
-processing; open with one example exchange (#38).<a href="#appendix-C-3.12.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.12.1">Limit subject resolution to the evaluated identifier, bound reuse
+of federation evidence to 24 hours, and evaluate client
+recognition before the assertion (#34).<a href="#appendix-C-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.13">
-          <p id="appendix-C-3.13.1">Apply the framework to ID-JAG only, removing the generic
-JWT-bearer binding; keep one worked example; move the Future
-Extensions and FAQ appendices to the issue tracker; trim the
-Introduction and Security Considerations (#38).<a href="#appendix-C-3.13.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.13.1">State the trust decision once, in OAuth terms, as part of
+processing; open with one example exchange (#38).<a href="#appendix-C-3.13.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.14">
-          <p id="appendix-C-3.14.1">Require that an assertion's verification key be bound to <code>iss</code>
-independently of the assertion (#38).<a href="#appendix-C-3.14.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.14.1">Apply the framework to ID-JAG only, removing the generic
+JWT-bearer binding; keep one worked example; move the Future
+Extensions and FAQ appendices to the issue tracker; trim the
+Introduction and Security Considerations (#38).<a href="#appendix-C-3.14.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.15">
-          <p id="appendix-C-3.15.1">Limit subject resolution under every Trust Policy; link accounts
-by the full A-label email domain. Limit the no-fall-through rule
-to namespace methods. State that passing the Trust Policy is how a
-server trusts an ID-JAG's issuer (#46).<a href="#appendix-C-3.15.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.15.1">Require that an assertion's verification key be bound to <code>iss</code>
+independently of the assertion (#38).<a href="#appendix-C-3.15.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.16">
-          <p id="appendix-C-3.16.1">Under a policy with no namespace method, stop using or conveying
-an unevaluated <code>email</code> instead of rejecting the assertion; reject
-an email domain matched only by the Public Suffix List's default
-rule; allow one category per Trust Method (#46).<a href="#appendix-C-3.16.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.16.1">Limit subject resolution under every Trust Policy; link accounts
+by the full A-label email domain. Limit the no-fall-through rule
+to namespace methods. State that passing the Trust Policy is how a
+server trusts an ID-JAG's issuer (#46).<a href="#appendix-C-3.16.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.17">
-          <p id="appendix-C-3.17.1">Editorial changes for readability.<a href="#appendix-C-3.17.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.17.1">Under a policy with no namespace method, stop using or conveying
+an unevaluated <code>email</code> instead of rejecting the assertion; reject
+an email domain matched only by the Public Suffix List's default
+rule; allow one category per Trust Method (#46).<a href="#appendix-C-3.17.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.18">
+          <p id="appendix-C-3.18.1">Editorial changes for readability.<a href="#appendix-C-3.18.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

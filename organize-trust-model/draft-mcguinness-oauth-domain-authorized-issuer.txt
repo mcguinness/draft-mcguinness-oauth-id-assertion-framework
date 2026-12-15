@@ -1071,7 +1071,8 @@ Table of Contents
    1.  Determine the Subject Authority from the assertion's Subject
        Identifier per [TRUST-FRAMEWORK] §Subject Authority
        Determination.  If no Subject Authority results, the assertion is
-       rejected ([TRUST-FRAMEWORK] §Use of Subject Identifiers).
+       rejected ([TRUST-FRAMEWORK] §Resource Authorization Server
+       Processing, step 3).
 
    2.  Retrieve the Issuer Authorization Policy by applying the
        procedure in Section 5.  Negative and Indeterminate outcomes are
@@ -1312,7 +1313,8 @@ Table of Contents
    1.  Determine the Subject Authority A from the assertion's Subject
        Identifier per [TRUST-FRAMEWORK] §Subject Authority
        Determination.  If no Subject Authority results, the assertion is
-       rejected ([TRUST-FRAMEWORK] §Use of Subject Identifiers).
+       rejected ([TRUST-FRAMEWORK] §Resource Authorization Server
+       Processing, step 3).
 
    2.  Query _oauth-issuer-policy.{A} and classify the response as in
        steps 1 and 2a of Section 5; more than one distinct uri= value,
@@ -1365,10 +1367,9 @@ Table of Contents
       over TLS-authenticated HTTPS from the dedicated host.  It still
       requires the DNS record as the opt-in.
 
-   A Trust Policy MUST NOT list more than one domain_authorized_issuer
-   object.  A Resource Authorization Server treats a policy that does as
-   listing a malformed Trust Method object ([TRUST-FRAMEWORK] §Resource
-   Authorization Server Processing, step 1), and rejects the assertion.
+   A Trust Policy lists at most one domain_authorized_issuer object,
+   because it lists at most one namespace method ([TRUST-FRAMEWORK]
+   §Trust Method Categories).
 
    Resource Authorization Servers MUST NOT evaluate both lookup modes as
    alternatives for the same assertion.  If they did, an attacker who
@@ -2768,8 +2769,12 @@ Appendix D.  Document History
 
    -01
 
-   *  Align failure handling and rollout guidance with the framework's
-      limit of one namespace method per Trust Policy.
+   *  Align failure handling, rollout guidance, and the one-object rule
+      with the framework's limit of one namespace method per Trust
+      Policy.
+
+   *  Carry the framework's shared-infrastructure hosting guidance into
+      Policy Hosts (Section 9.5).
 
    *  Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
       fetch HTTPS-only policies from the dedicated host oauth-issuer-

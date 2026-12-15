@@ -2529,7 +2529,8 @@ Resource Authorization Server <span class="bcp14">MUST</span>:<a href="#section-
           <p id="section-6-2.1.1">Determine the Subject Authority from the assertion's Subject
 Identifier per <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Subject Authority Determination.
 If no Subject Authority results, the assertion is rejected
-(<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Use of Subject Identifiers).<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
+(<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Resource Authorization Server Processing,
+step 3).<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-6-2.2">
           <p id="section-6-2.2.1">Retrieve the Issuer Authorization Policy by applying the
@@ -2831,7 +2832,8 @@ Authorization Policy authorizing the Assertion Issuer.<a href="#section-8.2-2" c
             <p id="section-8.2-7.1.1">Determine the Subject Authority <code>A</code> from the assertion's Subject
 Identifier per <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Subject Authority Determination.
 If no Subject Authority results, the assertion is rejected
-(<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Use of Subject Identifiers).<a href="#section-8.2-7.1.1" class="pilcrow">¶</a></p>
+(<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Resource Authorization Server Processing,
+step 3).<a href="#section-8.2-7.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-8.2-7.2">
             <p id="section-8.2-7.2.1">Query <code>_oauth-issuer-policy.{A}</code> and classify the response as in
@@ -2897,11 +2899,9 @@ policy itself to come over TLS-authenticated HTTPS from the
 dedicated host. It still requires the DNS record as the opt-in.<a href="#section-8.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-8.3-3">A Trust Policy <span class="bcp14">MUST NOT</span> list more than one <code>domain_authorized_issuer</code>
-object. A Resource Authorization Server treats a policy that does as
-listing a malformed Trust Method object (<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>
-§Resource Authorization Server Processing, step 1), and rejects the
-assertion.<a href="#section-8.3-3" class="pilcrow">¶</a></p>
+<p id="section-8.3-3">A Trust Policy lists at most one <code>domain_authorized_issuer</code> object,
+because it lists at most one namespace method (<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>
+§Trust Method Categories).<a href="#section-8.3-3" class="pilcrow">¶</a></p>
 <p id="section-8.3-4">Resource Authorization Servers <span class="bcp14">MUST NOT</span> evaluate both lookup modes
 as alternatives for the same assertion. If they did, an attacker who
 can drive the DNS lookup to <code>indeterminate</code> (resolver denial of
@@ -4757,64 +4757,69 @@ details of that change.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
 <p id="appendix-D-2">-01<a href="#appendix-D-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-D-3.1">
-          <p id="appendix-D-3.1.1">Align failure handling and rollout guidance with the framework's
-limit of one namespace method per Trust Policy.<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.1.1">Align failure handling, rollout guidance, and the one-object rule
+with the framework's limit of one namespace method per Trust
+Policy.<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.2">
-          <p id="appendix-D-3.2.1">Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
-fetch HTTPS-only policies from the dedicated host
-<code>oauth-issuer-policy.{A}</code>; stop following redirects (#23).<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.2.1">Carry the framework's shared-infrastructure hosting guidance into
+Policy Hosts (<a href="#third-party-policy-hosts" class="auto internal xref">Section 9.5</a>).<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.3">
-          <p id="appendix-D-3.3.1">Remove monitor mode: the <code>mode</code> member and <code>mode=</code> directive
-(#22).<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.3.1">Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
+fetch HTTPS-only policies from the dedicated host
+<code>oauth-issuer-policy.{A}</code>; stop following redirects (#23).<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.4">
-          <p id="appendix-D-3.4.1">An entry without <code>tenant</code> no longer matches an assertion that
-carries <code>tenant</code> (#26).<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.4.1">Remove monitor mode: the <code>mode</code> member and <code>mode=</code> directive
+(#22).<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.5">
-          <p id="appendix-D-3.5.1">Allow at most one <code>domain_authorized_issuer</code> object per Trust
-Policy and 100 entries per published policy, and constrain
-narrowing extensions (#27).<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.5.1">An entry without <code>tenant</code> no longer matches an assertion that
+carries <code>tenant</code> (#26).<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.6">
-          <p id="appendix-D-3.6.1">Add the <code>key=</code> directive, which pins the signed-policy key and
-allows rollover (#24).<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.6.1">Allow at most one <code>domain_authorized_issuer</code> object per Trust
+Policy and 100 entries per published policy, and constrain
+narrowing extensions (#27).<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.7">
-          <p id="appendix-D-3.7.1">Bound every cache lifetime, and state the overall revocation
-window (#25).<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.7.1">Add the <code>key=</code> directive, which pins the signed-policy key and
+allows rollover (#24).<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.8">
-          <p id="appendix-D-3.8.1">Define signed-policy processing and register the
-<code>issuer-authorization-policy+jwt</code> media type here, moved from the
-framework (#21).<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.8.1">Bound every cache lifetime, and state the overall revocation
+window (#25).<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.9">
-          <p id="appendix-D-3.9.1">Sketch a federation-bound Issuer Authorization Policy as a
-non-normative future extension (#20).<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.9.1">Define signed-policy processing and register the
+<code>issuer-authorization-policy+jwt</code> media type here, moved from the
+framework (#21).<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.10">
-          <p id="appendix-D-3.10.1">Correct the relationship to the Email Verification Protocol, add
-related mechanisms, and gloss terms borrowed from the framework
-(#29).<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.10.1">Sketch a federation-bound Issuer Authorization Policy as a
+non-normative future extension (#20).<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.11">
-          <p id="appendix-D-3.11.1">Make the record ABNF normative, cap a signed policy's validity at
+          <p id="appendix-D-3.11.1">Correct the relationship to the Email Verification Protocol, add
+related mechanisms, and gloss terms borrowed from the framework
+(#29).<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.12">
+          <p id="appendix-D-3.12.1">Make the record ABNF normative, cap a signed policy's validity at
 24 hours, apply tenant matching under every grant profile,
 treat a record without the default <code>uri=</code> as Indeterminate under
 HTTPS-only lookup, and forbid query components in OAuth issuer
-identifiers (#34).<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-3.12">
-          <p id="appendix-D-3.12.1">Retain the highest signed-policy <code>iat</code> for 24 hours; publish
-<code>key=</code> with a critical <code>signed_policy</code>; recommend DNSSEC, not the
-pointer form, against DNS compromise; forbid userinfo in <code>uri=</code>
-(#46).<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
+identifiers (#34).<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.13">
-          <p id="appendix-D-3.13.1">Editorial changes for readability.<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.13.1">Retain the highest signed-policy <code>iat</code> for 24 hours; publish
+<code>key=</code> with a critical <code>signed_policy</code>; recommend DNSSEC, not the
+pointer form, against DNS compromise; forbid userinfo in <code>uri=</code>
+(#46).<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.14">
+          <p id="appendix-D-3.14.1">Editorial changes for readability.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-00<a href="#appendix-D-4" class="pilcrow">¶</a></p>

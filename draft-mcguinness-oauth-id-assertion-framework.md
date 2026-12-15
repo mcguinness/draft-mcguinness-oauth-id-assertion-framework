@@ -63,7 +63,6 @@ informative:
   RFC7033:
   RFC9989:
   RFC7662:
-  RFC7515:
   OIDC-DISCOVERY:
     title: "OpenID Connect Discovery 1.0"
     target: https://openid.net/specs/openid-connect-discovery-1_0.html
@@ -369,16 +368,13 @@ Trust Policy in its authorization server metadata {{RFC8414}}.
 `identity_assertion_trust_policy_uri`
 : OPTIONAL. HTTPS URI of the Trust Policy document.
 
-A Resource Authorization Server that applies different Trust
-Policies to different clients publishes the policy that applies to
-clients with which it has no prior relationship. Section 5.3 of
-{{FEDERATION}} defines how a policy is selected based on client
-authentication;
-how a registered client learns its own policy is out of scope for
-this document.
+If policies vary by client, the Resource Authorization Server
+publishes the policy for clients with no prior relationship.
+Selection is independent of authenticated request properties
+unless an extension specifies how to use them, as in Section 5.3
+of {{FEDERATION}}.
 
-The following is an example of the relevant authorization server
-metadata:
+The metadata below points to the policy in {{overview}}.
 
 ~~~ json
 {
@@ -397,95 +393,66 @@ metadata:
 
 ### Retrieving the Trust Policy
 
-A consumer retrieves the document with an HTTP GET over HTTPS
-with TLS server authentication.
+A consumer retrieves the policy by HTTP GET over HTTPS with TLS
+server authentication. It MUST follow up to five redirects, all
+to HTTPS URIs with the same origin as the advertised URI.
+A different origin or scheme, a sixth redirect, or a TLS failure
+causes retrieval to fail.
 
-- The final response MUST have status 200 and a media type of
-  `application/json` or a type with the `+json` suffix.
-- The consumer MUST follow redirects up to a limit of five hops.
-  Each target MUST use HTTPS and MUST have the same origin as the
-  advertised URI. A change of origin or a sixth redirect causes
-  retrieval to fail.
-- Retrieval also fails on any other status, TLS failure, an
-  unparseable body, or a body larger than the consumer's size
-  limit. That limit MUST allow at least 64 KiB.
-
-The consumer MUST NOT act on a policy it could not retrieve and
-validate. A retrieval failure gives the consumer no information
-about whether the policy would allow an assertion.
+The consumer MUST reject a final response unless it has status
+200, a media type of `application/json` or a type with the `+json`
+suffix, and a parseable body within the consumer's size limit.
+That limit MUST allow at least 64 KiB. Consumers MUST NOT act on a
+policy they cannot retrieve and validate.
 
 ## Trust Policy Document {#trust-policy-document}
 
 The Trust Policy is an unsigned JSON object ({{integrity}}).
-The example in {{overview}} is the policy at the URI advertised
-in {{metadata-publication}}.
-
-Consumers apply the following rules to the document.
-
-- They MUST reject a policy if a required member is missing or
-  has the wrong JSON type.
-- They MUST reject a policy that contains duplicate member names at
-  any level.
-- They MUST ignore unrecognized members unless the `crit` member names them
-  ({{critical-members}}).
-
-{{iana-trust-policy-members-registry}} lists the registered members.
+Consumers MUST reject a policy with a missing or mistyped required
+member or duplicate member names at any level. They MUST ignore
+unknown members unless `crit` names them ({{critical-members}}).
 
 ### Members
 
 `resource_authorization_server`
-: REQUIRED. The Resource Authorization Server's issuer identifier. It
-  MUST exactly match the `issuer` value in the Resource Authorization
-  Server's metadata {{RFC8414}}.
+: REQUIRED. The issuer identifier of the Resource Authorization
+  Server. It MUST exactly match `issuer` in its metadata {{RFC8414}}.
 
 `authorization_grant_profiles_supported`
-: REQUIRED. A JSON array of grant profile identifiers as defined in
-  Section 7.2 of {{ID-JAG}}. If the Resource Authorization Server's
-  metadata includes the parameter of the same name, every identifier in
-  the policy MUST also appear in that parameter.
+: REQUIRED. Array of grant profile identifiers (Section 7.2 of
+  {{ID-JAG}}). If the metadata includes the parameter of the same
+  name, each identifier MUST also appear in that parameter.
 
 `subject_identifier_formats_supported`
-: OPTIONAL. A JSON array of accepted Subject Identifier format
-  names from {{RFC9493}} or other specifications. The list applies
-  to all Trust Methods. A method MAY further restrict the formats
-  it evaluates.
+: OPTIONAL. Array of accepted Subject Identifier format names
+  from {{RFC9493}} or other specifications. A method can further
+  restrict the formats it accepts.
 
 `issuer_trust_methods`
-: REQUIRED. A non-empty JSON array of Trust Method objects
-  ({{trust-methods}}). Only methods listed here count toward the
-  combination rule for the issuer ({{combination-rule}}).
-  Only `issuer_authentication` and
-  `subject_namespace_authorization` methods belong in this array.
-  A method from any other category is malformed here. Local policy
-  can impose additional requirements ({{downgrade}}).
+: REQUIRED. Nonempty array of Trust Method objects ({{trust-methods}})
+  from the `issuer_authentication` or
+  `subject_namespace_authorization` category. An object from any
+  other category makes the policy malformed.
 
 `crit`
-: OPTIONAL. A non-empty JSON array naming members that a consumer
-  needs to understand to process the policy ({{critical-members}}).
+: OPTIONAL. Array of member names that consumers need to
+  understand ({{critical-members}}).
 
 ## Critical Members {#critical-members}
 
-The `crit` member names members that a consumer needs to process to
-interpret the policy correctly. No member is critical by default. For
-example, Section 5.2 of {{FEDERATION}} requires a policy that includes
-`client_trust_methods` to name it in `crit`.
+No member is critical by default. If `crit` is present, a consumer
+MUST reject the document as malformed in any of these cases.
 
-When present, `crit` MUST be a non-empty array of strings. Each
-string SHOULD name a member present in the object that contains
-`crit`. Names do not refer to members of nested objects.
+- Its value is not a nonempty array of strings.
+- It names itself.
+- It names a member the consumer does not recognize or cannot
+  process.
 
-A consumer applies three checks.
-
-- It MUST reject the document if `crit` is present but is not a
-  non-empty array of strings.
-- It MUST reject the document if `crit` names itself.
-- For each name in `crit`, the consumer MUST reject the document
-  as malformed if it does not recognize the named member or has
-  not implemented its processing rules.
-
-A Trust Method specification MAY adopt these rules for its own policy
-documents, as {{DAI}} does. JSON Web Signature uses a similar mechanism
-for critical header parameters ({{Section 4.1.11 of RFC7515}}).
+Names refer only to the enclosing object. Each SHOULD name a
+member present in that object. For example, Section 5.2 of
+{{FEDERATION}} requires `crit` to name `client_trust_methods`
+when present. Other policy documents can adopt these rules, as
+{{DAI}} does.
 
 ## Trust Methods {#trust-methods}
 
@@ -498,39 +465,29 @@ members. An object is malformed if a required member is missing,
 has the wrong type, or violates a constraint on its value.
 Consumers ignore unrecognized members of a recognized object.
 
-An unknown method has different consequences for discovery and
-enforcement.
-
-- A client discovering capabilities MAY skip objects it does
-  not recognize.
-- A Resource Authorization Server evaluating an identity assertion
-  MUST reject the assertion if any object is unrecognized or
-  malformed (step 1 of {{rasp}}).
+A client discovering capabilities MAY skip unknown methods.
+At the token endpoint, an unknown method causes rejection
+(step 1 of {{rasp}}).
 
 ### Requirements on Trust Method Specifications {#trust-method-spec-requirements}
 
-A Trust Method specification MUST define the following:
+A Trust Method specification MUST define the following.
 
-- Registration: the method identifier, its category, and its
-  parameters, with each parameter's JSON type and whether it is
-  REQUIRED or OPTIONAL.
-- Evaluation: the evidence, and a precise procedure for deciding
-  whether the issuer satisfies the method for the subject or, if the
-  category evaluates another party, whether that party does.
-- Source selection: for a namespace method, the deterministic
-  mapping from Subject Identifier to Subject Authority
-  ({{multiple-sources}}).
-- Lookup outcomes: the mapping of retrieval and evaluation results
-  to the states in {{exception-handling}}, and which conditions fail
-  closed.
-- Caching: bounds on evidence lifetimes, including any stale use
-  during an Indeterminate lookup, or a statement that the method
-  caches nothing.
-- Signed evidence: how the signer and verification key are bound to
-  the party whose authority the evidence represents, through a
-  channel independent of the signed evidence and such that a party
-  that controls the evidence or its delivery channel cannot
-  substitute either the signer or the key.
+- The registered identifier, category, and parameters, including
+  each parameter's JSON type and whether it is required.
+- The evidence and the procedure for deciding whether the issuer
+  satisfies the method for the subject, or whether another party
+  evaluated by the category satisfies it.
+- For namespace methods, the deterministic mapping from Subject
+  Identifier to Subject Authority ({{multiple-sources}}).
+- Lookup outcomes and failure handling ({{exception-handling}}).
+- Evidence lifetimes and limits on stale use, or a statement
+  that the method does not cache evidence.
+- For signed evidence, how an independent channel binds the
+  signer and key to the party whose authority the evidence
+  represents. The binding prevents anyone controlling the evidence
+  or its delivery channel from substituting either the signer or
+  the key.
 
 Evidence about an Assertion Issuer MUST identify the party whose
 authority it represents, the Assertion Issuer, the claim type or
@@ -538,12 +495,10 @@ scope covered, and any applicable validity bounds.
 
 ### Subject Namespace Authorization Methods {#subject-namespace-authorization-methods}
 
-These Trust Methods use evidence published by the Subject Authority
-itself, typically under its domain through DNS or HTTPS. The Subject
-Authority lists each issuer directly, and an authorized issuer
-cannot delegate that authority to another issuer
-({{scope-of-namespace-authorization}}). {{DAI}} defines one such
-method.
+A namespace method uses evidence from the Subject Authority
+itself (for example, {{DAI}}). The Subject Authority lists each
+authorized issuer directly. An issuer cannot delegate this
+authority to another issuer ({{scope-of-namespace-authorization}}).
 
 ## Subject Authority Determination {#subject-authority-determination}
 

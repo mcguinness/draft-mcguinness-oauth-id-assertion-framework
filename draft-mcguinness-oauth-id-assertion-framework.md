@@ -36,15 +36,14 @@ normative:
   RFC9493:
   RFC9700:
   RFC9111:
-  RFC5891:
   RFC8126:
   ID-JAG:
     title: "Identity Assertion JWT Authorization Grant"
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
     date: false
   PSL:
-    title: "Public Suffix List"
-    target: https://publicsuffix.org/
+    title: "Public Suffix List Format and Formal Algorithm"
+    target: https://github.com/publicsuffix/list/wiki/Format
   UTS46:
     title: "Unicode IDNA Compatibility Processing (Unicode Technical Standard #46, Revision 36)"
     target: https://www.unicode.org/reports/tr46/tr46-36.html
@@ -57,11 +56,9 @@ informative:
     title: "OpenID Federation 1.1"
     target: https://openid.net/specs/openid-federation-1_1.html
     date: 2026-05-05
-  RFC5321:
   RFC6530:
   RFC7009:
   RFC7033:
-  RFC9989:
   RFC7662:
   OIDC-DISCOVERY:
     title: "OpenID Connect Discovery 1.0"
@@ -502,102 +499,53 @@ authority to another issuer ({{scope-of-namespace-authorization}}).
 
 ## Subject Authority Determination {#subject-authority-determination}
 
-The Resource Authorization Server determines the Subject Authority
-whenever it uses a namespace-bound Subject Identifier, including use
-under the local-policy exception in {{subject-use}}:
+The grant profile binding ({{bindings}}) identifies the claim and
+its format. An assertion uses that format if the claim is present.
+For every use of a namespace-bound Subject Identifier, the Resource
+Authorization Server applies the registered extraction procedure
+for that format ({{iana-authority-registry}}).
+An unregistered format yields no Subject Authority.
 
-1. Identify the claim and its format from the grant profile binding
-   ({{bindings}}). An assertion uses a format when the designated
-   claim is present.
-2. Apply the extraction procedure for that format
-   ({{iana-authority-registry}}). If the claim maps to no registered
-   format, the Resource Authorization Server cannot determine a Subject
-   Authority.
-
-If the policy requires namespace authorization, a failure to
-determine the Subject Authority causes the assertion to be rejected
-(step 3 of {{rasp}}); under the local-policy exception, the Resource
-Authorization Server instead discards the identifier and continues
-evaluating the assertion.
-
-Consumers MUST match the resulting Subject Authority exactly;
-wildcard, suffix, regular expression, and substring matches are not
-permitted unless the format's extraction procedure explicitly allows
-them.
+Consumers MUST match the resulting Subject Authority exactly unless
+the extraction procedure explicitly permits another comparison.
+Step 3 of {{rasp}} and {{subject-use}} specify the consequences of
+extraction failure.
 
 ### Email Extraction {#email-extraction}
 
-For the address `alice@sales.example.com`, the Resource
-Authorization Server consults the policy of `example.com` and
-retains `sales.example.com` for account linking. Consumers obtain
-both values from the top-level `email` claim as follows:
+For `alice@sales.example.com`, the Subject Authority is
+`example.com`. Account linking retains `sales.example.com`.
 
-1. Check verification. The assertion MUST include the top-level
-   `email_verified` claim with the JSON boolean value `true`. If
-   the claim is missing or has any other value, consumers MUST
-   treat the email identifier as invalid for Subject Authority
-   determination. They MUST reject the assertion when evaluating
-   `email` for a required namespace check. Consumers MUST NOT treat
-   an unverified address as an absent Subject Identifier.
+For the `email` format ({{Section 3.2.2 of RFC9493}}), consumers
+MUST apply the following steps to the top-level `email` claim.
+If any step fails, the identifier is invalid. The claim still
+counts as present for the format check in step 2 of {{rasp}}.
 
-2. Isolate the domain. Consumers MUST reject an `email` value
-   unless it contains exactly one `@` and a nonempty domain after
-   it. Remove a trailing dot from the domain. The local part plays
-   no role in extraction. This procedure supports a single unquoted
-   `@` and excludes quoted local parts and other mailbox forms
-   that require the full grammar in {{RFC5321}}.
+1. Require the top-level `email_verified` claim to be the JSON
+   boolean `true`. Require exactly one `@`, an unquoted local part,
+   and a nonempty domain. Remove one trailing dot, if present.
+2. Convert the domain to A-label form using `ToASCII`
+   (Section 4.2 of {{UTS46}}). Set `Transitional_Processing` and
+   `IgnoreInvalidPunycode` to false and all other flags to true.
+   Fail on any error.
+3. The Subject Authority is the registrable domain determined by
+   the Public Suffix List (PSL) algorithm {{PSL}} using both the
+   ICANN and PRIVATE divisions. Fail if the domain is itself a
+   public suffix or only the implicit default rule matches.
 
-3. Convert the full domain to A-label form. Apply `ToASCII`
-   from {{UTS46}} with the following settings ({{RFC5891}}).
-
-   - `Transitional_Processing=false`
-   - `IgnoreInvalidPunycode=false`
-   - `UseSTD3ASCIIRules=true`
-   - `CheckHyphens=true`
-   - `CheckBidi=true`
-   - `CheckJoiners=true`
-   - `VerifyDnsLength=true`
-
-   Consumers MUST reject a domain if `ToASCII` reports an error.
-   Different mappings can select different authorities; for
-   example, transitional processing maps U+00DF (sharp s) to `ss`.
-
-4. Find the registrable domain. Apply the Public Suffix List
-   (PSL) matching algorithm {{PSL}} to the A-label domain, including
-   wildcard (`*`) and exception (`!`) rules. Consumers MUST use
-   both the ICANN and PRIVATE divisions. Omitting PRIVATE can
-   direct the lookup to a hosting provider instead of its tenant.
-
-   Consumers MUST reject an address whose domain is itself a public
-   suffix. They MUST also reject an address if no explicit rule
-   matches its domain and only the implicit default `*` applies.
-
-   The Subject Authority is the public suffix together with the
-   label immediately to its left. Compare A-labels using
-   case-insensitive ASCII comparison.
+Compare A-labels using case-insensitive ASCII comparison.
 
 ### Public Suffix List Versioning {#psl-versioning}
 
-A change to the PSL can change whose policy a Resource Authorization
-Server consults, so two Resource Authorization Servers using
-different snapshots can query different domains for the same address
-and reach different trust decisions. The source selection rule in
-{{multiple-sources}} is deterministic for a given Subject Authority.
-
-Consumers SHOULD use a PSL snapshot no older than 30 days. Parties
-that need identical results across verifiers SHOULD agree on or
-pin a snapshot. Subject Authorities SHOULD monitor changes to the
-list that affect their namespaces.
-
-DMARC uses a DNS tree walk instead ({{Section 4.10 of RFC9989}});
-whether a tree walk suits this framework is an open question.
+Different PSL snapshots can select different authorities for the
+same address. Consumers SHOULD use a snapshot no older than 30 days.
+Verifiers that need identical results SHOULD agree on a snapshot.
 
 ### Subdomain Authority {#subdomain-authority}
 
-Control of `sales.example.com` alone does not let a party override
-the policy at `example.com`. A future procedure that assigns
-authority to a subdomain would need explicit delegation from the
-registrable domain's authority.
+Control of `sales.example.com` alone confers no authority to
+override the policy of `example.com`. The `email` procedure
+provides no subdomain delegation.
 
 # Trust Policy Processing
 

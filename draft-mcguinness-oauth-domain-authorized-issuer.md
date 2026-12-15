@@ -194,11 +194,11 @@ client-side discovery use case are sketched in {{future-extensions}}.
 
 # Terminology
 
-This document uses the terms Resource Authorization Server,
-identity assertion, Assertion Issuer, Subject Identifier, Subject
-Authority, Trust Policy, Trust Method, Issuer Authorization Policy,
-Consumer, decision-affecting member, and namespace method as
-defined in Section 2 of {{TRUST-FRAMEWORK}}. {{dii-document}} defines the format of the
+This document uses the terms Resource Authorization Server, identity
+assertion, Assertion Issuer, Subject Identifier, Subject Authority,
+Trust Policy, Trust Method, Issuer Authorization Policy, Consumer,
+decision-affecting member, and namespace method as defined in Section 2
+of {{TRUST-FRAMEWORK}}. {{dii-document}} defines the format of the
 Issuer Authorization Policy for this Trust Method.
 
 Subject Identifier formats follow {{RFC9493}}.
@@ -648,8 +648,8 @@ policy-signing key, not an Assertion Issuer's assertion-signing key.
   When `key=` is present:
 
   - the fetched document MUST carry a `signed_policy` whose JWS header
-    carries the signing key in its `jwk` parameter ({{Section 4.1.3 of
-    RFC7515}});
+    carries the signing key in its `jwk` parameter
+    ({{Section 4.1.3 of RFC7515}});
   - the thumbprint of that key MUST equal one of the `key=` values;
     and
   - the signature MUST verify with that key ({{signed-policy}}).
@@ -1808,8 +1808,7 @@ Optional parameters:
 
 Encoding considerations:
 : 8bit; the value is a JWT in JWS Compact Serialization, a sequence of
-  base64url-encoded values separated by periods ({{Section 10.3.1 of
-  RFC7519}}).
+  base64url-encoded values separated by periods ({{Section 10.3.1 of RFC7519}}).
 
 Security considerations:
 : See {{signed-policy}} and {{dii-security}} of this document.

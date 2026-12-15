@@ -277,12 +277,13 @@ channel on encountering a denial. Each object has:
 
   `tenant`
   : OPTIONAL. Non-empty string. The issuer-side tenant identifier
-  authorized for this Subject Authority, corresponding to a top-level
-  `tenant` claim carried by the assertion (for ID-JAG, Section 6.1 of {{ID-JAG}}).
-  When present, the assertion's top-level `tenant` claim MUST be
-  present and MUST exactly match this value using case-sensitive
-  string comparison. An assertion that lacks the `tenant` claim or
-  carries a different value does not match this entry.
+    authorized for this Subject Authority, corresponding to a top-level
+    `tenant` claim carried by the assertion (for ID-JAG, Section 6.1 of
+    {{ID-JAG}}). When present, the assertion's top-level `tenant` claim
+    MUST be present and MUST exactly match this value using
+    case-sensitive string comparison. An assertion that lacks the
+    `tenant` claim or carries a different value does not match this
+    entry.
 
     When absent, the entry matches only assertions that carry no
     top-level `tenant` claim. Under a grant profile that carries no
@@ -660,7 +661,8 @@ policy-signing key, not an Assertion Issuer's assertion-signing key.
   When `key=` is present:
 
   - the fetched document MUST carry a `signed_policy` whose JWS header
-    carries the signing key in its `jwk` parameter ({{Section 4.1.3 of RFC7515}});
+    carries the signing key in its `jwk` parameter ({{Section 4.1.3 of
+    RFC7515}});
   - the thumbprint of that key MUST equal one of the `key=` values;
     and
   - the signature MUST verify with that key ({{signed-policy}}).
@@ -1011,12 +1013,13 @@ Freshness and cache limits for the Issuer Authorization Policy:
     lookup mode is fresh for the lesser of the opt-in record's TTL
     and its HTTP freshness lifetime.
 
-  A document for which the freshness calculation of {{Section 4.2.1 of RFC9111}} yields no explicit lifetime is fresh for a local
-  default that MUST NOT exceed 1 hour. Consumers MUST NOT treat
-  a cached policy as fresh beyond these lifetimes, except that they
-  MAY apply a minimum freshness lifetime of up to 5 minutes even when
-  a TTL or HTTP lifetime is shorter. That minimum coarsens the timing
-  signal discussed in {{privacy}}.
+  A document for which the freshness calculation of
+  {{Section 4.2.1 of RFC9111}} yields no explicit lifetime is fresh for
+  a local default that MUST NOT exceed 1 hour. Consumers MUST NOT treat
+  a cached policy as fresh beyond these lifetimes, except that they MAY
+  apply a minimum freshness lifetime of up to 5 minutes even when a TTL
+  or HTTP lifetime is shorter. That minimum coarsens the timing signal
+  discussed in {{privacy}}.
 - **Unvalidated DNS.** Consumers MUST NOT treat a DNS result that was
   not DNSSEC-validated as fresh for more than 1 hour, whatever its
   TTL. A spoofed answer chooses its own TTL
@@ -1085,10 +1088,10 @@ registered in the Identity Assertion Trust Methods registry
 
 Under the `domain_authorized_issuer` method, the Assertion Issuer is
 acceptable if the Subject Authority identified by the assertion's
-Subject Identifier authorizes that issuer to assert identities in
-the Subject Authority's namespace. The method uses this document's publication channels
-({{publication-profiles}}), lookup procedure ({{dii-lookup}}), and
-verification rules ({{dii-verification}}).
+Subject Identifier authorizes that issuer to assert identities in the
+Subject Authority's namespace. The method uses this document's
+publication channels ({{publication-profiles}}), lookup procedure
+({{dii-lookup}}), and verification rules ({{dii-verification}}).
 
 This Trust Method expresses authorization for either form of
 multi-tenant Assertion Issuer:
@@ -1820,8 +1823,9 @@ Optional parameters:
 : N/A
 
 Encoding considerations:
-: 8bit; the value is a JWT in JWS Compact Serialization, a sequence
-  of base64url-encoded values separated by periods ({{Section 10.3.1 of RFC7519}}).
+: 8bit; the value is a JWT in JWS Compact Serialization, a sequence of
+  base64url-encoded values separated by periods ({{Section 10.3.1 of
+  RFC7519}}).
 
 Security considerations:
 : See {{signed-policy}} and {{dii-security}} of this document.

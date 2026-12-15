@@ -936,7 +936,7 @@ Resource Authorization Server MUST:
 1. Determine the Subject Authority from the assertion's Subject
    Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination. If no Subject Authority
    results, the assertion is rejected ({{TRUST-FRAMEWORK}}
-   §Resource Authorization Server Processing, step 5c).
+   §Use of Subject Identifiers).
 
 2. Retrieve the Issuer Authorization Policy by applying the
    procedure in {{dii-lookup}}. Negative and Indeterminate
@@ -1164,8 +1164,8 @@ When evaluated, the Resource Authorization Server MUST:
 
 1. Determine the Subject Authority `A` from the assertion's Subject
    Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination. If no Subject Authority results,
-   the assertion is rejected ({{TRUST-FRAMEWORK}} §Resource
-   Authorization Server Processing, step 5c).
+   the assertion is rejected ({{TRUST-FRAMEWORK}}
+   §Use of Subject Identifiers).
 
 2. Query `_oauth-issuer-policy.{A}` and classify the response as in
    steps 1 and 2a of {{dii-lookup}}; more than one distinct `uri=`
@@ -1222,7 +1222,7 @@ selects one lookup mode:
 A Trust Policy MUST NOT list more than one `domain_authorized_issuer`
 object. A Resource Authorization Server treats a policy that does as
 listing a malformed Trust Method object ({{TRUST-FRAMEWORK}}
-§Resource Authorization Server Processing, step 5a), and rejects the
+§Resource Authorization Server Processing, step 1), and rejects the
 assertion.
 
 Resource Authorization Servers MUST NOT evaluate both lookup modes

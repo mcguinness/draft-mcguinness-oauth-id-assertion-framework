@@ -1828,8 +1828,8 @@ Server proceeds in the order below. Stages 2 and 3 apply only when
 the Trust Policy selected in stage 1 contains <code>client_trust_methods</code>.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.3-4">
 <li id="section-5.3-4.1">
-            <p id="section-5.3-4.1.1"><strong>Select the Trust Policy (step 1).</strong> Call the policy that applies
-without regard to the client, such as the one the Resource
+            <p id="section-5.3-4.1.1"><strong>Select and validate the Trust Policy (step 1).</strong> Call the policy
+that applies without regard to the client, such as the one the Resource
 Authorization Server publishes (<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Metadata
 Publication), the default policy. A Resource Authorization Server
 that holds more than one Trust Policy selects in this order:<a href="#section-5.3-4.1.1" class="pilcrow">¶</a></p>
@@ -1861,16 +1861,16 @@ A Resource Authorization Server that already uses <code>https</code> URLs as
 cannot list <code>openid_federation_client</code> in its default policy
 without rejecting those clients. This document defines no other
 way to combine registered and federation clients.<a href="#section-5.3-4.1.3" class="pilcrow">¶</a></p>
+<p id="section-5.3-4.1.4">
+Framework step 1 then validates the selected policy and every
+Trust Method object in it, including those in
+<code>client_trust_methods</code>, before any client key is looked up.<a href="#section-5.3-4.1.4" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.3-4.2">
-            <p id="section-5.3-4.2.1"><strong>Authenticate the client (before step 2).</strong> Step 5a of the
-framework applies first to the objects in <code>client_trust_methods</code>:
-an unrecognized or malformed object rejects the request with the
-error that <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Resource Authorization Server
-Processing specifies. The Resource Authorization Server <span class="bcp14">MUST</span> then
-authenticate the client, and evaluate the
-<code>client_recognition</code> category (stage 3), before step 2. If the
-request carries no client authentication that the Resource
+            <p id="section-5.3-4.2.1"><strong>Authenticate the client (before step 2).</strong> The Resource
+Authorization Server <span class="bcp14">MUST</span> then authenticate the client, and
+evaluate the <code>client_recognition</code> category (stage 3), before step 2.
+If the request carries no client authentication that the Resource
 Authorization Server accepts, it <span class="bcp14">MUST</span> reject the request with an
 <code>invalid_client</code> error (<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> Section 5.2). <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> §4.4.1
 lets a client that does not authenticate prove possession of the
@@ -1888,22 +1888,23 @@ that <code>openid_federation_client</code> resolves.<a href="#section-5.3-4.2.2"
 Authorization Server <span class="bcp14">MUST</span> evaluate the <code>client_recognition</code>
 category against the client that the request's client
 authentication (<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> Section 2.3) identifies, never against
-a claim in the assertion. This is step 5b of the framework for
-that category, and the party that step 5b evaluates is the
+a claim in the assertion. This is step 4 of the framework for
+that category, and the party that step 4 evaluates is the
 authenticated client.<a href="#section-5.3-4.3.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.3-4.4">
-            <p id="section-5.3-4.4.1"><strong>Process the assertion (steps 2 through 6).</strong> The Resource
+            <p id="section-5.3-4.4.1"><strong>Process the assertion (steps 2 through 5).</strong> The Resource
 Authorization Server then validates the assertion and evaluates
 the other categories that the policy lists, as the framework
 specifies.<a href="#section-5.3-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-5.3-5"><strong>Errors.</strong> An error from stage 2 or 3, or from a <code>client_recognition</code>
-method, takes precedence over any other error. Within stage 2, the
-step 5a rejection comes first: a request under a policy whose
-<code>client_trust_methods</code> holds an unrecognized or malformed object gets
-that error even when it carries no client authentication.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+<p id="section-5.3-5"><strong>Errors.</strong> A malformed policy, or an unrecognized or malformed Trust
+Method object in it, fails framework step 1 with the error that
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Resource Authorization Server Processing
+specifies, even when client authentication is absent. Otherwise an
+error from stage 2 or 3, or from a <code>client_recognition</code> method, takes
+precedence over any other error.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6"><a href="#example-client-recognition" class="auto internal xref">Appendix B</a> walks through first contact,
 rejection, cached trust, and coexistence with registered clients.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 </section>
@@ -2013,9 +2014,9 @@ verifies client authentication. The error for a failure depends on
 the condition, not on when it is detected. When more than one
 condition applies, the first row of this table that applies
 determines the error (<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> Section 5.2 defines
-<code>invalid_client</code> and <code>unauthorized_client</code>). The rejection of an
-unrecognized or malformed object in <code>client_trust_methods</code>
-(<a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a>, stage 2) precedes every row.
+<code>invalid_client</code> and <code>unauthorized_client</code>). The rejection of a
+malformed policy or Trust Method object
+(<a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a>, stage 1) precedes every row.
 "Authenticated" means authenticated under a key that this method
 permits:<a href="#section-5.4-8" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
@@ -2207,7 +2208,7 @@ trust anchor compromise.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
         <h3 id="name-key-substitution-by-a-super">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-key-substitution-by-a-super" class="section-name selfRef">Key Substitution by a Superior</a>
         </h3>
-<p id="section-7.2-1"><span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Key Binding Is Outside Namespace Authorization
+<p id="section-7.2-1"><span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Scope of Namespace Authorization
 lists the parties that decide which key speaks for an authorized
 issuer identifier.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 <p id="section-7.2-2">Under <code>openid_federation</code>, the leaf's policy-applied metadata supplies

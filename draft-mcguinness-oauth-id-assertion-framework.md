@@ -1607,6 +1607,23 @@ rejects with `invalid_grant`. The self-asserted `email_verified`
 has no force: unless the customer lists `https://attacker.example`,
 that issuer cannot impersonate users in `example.com`.
 
+# Open Questions {#questions}
+
+These questions are for discussion. The rules in the body apply
+while the questions remain open.
+
+| Topic | Question |
+|-|-|
+| Mixed deployments (#14) | Can bilateral configuration cover domains that publish no policy? How would a server distinguish absence from a suppressed denial? |
+| Client recognition (#47) | What evidence could identify a DNS-named client or one whose registered `client_id` differs from its federation Entity Identifier? |
+| Transient failures | Can a server signal that a client should retry without revealing a trust decision? |
+| Outbound fetches | Is the recommended limit of 20 fetches practical when neither the client nor the issuer has a cached federation chain? |
+| Domain boundaries | How can publishers and servers agree on a Public Suffix List snapshot when a domain changes status? |
+| Terminology | Would a shorter name for the Identity Assertion Issuer Trust Policy make it clearer which party publishes it? |
+
+The issue numbers refer to the
+[shared issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
+
 # Document History
 
 This appendix is non-normative and will be removed before publication.

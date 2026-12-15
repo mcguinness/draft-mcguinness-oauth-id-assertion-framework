@@ -1771,21 +1771,26 @@ retain the highest <code>iat</code> it has accepted until 24 hours after that
 time every signed policy with an earlier <code>iat</code> has expired. It <span class="bcp14">MUST</span>
 reject a <code>signed_policy</code> for that Subject Authority
 with an earlier <code>iat</code>, even after the cached policy itself is gone.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
-<p id="section-3.1-5">The JOSE header <span class="bcp14">SHOULD</span> contain a <code>kid</code> identifying the signing key.
+<p id="section-3.1-5">A party that signs policies for a Subject Authority <span class="bcp14">MUST</span> give each
+new <code>signed_policy</code> an <code>iat</code> later than that of every earlier
+<code>signed_policy</code> for that Subject Authority. Consumers reject only an
+earlier <code>iat</code>, so a policy host could otherwise replay a superseded
+policy issued in the same second.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
+<p id="section-3.1-6">The JOSE header <span class="bcp14">SHOULD</span> contain a <code>kid</code> identifying the signing key.
 The JWT payload <span class="bcp14">SHOULD NOT</span> contain a <code>signed_policy</code> claim. The outer
 document carries <code>subject_authority</code> and <code>authorized_issuers</code>
-(<a href="#dii-document" class="auto internal xref">Section 3</a>) even when the JWT repeats them.<a href="#section-3.1-5" class="pilcrow">¶</a></p>
-<p id="section-3.1-6">Algorithms: <span>[<a href="#RFC8725" class="cite xref">RFC8725</a>]</span> (JWT Best Current Practices) applies unchanged.
+(<a href="#dii-document" class="auto internal xref">Section 3</a>) even when the JWT repeats them.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
+<p id="section-3.1-7">Algorithms: <span>[<a href="#RFC8725" class="cite xref">RFC8725</a>]</span> (JWT Best Current Practices) applies unchanged.
 In addition, the JWT <span class="bcp14">MUST NOT</span> use a MAC algorithm (HS256/384/512), since
 a MAC scheme would require sharing the signing key with every Resource
 Authorization Server. Implementations <span class="bcp14">MUST</span> support ES256 and <span class="bcp14">SHOULD</span>
 support EdDSA and ES384; RS256 with &gt;=2048-bit keys <span class="bcp14">MAY</span> be supported for
-compatibility.<a href="#section-3.1-6" class="pilcrow">¶</a></p>
-<p id="section-3.1-7">Per <span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span> (cross-context confusion), the JWT <code>typ</code>
+compatibility.<a href="#section-3.1-7" class="pilcrow">¶</a></p>
+<p id="section-3.1-8">Per <span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span> (cross-context confusion), the JWT <code>typ</code>
 header <span class="bcp14">MUST</span> be <code>issuer-authorization-policy+jwt</code>. This is the media
 type registered in <a href="#iana-dii-media-type" class="auto internal xref">Section 12.6</a>, with the <code>application/</code>
-prefix omitted, following the convention of <span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>.<a href="#section-3.1-7" class="pilcrow">¶</a></p>
-<p id="section-3.1-8">The JWT payload <span class="bcp14">MUST</span> contain <code>subject_authority</code>. When a <code>key=</code>
+prefix omitted, following the convention of <span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>.<a href="#section-3.1-8" class="pilcrow">¶</a></p>
+<p id="section-3.1-9">The JWT payload <span class="bcp14">MUST</span> contain <code>subject_authority</code>. When a <code>key=</code>
 directive pins the verification key, a signature that verifies with
 that key binds the signer to the Subject Authority, and the JWT <code>iss</code>
 claim is not further constrained. Otherwise, the JWT <code>iss</code> claim <span class="bcp14">MUST</span>
@@ -1794,33 +1799,33 @@ either equal the <code>subject_authority</code> value (for example,
 local policy or an applicable Trust Method establishes as controlled
 by the Subject Authority. Consumers <span class="bcp14">MUST NOT</span> treat a signature by an
 Assertion Issuer the policy authorizes as proof of Subject Authority
-authorization unless such a relationship is explicitly established.<a href="#section-3.1-8" class="pilcrow">¶</a></p>
-<p id="section-3.1-9">The verification key <span class="bcp14">MUST</span> be resolved through a channel independent
-of the one that carried the policy document, and <span class="bcp14">MUST</span> be one of:<a href="#section-3.1-9" class="pilcrow">¶</a></p>
+authorization unless such a relationship is explicitly established.<a href="#section-3.1-9" class="pilcrow">¶</a></p>
+<p id="section-3.1-10">The verification key <span class="bcp14">MUST</span> be resolved through a channel independent
+of the one that carried the policy document, and <span class="bcp14">MUST</span> be one of:<a href="#section-3.1-10" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.1-10.1">
-            <p id="section-3.1-10.1.1">a key whose thumbprint the Subject Authority publishes in a
+<li class="normal" id="section-3.1-11.1">
+            <p id="section-3.1-11.1.1">a key whose thumbprint the Subject Authority publishes in a
 <code>key=</code> directive of its DNS pointer record (<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>).
 Such a key defeats substitution by the policy host or a shared edge
 in front of it, but not compromise of DNS, which already selects the
-policy host. DNSSEC raises that bound.<a href="#section-3.1-10.1.1" class="pilcrow">¶</a></p>
+policy host. DNSSEC raises that bound.<a href="#section-3.1-11.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-10.2">
-            <p id="section-3.1-10.2.1">a key configured out of band at the consumer, which rests on the
-consumer's own key-provisioning process.<a href="#section-3.1-10.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.1-11.2">
+            <p id="section-3.1-11.2.1">a key configured out of band at the consumer, which rests on the
+consumer's own key-provisioning process.<a href="#section-3.1-11.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.1-11">An attacker who controls the publication channel can substitute both
+<p id="section-3.1-12">An attacker who controls the publication channel can substitute both
 the policy and, if the key is fetched over that same channel, the
 key. Absent an independent channel, the signature provides integrity
 no stronger than channel control, and consumers <span class="bcp14">MUST NOT</span> rely on it
-to defend against compromise of that channel.<a href="#section-3.1-11" class="pilcrow">¶</a></p>
-<p id="section-3.1-12">If both unsigned policy members and <code>signed_policy</code> are present, the
+to defend against compromise of that channel.<a href="#section-3.1-12" class="pilcrow">¶</a></p>
+<p id="section-3.1-13">If both unsigned policy members and <code>signed_policy</code> are present, the
 signed policy claims <span class="bcp14">MUST</span> be used as the policy values for all claims
 present in the JWT. Unsigned members that are not represented as
 claims in the JWT <span class="bcp14">MAY</span> be used subject to the normal processing rules
-for unrecognized members.<a href="#section-3.1-12" class="pilcrow">¶</a></p>
-<p id="section-3.1-13">A conflict exists when a member name appears in both the unsigned
+for unrecognized members.<a href="#section-3.1-13" class="pilcrow">¶</a></p>
+<p id="section-3.1-14">A conflict exists when a member name appears in both the unsigned
 outer document and the signed JWT payload AND the two values are not
 equal as parsed JSON values, ignoring member order and insignificant
 whitespace; equivalently, when their JSON Canonicalization Scheme
@@ -1828,8 +1833,8 @@ whitespace; equivalently, when their JSON Canonicalization Scheme
 that contains any such conflict. Otherwise, an attacker who can
 modify the outer document but not the signed JWT could inject
 visible-but-ignored members that mislead operators or downstream
-tooling.<a href="#section-3.1-13" class="pilcrow">¶</a></p>
-<p id="section-3.1-14">To require <code>signed_policy</code> processing by all conforming consumers, a
+tooling.<a href="#section-3.1-14" class="pilcrow">¶</a></p>
+<p id="section-3.1-15">To require <code>signed_policy</code> processing by all conforming consumers, a
 Subject Authority lists <code>signed_policy</code> in <code>crit</code>. A consumer that
 does not implement that processing then rejects the document rather
 than silently ignoring the signature. So does a consumer that has no
@@ -1839,20 +1844,20 @@ unauthorized at that consumer. A Subject Authority that lists
 <code>signed_policy</code> in <code>crit</code> <span class="bcp14">SHOULD</span> therefore publish the key's
 thumbprint in a <code>key=</code> directive (<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>). Absent a
 <code>crit</code> entry,
-<code>signed_policy</code> provides integrity only:<a href="#section-3.1-14" class="pilcrow">¶</a></p>
+<code>signed_policy</code> provides integrity only:<a href="#section-3.1-15" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.1-15.1">
-            <p id="section-3.1-15.1.1">for consumers that support and verify it;<a href="#section-3.1-15.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.1-16.1">
+            <p id="section-3.1-16.1.1">for consumers that support and verify it;<a href="#section-3.1-16.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-15.2">
-            <p id="section-3.1-15.2.1">where local policy requires signed policy processing; or<a href="#section-3.1-15.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.1-16.2">
+            <p id="section-3.1-16.2.1">where local policy requires signed policy processing; or<a href="#section-3.1-16.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-15.3">
-            <p id="section-3.1-15.3.1">for lookups where a <code>key=</code> directive requires it
-(<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>).<a href="#section-3.1-15.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.1-16.3">
+            <p id="section-3.1-16.3.1">for lookups where a <code>key=</code> directive requires it
+(<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>).<a href="#section-3.1-16.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.1-16">If a consumer's local policy requires object-level integrity through
+<p id="section-3.1-17">If a consumer's local policy requires object-level integrity through
 <code>signed_policy</code>, the consumer <span class="bcp14">MUST</span> verify the signed JWT before
 acting on the policy, and the JWT payload <span class="bcp14">MUST</span> contain every
 recognized decision-affecting member used by that consumer. The
@@ -1861,23 +1866,23 @@ that are absent from the JWT payload. This includes <code>crit</code>. The
 consumer takes <code>crit</code> from the JWT payload, so removing the outer
 copy does not remove a critical requirement. An outer <code>crit</code> with no
 signed counterpart makes the policy malformed. The consumer <span class="bcp14">MUST</span>
-reject the policy as malformed if any of the following holds:<a href="#section-3.1-16" class="pilcrow">¶</a></p>
+reject the policy as malformed if any of the following holds:<a href="#section-3.1-17" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.1-17.1">
-            <p id="section-3.1-17.1.1">signature verification fails;<a href="#section-3.1-17.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-3.1-18.1">
+            <p id="section-3.1-18.1.1">signature verification fails;<a href="#section-3.1-18.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-17.2">
-            <p id="section-3.1-17.2.1">the verification key is unacceptable;<a href="#section-3.1-17.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.1-18.2">
+            <p id="section-3.1-18.2.1">the verification key is unacceptable;<a href="#section-3.1-18.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-17.3">
-            <p id="section-3.1-17.3.1">the JWT is malformed;<a href="#section-3.1-17.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.1-18.3">
+            <p id="section-3.1-18.3.1">the JWT is malformed;<a href="#section-3.1-18.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-17.4">
-            <p id="section-3.1-17.4.1">the required issuer binding above is not satisfied; or<a href="#section-3.1-17.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.1-18.4">
+            <p id="section-3.1-18.4.1">the required issuer binding above is not satisfied; or<a href="#section-3.1-18.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-3.1-17.5">
-            <p id="section-3.1-17.5.1">the JWT omits a recognized decision-affecting member required for
-evaluation.<a href="#section-3.1-17.5.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-3.1-18.5">
+            <p id="section-3.1-18.5.1">the JWT omits a recognized decision-affecting member required for
+evaluation.<a href="#section-3.1-18.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -2646,7 +2651,12 @@ this window (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref
 successful live retrieval (Affirmative or Negative) replaces the
 cached entry. The bound keeps an attacker who can
 sustain denial of service against the publication channel from
-extending revocation latency toward the absolute ceiling.<a href="#section-7-2.5.1" class="pilcrow">¶</a></p>
+extending revocation latency toward the absolute ceiling. Under the
+HTTPS-only lookup mode, a DNS response that is <code>affirmative</code>, is
+not <code>malformed</code>, and has no remaining record carrying the default
+<code>uri=</code> (step 2 of <a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>)
+withdraws the opt-in. The consumer <span class="bcp14">MUST</span> discard any policy it has
+cached for that Subject Authority.<a href="#section-7-2.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-7-2.6">
           <p id="section-7-2.6.1"><strong>Negative results</strong> <span class="bcp14">SHOULD</span> be cached, to bound lookup work under
@@ -4769,7 +4779,15 @@ pointer form, against DNS compromise; forbid userinfo in <code>uri=</code>
 (#46).<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.15">
-          <p id="appendix-D-3.15.1">Editorial changes for readability.<a href="#appendix-D-3.15.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.15.1">Stop using a cached policy once a DNS response withdraws the
+HTTPS-only opt-in.<a href="#appendix-D-3.15.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.16">
+          <p id="appendix-D-3.16.1">Require each new signed policy to carry a later <code>iat</code> than every
+earlier one for the same Subject Authority.<a href="#appendix-D-3.16.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.17">
+          <p id="appendix-D-3.17.1">Editorial changes for readability.<a href="#appendix-D-3.17.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-00<a href="#appendix-D-4" class="pilcrow">¶</a></p>

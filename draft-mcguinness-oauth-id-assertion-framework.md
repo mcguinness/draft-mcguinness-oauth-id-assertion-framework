@@ -315,7 +315,7 @@ Decision-affecting member:
 
 # Trust Model {#delegation-model}
 
-A Trust Method answers one question about a party to the exchange.
+A Trust Method evaluates one condition about a party to the exchange.
 The information that a Trust Method evaluates, such as a federation
 trust chain or an Issuer Authorization Policy, is its "evidence".
 The "evidence source" is the trust anchor, registry, publication
@@ -392,8 +392,7 @@ on those properties can impose additional restrictions
 A Trust Method specification MUST NOT define a published state
 that lets an unauthorized issuer satisfy the category. For
 example, a Subject Authority cannot waive the Resource Authorization
-Server's requirement by publishing a monitoring mode
-({{applicability-bypass}}).
+Server's requirement by publishing a monitoring mode.
 
 ## Multiple Evidence Sources Within a Category {#multiple-sources}
 
@@ -446,7 +445,7 @@ Negative:
   absent. For a Trust Method with multiple publication channels for
   the same evidence source, the result is Negative only if every
   channel that the lookup procedure consults authoritatively reports
-  no authorization.
+  that no evidence is published.
 
 Indeterminate:
 : The lookup established neither of the above, for example because
@@ -545,7 +544,7 @@ Consumers apply the following rules to the document.
   has the wrong JSON type.
 - They MUST reject a policy that contains duplicate member names at
   any level.
-- They MUST ignore unrecognized members unless `crit` names them
+- They MUST ignore unrecognized members unless the `crit` member names them
   ({{critical-members}}).
 
 {{iana-trust-policy-members-registry}} lists the registered members.
@@ -777,8 +776,9 @@ the client takes the following steps.
 
 1. Discover the Resource Authorization Server's metadata
    {{RFC8414}}.
-2. Confirm that `authorization_grant_profiles_supported` in the
-   metadata lists the desired grant profile (Section 7.2 of {{ID-JAG}}).
+2. Confirm that the `authorization_grant_profiles_supported` metadata
+   parameter lists the desired grant profile (Section 7.2 of
+   {{ID-JAG}}).
 3. Retrieve the Trust Policy at `identity_assertion_trust_policy_uri`
    ({{metadata-publication}}).
 4. Determine whether an available Assertion Issuer can satisfy
@@ -997,16 +997,18 @@ For an ID-JAG, the Resource Authorization Server uses the following values:
   {{rasp}} checks the format. If the policy lists a namespace
   method, step 3 rejects a missing or unresolvable identifier.
 
-Section 3.1 of {{ID-JAG}} does not define `email_verified`. This binding
-requires the issuer to include it with the boolean value `true` whenever
+Section 3.1 of {{ID-JAG}} does not define the `email_verified` claim.
+This binding requires the issuer to include that claim with the
+boolean value `true` whenever
 the Resource Authorization Server uses the `email` claim
 ({{email-extraction}}). The Resource Authorization Server uses the
 address only to determine the Subject Authority and as permitted by
-{{subject-use}}. It MUST NOT treat the presence or value of `email` as
-proof of the issuer's authority.
+{{subject-use}}. It MUST NOT treat the presence or value of the
+`email` claim as proof of the issuer's authority.
 
-Step 4 of {{rasp}} establishes trust in the issuer identified by
-`iss` for Section 4.4.1 of {{ID-JAG}}. For a multi-tenant issuer, two
+Step 4 of {{rasp}} establishes trust in the issuer identified by the
+`iss` claim for Section 4.4.1 of {{ID-JAG}}. For a multi-tenant
+issuer, two
 decisions remain distinct.
 
 - Namespace authorization: Section 6.1 of {{ID-JAG}} requires the
@@ -1156,7 +1158,8 @@ to these records.
 
 # Privacy Considerations
 
-Public Trust Policies can reveal which servers rely on the same
+Public Trust Policies can reveal which Resource Authorization Servers
+rely on the same
 trust anchors, which checks they require, and which Subject
 Identifier formats they accept. An attacker can use this information
 to identify widely trusted targets. Operators SHOULD publish only
@@ -1429,7 +1432,7 @@ the same tracker as {{questions}}.
   * Assign each method to one category and restrict the prohibition
     on fallback between sources to namespace methods (#46). Limit
     each policy to one namespace method (#49). Define how methods
-    combine and prohibit published waivers such as monitor mode
+    combine and prohibit published waivers such as monitoring mode
     (#22). Retain only the three defined lookup states.
   * Organize token processing into five steps. Return `invalid_grant`
     by default for failures in steps 1 through 4 and recommend

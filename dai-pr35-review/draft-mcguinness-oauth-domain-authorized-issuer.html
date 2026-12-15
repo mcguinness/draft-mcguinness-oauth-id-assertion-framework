@@ -2652,11 +2652,11 @@ successful live retrieval (Affirmative or Negative) replaces the
 cached entry. The bound keeps an attacker who can
 sustain denial of service against the publication channel from
 extending revocation latency toward the absolute ceiling. Under the
-HTTPS-only lookup mode, a DNS response whose recognized records
-include none that opts in (step 2 of
-<a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>) is Indeterminate but is
-not a failed retrieval: the Subject Authority has withdrawn the
-opt-in, and the consumer <span class="bcp14">MUST NOT</span> continue to use a cached policy.<a href="#section-7-2.5.1" class="pilcrow">¶</a></p>
+HTTPS-only lookup mode, a DNS response that is <code>affirmative</code>, is
+not <code>malformed</code>, and has no remaining record carrying the default
+<code>uri=</code> (step 2 of <a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>)
+withdraws the opt-in. The consumer <span class="bcp14">MUST</span> discard any policy it has
+cached for that Subject Authority.<a href="#section-7-2.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-7-2.6">
           <p id="section-7-2.6.1"><strong>Negative results</strong> <span class="bcp14">SHOULD</span> be cached, to bound lookup work under

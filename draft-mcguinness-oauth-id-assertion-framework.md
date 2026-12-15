@@ -90,91 +90,43 @@ informative:
 
 --- abstract
 
-This document defines how an OAuth authorization server that
-accepts the Identity Assertion JWT Authorization Grant (ID-JAG)
-publishes and enforces the conditions under which it accepts the
-issuer of an identity assertion. The authorization server publishes
-a JSON Trust Policy, located through its authorization server
-metadata, that lists the Trust Methods it requires in each of
-several categories, such as authentication of the issuer and
-authorization of the issuer by the owner of the subject's
-namespace. At the token endpoint, the authorization server accepts
-an identity assertion only if every listed category is satisfied,
-and it fails closed when the required evidence cannot be obtained.
-Companion specifications define Trust Methods based on OpenID
-Federation and on issuer authorization published by the owner of a
-DNS domain.
+This document defines how an OAuth authorization server publishes
+and enforces its requirements for trusting the issuer of an
+Identity Assertion JWT Authorization Grant (ID-JAG). The server
+advertises a JSON Trust Policy in its metadata and checks the
+assertion at the token endpoint. Companion specifications define
+methods based on OpenID Federation and on authorization by the
+owner of a DNS domain.
 
 --- middle
 
 # Introduction
 
-The Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}},
-a profile of the JWT bearer authorization grant {{RFC7523}}, allows
-a client to present an identity assertion issued by one
-authorization server to another, the Resource Authorization Server.
-{{I-D.ietf-oauth-identity-chaining}} describes the use of such
-assertions across trust domains. Both leave to local policy whether
-the Resource Authorization Server accepts the assertion's issuer
-for the subject that the assertion names.
+The Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}
+is a profile of the JWT bearer grant {{RFC7523}}. A client presents
+an identity assertion from one authorization server to another,
+the Resource Authorization Server. The Resource Authorization
+Server decides whether to trust the issuer for the named subject,
+including across trust domains {{I-D.ietf-oauth-identity-chaining}}.
 
-In current deployments, each customer of a Resource Authorization
-Server typically proves control of its domain and configures its
-identity provider separately at that server. The configuration is
-repeated at every Resource Authorization Server the customer uses
-and updated whenever the customer changes identity providers, and
-it does not extend to issuers, such as agent platforms, that have no
-prior relationship with the Resource Authorization Server. When an
-identity provider serves many tenants, the
-Resource Authorization Server also needs to know which tenant the
-customer has authorized.
+Verifying the issuer's signature does not establish its authority
+over an email domain. In the nOAuth account takeover
+{{NOAUTH}}, an application linked accounts by an email address
+that an attacker could set in another tenant.
 
-Authenticating the issuer does not establish that the issuer is
-authorized for the subject's namespace: an issuer that is a
-recognized member of a federation can sign an identity assertion
-naming any email address. In the nOAuth account takeover
-{{NOAUTH}}, an attacker set an email address on a user in the
-attacker's own tenant, and an application linked accounts by that
-address.
-
-This document defines a Trust Policy in which a Resource
-Authorization Server states the conditions under which it accepts
-an Assertion Issuer, and the processing that enforces those
-conditions at the token endpoint. The conditions are expressed as
-Trust Methods in independent categories: issuer authentication
-establishes that the issuer is a recognized participant, and
-subject namespace authorization establishes that the owner of the
-subject's namespace has authorized the issuer. The owner of a
-domain can therefore state once which issuers and tenants may
-assert identities in its domain, and every Resource Authorization
-Server can check that statement. Namespace authorization
-complements, and does not replace, the Resource Authorization
-Server's own account-linking rules
-({{scope-of-namespace-authorization}}).
+Customers typically prove domain control and configure identity
+providers separately at each Resource Authorization Server. With
+this framework, the domain owner can publish its authorized issuers
+and tenants once. Each Resource Authorization Server defines the
+checks it requires in a Trust Policy and retains control of account
+linking and access.
 
 ## Overview {#overview}
 
-In the following example, two identity providers are members of
-the same federation, and each can sign an identity assertion about
-the subject `alice@example.com`. The owner of `example.com` has
-authorized only one of them. A Resource Authorization Server that
-requires both categories evaluates two kinds of evidence:
-
-- Issuer authentication: the Assertion Issuer identified by the
-  `iss` claim is a member of a federation that the Resource
-  Authorization Server accepts, and the assertion's signature
-  verifies under a key that the federation binds to that issuer
-  ({{FEDERATION}}).
-- Namespace authorization: the owner of `example.com`, its Subject
-  Authority, authorizes that issuer. Under {{DAI}}, the Subject
-  Authority publishes an Issuer Authorization Policy in DNS,
-  optionally referring to an HTTPS document.
-
-The Resource Authorization Server publishes its own Trust Policy,
-which states the checks it requires rather than listing acceptable
-issuers, so it can accept issuers that it has not configured
-individually. The following is an example of a Trust Policy that
-requires both categories:
+Two identity providers in the same federation can each sign an
+assertion for `alice@example.com`. Only one has permission from
+the owner of `example.com`. The following Trust Policy requires
+both federation membership and the domain owner's authorization.
 
 ~~~ json
 {
@@ -195,50 +147,36 @@ requires both categories:
 }
 ~~~
 
-Both identity providers satisfy the federation check, but only the
-one that `example.com` lists satisfies the namespace check. The
-Resource Authorization Server rejects an identity assertion from the
-other provider with the `invalid_grant` error code, even when the
-assertion contains the `email_verified` claim with the value `true`.
+Both signatures verify under keys bound to the issuers by the
+federation. The Resource Authorization Server also checks the
+Issuer Authorization Policy published by `example.com`. It rejects
+the unlisted provider's assertion with `invalid_grant`, even if
+`email_verified` is `true`.
 
 ## Documents in the Family and Scope {#family}
 
-This document defines the trust model ({{delegation-model}}), the
-Trust Policy format ({{trust-policy-document}}), and the processing
-at the token endpoint ({{rasp}}). Two companion specifications
-define the Trust Methods used in the example:
+This document defines the trust model ({{delegation-model}}),
+Trust Policy ({{trust-policy-document}}), and token endpoint
+processing ({{rasp}}). It binds these rules to ID-JAG
+({{id-jag-profile}}). Other grant profiles need their own binding.
 
-- {{DAI}} defines `domain_authorized_issuer` and the Issuer
-  Authorization Policy that the owner of a domain publishes. The
-  exchange in {{example-agent-platform}} uses this method alone.
-- {{FEDERATION}} defines `openid_federation` for authenticating
-  issuers and `openid_federation_client` for recognizing the client
-  that presents the assertion.
+- {{DAI}} defines `domain_authorized_issuer` and how a domain owner
+  publishes an Issuer Authorization Policy using DNS and optionally
+  HTTPS. {{example-agent-platform}} uses this method alone.
+- {{FEDERATION}} defines `openid_federation` for issuers and
+  `openid_federation_client` for clients presenting assertions.
 
-This document binds the framework to ID-JAG ({{id-jag-profile}}).
-It requires a verification key bound to the `iss` value, restricts
-the claims used to identify the subject, and requires the
-`email_verified` claim to be `true` when the Resource Authorization
-Server uses the `email` claim. Another grant profile requires its
-own binding and an entry in the Trust Policy (step 2 of {{rasp}}).
-
-The `email` extraction procedure covers users; other Subject
-Identifier formats can cover workloads and agents
-({{iana-authority-registry}}). The framework does not establish
-authority to attest to attributes such as employment or
-professional qualifications. When an assertion carries such an
-attestation, the issuer checks still apply to its namespace-bound
-subject.
+The `email` format covers users. Other formats can cover workloads
+and agents ({{iana-authority-registry}}). Authorization to assert
+an identity conveys no authority to attest to attributes such as
+employment ({{scope-of-namespace-authorization}}).
 
 ## Relationship to Existing Mechanisms
 
 WebFinger {{RFC7033}} and OpenID Connect Discovery
-{{OIDC-DISCOVERY}} help a client find an issuer before
-authentication. This framework instead helps a Resource
-Authorization Server evaluate the issuer of an identity assertion
-that it has received.
-Appendix A.1 of {{DAI}} compares the
-domain check with other uses of DNS.
+{{OIDC-DISCOVERY}} help clients find issuers. This framework
+evaluates the issuer of an assertion already received. Appendix A.1
+of {{DAI}} compares the domain check with other uses of DNS.
 
 ## Conventions
 
@@ -246,14 +184,11 @@ domain check with other uses of DNS.
 
 # Terminology {#terminology}
 
-This document uses OAuth 2.0 terminology {{RFC6749}}. The following
-terms distinguish the parties, their policies, and the evidence that a
-Resource Authorization Server evaluates.
+This document uses OAuth 2.0 terminology {{RFC6749}}.
 
 Resource Authorization Server:
-: The OAuth authorization server that receives an identity assertion as
-  an authorization grant, evaluates its Trust Policy, and issues access
-  tokens for a protected resource.
+: The OAuth authorization server that evaluates the identity
+  assertion and issues access tokens for a protected resource.
 
 Identity assertion:
 : A signed statement about a subject that a client presents as an
@@ -303,10 +238,9 @@ Issuer Authorization Policy:
   format, publication channel, and integrity protection.
 
 Consumer:
-: A party that retrieves and processes either policy. This includes a
-  client discovering the Resource Authorization Server's requirements
-  and a Resource Authorization Server evaluating an assertion. Unless
-  stated otherwise, requirements for consumers apply to both.
+: A party that processes either policy. Unless stated otherwise,
+  consumer requirements apply both to clients discovering a policy
+  and to Resource Authorization Servers evaluating assertions.
 
 Decision-affecting member:
 : A policy member that can affect acceptance of an assertion.

@@ -398,6 +398,12 @@ time every signed policy with an earlier `iat` has expired. It MUST
 reject a `signed_policy` for that Subject Authority
 with an earlier `iat`, even after the cached policy itself is gone.
 
+A party that signs policies for a Subject Authority MUST give each
+new `signed_policy` an `iat` later than that of every earlier
+`signed_policy` for that Subject Authority. Consumers reject only an
+earlier `iat`, so a policy host could otherwise replay a superseded
+policy issued in the same second.
+
 The JOSE header SHOULD contain a `kid` identifying the signing key.
 The JWT payload SHOULD NOT contain a `signed_policy` claim. The outer
 document carries `subject_authority` and `authorized_issuers`
@@ -2398,6 +2404,8 @@ details of that change.
     (#46).
   * Stop using a cached policy once a DNS response withdraws the
     HTTPS-only opt-in.
+  * Require each new signed policy to carry a later `iat` than every
+    earlier one for the same Subject Authority.
   * Editorial changes for readability.
 
 -00

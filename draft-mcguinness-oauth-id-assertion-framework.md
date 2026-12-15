@@ -333,8 +333,8 @@ because it is the only method in its category.
 
 Satisfying one category MUST NOT be treated as satisfying another.
 Federation membership alone cannot establish authority over a
-domain. A domain's policy establishes only the facts it attests
-about the issuer.
+domain. Listing an issuer in a domain's policy does not by itself
+authenticate the issuer or establish federation membership.
 
 ### Category Applicability {#category-applicability}
 
@@ -524,9 +524,9 @@ Consumers apply the following rules to the document.
 
 `issuer_trust_methods`
 : REQUIRED. A non-empty JSON array of Trust Method objects
-  ({{trust-methods}}). The Assertion Issuer has to satisfy the
-  combination rule ({{combination-rule}}) using only the methods
-  listed here. Only `issuer_authentication` and
+  ({{trust-methods}}). Only methods listed here count toward the
+  combination rule for the issuer ({{combination-rule}}).
+  Only `issuer_authentication` and
   `subject_namespace_authorization` methods belong in this array.
   A method from any other category is malformed here. Local policy
   can impose additional requirements ({{downgrade}}).
@@ -543,8 +543,8 @@ example, {{FEDERATION}} requires a policy that includes
 `client_trust_methods` to name it in `crit`.
 
 When present, `crit` MUST be a non-empty array of strings. Each
-string names a member of the same object and SHOULD name a member
-that is present. Names do not refer to members of nested objects.
+string SHOULD name a member present in the object that contains
+`crit`. Names do not refer to members of nested objects.
 
 A consumer applies three checks.
 
@@ -677,7 +677,7 @@ from the top-level `email` claim.
 
    Consumers MUST reject a domain if `ToASCII` reports an error.
    Different mappings can select different authorities. For
-   example, transitional processing maps U+00DF differently.
+   example, transitional processing maps U+00DF (sharp s) to `ss`.
 
 4. **Find the registrable domain.** Apply the Public Suffix List
    (PSL) matching algorithm {{PSL}} to the A-label domain, including
@@ -785,10 +785,10 @@ the Resource Authorization Server MUST perform the following steps.
    - A key source authenticated by a Trust Method satisfied in
      step 4.
 
-   A JOSE header parameter such as `jwk`, `jku`, or `x5u` can
-   supply a key or location only if one of these sources
-   authenticates it. This strengthens {{ID-JAG}} §4.4.1, which
-   recommends `jwks_uri`.
+   Use a key or key location from a JOSE header parameter such
+   as `jwk`, `jku`, or `x5u` only if one of these sources authenticates
+   it. This strengthens {{ID-JAG}} §4.4.1, which recommends
+   `jwks_uri`.
 
    A Trust Method MAY restrict the source of the verification key.
    The server MUST NOT count that method as satisfied unless the
@@ -875,14 +875,14 @@ The following non-normative table assumes the assertion passes
 the other checks, including any format check in step 2. A
 namespace method is a `subject_namespace_authorization` method.
 
-| Namespace method listed? | Condition | Result | Identifiers available for subject resolution |
+| Namespace method listed? | Condition | Result | Usable identifiers |
 |-|-|-|-|
-| Yes | No identifier or no determinable authority | Reject in step 3 | None |
+| Yes | Subject Identifier absent or authority unknown | Reject in step 3 | None |
 | Yes | Authority determined but method fails | Reject in step 4 | None |
-| Yes | Method succeeds | Continue to step 5 | Issuer-scoped and evaluated identifiers |
+| Yes | Method succeeds | Continue to step 5 | Issuer-scoped identifiers and the evaluated Subject Identifier |
 | No | No namespace-bound identifier | Continue to step 5 | Issuer-scoped identifiers |
-| No | Local policy establishes authority and extraction succeeds | Continue to step 5 | Issuer-scoped and extracted identifiers |
-| No | Otherwise | Continue to step 5 | Issuer-scoped identifiers only. Do not convey the namespace-bound identifier. |
+| No | Local policy establishes authority and extraction succeeds | Continue to step 5 | Issuer-scoped identifiers and the full Subject Identifier |
+| No | Local policy does not establish authority or extraction fails | Continue to step 5 | Issuer-scoped identifiers only. Do not convey the namespace-bound identifier. |
 
 The rule for other claims applies to every row that continues to
 step 5. For example, an ID-JAG with an unverified email address
@@ -1072,8 +1072,8 @@ The client might have no way to discover stricter local rules for
 a particular subject. A Resource Authorization Server that supports
 multiple Trust Methods SHOULD define local precedence rules.
 Resource Authorization Servers MUST enforce requirements specific
-to a client, subject, or scope at token request time. Every listed category still
-has to pass ({{combination-rule}}).
+to a client, subject, or scope at token request time. Every listed
+category still has to pass ({{combination-rule}}).
 
 ## Trust Policy Caching {#caching}
 

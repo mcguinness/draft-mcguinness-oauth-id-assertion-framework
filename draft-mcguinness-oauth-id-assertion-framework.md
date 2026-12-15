@@ -246,8 +246,7 @@ domain check with other uses of DNS.
 # Terminology {#terminology}
 
 This document uses OAuth 2.0 terminology {{RFC6749}}. The following
-terms distinguish the parties, their policies, and the evidence a
-server evaluates.
+terms distinguish the parties, their policies, and the evidence that a Resource Authorization Server evaluates.
 
 Resource Authorization Server:
 : The OAuth authorization server that receives an identity assertion
@@ -295,7 +294,7 @@ Issuer Authorization Policy:
 
 Consumer:
 : A party that retrieves and processes either policy. This includes
-  a client discovering the server's requirements and a Resource
+  a client discovering the Resource Authorization Server's requirements and a Resource
   Authorization Server evaluating an assertion. Unless stated
   otherwise, requirements for consumers apply to both.
 
@@ -542,13 +541,12 @@ Consumers apply the following rules to the document.
 
 `resource_authorization_server`
 : REQUIRED. The Resource Authorization Server's issuer identifier.
-  It MUST exactly match the `issuer` value in the server's metadata
+  It MUST exactly match the `issuer` value in the Resource Authorization Server's metadata
   {{RFC8414}}.
 
 `authorization_grant_profiles_supported`
 : REQUIRED. A JSON array of grant profile identifiers as defined
-  in Section 7.2 of {{ID-JAG}}. If the server's metadata includes the
-  parameter of the same name, every identifier in the policy MUST
+  in Section 7.2 of {{ID-JAG}}. If the Resource Authorization Server's metadata includes the parameter of the same name, every identifier in the policy MUST
   also appear in that parameter.
 
 `subject_identifier_formats_supported`
@@ -663,7 +661,7 @@ under the local-policy exception in {{subject-use}}:
    claim is present.
 2. Apply the extraction procedure for that format
    ({{iana-authority-registry}}). If the claim maps to no registered
-   format, the server cannot determine a Subject Authority.
+   format, the Resource Authorization Server cannot determine a Subject Authority.
 
 If the policy requires namespace authorization, a failure to
 determine the Subject Authority causes the assertion to be rejected
@@ -940,8 +938,7 @@ identifiers.
 
 ## Outbound Fetches {#outbound-fetches}
 
-An assertion or a piece of evidence can direct the server to a
-location an attacker controls. The following rules cover issuer
+An assertion or a piece of evidence can direct the Resource Authorization Server to a location that an attacker controls. The following rules cover issuer
 metadata, key sets, and all evidence a method retrieves, including
 policy documents. Each redirect hop counts as a separate fetch.
 
@@ -949,11 +946,11 @@ policy documents. Each redirect hop counts as a separate fetch.
   loopback, link-local, unique-local, or other non-globally routable
   addresses unless local configuration explicitly permits the
   address range.
-- The server MUST connect to the address it checked. Resolving the
+- It MUST connect to the address it checked. Resolving the
   name again could direct the connection to a different address.
-- The server MUST set a timeout for each fetch and MUST limit
+- It MUST set a timeout for each fetch and MUST limit
   response sizes.
-- The server MUST bound the number of fetches per token request.
+- It MUST bound the number of fetches per token request.
   A limit of at most 20 is RECOMMENDED. A lookup that would exceed
   the limit is Indeterminate.
 
@@ -965,8 +962,7 @@ For example, {{DAI}} prohibits redirects for policy fetches.
 A binding identifies the grant profile, the claim carrying the
 Subject Identifier, and any other profile-specific JWT claims used
 to evaluate Trust Methods. If a namespace method can apply, the
-binding MUST name a claim from which the server can determine the
-Subject Authority.
+binding MUST name a claim from which the Resource Authorization Server can determine the Subject Authority.
 
 This document defines only the ID-JAG binding. For another profile,
 {{rasp}} step 2 requires both a binding defined by another
@@ -974,7 +970,7 @@ specification and a policy that lists the profile.
 
 ## ID-JAG {#id-jag-profile}
 
-For an ID-JAG, the server uses the following values.
+For an ID-JAG, the Resource Authorization Server uses the following values:
 
 - The profile identifier in `authorization_grant_profiles_supported`
   is `urn:ietf:params:oauth:grant-profile:id-jag`.
@@ -987,8 +983,8 @@ For an ID-JAG, the server uses the following values.
 
 Section 3.1 of {{ID-JAG}} does not define `email_verified`. This binding
 requires the issuer to include it with the boolean value `true`
-whenever the server uses `email` ({{email-extraction}}).
-The server uses the address only to determine the Subject Authority
+whenever the Resource Authorization Server uses the `email` claim ({{email-extraction}}).
+The Resource Authorization Server uses the address only to determine the Subject Authority
 and as permitted by {{subject-use}}. It MUST NOT treat the presence
 or value of `email` as proof of the issuer's authority.
 
@@ -1004,8 +1000,7 @@ decisions remain distinct.
 - **Recipient tenant trust.** The Resource Authorization Server
   uses its own configuration to decide whether it trusts that pair
   for the recipient tenant, as required by Section 4.4.1 of {{ID-JAG}}.
-  The `aud` claim, `aud_tenant` when present, or the server's trust
-  relationship with the issuer identifies the recipient tenant.
+  The `aud` claim, `aud_tenant` when present, or the Resource Authorization Server's trust relationship with the issuer identifies the recipient tenant.
   A successful namespace check cannot make this decision.
 
 # Security Considerations
@@ -1057,19 +1052,18 @@ registrar locks, certificate monitoring, and key rotation. See
 A Subject Authority lists issuers directly. Membership in a
 federation does not extend that list to other members.
 
-**Control of keys and policies.** The server separately establishes
-which key represents a listed issuer ({{rasp}} step 2). The
+**Control of keys and policies.** The Resource Authorization Server separately establishes which key represents a listed issuer ({{rasp}} step 2). The
 combination rule cannot protect against compromise of the parties
 that control the key or the list.
 
 - A federation superior can supply the issuer's key source
   ({{FEDERATION}}).
 - Without federation, whoever controls the issuer's metadata
-  controls its key unless the server configures the key locally.
+  controls its key unless the Resource Authorization Server configures the key locally.
 - A policy host named by a {{DAI}} `uri=` pointer can change the
   list unless the Subject Authority pins the policy's signing key.
 
-The server trusts each of these parties for every namespace that
+The Resource Authorization Server trusts each of these parties for every namespace that
 lists the issuer.
 
 **Limits on inference.** The grant profile's replay and client

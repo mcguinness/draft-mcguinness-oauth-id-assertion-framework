@@ -308,57 +308,58 @@ Decision-affecting member:
 # Trust Model {#delegation-model}
 
 A Trust Method answers one question about a party to the exchange.
-Its **evidence** is the information it evaluates, such as a
-federation trust chain or an Issuer Authorization Policy. Its
-**evidence source** is the trust anchor, registry, publication
-channel, or local configuration from which the server accepts that
-evidence.
+The information that a Trust Method evaluates, such as a federation
+trust chain or an Issuer Authorization Policy, is its "evidence".
+The "evidence source" is the trust anchor, registry, publication
+channel, or local configuration from which the Resource
+Authorization Server accepts that evidence.
 
 The Resource Authorization Server publishes or configures the
-sources it accepts. For example, it can trust a federation anchor
-without knowing every member in advance. The following rules apply
-both to Trust Method specifications and to the server's decision
-in {{rasp}}.
+evidence sources it accepts; for example, it can trust a federation
+trust anchor without knowing every member of the federation in
+advance. The rules in this section apply both to Trust Method
+specifications and to the decision in {{rasp}}.
 
 ## Trust Method Categories {#trust-method-categories}
 
 Each registered Trust Method belongs to exactly one category
 ({{iana-trust-methods-registry}}). This document defines two
-categories for evaluating the Assertion Issuer.
+categories, both of which evaluate the Assertion Issuer:
 
 `issuer_authentication`
-: Is the issuer identified by `iss` an authentic member of an
-  ecosystem the server recognizes?
+: Establishes that the issuer identified by the `iss` claim is an
+  authentic member of an ecosystem that the Resource Authorization
+  Server recognizes.
 
 `subject_namespace_authorization`
-: Has the Subject Authority authorized this issuer to assert
-  identities in the subject's namespace?
+: Establishes that the Subject Authority has authorized the issuer
+  to assert identities in the subject's namespace.
 
 Deployments that accept assertions about namespace-bound subjects
 SHOULD list a `subject_namespace_authorization` method. A Trust
-Policy MUST NOT list more than one object in that category, even
-if the objects name different methods. Such a policy is malformed
+Policy MUST NOT list more than one object in that category, even if
+the objects name different methods; such a policy is malformed
 ({{rasp}} step 1).
 
 Other specifications MAY register additional categories
 ({{iana-trust-method-categories-registry}}). For example,
-{{FEDERATION}} registers `client_recognition` to evaluate the
-client presenting the assertion.
+{{FEDERATION}} registers `client_recognition`, which evaluates the
+client that presents the assertion.
 
 ## Cross-Category Combination Rule {#combination-rule}
 
-The server applies two rules ({{rasp}} step 4).
-
-- **Across categories (AND).** Every category in the policy must pass.
-- **Within a category (OR).** At least one listed method must succeed.
-
-When the policy lists a namespace method, that method must succeed
-because it is the only method in its category.
+In {{rasp}} step 4, the Resource Authorization Server requires every
+category in the policy to be satisfied (AND across categories), and
+a category is satisfied when at least one method listed in it
+succeeds (OR within a category). When the policy lists a namespace
+method, that method alone determines whether its category is
+satisfied, because it is the only method in that category.
 
 Satisfying one category MUST NOT be treated as satisfying another.
-Federation membership alone cannot establish authority over a
-domain. Listing an issuer in a domain's policy does not by itself
-authenticate the issuer or establish federation membership.
+Federation membership alone does not establish authority over a
+domain, and listing an issuer in a domain's Issuer Authorization
+Policy does not by itself authenticate the issuer or establish its
+membership in a federation.
 
 ### Category Applicability {#category-applicability}
 

@@ -274,6 +274,14 @@ Subject Identifier:
   `email` {{RFC9493}}. The grant profile binding ({{bindings}})
   designates the claim that carries it.
 
+Namespace-bound Subject Identifier:
+: A Subject Identifier whose format has a registered Subject
+  Authority extraction procedure ({{iana-authority-registry}}).
+
+Namespace method:
+: A Trust Method in the `subject_namespace_authorization` category
+  ({{trust-method-categories}}).
+
 Subject Authority:
 : The party that can authorize issuers to assert identities in a
   namespace. The term also denotes that party's identifier. For
@@ -906,9 +914,7 @@ Authorization Server cannot evaluate it, the Resource Authorization
 Server MUST NOT use any subject or identity claim from the assertion
 for account linking, authorization, or subject resolution.
 
-A Subject Identifier is namespace-bound if its format has a
-registered extraction procedure ({{iana-authority-registry}}). When
-the policy lists no namespace method, the Resource Authorization
+When the policy lists no namespace method, the Resource Authorization
 Server MUST NOT use a namespace-bound Subject Identifier for subject
 resolution, account linking, or authorization, or convey it as an
 attribute of the subject (for example, in an issued token or at
@@ -925,8 +931,7 @@ exception does not permit use of a namespace-bound Subject
 Identifier that no namespace method evaluated.
 
 The following non-normative table assumes that the assertion passes
-the other checks, including any format check in step 2. A namespace
-method is a `subject_namespace_authorization` method.
+the other checks, including any format check in step 2.
 
 | Namespace method in the policy | Condition | Result | Usable identifiers |
 |-|-|-|-|

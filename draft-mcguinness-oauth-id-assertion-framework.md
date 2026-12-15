@@ -888,7 +888,7 @@ the Resource Authorization Server MUST perform the following steps:
 
 If the assertion is rejected in any of steps 1 through 4, the
 Resource Authorization Server MUST respond with the `invalid_grant`
-error code (Section 5.2 of {{RFC6749}}), unless the grant profile,
+error code ({{Section 5.2 of RFC6749}}), unless the grant profile,
 the specification of a listed category, or the failed Trust Method
 defines another error. This applies to a malformed policy in step 1
 and to an unlisted grant profile in step 2. The Resource

@@ -365,8 +365,7 @@ succeeds (OR within a category). When the policy lists a namespace
 method, that method alone determines whether its category is
 satisfied, because it is the only method in that category.
 
-The Resource Authorization Server MUST NOT treat a satisfied category
-as satisfying another.
+Satisfying one category MUST NOT be treated as satisfying another.
 Federation membership alone does not establish authority over a
 domain, and listing an issuer in a domain's Issuer Authorization
 Policy does not by itself authenticate the issuer or establish its

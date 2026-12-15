@@ -771,7 +771,7 @@ trust anchor compromise.
 
 ## Key Substitution by a Superior {#superior-key-substitution}
 
-{{TRUST-FRAMEWORK}} §Key Binding Is Outside Namespace Authorization
+{{TRUST-FRAMEWORK}} §Scope of Namespace Authorization
 lists the parties that decide which key speaks for an authorized
 issuer identifier.
 

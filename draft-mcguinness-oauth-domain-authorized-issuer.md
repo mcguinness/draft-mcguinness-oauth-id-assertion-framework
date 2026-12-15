@@ -167,8 +167,8 @@ whether the asserting issuer is authorized for the subject's
 namespace.
 
 DAI is non-transitive: a Subject Authority directly lists each
-Assertion Issuer it authorizes ({{TRUST-FRAMEWORK}} §Transitive
-Authorization is Bounded).
+Assertion Issuer it authorizes ({{TRUST-FRAMEWORK}} §Scope of
+Namespace Authorization).
 
 DAI is also independent of OpenID Federation: a Subject Authority
 can publish DAI records and a Resource Authorization Server can
@@ -1376,10 +1376,17 @@ defenses:
 ## Policy Hosts {#third-party-policy-hosts}
 
 The DNS pointer form moves rich policy from DNS into an HTTPS
-document. General shared-infrastructure risks (multi-tenant CDNs,
-cache rules, dangling origins) are covered in {{TRUST-FRAMEWORK}}
-§Shared Infrastructure and Hosted Well-Known Paths. DAI-specific
-points:
+document. On shared infrastructure, TLS authenticates the host.
+A routing error, a dangling origin, a poisoned cache, or a failure
+to isolate tenants can still allow another customer to serve a
+policy for the victim's namespace.
+
+Administrators SHOULD avoid delegating security-critical well-known
+paths to multi-tenant infrastructure unless they can ensure exclusive
+control over routing for those paths, authenticated origin access,
+cache invalidation, and tenant isolation.
+
+The following considerations apply to the policy host:
 
 - The pointer target is trusted fully for the policy contents and
   is appropriate only when the host is operated for, or otherwise

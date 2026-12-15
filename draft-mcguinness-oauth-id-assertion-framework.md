@@ -687,7 +687,7 @@ by evidence from the Subject Authority itself, typically a DNS or
 HTTPS record published under its domain. These methods are bounded
 at depth one: the Subject Authority directly lists every authorized
 Assertion Issuer, and no further delegation is permitted
-({{transitive-authz-bounded}}).
+({{scope-of-namespace-authorization}}).
 Companion specifications define the concrete methods in this
 category and register them in {{iana-trust-methods-registry}}.
 
@@ -1148,25 +1148,8 @@ acceptability is established only by evaluating the Trust Methods.
 
 # Security Considerations
 
-## Alignment with OAuth Security BCP {#rfc9700-alignment}
-
-This document complements the OAuth 2.0 Security Best Current
-Practice ({{RFC9700}}) and does not override it.
-
-The `subject_namespace_authorization` category is the wire-format
-analog of {{RFC9700}} §4.4.2 (mix-up countermeasures): a Resource
-Authorization Server does not accept an assertion from an
-authorization server that the Subject Authority has not listed. The
-guarantee is only as strong as the integrity of the Subject
-Authority's publication channel. An attacker who controls that
-channel, such as unauthenticated DNS or a compromisable HTTPS
-origin, can defeat it. See the per-Trust-Method analysis (for
-example, {{DAI}}) and {{multiple-sources}}.
-
-Other {{RFC9700}} topics (redirect URI validation, bearer-token
-replay, client authentication) apply at the grant-profile and
-client-authentication layers and are not addressed here.
-Implementations SHOULD follow {{RFC9700}} at those layers.
+Implementations SHOULD follow {{RFC9700}} for grant processing
+and client authentication.
 
 ## Unverified Claim Exploitation {#unverified-claim}
 
@@ -1234,51 +1217,24 @@ publication-channel compromise model.
 
 {{FEDERATION}} covers trust anchor key rollover.
 
-## Transitive Authorization is Bounded {#transitive-authz-bounded}
-
-`issuer_authentication` permits chains: under `openid_federation`
-({{FEDERATION}}), a trust anchor's signatures on intermediate
-Subordinate Statements transitively authenticate the leaf.
-`subject_namespace_authorization` requires depth one. A Subject
-Authority lists Assertion Issuers directly and cannot delegate to
-whoever an issuer federates, so no intermediate party can add an
-issuer that the Subject Authority did not list, and revocation
-latency does not compound across delegations. Parties that bind keys
-to listed issuers, or host the list, remain trusted ({{key-binding}}).
-
-Federation membership does not establish namespace authority, and
-namespace authorization does not establish authenticity. The
-combination rule ({{combination-rule}}) enforces both at evaluation
-time.
-
-
-## Key Binding Is Outside Namespace Authorization {#key-binding}
-
-A `subject_namespace_authorization` method authorizes an issuer
-identifier, not a key. Which key speaks for that identifier is
-decided elsewhere. Every party that can make that decision is
-trusted for every namespace that lists the issuer:
-
-- Under `openid_federation`, an intermediate or trust anchor above
-  the issuer can supply its key source ({{FEDERATION}}).
-- Without federation, the key comes from the Assertion Issuer's own
-  metadata unless locally configured ({{rasp}} step 2), and whoever
-  controls that metadata controls the key.
-- A policy host named by a {{DAI}} `uri=` pointer controls the list
-  itself, unless the Subject Authority pins the policy's signing key.
-
-The combination rule does not defend against these parties:
-the first two act as a listed issuer, and the third decides the
-list. A future extension could let a Subject Authority pin a key
-thumbprint for each authorized issuer.
-
 ## Scope of Namespace Authorization {#scope-of-namespace-authorization}
 
-Trust-policy evaluation establishes that the Assertion Issuer is
-authorized to assert this class of Subject Identifiers under the
-namespace. Assertion validation under the applicable grant profile
-({{rasp}} step 2), including any replay and client-binding checks
-that profile defines, still applies. Resource Authorization Servers
+A Subject Authority directly lists the Assertion Issuers it
+authorizes. A federation chain can authenticate a listed issuer
+through intermediaries. It cannot extend the list to other members
+of the federation.
+
+Each authorization identifies an issuer. The source of the key
+that speaks for that issuer is a separate trust decision
+({{rasp}} step 2). A federation superior can supply the issuer's
+key source under {{FEDERATION}}. Without federation, the party
+that controls the issuer's metadata controls its key unless the
+server configures the key locally. A policy host named by a
+{{DAI}} `uri=` pointer can change the list itself unless the
+Subject Authority pins the policy's signing key.
+
+The grant profile's replay and client-binding checks still apply.
+Resource Authorization Servers
 MUST NOT infer any of the following from a successful trust-policy
 evaluation:
 
@@ -1294,54 +1250,18 @@ evaluation:
 - Suitability for any specific risk class, scope sensitivity, or
   compliance regime.
 
-A deployment that needs these properties obtains them outside this
-framework, such as through authentication-method or authentication
-assurance level claims, fresh-authentication signals, account-status
-attestations, or out-of-band verification. `email_verified=true` is
-a prerequisite for deriving namespace authority from the email's
-domain, not evidence of current mailbox control.
+The server applies its own account-linking rules. An issuer
+authorized for `attacker.example` can send a verified email address
+in that domain alongside an `aud_sub` or `sub_id` that names an
+account elsewhere. {{subject-use}} limits which claims the server
+can use. Audience restrictions come from the grant profile and
+the assertion's `aud` claim. A compromised authorized issuer can
+target any consumer that trusts it.
 
-Namespace authorization does not make an email address a safe
-account key by itself. A Resource Authorization Server keys accounts
-on issuer-scoped identifiers ({{subject-use}}). It links an account by email only under
-its own account-linking rules.
-
-Nor does namespace authorization cover other subject claims. An
-issuer authorized for `attacker.example` can send an `email` in that
-namespace with an `aud_sub` or `sub_id` that names an account
-elsewhere. {{subject-use}} therefore limits subject resolution,
-under every Trust Policy, to the evaluated Subject Identifier and
-issuer-scoped identifiers, apart from the local-configuration
-exceptions in that section.
-
-Nor is the authorization audience-scoped. The
-`subject_namespace_authorization` category constrains which
-Assertion Issuers can assert about a namespace, not which Resource
-Authorization Servers they target. A compromised but authorized
-issuer can therefore mint assertions about the namespace's subjects
-for any consumer. Audience binding comes from the assertion's `aud`
-claim and the applicable grant profile, not from the Subject
-Authority. A future extension could let Subject Authorities
-constrain acceptable audiences ({{DAI}} §Future Extensions).
-
-## Per-Assertion Revocation Is Out of Scope {#per-assertion-revocation}
-
-This framework decides whether an Assertion Issuer is authorized;
-it does not revoke individual assertions. An assertion remains valid
-until `exp` even after session termination, credential revocation at
-the Assertion Issuer, or the Subject Authority's withdrawal of the
-issuer's authorization. Withdrawal stops new acceptances only after a
-window that depends on the Trust Method, for planned transfers and
-security incidents alike, and that can exceed the Resource
-Authorization Server's own cache lifetime. Under {{DAI}}, the window
-also includes propagation, upstream DNS and HTTP caches, and stale
-use ({{DAI}} §Caching). Withdrawal does not revoke access or refresh
-tokens already issued, and the framework cannot invalidate remote
-caches. Subject Authorities that need fast revocation use short cache
-lifetimes. Synchronous revocation needs
-OAuth 2.0 Token Revocation {{RFC7009}}, Token Introspection
-{{RFC7662}}, or short assertion lifetimes at the grant-profile layer.
-
+Withdrawing an issuer's authority takes effect as cached evidence
+expires ({{DAI}} §Caching). It does not revoke individual grants
+or tokens already issued. See {{RFC7009}} and {{RFC7662}} for
+token revocation and introspection.
 
 ## Policy Document Integrity {#integrity}
 
@@ -1359,34 +1279,6 @@ An Issuer Authorization Policy decides acceptance. The Trust Method
 specification that defines it supplies its integrity protection, such
 as {{DAI}} §Signed Policy, and its cache and stale-use bounds
 ({{trust-method-spec-requirements}}).
-
-## Shared Infrastructure and Hosted Well-Known Paths {#shared-infrastructure}
-
-Many deployments host `/.well-known/` resources on third-party
-Content Delivery Networks, shared edge platforms, or multi-tenant
-cloud hosting. TLS server authentication proves that the client
-reached an endpoint serving the requested host name, not that the
-namespace owner controls every routing rule, origin-pull rule, cache
-rule, or tenant boundary inside the shared platform.
-
-The risk is greatest for the Subject Authority's Issuer
-Authorization Policy, which decides acceptance. An attacker who can
-make shared infrastructure serve a forged policy for a victim domain
-can try to authorize an Assertion Issuer for the victim's namespace
-even though the HTTPS connection succeeds. Similar risks arise from:
-
-- misconfigured path routing;
-- dangling origins;
-- tenant takeover;
-- cache poisoning; and
-- origin authentication failures.
-
-Administrators SHOULD avoid delegating security-critical well-known
-paths to multi-tenant infrastructure unless they can ensure exclusive
-control over routing for those paths, authenticated origin access,
-cache invalidation, and tenant isolation. The Trust Method
-specification defines object-level integrity for an Issuer
-Authorization Policy hosted this way ({{DAI}} §Policy Hosts).
 
 ## Downgrade Attacks {#downgrade}
 
@@ -1411,15 +1303,10 @@ specification bounds the caching of the evidence it retrieves
 ({{trust-method-spec-requirements}}), independently of the Trust
 Policy's cache. Transport integrity is addressed in {{integrity}}.
 
-## Observability
-
-Trust-policy evaluation is a security-critical decision, so
-deployments are encouraged to log, for each processed assertion, the
-Assertion Issuer, the Trust Policy version in effect, the Trust
-Methods that succeeded, the matched trust anchor or Issuer
-Authorization Policy origin, the Subject Identifier format, and the
-outcome. Correlating these records with the issuance side of an
-identity-chain transaction also helps.
+For troubleshooting, deployments can record the Trust Policy
+version, issuer, methods evaluated, evidence sources, Subject
+Identifier format, and decision, subject to the privacy
+considerations below.
 
 # Privacy Considerations
 

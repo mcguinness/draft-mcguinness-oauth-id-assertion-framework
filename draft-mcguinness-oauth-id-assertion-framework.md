@@ -123,8 +123,9 @@ Server typically proves control of its domain and configures its
 identity provider separately at that server. The configuration is
 repeated at every Resource Authorization Server the customer uses
 and updated whenever the customer changes identity providers, and
-it does not extend to issuers that have no prior relationship with
-the customer. When an identity provider serves many tenants, the
+it does not extend to issuers, such as agent platforms, that have no
+prior relationship with the Resource Authorization Server. When an
+identity provider serves many tenants, the
 Resource Authorization Server also needs to know which tenant the
 customer has authorized.
 
@@ -215,8 +216,8 @@ define the Trust Methods used in the example:
   that presents the assertion.
 
 This document binds the framework to ID-JAG ({{id-jag-profile}}).
-The binding requires a verification key bound to the `iss` value,
-restricts the claims used to identify the subject, and requires the
+It requires a verification key bound to the `iss` value, restricts
+the claims used to identify the subject, and requires the
 `email_verified` claim to be `true` when the Resource Authorization
 Server uses the `email` claim. Another grant profile requires its
 own binding and an entry in the Trust Policy (step 2 of {{rasp}}).

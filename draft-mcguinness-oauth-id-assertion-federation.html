@@ -1271,7 +1271,7 @@ with the <code>client_recognition</code> Trust Method category and the
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
 <p id="section-1-1">A client presents an ID-JAG <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> that an identity provider, the
-Assertion Issuer, issued for <code>alice@partner.example</code>. The token
+Assertion Issuer, issued for <code>alice@example.com</code>. The token
 request carries two JWTs: the client signed one to authenticate
 itself, and the identity provider signed the ID-JAG to make a claim
 about Alice. The Resource Authorization Server has to know whose key
@@ -1281,7 +1281,7 @@ identity provider's signing key and check that the provider belongs
 to a federation it accepts. It can also require the client to
 authenticate with a key from the client's own federation metadata,
 even on the client's first token request. Neither check says whether
-the identity provider may assert identities for <code>partner.example</code>.
+the identity provider may assert identities for <code>example.com</code>.
 Federation answers "is this issuer an authentic member of the
 ecosystem?", not "is it authorized for this namespace?". A separate
 namespace check, such as <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>, answers that.<a href="#section-1-2" class="pilcrow">¶</a></p>
@@ -2519,9 +2519,9 @@ Mark satisfaction, and federation-bound JWKS resolution.<a href="#appendix-A-1" 
 <code>https://api.resource.example</code>; Federation Trust Anchor
 <code>https://federation.example.org</code>; Federation Intermediate
 <code>https://sector.example.org</code> (chained under the Trust Anchor);
-Assertion Issuer <code>https://idp.partner.example</code> (federation leaf
+Assertion Issuer <code>https://idp.example.com</code> (federation leaf
 holding a Level-of-Assurance-3 Trust Mark); end user
-<code>alice@partner.example</code>; Subject Authority <code>partner.example</code>.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<code>alice@example.com</code>; Subject Authority <code>example.com</code>.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
 <p id="appendix-A-3"><strong>Publication.</strong> The Resource Authorization Server's Trust Policy:<a href="#appendix-A-3" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-A-4">
 <pre>
@@ -2550,13 +2550,13 @@ illustrative) declares its authority hint and its Trust Mark:<a href="#appendix-
 <div class="lang-json sourcecode" id="appendix-A-6">
 <pre>
 {
-  "iss": "https://idp.partner.example",
-  "sub": "https://idp.partner.example",
+  "iss": "https://idp.example.com",
+  "sub": "https://idp.example.com",
   "authority_hints": ["https://sector.example.org"],
   "metadata": {
     "openid_provider": {
-      "issuer": "https://idp.partner.example",
-      "jwks_uri": "https://idp.partner.example/jwks"
+      "issuer": "https://idp.example.com",
+      "jwks_uri": "https://idp.example.com/jwks"
     }
   },
   "trust_marks": [
@@ -2574,7 +2574,7 @@ illustrative) declares its authority hint and its Trust Mark:<a href="#appendix-
 <pre>
 {
   "iss": "https://federation.example.org",
-  "sub": "https://idp.partner.example",
+  "sub": "https://idp.example.com",
   "trust_mark_type": "https://federation.example.org/tm/loa3",
   "iat": 1790236800,
   "exp": 1821772800
@@ -2594,10 +2594,10 @@ constrains <code>issuer</code> and requires <code>jwks_uri</code> via <code>meta
 <pre>
 {
   "iss": "https://sector.example.org",
-  "sub": "https://idp.partner.example",
+  "sub": "https://idp.example.com",
   "metadata_policy": {
     "openid_provider": {
-      "issuer": { "value": "https://idp.partner.example" },
+      "issuer": { "value": "https://idp.example.com" },
       "jwks_uri": { "essential": true }
     }
   }
@@ -2605,7 +2605,7 @@ constrains <code>issuer</code> and requires <code>jwks_uri</code> via <code>meta
 </pre><a href="#appendix-A-11" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-12"><strong>Verification.</strong> When an ID-JAG arrives with
-<code>iss: https://idp.partner.example</code>, <code>email: alice@partner.example</code>,
+<code>iss: https://idp.example.com</code>, <code>email: alice@example.com</code>,
 and <code>email_verified: true</code>, the Resource Authorization Server:<a href="#appendix-A-12" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="appendix-A-13">
 <li id="appendix-A-13.1">
@@ -2627,8 +2627,8 @@ from the federation-resolved JWKS, not from the assertion <code>iss</code> URL's
 </li>
         <li id="appendix-A-13.3">
           <p id="appendix-A-13.3.1"><strong><code>subject_namespace_authorization</code> (domain_authorized_issuer).</strong>
-Finds <code>https://idp.partner.example</code> in the Issuer Authorization
-Policy that <code>partner.example</code> publishes (<span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#appendix-A-13.3.1" class="pilcrow">¶</a></p>
+Finds <code>https://idp.example.com</code> in the Issuer Authorization
+Policy that <code>example.com</code> publishes (<span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#appendix-A-13.3.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-A-13.4">
           <p id="appendix-A-13.4.1"><strong>Cross-category combination rule.</strong> Both categories succeed;
@@ -2653,7 +2653,7 @@ source is eligible only when the metadata carries none
 (<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#appendix-A-15.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-A-15.4">
-          <p id="appendix-A-15.4.1"><code>partner.example</code> does not list the Assertion Issuer in DAI:
+          <p id="appendix-A-15.4.1"><code>example.com</code> does not list the Assertion Issuer in DAI:
 <code>invalid_grant</code>, even though federation membership is valid.<a href="#appendix-A-15.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
@@ -2723,8 +2723,8 @@ federation Entity of type <code>oauth_client</code>. It has never contacted
 the Resource Authorization Server.<a href="#appendix-B-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-3.4">
-          <p id="appendix-B-3.4.1">Assertion Issuer <code>https://idp.partner.example</code>, which issues the
-client an ID-JAG for <code>alice@partner.example</code> whose <code>client_id</code>
+          <p id="appendix-B-3.4.1">Assertion Issuer <code>https://idp.example.com</code>, which issues the
+client an ID-JAG for <code>alice@example.com</code> whose <code>client_id</code>
 claim is <code>https://agent.example</code>.<a href="#appendix-B-3.4.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
@@ -2828,8 +2828,8 @@ authenticated.<a href="#appendix-B-13.4.1" class="pilcrow">¶</a></p>
 <code>https://agent.example</code> (<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> §4.4.1).<a href="#appendix-B-13.5.1" class="pilcrow">¶</a></p>
 </li>
         <li id="appendix-B-13.6">
-          <p id="appendix-B-13.6.1">Evaluates <code>openid_federation</code> for <code>https://idp.partner.example</code>
-and <code>domain_authorized_issuer</code> for <code>partner.example</code>. With the
+          <p id="appendix-B-13.6.1">Evaluates <code>openid_federation</code> for <code>https://idp.example.com</code>
+and <code>domain_authorized_issuer</code> for <code>example.com</code>. With the
 client recognized in step 4, every category is satisfied, so it
 issues an access token.<a href="#appendix-B-13.6.1" class="pilcrow">¶</a></p>
 </li>

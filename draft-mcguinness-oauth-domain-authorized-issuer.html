@@ -1508,7 +1508,7 @@ appear in all capitals, as shown here.<a href="#section-1.2-1" class="pilcrow">�
 <ul class="normal">
 <li class="normal" id="section-2-2.1">
           <p id="section-2-2.1.1"><strong>Subject Authority</strong>: the owner of a subject namespace, such as
-the DNS domain <code>acme.example</code> for <code>alice@acme.example</code>.<a href="#section-2-2.1.1" class="pilcrow">¶</a></p>
+the DNS domain <code>example.com</code> for <code>alice@example.com</code>.<a href="#section-2-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-2-2.2">
           <p id="section-2-2.2.1"><strong>Assertion Issuer</strong>: the authorization server that issues
@@ -1839,7 +1839,7 @@ directive pins the verification key, a signature that verifies with
 that key binds the signer to the Subject Authority, and the JWT <code>iss</code>
 claim is not further constrained. Otherwise, the JWT <code>iss</code> claim <span class="bcp14">MUST</span>
 either equal the <code>subject_authority</code> value (for example,
-<code>acme.example</code>, not <code>https://acme.example</code>) or identify a signing authority that
+<code>example.com</code>, not <code>https://example.com</code>) or identify a signing authority that
 local policy or an applicable Trust Method establishes as controlled
 by the Subject Authority. Consumers <span class="bcp14">MUST NOT</span> treat a signature by an
 Assertion Issuer the policy authorizes as proof of Subject Authority
@@ -3492,8 +3492,8 @@ pointer form a document, for each.<a href="#section-11-2.10.1" class="pilcrow">�
         <li class="normal" id="section-11-2.11">
           <p id="section-11-2.11.1"><strong>Users from other namespaces.</strong> An assertion about a user whose
 email is in another organization's namespace (for example, a guest
-at <code>partner.example</code> signing in through the host organization's
-Identity Provider) is accepted only if <code>partner.example</code> authorizes
+at <code>example.org</code> signing in through the host organization's
+Identity Provider) is accepted only if <code>example.org</code> authorizes
 that Identity Provider. This follows from namespace authorization
 and is not a defect.<a href="#section-11-2.11.1" class="pilcrow">¶</a></p>
 </li>
@@ -4432,11 +4432,11 @@ record satisfying <code>domain_authorized_issuer</code> and its existing
         </h3>
 <p id="appendix-B.6-1">The same DAI records could let a client discover, before any
 assertion exists, which Assertion Issuer is authoritative for a
-subject identifier's namespace. Given <code>alice@acme.example</code>, a client
+subject identifier's namespace. Given <code>alice@example.com</code>, a client
 can:<a href="#appendix-B.6-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-B.6-2.1">
-            <p id="appendix-B.6-2.1.1">query <code>_oauth-issuer-policy.acme.example</code>;<a href="#appendix-B.6-2.1.1" class="pilcrow">¶</a></p>
+            <p id="appendix-B.6-2.1.1">query <code>_oauth-issuer-policy.example.com</code>;<a href="#appendix-B.6-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-B.6-2.2">
             <p id="appendix-B.6-2.2.1">retrieve the Issuer Authorization Policy; and<a href="#appendix-B.6-2.2.1" class="pilcrow">¶</a></p>
@@ -4487,13 +4487,13 @@ asserted namespace.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
         </h3>
 <ul class="normal">
 <li class="normal" id="appendix-C.1-1.1">
-            <p id="appendix-C.1-1.1.1"><strong>Subject Authority</strong>, <code>acme.example</code>. A small organization that owns
+            <p id="appendix-C.1-1.1.1"><strong>Subject Authority</strong>, <code>example.com</code>. A small organization that owns
 its DNS but does not operate an authorization server capable of
 issuing identity assertions.<a href="#appendix-C.1-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.1-1.2">
             <p id="appendix-C.1-1.2.1"><strong>Assertion Issuer</strong>, <code>https://idp.example.net</code>. A managed
-authorization server service <code>acme.example</code> has contracted with.<a href="#appendix-C.1-1.2.1" class="pilcrow">¶</a></p>
+authorization server service <code>example.com</code> has contracted with.<a href="#appendix-C.1-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.1-1.3">
             <p id="appendix-C.1-1.3.1"><strong>Resource Authorization Server</strong>, <code>https://api.resource.example</code>.<a href="#appendix-C.1-1.3.1" class="pilcrow">¶</a></p>
@@ -4502,7 +4502,7 @@ authorization server service <code>acme.example</code> has contracted with.<a hr
             <p id="appendix-C.1-1.4.1"><strong>Client</strong>, a backend SaaS integration.<a href="#appendix-C.1-1.4.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.1-1.5">
-            <p id="appendix-C.1-1.5.1"><strong>End user</strong>, Alice (<code>alice@acme.example</code>).<a href="#appendix-C.1-1.5.1" class="pilcrow">¶</a></p>
+            <p id="appendix-C.1-1.5.1"><strong>End user</strong>, Alice (<code>alice@example.com</code>).<a href="#appendix-C.1-1.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -4515,13 +4515,13 @@ authorization server service <code>acme.example</code> has contracted with.<a hr
 <p id="appendix-C.2-1">The Subject Authority publishes a single DNS TXT record:<a href="#appendix-C.2-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-C.2-2">
 <pre>
-_oauth-issuer-policy.acme.example. IN TXT ( "v=oauth-issuer-policy1;"
-    "authority=acme.example;"
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;"
     "issuer=https://idp.example.net" )
 </pre><a href="#appendix-C.2-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-C.2-3">The quoted segments form one record (<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>). No HTTPS
-endpoint is operated on <code>acme.example</code>.<a href="#appendix-C.2-3" class="pilcrow">¶</a></p>
+endpoint is operated on <code>example.com</code>.<a href="#appendix-C.2-3" class="pilcrow">¶</a></p>
 <p id="appendix-C.2-4">The Resource Authorization Server publishes a Trust Policy that lists
 <code>domain_authorized_issuer</code> with canonical lookup:<a href="#appendix-C.2-4" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-C.2-5">
@@ -4563,7 +4563,7 @@ Alice's email:<a href="#appendix-C.3-1.1.1" class="pilcrow">¶</a></p>
   "jti": "5a17...",
   "sub": "user-9241ab",
   "client_id": "8d0c63e1a2b4",
-  "email": "alice@acme.example",
+  "email": "alice@example.com",
   "email_verified": true
 }
 </pre><a href="#appendix-C.3-1.1.2" class="pilcrow">¶</a>
@@ -4608,14 +4608,14 @@ JWKS), <code>aud</code>, <code>exp</code>, <code>iat</code>, replay protection.<
 <code>domain_authorized_issuer</code> Trust Method.<a href="#appendix-C.4-1.2.1" class="pilcrow">¶</a></p>
 <p id="appendix-C.4-1.2.2">
 a. It extracts the Subject Authority from the top-level <code>email</code>
-   claim (with <code>email_verified=true</code>): <code>acme.example</code>.<a href="#appendix-C.4-1.2.2" class="pilcrow">¶</a></p>
+   claim (with <code>email_verified=true</code>): <code>example.com</code>.<a href="#appendix-C.4-1.2.2" class="pilcrow">¶</a></p>
 <p id="appendix-C.4-1.2.3">
 b. Applying the canonical lookup procedure (<a href="#dii-lookup" class="auto internal xref">Section 5</a>), it
-   queries DNS TXT at <code>_oauth-issuer-policy.acme.example</code> and
+   queries DNS TXT at <code>_oauth-issuer-policy.example.com</code> and
    parses the record published above.<a href="#appendix-C.4-1.2.3" class="pilcrow">¶</a></p>
 <p id="appendix-C.4-1.2.4">
-c. The <code>authority=acme.example</code> directive matches and no <code>uri=</code> is
-   present, so it constructs a virtual policy for <code>acme.example</code>
+c. The <code>authority=example.com</code> directive matches and no <code>uri=</code> is
+   present, so it constructs a virtual policy for <code>example.com</code>
    with one <code>authorized_issuers</code> entry for
    <code>https://idp.example.net</code>.<a href="#appendix-C.4-1.2.4" class="pilcrow">¶</a></p>
 <p id="appendix-C.4-1.2.5">
@@ -4634,14 +4634,14 @@ response body.<a href="#appendix-C.4-1.3.1" class="pilcrow">¶</a></p>
         <h3 id="name-migration-variant-pointer-f">
 <a href="#appendix-C.5" class="section-number selfRef">C.5. </a><a href="#name-migration-variant-pointer-f" class="section-name selfRef">Migration Variant: Pointer Form</a>
         </h3>
-<p id="appendix-C.5-1">If <code>acme.example</code> later wants to express validity windows, format
+<p id="appendix-C.5-1">If <code>example.com</code> later wants to express validity windows, format
 restrictions, or tenant binding, it can switch to the pointer form
 without changing any consumer behavior:<a href="#appendix-C.5-1" class="pilcrow">¶</a></p>
 <div class="alignLeft art-text artwork" id="appendix-C.5-2">
 <pre>
-_oauth-issuer-policy.acme.example. IN TXT ( "v=oauth-issuer-policy1;"
-    "authority=acme.example;"
-    "uri=https://oauth-issuer-policy.acme.example"
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;"
+    "uri=https://oauth-issuer-policy.example.com"
     "/.well-known/oauth-issuer-policy" )
 </pre><a href="#appendix-C.5-2" class="pilcrow">¶</a>
 </div>
@@ -4651,7 +4651,7 @@ Servers that use the HTTPS-only lookup mode:<a href="#appendix-C.5-3" class="pil
 <div class="lang-json sourcecode" id="appendix-C.5-4">
 <pre>
 {
-  "subject_authority": "acme.example",
+  "subject_authority": "example.com",
   "authorized_issuers": [
     {
       "issuer": "https://idp.example.net",
@@ -4686,7 +4686,7 @@ pointer form, pointing at this JSON:<a href="#appendix-C.6-2" class="pilcrow">¶
 <div class="lang-json sourcecode" id="appendix-C.6-3">
 <pre>
 {
-  "subject_authority": "acme.example",
+  "subject_authority": "example.com",
   "authorized_issuers": [
     {
       "issuer": "https://accounts.shared.example",
@@ -4712,28 +4712,28 @@ top-level <code>tenant</code> claim to equal <code>"acme-corp"</code>. An assert
         </h3>
 <ul class="normal">
 <li class="normal" id="appendix-C.7-1.1">
-            <p id="appendix-C.7-1.1.1">A DNS SERVFAIL at <code>_oauth-issuer-policy.acme.example</code> is
+            <p id="appendix-C.7-1.1.1">A DNS SERVFAIL at <code>_oauth-issuer-policy.example.com</code> is
 classified as <code>indeterminate</code> (<a href="#dii-failures" class="auto internal xref">Section 5.1</a>). The Resource
 Authorization Server consults no HTTPS location; it returns
 <code>invalid_grant</code>.<a href="#appendix-C.7-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.7-1.2">
-            <p id="appendix-C.7-1.2.1">If <code>acme.example</code> published no TXT record, the lookup would be
+            <p id="appendix-C.7-1.2.1">If <code>example.com</code> published no TXT record, the lookup would be
 Negative and the assertion rejected, even if a document existed at
-the default URL on <code>oauth-issuer-policy.acme.example</code>: the TXT
+the default URL on <code>oauth-issuer-policy.example.com</code>: the TXT
 record is the opt-in.<a href="#appendix-C.7-1.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.7-1.3">
-            <p id="appendix-C.7-1.3.1">A wildcard record at <code>*.acme.example</code>, which DNS uses to answer a
-query for <code>_oauth-issuer-policy.acme.example</code> when no record exists
-at that name, would have to carry <code>authority=acme.example</code> to be
+            <p id="appendix-C.7-1.3.1">A wildcard record at <code>*.example.com</code>, which DNS uses to answer a
+query for <code>_oauth-issuer-policy.example.com</code> when no record exists
+at that name, would have to carry <code>authority=example.com</code> to be
 accepted. A wildcard
 with a different <code>authority=</code> is discarded; if no other recognized
 record remains, the response is <code>malformed</code> (Indeterminate) and
 the assertion is rejected.<a href="#appendix-C.7-1.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-C.7-1.4">
-            <p id="appendix-C.7-1.4.1">If <code>acme.example</code> rotates its authorized Assertion Issuer, a
+            <p id="appendix-C.7-1.4.1">If <code>example.com</code> rotates its authorized Assertion Issuer, a
 Resource Authorization Server holding a cached virtual policy can
 keep accepting assertions from the old issuer until its cache
 expires. Short DNS TTLs during rotation shorten that window, and
@@ -4762,64 +4762,70 @@ with the framework's limit of one namespace method per Trust
 Policy.<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.2">
-          <p id="appendix-D-3.2.1">Carry the framework's shared-infrastructure hosting guidance into
-Policy Hosts (<a href="#third-party-policy-hosts" class="auto internal xref">Section 9.5</a>).<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.2.1">Use <code>example.com</code> and <code>example.org</code> as the example namespaces.
+The Public Suffix List has no rule for <code>.example</code>, so the
+framework rejects addresses under it
+(<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> §Subject Authority Determination).<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.3">
-          <p id="appendix-D-3.3.1">Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
-fetch HTTPS-only policies from the dedicated host
-<code>oauth-issuer-policy.{A}</code>; stop following redirects (#23).<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.3.1">Carry the framework's shared-infrastructure hosting guidance into
+Policy Hosts (<a href="#third-party-policy-hosts" class="auto internal xref">Section 9.5</a>).<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.4">
-          <p id="appendix-D-3.4.1">Remove monitor mode: the <code>mode</code> member and <code>mode=</code> directive
-(#22).<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.4.1">Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
+fetch HTTPS-only policies from the dedicated host
+<code>oauth-issuer-policy.{A}</code>; stop following redirects (#23).<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.5">
-          <p id="appendix-D-3.5.1">An entry without <code>tenant</code> no longer matches an assertion that
-carries <code>tenant</code> (#26).<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.5.1">Remove monitor mode: the <code>mode</code> member and <code>mode=</code> directive
+(#22).<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.6">
-          <p id="appendix-D-3.6.1">Allow at most one <code>domain_authorized_issuer</code> object per Trust
-Policy and 100 entries per published policy, and constrain
-narrowing extensions (#27).<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.6.1">An entry without <code>tenant</code> no longer matches an assertion that
+carries <code>tenant</code> (#26).<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.7">
-          <p id="appendix-D-3.7.1">Add the <code>key=</code> directive, which pins the signed-policy key and
-allows rollover (#24).<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.7.1">Allow at most one <code>domain_authorized_issuer</code> object per Trust
+Policy and 100 entries per published policy, and constrain
+narrowing extensions (#27).<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.8">
-          <p id="appendix-D-3.8.1">Bound every cache lifetime, and state the overall revocation
-window (#25).<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.8.1">Add the <code>key=</code> directive, which pins the signed-policy key and
+allows rollover (#24).<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.9">
-          <p id="appendix-D-3.9.1">Define signed-policy processing and register the
-<code>issuer-authorization-policy+jwt</code> media type here, moved from the
-framework (#21).<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.9.1">Bound every cache lifetime, and state the overall revocation
+window (#25).<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.10">
-          <p id="appendix-D-3.10.1">Sketch a federation-bound Issuer Authorization Policy as a
-non-normative future extension (#20).<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.10.1">Define signed-policy processing and register the
+<code>issuer-authorization-policy+jwt</code> media type here, moved from the
+framework (#21).<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.11">
-          <p id="appendix-D-3.11.1">Correct the relationship to the Email Verification Protocol, add
-related mechanisms, and gloss terms borrowed from the framework
-(#29).<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.11.1">Sketch a federation-bound Issuer Authorization Policy as a
+non-normative future extension (#20).<a href="#appendix-D-3.11.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.12">
-          <p id="appendix-D-3.12.1">Make the record ABNF normative, cap a signed policy's validity at
+          <p id="appendix-D-3.12.1">Correct the relationship to the Email Verification Protocol, add
+related mechanisms, and gloss terms borrowed from the framework
+(#29).<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.13">
+          <p id="appendix-D-3.13.1">Make the record ABNF normative, cap a signed policy's validity at
 24 hours, apply tenant matching under every grant profile,
 treat a record without the default <code>uri=</code> as Indeterminate under
 HTTPS-only lookup, and forbid query components in OAuth issuer
-identifiers (#34).<a href="#appendix-D-3.12.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-D-3.13">
-          <p id="appendix-D-3.13.1">Retain the highest signed-policy <code>iat</code> for 24 hours; publish
-<code>key=</code> with a critical <code>signed_policy</code>; recommend DNSSEC, not the
-pointer form, against DNS compromise; forbid userinfo in <code>uri=</code>
-(#46).<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
+identifiers (#34).<a href="#appendix-D-3.13.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.14">
-          <p id="appendix-D-3.14.1">Editorial changes for readability.<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.14.1">Retain the highest signed-policy <code>iat</code> for 24 hours; publish
+<code>key=</code> with a critical <code>signed_policy</code>; recommend DNSSEC, not the
+pointer form, against DNS compromise; forbid userinfo in <code>uri=</code>
+(#46).<a href="#appendix-D-3.14.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.15">
+          <p id="appendix-D-3.15.1">Editorial changes for readability.<a href="#appendix-D-3.15.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-00<a href="#appendix-D-4" class="pilcrow">¶</a></p>

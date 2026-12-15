@@ -28,6 +28,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7521:
   RFC7523:
   RFC7591:
   RFC10070:
@@ -137,6 +138,11 @@ Authority, and Consumer as defined in {{TRUST-FRAMEWORK}}. OpenID
 Federation terms, such as Entity, Entity Identifier, Entity
 Configuration, Subordinate Statement, trust anchor, and Trust Mark,
 are used as defined in {{OIDF-FEDERATION}}.
+
+The `client_id` of a token request is its `client_id` parameter or,
+when the request omits that parameter, the `sub` claim of its client
+assertion, which identifies the client ({{RFC7521}} Section 4.2;
+{{RFC7523}} Section 3).
 
 # Federation Checks {#federation-checks}
 

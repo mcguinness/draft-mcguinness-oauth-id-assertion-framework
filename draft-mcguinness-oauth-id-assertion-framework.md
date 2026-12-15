@@ -824,8 +824,6 @@ This document requests one registration in the OAuth Authorization
 Server Metadata registry and four new registries in the OAuth
 Parameters registry group. All four new registries use the
 Specification Required policy ({{Section 4.6 of RFC8126}}).
-The following sections give the registration fields, review
-criteria, and initial entries.
 
 ## OAuth Authorization Server Metadata Registry
 
@@ -852,10 +850,10 @@ Categories" registry. Each entry contains a Category Name using
 characters from `[a-z0-9_]`, a Description of the trust question,
 a Change Controller, and a Specification Document.
 
-The designated expert checks that the category asks a distinct
-trust question and that the description identifies the evidence
-that answers it. Categories that merely rename or subdivide an
-existing category SHOULD be rejected ({{combination-rule}}).
+The designated expert checks that the category identifies a
+distinct trust question and the evidence that answers it.
+The expert SHOULD reject a category that merely renames or
+subdivides an existing one ({{combination-rule}}).
 
 For both initial entries, the Change Controller is the IETF and
 the Specification Document is {{trust-method-categories}} of this
@@ -869,24 +867,11 @@ document.
 ## Identity Assertion Trust Methods Registry {#iana-trust-methods-registry}
 
 IANA is requested to create the "Identity Assertion Trust Methods"
-registry with the following fields.
-
-Identifier:
-: Short string used as the `method` value. Identifiers MUST use
-  characters from `[a-z0-9_]` and SHOULD describe the procedure.
-
-Category:
-: One registered category ({{iana-trust-method-categories-registry}}).
-
-Parameters:
-: Additional JSON members, their types, and whether each is
-  REQUIRED or OPTIONAL.
-
-Change Controller:
-: The party responsible for change control.
-
-Reference:
-: The specification defining the method.
+registry. Each entry contains an Identifier (the `method` value),
+one registered Category ({{iana-trust-method-categories-registry}}),
+Parameters (JSON names, types, and whether each is required),
+a Change Controller, and a Reference to the defining specification.
+Identifiers MUST use only characters from `[a-z0-9_]`.
 
 The designated expert checks that the identifier is unique and
 descriptive, the category is registered, and parameter names are
@@ -900,30 +885,14 @@ register the first entries.
 ## Trust Policy Members Registry {#iana-trust-policy-members-registry}
 
 IANA is requested to create the "Identity Assertion Issuer Trust
-Policy Members" registry with the following fields.
+Policy Members" registry. Each entry contains a Member Name,
+Member Description, Decision-Affecting flag ({{terminology}}),
+Change Controller, and Specification Document.
 
-Member Name:
-: JSON member name in the Trust Policy.
-
-Member Description:
-: Meaning of the member.
-
-Decision-Affecting:
-: Whether the member can affect acceptance ({{terminology}}).
-
-Change Controller:
-: The party responsible for change control.
-
-Specification Document:
-: The specification defining the member.
-
-The designated expert checks that the name is unique, the
-specification defines the semantics and JSON type, and the
-registration states whether the member is decision-affecting.
-For a decision-affecting member, the specification also describes
-how consumers that do not recognize the member behave. If such
-consumers have to reject the policy, the extension needs the
-`crit` mechanism ({{critical-members}}).
+The designated expert checks name uniqueness, semantics, JSON type,
+and the Decision-Affecting flag. For a decision-affecting member,
+the specification describes how consumers that do not recognize it
+behave. If they must reject the policy, use {{critical-members}}.
 
 For all initial entries, Decision-Affecting is Yes, the Change
 Controller is the IETF, and the Specification Document is
@@ -940,21 +909,9 @@ Controller is the IETF, and the Specification Document is
 ## Subject Authority Extraction Procedures Registry {#iana-authority-registry}
 
 IANA is requested to create the "Subject Authority Extraction
-Procedures" registry with the following fields.
-
-Subject Identifier Format:
-: Format identifier, typically from the Security Event Subject
-  Identifier Formats registry {{RFC9493}}.
-
-Subject Authority Form:
-: Form of the authority identifier, such as a DNS domain or URL host.
-
-Extraction Procedure:
-: Reference to the procedure that derives the Subject Authority
-  from a Subject Identifier.
-
-Change Controller:
-: The party responsible for change control.
+Procedures" registry with the fields shown below. The Subject
+Identifier Format typically comes from {{RFC9493}}. The Extraction
+Procedure references the specification defining the mapping.
 
 The designated expert checks that the format has a well-defined
 namespace authority and that the procedure specifies deterministic
@@ -972,14 +929,10 @@ The registry has one initial entry.
 
 # Agent Platform Walkthrough {#example-agent-platform}
 
-This non-normative example uses `domain_authorized_issuer` alone.
-Alice signs in to an agent platform through her employer's identity
-provider. The platform issues an ID-JAG for `alice@example.com`
-to access a tool at `https://toolprovider.example`.
-
-**Publication.** The platform assigns each customer a distinct
-issuer identifier. Alice's employer publishes the following DNS
-record authorizing its issuer.
+In this example the tool provider requires only
+`domain_authorized_issuer`. An agent platform assigns Alice's
+employer a distinct issuer identifier. Her employer authorizes
+that issuer by publishing this DNS record.
 
 ~~~
 _oauth-issuer-policy.example.com. IN TXT (
@@ -988,11 +941,10 @@ _oauth-issuer-policy.example.com. IN TXT (
     "issuer=https://agentprovider.example/example-com" )
 ~~~
 
-For a shared issuer, the platform would include the `tenant` claim in
-each ID-JAG and the employer would use the DNS pointer form to authorize
-the issuer and tenant together (Section 9.9 of {{DAI}}).
+For a shared issuer, the employer would authorize the issuer and
+tenant together using the DNS pointer form (Section 9.9 of {{DAI}}).
 
-**Issuance.** The following example shows the ID-JAG payload.
+The platform issues an ID-JAG with the following payload.
 
 ~~~ json
 {
@@ -1004,32 +956,27 @@ the issuer and tenant together (Section 9.9 of {{DAI}}).
 }
 ~~~
 
-**Verification.** The tool provider authenticates the client with
-`private_key_jwt` and validates the ID-JAG as specified in {{ID-JAG}}. It
-derives `example.com` from the verified address and queries
-`_oauth-issuer-policy.example.com`. The record lists the exact
-`iss` value. Assuming local access checks also pass, the tool
+The tool provider authenticates the client with `private_key_jwt`
+and validates the ID-JAG. It derives `example.com` from the verified
+address and queries `_oauth-issuer-policy.example.com`. The record
+lists the exact `iss` value. If local access checks pass, the tool
 provider issues an access token.
 
-**Rejection.** Now suppose `https://attacker.example` signs an ID-JAG
-for the same address and audience using its own key. The signature
-verifies, and the ID-JAG contains the `email_verified` claim with the
-value `true`. The tool provider still queries the policy for
-`example.com`. The policy does not list that issuer, so the tool
-provider responds with the `invalid_grant` error code.
+An assertion from `https://attacker.example` for the same address
+and audience fails the namespace check even if its signature
+verifies. The tool provider returns `invalid_grant`.
 
 # Open Questions {#questions}
 
-These questions are for discussion. The procedures above apply
-while the questions remain open. Issue numbers refer to the
+Issue numbers refer to the
 [shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
 
 | Topic | Question |
 |-|-|
-| Mixed deployments (#14) | Could bilateral configuration cover domains with no policy? How could a server distinguish absence from a suppressed denial? |
+| Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
 | Client recognition (#47) | What evidence identifies a client named by DNS or one whose registered `client_id` differs from its federation Entity Identifier? |
-| Transient failures | Can the Resource Authorization Server signal when to retry without revealing a trust decision? |
-| Outbound fetches | Are 20 fetches enough when neither the client nor the issuer has a cached federation chain? |
+| Transient failures | Can a retry signal avoid revealing the trust decision? |
+| Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |
 | Domain boundaries | How can publishers and servers agree on a PSL snapshot when a domain changes status? |
 | Terminology | Would a shorter name for the Identity Assertion Issuer Trust Policy clarify who publishes it? |
 
@@ -1041,41 +988,32 @@ the same tracker as {{questions}}.
 
 -01
 
-  * Limit the binding to ID-JAG. Require an independent binding between
-    the verification key and `iss` (#38). Clarify how the server
-    establishes issuer trust (#46) and rely on Section 6.1 of {{ID-JAG}}
-    for the multi-tenant `tenant` requirement (#26).
-  * Use only authorization server metadata for Trust Policy
-    discovery. Remove the Protected Resource Metadata parameter
-    and the dedicated well-known URI.
-  * Move `openid_federation`, its OpenID Federation 1.1 alignment
-    (#20), and client recognition (#32) to {{FEDERATION}} (#38).
-    Policies from earlier editor's copies that contain
-    `client_trust_methods` need to list it in `crit` so that
-    servers implementing only the framework reject them.
-  * Move signed-policy processing to {{DAI}}. Remove
-    `signed_policy` and the `trust-policy+jwt` media type from
-    the Trust Policy (#21).
-  * Assign each method to one category and restrict the prohibition
-    on fallback between sources to namespace methods (#46). Limit
-    each policy to one namespace method (#49). Define how methods
-    combine and prohibit published waivers such as monitoring mode
-    (#22). Retain only the three defined lookup states.
-  * Organize token processing into five steps. Return `invalid_grant`
-    by default for failures in steps 1 through 4 and recommend
-    client authentication before lookups (#28). Evaluate client
-    recognition before the assertion and limit reuse of federation
-    evidence to 24 hours (#34).
-  * Collect subject resolution rules in {{subject-use}} (#34, #46).
-    Require the full A-label email domain for linking. Reject
-    domains matched only by the implicit PSL rule. When no namespace
-    method applies, restrict use and disclosure of the identifier
-    instead of rejecting the assertion solely on that account.
-  * Add outbound fetch limits, UTS #46 processing, and key binding
-    guidance (#27). Consolidate namespace security guidance and
-    move shared hosting guidance to {{DAI}}.
-  * Revise the examples and explanatory tables (#29). Move future
-    extensions and the FAQ to the tracker (#38). Add {{questions}}.
+  * Limit the binding to ID-JAG and bind verification keys to
+    `iss` (#38, #46). Rely on Section 6.1 of {{ID-JAG}} for
+    `tenant` (#26).
+  * Keep only authorization server metadata discovery. Remove
+    the Protected Resource Metadata parameter and well-known URI.
+  * Move OpenID Federation 1.1 methods and client recognition to
+    {{FEDERATION}} (#20, #32, #38). Policies with
+    `client_trust_methods` now list it in `crit`.
+  * Move signed-policy processing to {{DAI}}. Remove `signed_policy`
+    and the `trust-policy+jwt` media type from this framework (#21).
+  * Define categories, combination, and three lookup states.
+    Prohibit published waivers (#22). Allow at most one namespace
+    method (#49) and prohibit fallback only within it (#46).
+  * Define five processing steps with `invalid_grant` as the default
+    error in steps 1 through 4. Recommend early client authentication
+    (#28). Move client recognition before assertion validation and
+    limit federation evidence reuse to 24 hours (#34).
+  * Limit use of subject claims (#34, #46) in {{subject-use}}.
+    Require the full A-label domain for linking and reject domains
+    matched only by the implicit PSL rule. With no namespace method,
+    discard an unusable identifier and continue.
+  * Add fetch limits and key binding (#27). Refer to {{ID-JAG}}
+    for grant validation and {{UTS46}} and {{PSL}} for domain
+    processing. Move shared hosting guidance to {{DAI}}.
+  * Revise examples (#29), move the FAQ and future extensions to
+    the tracker (#38), and add {{questions}}.
 
 -00
 

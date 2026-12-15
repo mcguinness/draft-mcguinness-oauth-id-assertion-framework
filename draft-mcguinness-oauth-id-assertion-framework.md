@@ -579,13 +579,13 @@ Consumers apply the following rules to the document.
   can impose additional requirements ({{downgrade}}).
 
 `crit`
-: The policy MAY identify members that consumers have to understand
-  ({{critical-members}}).
+: OPTIONAL. A non-empty JSON array naming members that a consumer
+  needs to understand to process the policy ({{critical-members}}).
 
 ## Critical Members {#critical-members}
 
-The `crit` member identifies members whose processing is REQUIRED
-for safe interpretation. No member is critical by default. For
+The `crit` member names members that a consumer needs to process to
+interpret the policy correctly. No member is critical by default. For
 example, {{FEDERATION}} requires a policy that includes
 `client_trust_methods` to name it in `crit`.
 

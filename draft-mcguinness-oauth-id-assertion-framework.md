@@ -90,18 +90,20 @@ informative:
 
 --- abstract
 
-This document defines how an OAuth authorization server publishes
-and enforces its requirements for trusting the issuer of an
-Identity Assertion JWT Authorization Grant (ID-JAG). An issuer can
-sign a grant containing any email address. Verifying the signature
-alone cannot establish whether the domain owner authorized the
-issuer to assert identities in that domain.
-
-The server publishes a JSON Trust Policy that lists the checks it
-requires. At the token endpoint, the server rejects the grant
-unless at least one check in each listed category succeeds.
-Companion specifications define checks for federation membership
-and authorization by the domain owner.
+This document defines how an OAuth authorization server that
+accepts the Identity Assertion JWT Authorization Grant (ID-JAG)
+publishes and enforces the conditions under which it accepts the
+issuer of an identity assertion. The authorization server publishes
+a JSON Trust Policy, located through its authorization server
+metadata, that lists the Trust Methods it requires in each of
+several categories, such as authentication of the issuer and
+authorization of the issuer by the owner of the subject's
+namespace. At the token endpoint, the authorization server accepts
+an identity assertion only if every listed category is satisfied,
+and it fails closed when the required evidence cannot be obtained.
+Companion specifications define Trust Methods based on OpenID
+Federation and on issuer authorization published by the owner of a
+DNS domain.
 
 --- middle
 

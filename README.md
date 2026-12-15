@@ -5,7 +5,7 @@
 This is the working area for three related individual Internet-Drafts
 about one question: when a Resource Authorization Server receives an
 Identity Assertion JWT Authorization Grant (ID-JAG) for
-`alice@acme.example`, should it trust the issuer for that subject?
+`alice@example.com`, should it trust the issuer for that subject?
 
 Two parties publish policy, and they are easy to confuse:
 
@@ -14,7 +14,7 @@ Two parties publish policy, and they are easy to confuse:
   must satisfy, such as membership in a federation and authorization
   by the subject's domain. Its full name is "Identity Assertion Issuer
   Trust Policy", but no issuer publishes it.
-- The **Subject Authority** (the owner of `acme.example`) publishes an
+- The **Subject Authority** (the owner of `example.com`) publishes an
   **Issuer Authorization Policy**: the issuers it authorizes to assert
   identities in its domain. DAI defines it.
 

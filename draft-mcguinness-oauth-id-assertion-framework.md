@@ -371,9 +371,9 @@ specification MUST define a deterministic selection rule
   any other input cannot affect the result.
 - The rule admits no preference order or fallback among candidates.
 
-If evaluation of the selected source fails or is Indeterminate,
-the Resource Authorization Server MUST NOT try a different source
-within that method ({{exception-handling}}).
+Within a namespace method, if evaluation of the selected source
+fails or is Indeterminate, the Resource Authorization Server
+MUST NOT try a different source ({{exception-handling}}).
 
 For `issuer_authentication`, the policy trusts every listed source
 equally. A Trust Method specification MAY accept evidence from any

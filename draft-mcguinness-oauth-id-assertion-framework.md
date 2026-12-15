@@ -1345,8 +1345,8 @@ while the questions remain open. Issue numbers refer to the
 # Document History
 
 This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to closed issues in the same tracker
-as {{questions}}.
+Numbers in parentheses refer to closed issues or pull requests in
+the same tracker as {{questions}}.
 
 -01
 
@@ -1365,9 +1365,9 @@ as {{questions}}.
   * Move signed-policy processing to {{DAI}}. Remove
     `signed_policy` and the `trust-policy+jwt` media type from
     the Trust Policy (#21).
-  * Assign each method to one category. Limit each policy to one
-    namespace method and restrict the prohibition on fallback
-    between sources to namespace methods (#46). Define how methods
+  * Assign each method to one category and restrict the prohibition
+    on fallback between sources to namespace methods (#46). Limit
+    each policy to one namespace method (#49). Define how methods
     combine and prohibit published waivers such as monitor mode
     (#22). Retain only the three defined lookup states.
   * Organize token processing into five steps. Return `invalid_grant`

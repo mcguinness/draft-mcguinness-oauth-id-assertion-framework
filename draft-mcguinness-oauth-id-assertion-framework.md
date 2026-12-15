@@ -236,7 +236,7 @@ WebFinger {{RFC7033}} and OpenID Connect Discovery
 authentication. This framework instead helps a Resource
 Authorization Server evaluate the issuer of an identity assertion
 that it has received.
-{{DAI}} §Following Existing DNS Authority Patterns compares the
+Appendix A.1 of {{DAI}} compares the
 domain check with other uses of DNS.
 
 ## Conventions
@@ -1002,8 +1002,7 @@ decisions remain distinct.
 - Namespace authorization: Section 6.1 of {{ID-JAG}} requires the
   issuer to include the `tenant` claim, and a namespace method can
   check whether the Subject Authority authorized this particular
-  (`iss`, `tenant`) pair ({{DAI}} §Shared Issuer Variant: Multi-Tenant
-  Identity Provider).
+  (`iss`, `tenant`) pair (Appendix C.6 of {{DAI}}).
 - Recipient tenant trust: the Resource Authorization Server uses its
   own configuration to decide whether it trusts that pair for the
   recipient tenant, as required by Section 4.4.1 of {{ID-JAG}}. The
@@ -1053,7 +1052,7 @@ cryptographic recovery from such a compromise.
 Trust Method specifications SHOULD recommend operational defenses
 appropriate to their publication channels. Examples include DNSSEC,
 registrar locks, certificate monitoring, and key rotation. See
-{{DAI}} §Security Considerations for DNS and HTTPS and
+Section 9 of {{DAI}} for DNS and HTTPS and
 {{FEDERATION}} for trust anchor key rollover.
 
 ## Scope of Namespace Authorization {#scope-of-namespace-authorization}
@@ -1082,7 +1081,7 @@ Resource Authorization Servers MUST NOT infer any of the following
 from a successful Trust Policy evaluation:
 
 - The subject exists at the issuer or controls the email local part
-  ({{DAI}} §Unauthenticated Email Local-Part).
+  (Section 9.8 of {{DAI}}).
 - The subject has any particular employment, enrollment, or
   organizational status.
 - The issuer used a particular authentication method or achieved
@@ -1100,7 +1099,7 @@ Authorization Server that trusts it, and the grant profile and the
 `aud` claim restrict the audience of each assertion.
 
 Cached evidence can delay the effect of withdrawing an issuer's
-authority ({{DAI}} §Caching), and withdrawal does not revoke
+authority (Section 7 of {{DAI}}), and withdrawal does not revoke
 identity assertions or tokens already issued. See {{RFC7009}} and
 {{RFC7662}} for token revocation and introspection.
 
@@ -1116,8 +1115,7 @@ it accepts.
 An Issuer Authorization Policy, by contrast, directly affects that
 decision. Its Trust Method defines its integrity protection and the
 limits on caching and stale use
-({{trust-method-spec-requirements}}); see, for example, {{DAI}}
-§Signed Policy.
+({{trust-method-spec-requirements}}); see, for example, Section 3.1 of {{DAI}}.
 
 ## Downgrade Attacks {#downgrade}
 
@@ -1155,7 +1153,7 @@ to identify widely trusted targets. Operators SHOULD publish only
 what clients need to decide whether to request an assertion.
 
 Looking up a domain's policy reveals the domain to DNS resolvers
-and policy hosts ({{DAI}} §Privacy Considerations). Resource
+and policy hosts (Section 10 of {{DAI}}). Resource
 Authorization Servers should treat the relationship between a
 Subject Authority and an Assertion Issuer as sensitive and avoid
 including full Subject Identifiers in URLs, query parameters, logs,
@@ -1352,8 +1350,7 @@ _oauth-issuer-policy.example.com. IN TXT (
 
 For a shared issuer, the platform would include the `tenant` claim in
 each ID-JAG and the employer would use the DNS pointer form to authorize
-the issuer and tenant together ({{DAI}} §Single-Issuer Multi-Tenant
-Identity Providers).
+the issuer and tenant together (Section 9.9 of {{DAI}}).
 
 **Issuance.** The following example shows the ID-JAG payload.
 

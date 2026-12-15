@@ -155,8 +155,7 @@ whether the asserting issuer is authorized for the subject's
 namespace.
 
 DAI is non-transitive: a Subject Authority directly lists each
-Assertion Issuer it authorizes ({{TRUST-FRAMEWORK}} §Scope of
-Namespace Authorization).
+Assertion Issuer it authorizes (Section 7.4 of {{TRUST-FRAMEWORK}}).
 
 DAI is also independent of OpenID Federation: a Subject Authority
 can publish DAI records and a Resource Authorization Server can
@@ -171,7 +170,7 @@ authorizes Assertion Issuers. The DNS record (or DNS pointer plus
 HTTPS document) is one publication channel for it.
 
 Lookup state classification and fail-closed requirements follow
-{{TRUST-FRAMEWORK}} §Lookup States and Fail-Closed.
+Section 3.4 of {{TRUST-FRAMEWORK}}.
 
 DAI extends {{TRUST-FRAMEWORK}}, which owns the Trust Policy
 document format, Trust Method machinery, Subject Authority
@@ -249,7 +248,7 @@ consumers additionally accept any media type using the structured
   write this value in A-label (ASCII) form per {{RFC5891}}, mirroring
   the `authority=` directive ({{dii-dns-record}}). Consumers MUST
   verify this value matches the Subject Authority computed in
-  {{TRUST-FRAMEWORK}} §Subject Authority Determination after applying
+  Section 4.5 of {{TRUST-FRAMEWORK}} after applying
   the comparison rules for that Subject Authority form.
 
 `authorized_issuers`
@@ -315,7 +314,7 @@ channel on encountering a denial. Each object has:
 
 `last_updated`
 : OPTIONAL. {{RFC3339}} date-time at which the policy was last published.
-  It is not decision-affecting ({{TRUST-FRAMEWORK}} §Terminology).
+  It is not decision-affecting (Section 2 of {{TRUST-FRAMEWORK}}).
 
 `signed_policy`
 : OPTIONAL. String. A signed JWT containing policy members as claims
@@ -323,7 +322,7 @@ channel on encountering a denial. Each object has:
 
 `crit`
 : OPTIONAL. Array of critical member names, processed as
-  {{TRUST-FRAMEWORK}} §Critical Members defines.
+  Section 4.3 of {{TRUST-FRAMEWORK}} defines.
 
   Publishers MUST place `crit` in the outer, unsigned document,
   because consumers that do not process signatures cannot see a
@@ -348,7 +347,7 @@ failing any of them is malformed:
 | `subject_identifier_formats` | array of strings, optional | non-empty |
 | `valid_from`, `valid_until`, `last_updated` | {{RFC3339}} date-time, optional | `valid_from` not later than `valid_until` when both are present |
 | `signed_policy` | string, optional | signed JWT as defined in {{signed-policy}} |
-| `crit` | array of strings, optional | non-empty; every listed member recognized and implemented, else malformed ({{TRUST-FRAMEWORK}} §Critical Members) |
+| `crit` | array of strings, optional | non-empty; every listed member recognized and implemented, else malformed (Section 4.3 of {{TRUST-FRAMEWORK}}) |
 
 For OAuth authorization server issuer identifiers, a non-HTTPS URL,
 a relative URL, or a URL with a query or fragment component is a
@@ -379,7 +378,7 @@ Example:
 
 The `signed_policy` member protects the integrity of the policy
 members it carries as claims. When the signed JWT contains every
-decision-affecting member ({{TRUST-FRAMEWORK}} §Terminology), it
+decision-affecting member (Section 2 of {{TRUST-FRAMEWORK}}), it
 provides object-level integrity for the whole document. It follows
 the signed metadata pattern of {{RFC8414}} and {{RFC9728}}.
 
@@ -561,7 +560,7 @@ policy ({{third-party-policy-hosts}}).
 The Subject Authority publishes one or more DNS TXT records at
 `_oauth-issuer-policy.{A}`. Internationalized names are converted
 to A-labels by the procedure of
-{{TRUST-FRAMEWORK}} §Subject Authority Determination before the
+Section 4.5.1 of {{TRUST-FRAMEWORK}} before the
 prefix is prepended. DNS lookup names are formed without a trailing
 dot for comparison purposes; the wire-format root label is not part
 of the Subject Authority value.
@@ -629,7 +628,7 @@ The following directives are defined:
   per {{RFC5891}}. Consumers compare it with the Subject Authority
   computed from the query name, also in A-label form. The comparison
   uses the case-insensitive ASCII rules in
-  {{TRUST-FRAMEWORK}} §Subject Authority Determination. Records whose
+  Section 4.5.1 of {{TRUST-FRAMEWORK}}. Records whose
   `authority=` value does not match are discarded ({{dii-lookup}}).
   A recognized record containing more than one `authority=` directive
   is malformed ({{dii-failures}}).
@@ -705,7 +704,7 @@ A URL obtained from a DNS `uri=` directive is fetched the same way;
 TLS authenticates the host serving that URL, not `A`.
 
 Every policy fetch defined here is an outbound fetch subject to
-{{TRUST-FRAMEWORK}} §Outbound Fetches; see also {{dos-ssrf}}.
+Section 5.3 of {{TRUST-FRAMEWORK}}; see also {{dos-ssrf}}.
 
 Consumers MUST NOT follow HTTP redirects when fetching a policy, as
 in MTA-STS ({{Section 3.3 of RFC8461}}). A 3xx response other than a
@@ -735,7 +734,7 @@ classified per {{dii-failures}}.
   MAY reject more. Publishers MUST NOT publish more than 100.
 - Consumers SHOULD limit JSON nesting depth (the defined document has
   a fixed shallow structure).
-- Fetch timeouts follow {{TRUST-FRAMEWORK}} §Outbound Fetches.
+- Fetch timeouts follow Section 5.3 of {{TRUST-FRAMEWORK}}.
 
 Consumers SHOULD send a conditional request (for example,
 `If-None-Match`) when they hold a cached policy, treating a 304
@@ -779,7 +778,7 @@ instead fetches the policy only from the dedicated policy host.
 
    a. Discard recognized records whose `authority=` directive does
       not match `A` under the Subject Authority comparison rules in
-      {{TRUST-FRAMEWORK}} §Subject Authority Determination. The
+      Section 4.5 of {{TRUST-FRAMEWORK}}. The
       response is `malformed` if any recognized record lacks an
       `authority=` directive, or if all recognized records are
       discarded for `authority=` mismatch. A `malformed` outcome is
@@ -833,10 +832,9 @@ Indeterminate ({{dii-failures}}).
 ## Failure Handling {#dii-failures}
 
 DAI lookup outcomes map onto the Affirmative, Negative, and
-Indeterminate lookup states of {{TRUST-FRAMEWORK}} §Lookup States and
-Fail-Closed. Those states' requirements apply unchanged, as does the
-prohibition on falling through to another evidence source
-({{TRUST-FRAMEWORK}} §Multiple Evidence Sources Within a Category).
+Indeterminate lookup states of Section 3.4 of {{TRUST-FRAMEWORK}}. Those
+states' requirements apply unchanged, as does the prohibition on falling
+through to another evidence source (Section 3.3 of {{TRUST-FRAMEWORK}}).
 
 | State | DAI outcomes |
 |-|-|
@@ -909,13 +907,12 @@ The following deterministic conflict rules apply:
   the assertion's Subject Identifier applies. Another Subject Authority's
   policy cannot grant authority over that subject.
 
-Under {{TRUST-FRAMEWORK}} §Fail-Closed Requirements, neither a
+Under Section 3.4.2 of {{TRUST-FRAMEWORK}}, neither a
 Negative nor an Indeterminate outcome satisfies the Trust Method. A
 cached Affirmative policy can serve during an Indeterminate live
 retrieval only within the stale-if-error bound of {{dii-caching}}.
 The Trust Policy permits only one namespace method
-({{TRUST-FRAMEWORK}}
-§Trust Method Categories). If this method fails, the category fails.
+(Section 3.1 of {{TRUST-FRAMEWORK}}). If this method fails, the category fails.
 
 # Verification {#dii-verification}
 
@@ -923,9 +920,9 @@ When the `domain_authorized_issuer` Trust Method is evaluated, the
 Resource Authorization Server MUST:
 
 1. Determine the Subject Authority from the assertion's Subject
-   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination.
+   Identifier per Section 4.5 of {{TRUST-FRAMEWORK}}.
    If no Subject Authority results, the assertion is rejected
-   ({{TRUST-FRAMEWORK}} §Resource Authorization Server Processing,
+   (Section 5.2 of {{TRUST-FRAMEWORK}},
    step 3).
 
 2. Retrieve the Issuer Authorization Policy by applying the
@@ -968,7 +965,7 @@ Resource Authorization Server MUST:
 If step 2 yields no usable policy, or if the policy does not
 authorize the issuer, the method fails. The Resource Authorization
 Server rejects the assertion with the error specified in
-{{TRUST-FRAMEWORK}} §Resource Authorization Server Processing.
+Section 5.2 of {{TRUST-FRAMEWORK}}.
 
 Step 4b, for a grant profile that carries `tenant` (such as ID-JAG):
 
@@ -993,7 +990,7 @@ A Resource Authorization Server introducing
 Trust Policy does not yet list the method, it evaluates the Trust
 Method and logs each outcome with its Subject Authority, Assertion
 Issuer, and match result. Only listed methods are applicable
-({{TRUST-FRAMEWORK}} §Category Applicability), so observation does
+(Section 3.2.1 of {{TRUST-FRAMEWORK}}), so observation does
 not affect acceptance. The Resource Authorization Server can share
 what it observes with affected Subject Authorities out of band.
 {{future-extensions}} sketches a reporting mechanism.
@@ -1039,7 +1036,7 @@ Freshness and cache limits for the Issuer Authorization Policy:
   consumer MAY continue to use a cached Affirmative policy for at
   most 1 hour after its freshness lifetime ended, and never past the
   absolute ceiling. Repeated Indeterminate retrievals do not extend
-  this window ({{TRUST-FRAMEWORK}} §Fail-Closed Requirements). A
+  this window (Section 3.4.2 of {{TRUST-FRAMEWORK}}). A
   successful live retrieval (Affirmative or Negative) replaces the
   cached entry. The bound keeps an attacker who can
   sustain denial of service against the publication channel from
@@ -1082,7 +1079,7 @@ policy until its `exp`, at most 24 hours after its `iat`
 This document defines `domain_authorized_issuer` as a
 `subject_namespace_authorization` Trust Method of {{TRUST-FRAMEWORK}},
 registered in the Identity Assertion Trust Methods registry
-({{TRUST-FRAMEWORK}} §Identity Assertion Trust Methods Registry).
+(Section 10.3 of {{TRUST-FRAMEWORK}}).
 
 ## domain_authorized_issuer {#trust-method-domain-authorized-issuer}
 
@@ -1153,9 +1150,9 @@ This variant takes no issuers or policy location from DNS.
 When evaluated, the Resource Authorization Server MUST:
 
 1. Determine the Subject Authority `A` from the assertion's Subject
-   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination.
+   Identifier per Section 4.5 of {{TRUST-FRAMEWORK}}.
    If no Subject Authority results, the assertion is rejected
-   ({{TRUST-FRAMEWORK}} §Resource Authorization Server Processing,
+   (Section 5.2 of {{TRUST-FRAMEWORK}},
    step 3).
 
 2. Query `_oauth-issuer-policy.{A}` and classify the response as in
@@ -1211,8 +1208,8 @@ selects one lookup mode:
   dedicated host. It still requires the DNS record as the opt-in.
 
 A Trust Policy lists at most one `domain_authorized_issuer` object,
-because it lists at most one namespace method ({{TRUST-FRAMEWORK}}
-§Trust Method Categories).
+because it lists at most one namespace method (Section 3.1 of
+{{TRUST-FRAMEWORK}}).
 
 Resource Authorization Servers MUST NOT evaluate both lookup modes
 as alternatives for the same assertion. If they did, an attacker who
@@ -1236,7 +1233,7 @@ bootstrap uses an explicit DNS opt-in, a dedicated policy host, and
 no redirects. Pre-existing DNS risks apply unchanged: typosquatting,
 expired-domain takeover, and registrar account compromise. The
 registrable-domain default contains subdomain-takeover impact
-({{TRUST-FRAMEWORK}} §Subject Authority Determination). Identity
+(Section 4.5.3 of {{TRUST-FRAMEWORK}}). Identity
 binding beyond DNS control (legal-entity verification) requires
 out-of-band mechanisms.
 
@@ -1433,8 +1430,8 @@ verifiers reach the same conclusion about what policy, if any,
 applies if they:
 
 - receive the same DNS and HTTPS responses;
-- use the same Public Suffix List snapshot ({{TRUST-FRAMEWORK}}
-  §Public Suffix List Versioning); and
+- use the same Public Suffix List snapshot (Section 4.5.2 of
+  {{TRUST-FRAMEWORK}}); and
 - stay within the limits of {{https-policy-document-contract}}.
 
 An attacker with partial control of one publication channel
@@ -1471,8 +1468,7 @@ alias collapsing) inherits those assumptions from the Assertion
 Issuer. An attacker controlling an issuer-accepted alias can then
 land on a different normalized user. Either disable local-part
 normalization or verify the local-part through a mechanism outside
-this document. See also {{TRUST-FRAMEWORK}} §Scope of Namespace
-Authorization.
+this document. See also Section 7.4 of {{TRUST-FRAMEWORK}}.
 
 ## Single-Issuer Multi-Tenant Identity Providers {#dii-multi-tenant}
 
@@ -1536,23 +1532,23 @@ creating three risks:
   {{dii-caching}}. Consumers MAY impose a maximum number of
   distinct-authority lookups per unit time, shedding load by treating
   excess as Indeterminate (fail-closed).
-- **Server-Side Request Forgery.** Every HTTPS policy fetch resolves
-  a host the attacker may control: the `uri=` target named by a
-  Subject Authority under the attacker's control, or the dedicated
-  host under the HTTPS-only mode. For the dedicated host, the
-  attacker presents an assertion in a namespace it owns and points
-  the host's A/AAAA records at an internal address. The fetch occurs
-  whether or not the body validates, enabling blind internal probing
-  through timing and error differentials. Every such fetch follows
-  the address, timeout, and size rules of {{TRUST-FRAMEWORK}}
-  §Outbound Fetches. Redirects are not followed ({{dii-https-url}}),
-  so the target is always the host the lookup named.
+- **Server-Side Request Forgery.** Every HTTPS policy fetch resolves a
+  host the attacker may control: the `uri=` target named by a Subject
+  Authority under the attacker's control, or the dedicated host under
+  the HTTPS-only mode. For the dedicated host, the attacker presents an
+  assertion in a namespace it owns and points the host's A/AAAA records
+  at an internal address. The fetch occurs whether or not the body
+  validates, enabling blind internal probing through timing and error
+  differentials. Every such fetch follows the address, timeout, and size
+  rules of Section 5.3 of {{TRUST-FRAMEWORK}}. Redirects are not
+  followed ({{dii-https-url}}), so the target is always the host the
+  lookup named.
 - **Cost asymmetry.** A single small assertion can cause a full
   DNS+HTTPS round trip. Consumers SHOULD prefer cached results.
   Consumers SHOULD NOT perform a live lookup until the client is
   authenticated and the assertion has passed the cheaper
   grant-profile validation checks (signature, audience, expiry;
-  {{TRUST-FRAMEWORK}} §Resource Authorization Server Processing).
+  Section 5.2 of {{TRUST-FRAMEWORK}}).
 
 # Privacy Considerations {#privacy}
 
@@ -1704,7 +1700,7 @@ Reference:
 
 This document registers the following entry in the Identity
 Assertion Trust Methods registry
-({{TRUST-FRAMEWORK}} §Identity Assertion Trust Methods Registry):
+(Section 10.3 of {{TRUST-FRAMEWORK}}):
 
 Identifier:
 : `domain_authorized_issuer`
@@ -1774,13 +1770,13 @@ Designated Expert instructions: the expert verifies that:
 - the member name does not collide with an existing member;
 - its JSON type and semantics are specified;
 - the registration states whether the member is decision-affecting
-  ({{TRUST-FRAMEWORK}} §Terminology); and
+  (Section 2 of {{TRUST-FRAMEWORK}}); and
 - any decision-affecting member states how a consumer that does not
   recognize it behaves.
 
 The default is to ignore unrecognized members. A member requiring
-fail-closed handling uses the `crit` mechanism of {{TRUST-FRAMEWORK}}
-§Critical Members.
+fail-closed handling uses the `crit` mechanism of Section 4.3 of
+{{TRUST-FRAMEWORK}}.
 
 A member that narrows what a policy authorizes, so that a consumer
 ignoring it would accept more than the Subject Authority intended,
@@ -1802,7 +1798,7 @@ Initial entries; all are decision-affecting except `last_updated` and
 | `valid_until` | Delegation end time (within an entry) | IETF | This document |
 | `last_updated` | Policy publication time | IETF | This document |
 | `signed_policy` | Signed JWT of the policy members | IETF | This document |
-| `crit` | Names decision-affecting members that a consumer has to understand to process the document | IETF | This document; {{TRUST-FRAMEWORK}} §Critical Members |
+| `crit` | Names decision-affecting members that a consumer has to understand to process the document | IETF | This document; Section 4.3 of {{TRUST-FRAMEWORK}} |
 
 ## Media Type Registration {#iana-dii-media-type}
 
@@ -1870,17 +1866,15 @@ This appendix is non-normative.
 
 ## Following Existing DNS Authority Patterns {#dns-authority-patterns}
 
-DAI applies the authority-publication pattern that domain owners
-already use for CAA {{RFC8659}}, MTA-STS {{RFC8461}}, SPF, DKIM,
-DMARC, and the Email Verification Protocol
-{{I-D.hardt-email-verification}}. {{TRUST-FRAMEWORK}} §Trust Model
-describes how a Resource Authorization Server evaluates such
-evidence. The `name=value`
-record syntax is closest to DMARC's, and DMARC's experience with the
-organizational-domain boundary informs {{TRUST-FRAMEWORK}} §Subject
-Authority Determination. DMARC has since replaced the Public Suffix
-List with a DNS tree walk ({{RFC9989}}); see the Public Suffix List
-discussion there.
+DAI applies the authority-publication pattern that domain owners already
+use for CAA {{RFC8659}}, MTA-STS {{RFC8461}}, SPF, DKIM, DMARC, and the
+Email Verification Protocol {{I-D.hardt-email-verification}}. Section 3
+of {{TRUST-FRAMEWORK}} describes how a Resource Authorization Server
+evaluates such evidence. The `name=value` record syntax is closest to
+DMARC's, and DMARC's experience with the organizational-domain boundary
+informs Section 4.5 of {{TRUST-FRAMEWORK}}. DMARC has since replaced the
+Public Suffix List with a DNS tree walk ({{RFC9989}}); see the Public
+Suffix List discussion there.
 
 Unlike CAA (deployment-time), SPF/DKIM (spam-score signal), and
 MTA-STS (inbound mail), the `_oauth-issuer-policy` record is
@@ -1952,7 +1946,7 @@ identity-scoped for that reason.
 
 A future Subject Identifier format with a DNS-publishable Subject
 Authority reuses `domain_authorized_issuer` and this record
-({{TRUST-FRAMEWORK}} §Subject Authority Determination), where an
+(Section 4.5 of {{TRUST-FRAMEWORK}}), where an
 identity-scoped name would force a second record at a second DNS
 name. One
 per-domain policy surface, extended through registered members,
@@ -2094,7 +2088,7 @@ concentrating the metadata discussed in {{privacy}}.
 An `authorized_issuers` entry does not limit which Resource
 Authorization Servers accept the issuer's assertions, so a
 compromised but listed issuer can assert the namespace's users to any
-consumer ({{TRUST-FRAMEWORK}} §Scope of Namespace Authorization). A
+consumer (Section 7.4 of {{TRUST-FRAMEWORK}}). A
 future `permitted_audiences` entry member would let a Subject
 Authority bound that blast radius by enumerating or pattern-matching
 audiences. It is deferred because audience identifiers are
@@ -2378,7 +2372,7 @@ details of that change.
   * Use `example.com` and `example.org` as the example namespaces.
     The Public Suffix List has no rule for `.example`, so the
     framework rejects addresses under it
-    ({{TRUST-FRAMEWORK}} §Subject Authority Determination).
+    (Section 4.5.1 of {{TRUST-FRAMEWORK}}).
   * Carry the framework's shared-infrastructure hosting guidance into
     Policy Hosts ({{third-party-policy-hosts}}).
   * Make the DNS TXT record an explicit opt-in with no HTTPS fallback;

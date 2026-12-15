@@ -978,10 +978,10 @@ prefers `tenant_context` when present lets the issuer direct the
 server to a policy it controls for an address in someone else's
 domain.
 
-The `email` extraction selects the authority from the email domain
-alone. Specifications registering additional extractions MUST
-preserve deterministic selection without fallback
-({{multiple-sources}}).
+The `email` extraction derives the Subject Authority
+deterministically from a single claim, `email`, and does not fall
+back. Specifications registering additional extractions MUST
+preserve this property ({{multiple-sources}}).
 
 ## Applicability Bypass {#applicability-bypass}
 

@@ -167,8 +167,8 @@ whether the asserting issuer is authorized for the subject's
 namespace.
 
 DAI is non-transitive: a Subject Authority directly lists each
-Assertion Issuer it authorizes ({{TRUST-FRAMEWORK}} §Transitive
-Authorization is Bounded).
+Assertion Issuer it authorizes ({{TRUST-FRAMEWORK}} §Scope of
+Namespace Authorization).
 
 DAI is also independent of OpenID Federation: a Subject Authority
 can publish DAI records and a Resource Authorization Server can
@@ -924,8 +924,8 @@ Under {{TRUST-FRAMEWORK}} §Fail-Closed Requirements, neither a
 Negative nor an Indeterminate outcome satisfies the Trust Method. A
 cached Affirmative policy can serve during an Indeterminate live
 retrieval only within the stale-if-error bound of {{dii-caching}}.
-The Trust
-Policy permits only one namespace method ({{TRUST-FRAMEWORK}}
+The Trust Policy permits only one namespace method
+({{TRUST-FRAMEWORK}}
 §Trust Method Categories). If this method fails, the category fails.
 
 # Verification {#dii-verification}
@@ -934,9 +934,10 @@ When the `domain_authorized_issuer` Trust Method is evaluated, the
 Resource Authorization Server MUST:
 
 1. Determine the Subject Authority from the assertion's Subject
-   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination. If no Subject Authority
-   results, the assertion is rejected ({{TRUST-FRAMEWORK}}
-   §Resource Authorization Server Processing, step 5c).
+   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination.
+   If no Subject Authority results, the assertion is rejected
+   ({{TRUST-FRAMEWORK}} §Resource Authorization Server Processing,
+   step 3).
 
 2. Retrieve the Issuer Authorization Policy by applying the
    procedure in {{dii-lookup}}. Negative and Indeterminate
@@ -1163,9 +1164,10 @@ This variant takes no issuers or policy location from DNS.
 When evaluated, the Resource Authorization Server MUST:
 
 1. Determine the Subject Authority `A` from the assertion's Subject
-   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination. If no Subject Authority results,
-   the assertion is rejected ({{TRUST-FRAMEWORK}} §Resource
-   Authorization Server Processing, step 5c).
+   Identifier per {{TRUST-FRAMEWORK}} §Subject Authority Determination.
+   If no Subject Authority results, the assertion is rejected
+   ({{TRUST-FRAMEWORK}} §Resource Authorization Server Processing,
+   step 3).
 
 2. Query `_oauth-issuer-policy.{A}` and classify the response as in
    steps 1 and 2a of {{dii-lookup}}; more than one distinct `uri=`
@@ -1219,11 +1221,9 @@ selects one lookup mode:
   policy itself to come over TLS-authenticated HTTPS from the
   dedicated host. It still requires the DNS record as the opt-in.
 
-A Trust Policy MUST NOT list more than one `domain_authorized_issuer`
-object. A Resource Authorization Server treats a policy that does as
-listing a malformed Trust Method object ({{TRUST-FRAMEWORK}}
-§Resource Authorization Server Processing, step 5a), and rejects the
-assertion.
+A Trust Policy lists at most one `domain_authorized_issuer` object,
+because it lists at most one namespace method ({{TRUST-FRAMEWORK}}
+§Trust Method Categories).
 
 Resource Authorization Servers MUST NOT evaluate both lookup modes
 as alternatives for the same assertion. If they did, an attacker who
@@ -1376,10 +1376,17 @@ defenses:
 ## Policy Hosts {#third-party-policy-hosts}
 
 The DNS pointer form moves rich policy from DNS into an HTTPS
-document. General shared-infrastructure risks (multi-tenant CDNs,
-cache rules, dangling origins) are covered in {{TRUST-FRAMEWORK}}
-§Shared Infrastructure and Hosted Well-Known Paths. DAI-specific
-points:
+document. On shared infrastructure, TLS authenticates the host.
+A routing error, a dangling origin, a poisoned cache, or a failure
+to isolate tenants can still allow another customer to serve a
+policy for the victim's namespace.
+
+Administrators SHOULD avoid delegating security-critical well-known
+paths to multi-tenant infrastructure unless they can ensure exclusive
+control over routing for those paths, authenticated origin access,
+cache invalidation, and tenant isolation.
+
+The following considerations apply to the policy host:
 
 - The pointer target is trusted fully for the policy contents and
   is appropriate only when the host is operated for, or otherwise
@@ -1877,9 +1884,9 @@ This appendix is non-normative.
 DAI applies the authority-publication pattern that domain owners
 already use for CAA {{RFC8659}}, MTA-STS {{RFC8461}}, SPF, DKIM,
 DMARC, and the Email Verification Protocol
-{{I-D.hardt-email-verification}}; {{TRUST-FRAMEWORK}} §Trust
-Evaluation Rules states how a Resource Authorization Server
-evaluates such evidence. The `name=value`
+{{I-D.hardt-email-verification}}. {{TRUST-FRAMEWORK}} §Trust Model
+describes how a Resource Authorization Server evaluates such
+evidence. The `name=value`
 record syntax is closest to DMARC's, and DMARC's experience with the
 organizational-domain boundary informs {{TRUST-FRAMEWORK}} §Subject
 Authority Determination. DMARC has since replaced the Public Suffix
@@ -2376,8 +2383,11 @@ details of that change.
 
 -01
 
-  * Align failure handling and rollout guidance with the framework's
-    limit of one namespace method per Trust Policy.
+  * Align failure handling, rollout guidance, and the one-object rule
+    with the framework's limit of one namespace method per Trust
+    Policy.
+  * Carry the framework's shared-infrastructure hosting guidance into
+    Policy Hosts ({{third-party-policy-hosts}}).
   * Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
     fetch HTTPS-only policies from the dedicated host
     `oauth-issuer-policy.{A}`; stop following redirects (#23).

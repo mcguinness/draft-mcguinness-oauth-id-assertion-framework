@@ -541,11 +541,9 @@ the Trust Policy selected in stage 1 contains `client_trust_methods`.
    without rejecting those clients. This document defines no other
    way to combine registered and federation clients.
 
-   Apply the policy checks in step 1 of the framework. Check the
-   objects in `client_trust_methods` before looking up client keys.
-   If stages 2 and 3 apply and only issuer method objects fail
-   validation, defer reporting the failure until those checks end.
-   If those checks pass, reject the request before stage 4.
+   Framework step 1 then validates the selected policy and every
+   Trust Method object in it, including those in
+   `client_trust_methods`, before any client key is looked up.
 
 2. **Authenticate the client (before step 2).** The Resource
    Authorization Server MUST then authenticate the client, and
@@ -576,13 +574,12 @@ the Trust Policy selected in stage 1 contains `client_trust_methods`.
    the other categories that the policy lists, as the framework
    specifies.
 
-**Errors.** A structurally malformed policy document or an
-unrecognized or malformed object in `client_trust_methods` fails framework step 1
-with the error that {{TRUST-FRAMEWORK}} §Resource Authorization
-Server Processing specifies, even when client authentication is
-absent. Otherwise an error from stage 2 or 3 or a
-`client_recognition` method takes precedence over any other error,
-including an invalid object in `issuer_trust_methods`.
+**Errors.** A malformed policy, or an unrecognized or malformed Trust
+Method object in it, fails framework step 1 with the error that
+{{TRUST-FRAMEWORK}} §Resource Authorization Server Processing
+specifies, even when client authentication is absent. Otherwise an
+error from stage 2 or 3, or from a `client_recognition` method, takes
+precedence over any other error.
 
 {{example-client-recognition}} walks through first contact,
 rejection, cached trust, and coexistence with registered clients.
@@ -682,8 +679,8 @@ verifies client authentication. The error for a failure depends on
 the condition, not on when it is detected. When more than one
 condition applies, the first row of this table that applies
 determines the error ({{RFC6749}} Section 5.2 defines
-`invalid_client` and `unauthorized_client`). The rejection of an
-unrecognized or malformed object in `client_trust_methods`
+`invalid_client` and `unauthorized_client`). The rejection of a
+malformed policy or Trust Method object
 ({{client-recognition-processing}}, stage 1) precedes every row.
 "Authenticated" means authenticated under a key that this method
 permits:

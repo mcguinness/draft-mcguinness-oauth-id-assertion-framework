@@ -338,7 +338,10 @@ authenticate the issuer or establish federation membership.
 
 ### Category Applicability {#category-applicability}
 
-The server selects the policy independently of the assertion
+Category applicability is a property of the Trust Policy, not of
+the assertion. Only the categories and Trust Methods that the
+policy lists apply. The server selects the policy independently of
+the assertion
 ({{rasp}} step 1). The assertion MUST NOT be able to waive any
 category in that policy. For example, omitting the Subject
 Identifier when the policy requires namespace authorization causes

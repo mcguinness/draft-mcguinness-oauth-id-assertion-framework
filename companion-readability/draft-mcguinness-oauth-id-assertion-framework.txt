@@ -930,10 +930,10 @@ Table of Contents
    |the      |                               |         |use for the    |
    |policy   |                               |         |subject        |
    +=========+===============================+=========+===============+
-   |Yes      |A Subject Identifier whose     |Continues|Issuer-scoped  |
-   |         |Subject Authority authorizes   |to step 6|identifiers    |
-   |         |the Assertion Issuer           |         |and the        |
-   |         |                               |         |evaluated      |
+   |Yes      |A Subject Identifier for which |Continues|Issuer-scoped  |
+   |         |the                            |to step 6|identifiers    |
+   |         |subject_namespace_authorization|         |and the        |
+   |         |category is satisfied          |         |evaluated      |
    |         |                               |         |Subject        |
    |         |                               |         |Identifier     |
    +---------+-------------------------------+---------+---------------+

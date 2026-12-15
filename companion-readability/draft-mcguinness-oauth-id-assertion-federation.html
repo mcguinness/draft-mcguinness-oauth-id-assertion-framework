@@ -28,17 +28,17 @@ with the  client_recognition  Trust Method category and the
 <!-- Generator version information:
   xml2rfc 3.35.0
     Python 3.14.10
-    ConfigArgParse 1.10.1
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.14.7
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.4
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-mcguinness-oauth-id-assertion-federation.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1328,6 +1328,10 @@ Authority, and Consumer as defined in <span>[<a href="#TRUST-FRAMEWORK" class="c
 Federation terms, such as Entity, Entity Identifier, Entity
 Configuration, Subordinate Statement, trust anchor, and Trust Mark,
 are used as defined in <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-3">The <code>client_id</code> of a token request is its <code>client_id</code> parameter or,
+when the request omits that parameter, the <code>sub</code> claim of its client
+assertion, which identifies the client (<span>[<a href="#RFC7521" class="cite xref">RFC7521</a>]</span> Section 4.2;
+<span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> Section 3).<a href="#section-2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="federation-checks">
@@ -1896,7 +1900,10 @@ specifies.<a href="#section-5.3-4.4.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-5.3-5"><strong>Errors.</strong> An error from stage 2 or 3, or from a <code>client_recognition</code>
-method, takes precedence over any other error.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+method, takes precedence over any other error. Within stage 2, the
+step 5a rejection comes first: a request under a policy whose
+<code>client_trust_methods</code> holds an unrecognized or malformed object gets
+that error even when it carries no client authentication.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
 <p id="section-5.3-6"><a href="#example-client-recognition" class="auto internal xref">Appendix B</a> walks through first contact,
 rejection, cached trust, and coexistence with registered clients.<a href="#section-5.3-6" class="pilcrow">¶</a></p>
 </section>
@@ -2006,8 +2013,11 @@ verifies client authentication. The error for a failure depends on
 the condition, not on when it is detected. When more than one
 condition applies, the first row of this table that applies
 determines the error (<span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> Section 5.2 defines
-<code>invalid_client</code> and <code>unauthorized_client</code>). "Authenticated" means
-authenticated under a key that this method permits:<a href="#section-5.4-8" class="pilcrow">¶</a></p>
+<code>invalid_client</code> and <code>unauthorized_client</code>). The rejection of an
+unrecognized or malformed object in <code>client_trust_methods</code>
+(<a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a>, stage 2) precedes every row.
+"Authenticated" means authenticated under a key that this method
+permits:<a href="#section-5.4-8" class="pilcrow">¶</a></p>
 <table class="center" id="table-2">
           <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
@@ -2436,6 +2446,10 @@ identity assertion<a href="#section-9.3-2.4.1" class="pilcrow">¶</a></p>
 <dt id="RFC6749">[RFC6749]</dt>
         <dd>
 <span class="refAuthor">Hardt, D., Ed.</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework"</span>, <span class="seriesInfo">RFC 6749</span>, <span class="seriesInfo">DOI 10.17487/RFC6749</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7521">[RFC7521]</dt>
+        <dd>
+<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Mortimore, C.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">Y. Goland</span>, <span class="refTitle">"Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants"</span>, <span class="seriesInfo">RFC 7521</span>, <span class="seriesInfo">DOI 10.17487/RFC7521</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7521">https://www.rfc-editor.org/rfc/rfc7521</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC7523">[RFC7523]</dt>
         <dd>

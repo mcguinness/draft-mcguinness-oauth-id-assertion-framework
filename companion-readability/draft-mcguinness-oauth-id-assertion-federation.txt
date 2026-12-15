@@ -156,6 +156,11 @@ Table of Contents
    Configuration, Subordinate Statement, trust anchor, and Trust Mark,
    are used as defined in [OIDF-FEDERATION].
 
+   The client_id of a token request is its client_id parameter or, when
+   the request omits that parameter, the sub claim of its client
+   assertion, which identifies the client ([RFC7521] Section 4.2;
+   [RFC7523] Section 3).
+
 3.  Federation Checks
 
    The two Trust Methods in this document evaluate an OpenID Federation
@@ -608,7 +613,10 @@ Table of Contents
        specifies.
 
    *Errors.* An error from stage 2 or 3, or from a client_recognition
-   method, takes precedence over any other error.
+   method, takes precedence over any other error.  Within stage 2, the
+   step 5a rejection comes first: a request under a policy whose
+   client_trust_methods holds an unrecognized or malformed object gets
+   that error even when it carries no client authentication.
 
    Appendix B walks through first contact, rejection, cached trust, and
    coexistence with registered clients.
@@ -707,8 +715,10 @@ Table of Contents
    the condition, not on when it is detected.  When more than one
    condition applies, the first row of this table that applies
    determines the error ([RFC6749] Section 5.2 defines invalid_client
-   and unauthorized_client).  "Authenticated" means authenticated under
-   a key that this method permits:
+   and unauthorized_client).  The rejection of an unrecognized or
+   malformed object in client_trust_methods (Section 5.3, stage 2)
+   precedes every row.  "Authenticated" means authenticated under a key
+   that this method permits:
 
     +=========================+===============+======================+
     | What the server         | What it has   | Error                |
@@ -994,6 +1004,11 @@ Table of Contents
    [RFC6749]  Hardt, D., Ed., "The OAuth 2.0 Authorization Framework",
               RFC 6749, DOI 10.17487/RFC6749, October 2012,
               <https://www.rfc-editor.org/rfc/rfc6749>.
+
+   [RFC7521]  Campbell, B., Mortimore, C., Jones, M., and Y. Goland,
+              "Assertion Framework for OAuth 2.0 Client Authentication
+              and Authorization Grants", RFC 7521, DOI 10.17487/RFC7521,
+              May 2015, <https://www.rfc-editor.org/rfc/rfc7521>.
 
    [RFC7523]  Jones, M., Campbell, B., and C. Mortimore, "JSON Web Token
               (JWT) Profile for OAuth 2.0 Client Authentication and

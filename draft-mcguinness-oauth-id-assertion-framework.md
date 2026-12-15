@@ -418,7 +418,7 @@ MUST NOT try a different source ({{exception-handling}}).
 For `issuer_authentication`, the policy trusts every listed source
 equally. A Trust Method specification MAY accept evidence from any
 of them. For example, `openid_federation` accepts a chain to any
-listed trust anchor ({{FEDERATION}}).
+listed trust anchor (Section 3.2 of {{FEDERATION}}).
 
 ## Lookup States and Fail-Closed {#exception-handling}
 
@@ -490,8 +490,9 @@ Trust Policy in its authorization server metadata {{RFC8414}}.
 
 A Resource Authorization Server that applies different Trust
 Policies to different clients publishes the policy that applies to
-clients with which it has no prior relationship. {{FEDERATION}}
-defines how a policy is selected based on client authentication;
+clients with which it has no prior relationship. Section 5.3 of
+{{FEDERATION}} defines how a policy is selected based on client
+authentication;
 how a registered client learns its own policy is out of scope for
 this document.
 
@@ -585,7 +586,7 @@ Consumers apply the following rules to the document.
 
 The `crit` member names members that a consumer needs to process to
 interpret the policy correctly. No member is critical by default. For
-example, {{FEDERATION}} requires a policy that includes
+example, Section 5.2 of {{FEDERATION}} requires a policy that includes
 `client_trust_methods` to name it in `crit`.
 
 When present, `crit` MUST be a non-empty array of strings. Each
@@ -848,7 +849,7 @@ the Resource Authorization Server MUST perform the following steps:
    method permits, so verification can complete in step 4, once that
    key is resolved. For example, `openid_federation` requires a
    federation-bound key even when a key from the issuer's ordinary
-   metadata verifies the signature ({{FEDERATION}}).
+   metadata verifies the signature (Section 4 of {{FEDERATION}}).
 
    The Resource Authorization Server also verifies that the grant
    profile has a binding ({{bindings}}) and is listed in the policy's
@@ -970,7 +971,8 @@ as a separate fetch.
   the limit is Indeterminate.
 
 Trust Method specifications MAY impose additional requirements.
-For example, {{DAI}} prohibits redirects for policy fetches.
+For example, Section 4.4 of {{DAI}} prohibits redirects for policy
+fetches.
 
 # Grant Profile Bindings {#bindings}
 
@@ -1065,7 +1067,7 @@ Trust Method specifications SHOULD recommend operational defenses
 appropriate to their publication channels. Examples include DNSSEC,
 registrar locks, certificate monitoring, and key rotation. See
 Section 9 of {{DAI}} for DNS and HTTPS and
-{{FEDERATION}} for trust anchor key rollover.
+Section 7.1 of {{FEDERATION}} for trust anchor key rollover.
 
 ## Scope of Namespace Authorization {#scope-of-namespace-authorization}
 
@@ -1078,7 +1080,7 @@ rule does not protect against compromise of the parties that control
 the key or the list:
 
 - A federation superior can supply the issuer's key source
-  ({{FEDERATION}}).
+  (Section 7.2 of {{FEDERATION}}).
 - Without federation, whoever controls the issuer's metadata
   controls its key, unless the Resource Authorization Server
   configures the key locally.

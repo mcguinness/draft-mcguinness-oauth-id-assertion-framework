@@ -109,53 +109,71 @@ DNS domain.
 
 # Introduction
 
-Two identity providers belong to the same federation. Both can sign
-a grant for `alice@example.com`. The owner of `example.com` has
-authorized only one of them. How can the server receiving the grant
-tell which one?
+The Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}},
+a profile of the JWT bearer authorization grant {{RFC7523}}, allows
+a client to present an identity assertion issued by one
+authorization server to another, the Resource Authorization Server.
+{{I-D.ietf-oauth-identity-chaining}} describes the use of such
+assertions across trust domains. Both leave to local policy whether
+the Resource Authorization Server accepts the assertion's issuer
+for the subject that the assertion names.
 
-The Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}
-is a profile of the JWT bearer grant {{RFC7523}}. A client presents
-an identity assertion from one authorization server to another,
-the Resource Authorization Server. {{I-D.ietf-oauth-identity-chaining}}
-describes how the assertion crosses domains. The Resource
-Authorization Server decides whether it trusts the issuer for the
-subject of the assertion.
+In current deployments, each customer of a Resource Authorization
+Server typically proves control of its domain and configures its
+identity provider separately at that server. The configuration is
+repeated at every Resource Authorization Server the customer uses
+and updated whenever the customer changes identity providers, and
+it does not extend to issuers that have no prior relationship with
+the customer. When an identity provider serves many tenants, the
+Resource Authorization Server also needs to know which tenant the
+customer has authorized.
 
-Customers often prove control of their domains and configure their
-identity providers separately at each Resource Authorization Server.
-When a customer changes providers, each server needs an update.
-A shared provider adds another question. Which of its tenants
-speaks for the customer's domain?
+Authenticating the issuer does not establish that the issuer is
+authorized for the subject's namespace: an issuer that is a
+recognized member of a federation can sign an identity assertion
+naming any email address. In the nOAuth account takeover
+{{NOAUTH}}, an attacker set an email address on a user in the
+attacker's own tenant, and an application linked accounts by that
+address.
 
-Getting this wrong can link an assertion to someone else's account.
-In the nOAuth attack {{NOAUTH}}, an attacker set an email address
-on a user in the attacker's tenant. An application used that
-address to link accounts.
-
-With this framework, the domain owner can publish its choice of
-issuers and tenants once. Each Resource Authorization Server can
-check that choice when it receives a grant and still apply its own
-account-linking rules ({{scope-of-namespace-authorization}}).
+This document defines a Trust Policy in which a Resource
+Authorization Server states the conditions under which it accepts
+an Assertion Issuer, and the processing that enforces those
+conditions at the token endpoint. The conditions are expressed as
+Trust Methods in independent categories: issuer authentication
+establishes that the issuer is a recognized participant, and
+subject namespace authorization establishes that the owner of the
+subject's namespace has authorized the issuer. The owner of a
+domain can therefore state once which issuers and tenants may
+assert identities in its domain, and every Resource Authorization
+Server can check that statement. Namespace authorization
+complements, and does not replace, the Resource Authorization
+Server's own account-linking rules
+({{scope-of-namespace-authorization}}).
 
 ## Overview {#overview}
 
-For Alice's grant, the Resource Authorization Server needs two
-pieces of evidence.
+In the following example, two identity providers are members of
+the same federation, and each can sign an identity assertion about
+the subject `alice@example.com`. The owner of `example.com` has
+authorized only one of them. A Resource Authorization Server that
+requires both categories evaluates two kinds of evidence:
 
-- **Issuer authentication.** The server verifies that the issuer
-  named by `iss` belongs to a federation it accepts and that the
-  signature verifies under a key the federation binds to that issuer.
-- **Namespace authorization.** The server checks whether the owner
-  of `example.com`, the Subject Authority, authorizes that issuer.
-  Under {{DAI}}, the Subject Authority publishes an Issuer
-  Authorization Policy through DNS, optionally pointing to an
-  HTTPS document.
+- Issuer authentication: the Assertion Issuer identified by the
+  `iss` claim is a member of a federation that the Resource
+  Authorization Server accepts, and the assertion's signature
+  verifies under a key that the federation binds to that issuer
+  ({{FEDERATION}}).
+- Namespace authorization: the owner of `example.com`, its Subject
+  Authority, authorizes that issuer. Under {{DAI}}, the Subject
+  Authority publishes an Issuer Authorization Policy in DNS,
+  optionally referring to an HTTPS document.
 
-The Resource Authorization Server publishes its own Trust Policy.
-It names the checks the server requires, so the server can accept
-issuers it has never configured individually. In this example,
-both checks must succeed.
+The Resource Authorization Server publishes its own Trust Policy,
+which states the checks it requires rather than listing acceptable
+issuers, so it can accept issuers that it has not configured
+individually. The following is an example of a Trust Policy that
+requires both categories:
 
 ~~~ json
 {
@@ -176,44 +194,48 @@ both checks must succeed.
 }
 ~~~
 
-Both providers pass the federation check. Only the provider
-listed by `example.com` passes the domain check. The server rejects
-the other provider's grant with `invalid_grant`, even if it contains
-`email_verified` set to `true`.
+Both identity providers satisfy the federation check, but only the
+one that `example.com` lists satisfies the namespace check. The
+Resource Authorization Server rejects an identity assertion from the
+other provider with the `invalid_grant` error code, even when the
+assertion contains the `email_verified` claim with the value `true`.
 
 ## Documents in the Family and Scope {#family}
 
 This document defines the trust model ({{delegation-model}}), the
-policy format ({{trust-policy-document}}), and the token endpoint
-procedure ({{rasp}}). Two companion specifications define the
-Trust Methods in the example.
+Trust Policy format ({{trust-policy-document}}), and the processing
+at the token endpoint ({{rasp}}). Two companion specifications
+define the Trust Methods used in the example:
 
 - {{DAI}} defines `domain_authorized_issuer` and the Issuer
-  Authorization Policy that the domain owner publishes. The
+  Authorization Policy that the owner of a domain publishes. The
   exchange in {{example-agent-platform}} uses this method alone.
-- {{FEDERATION}} defines `openid_federation` for issuers. It also
-  defines `openid_federation_client` for recognizing the client
+- {{FEDERATION}} defines `openid_federation` for authenticating
+  issuers and `openid_federation_client` for recognizing the client
   that presents the assertion.
 
 This document binds the framework to ID-JAG ({{id-jag-profile}}).
-It requires a verification key bound to `iss`, restricts the claims
-used to identify the subject, and requires `email_verified` to be
-true when the server uses `email`. Other grant profiles need their
+The binding requires a verification key bound to the `iss` value,
+restricts the claims used to identify the subject, and requires the
+`email_verified` claim to be `true` when the Resource Authorization
+Server uses the `email` claim. Another grant profile requires its
 own binding and an entry in the Trust Policy ({{rasp}} step 2).
 
-The `email` extraction procedure covers users. Other formats can
-support workloads and agents ({{iana-authority-registry}}). The
-framework does not establish authority to attest to attributes such
-as employment or professional qualifications. If an assertion
-includes such an attestation, the issuer checks still apply to
-its namespace-bound subject.
+The `email` extraction procedure covers users; other Subject
+Identifier formats can cover workloads and agents
+({{iana-authority-registry}}). The framework does not establish
+authority to attest to attributes such as employment or
+professional qualifications. When an assertion carries such an
+attestation, the issuer checks still apply to its namespace-bound
+subject.
 
 ## Relationship to Existing Mechanisms
 
 WebFinger {{RFC7033}} and OpenID Connect Discovery
 {{OIDC-DISCOVERY}} help a client find an issuer before
-authentication. This framework helps a Resource Authorization
-Server evaluate the issuer of a grant it has received.
+authentication. This framework instead helps a Resource
+Authorization Server evaluate the issuer of an identity assertion
+that it has received.
 {{DAI}} §Following Existing DNS Authority Patterns compares the
 domain check with other uses of DNS.
 

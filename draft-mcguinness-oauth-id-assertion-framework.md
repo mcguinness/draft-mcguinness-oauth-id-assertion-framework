@@ -1006,9 +1006,7 @@ channel that map to each state.
   assertion against that evidence.
 
 - **Negative**: the publication channel authoritatively reports the
-  absence of evidence, for example a DNS NXDOMAIN or NODATA with a
-  valid (possibly DNSSEC-signed) authoritative answer where DNS is
-  the Trust Method's sole or final publication channel.
+  absence of evidence.
   A Trust Method with several publication channels for the same
   evidence source reaches Negative only when the channels its lookup
   procedure consults authoritatively report no authorization. A
@@ -1020,12 +1018,9 @@ channel that map to each state.
   Affirmative retrieval that does not authorize the issuer.
 
 - **Indeterminate**: the lookup did not produce an authoritative
-  Affirmative or Negative result, for example on DNS SERVFAIL, a
-  resolver timeout, a network partition, HTTPS 5xx, a TLS handshake
-  failure, a malformed publication-channel response, or a structural
-  validation failure on retrieved evidence (invalid signature,
-  unparseable payload, validity bounds of the evidence as a whole
-  outside the acceptable window). The Trust Method evaluates bounds
+  Affirmative or Negative result. This includes failure to retrieve
+  the evidence or to validate it as a whole, including its signature
+  and validity bounds. The Trust Method evaluates bounds
   on individual entries inside the evidence. An Indeterminate state
   carries no information about the intent of the party whose evidence
   the Trust Method consults.
@@ -1048,19 +1043,7 @@ Trust Method specification sets. Repeated Indeterminate states across
 consecutive lookups MUST NOT extend the effective cache lifetime
 beyond that specification's stated maximum. Once the cache expires,
 a live channel that remains Indeterminate does not satisfy the Trust
-Method. Treating Indeterminate as Affirmative, extending a cache
-across Indeterminate states, and falling through to another evidence
-source within the evaluation of a method with deterministic source
-selection ({{multiple-sources}}) are the same downgrade:
-each lets an adversary who controls the availability of the
-publication channel turn a hard denial into a soft one.
-
-Trust Method specifications MAY define additional lookup states (for
-example, a "stale-but-signed" state for transparency-log-bound
-evidence) but MUST place any such state on the Affirmative-or-reject
-side of the decision boundary. Trust Method specifications MUST NOT
-introduce a state that relaxes the Indeterminate-rejects-hard
-requirement.
+Method.
 
 ## Outbound Fetches {#outbound-fetches}
 

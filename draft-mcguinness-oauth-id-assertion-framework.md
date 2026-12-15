@@ -348,7 +348,7 @@ namespace-bound subjects SHOULD list a
 `subject_namespace_authorization` method in its Trust Policy. A Trust
 Policy MUST NOT list more than one object in that category, even if
 the objects name different methods; such a policy is malformed
-({{rasp}} step 1).
+(step 1 of {{rasp}}).
 
 Other specifications MAY register additional categories
 ({{iana-trust-method-categories-registry}}). For example,
@@ -357,7 +357,7 @@ client that presents the assertion.
 
 ## Cross-Category Combination Rule {#combination-rule}
 
-In {{rasp}} step 4, the Resource Authorization Server requires every
+In step 4 of {{rasp}}, the Resource Authorization Server requires every
 category in the policy to be satisfied (AND across categories), and
 a category is satisfied when at least one method listed in it
 succeeds (OR within a category). When the policy lists a namespace
@@ -376,13 +376,13 @@ membership in a federation.
 Category applicability is a property of the Trust Policy, not of
 the assertion: only the categories and Trust Methods that the policy
 lists apply, and the Resource Authorization Server selects the
-policy independently of the assertion ({{rasp}} step 1). The
+policy independently of the assertion (step 1 of {{rasp}}). The
 Resource Authorization Server MUST NOT omit a category in that policy
 from evaluation because of anything the assertion contains or omits.
 For
 example, an assertion that omits the Subject Identifier when the
-policy requires namespace authorization is rejected in {{rasp}}
-step 3.
+policy requires namespace authorization is rejected in step 3
+of {{rasp}}.
 
 Trust Method specifications MUST NOT make a category's
 applicability depend on properties of the assertion. Rules based
@@ -624,7 +624,7 @@ enforcement.
   not recognize.
 - A Resource Authorization Server evaluating an identity assertion
   MUST reject the assertion if any object is unrecognized or
-  malformed ({{rasp}} step 1).
+  malformed (step 1 of {{rasp}}).
 
 ### Requirements on Trust Method Specifications {#trust-method-spec-requirements}
 
@@ -680,7 +680,7 @@ under the local-policy exception in {{subject-use}}:
 
 If the policy requires namespace authorization, a failure to
 determine the Subject Authority causes the assertion to be rejected
-({{rasp}} step 3); under the local-policy exception, the Resource
+(step 3 of {{rasp}}); under the local-policy exception, the Resource
 Authorization Server instead discards the identifier and continues
 evaluating the assertion.
 
@@ -983,7 +983,7 @@ claim from which the Resource Authorization Server can determine the
 Subject Authority.
 
 This document defines only the ID-JAG binding. For another profile,
-{{rasp}} step 2 requires both a binding defined by another
+step 2 of {{rasp}} requires both a binding defined by another
 specification and a policy that lists the profile.
 
 ## ID-JAG {#id-jag-profile}
@@ -1075,7 +1075,7 @@ A Subject Authority lists issuers directly. Membership in a
 federation does not extend that list to other members.
 
 The Resource Authorization Server separately establishes which key
-represents a listed issuer ({{rasp}} step 2), and the combination
+represents a listed issuer (step 2 of {{rasp}}), and the combination
 rule does not protect against compromise of the parties that control
 the key or the list:
 

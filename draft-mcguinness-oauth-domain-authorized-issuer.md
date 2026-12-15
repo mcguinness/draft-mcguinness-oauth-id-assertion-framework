@@ -910,8 +910,7 @@ Resource Authorization Server MUST:
 1. Determine the Subject Authority from the assertion's Subject
    Identifier per Section 4.5 of {{TRUST-FRAMEWORK}}.
    If no Subject Authority results, the assertion is rejected
-   (Section 5.2 of {{TRUST-FRAMEWORK}},
-   step 3).
+   (step 3 of Section 5.2 of {{TRUST-FRAMEWORK}}).
 
 2. Retrieve the Issuer Authorization Policy by applying the
    procedure in {{dii-lookup}}. Negative and Indeterminate
@@ -1140,8 +1139,7 @@ When evaluated, the Resource Authorization Server MUST:
 1. Determine the Subject Authority `A` from the assertion's Subject
    Identifier per Section 4.5 of {{TRUST-FRAMEWORK}}.
    If no Subject Authority results, the assertion is rejected
-   (Section 5.2 of {{TRUST-FRAMEWORK}},
-   step 3).
+   (step 3 of Section 5.2 of {{TRUST-FRAMEWORK}}).
 
 2. Query `_oauth-issuer-policy.{A}` and classify the response as in
    steps 1 and 2a of {{dii-lookup}}; more than one distinct `uri=`

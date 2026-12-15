@@ -497,7 +497,8 @@ Consumers apply the following rules to the document.
 
 - They MUST reject a policy if a required member is missing or
   has the wrong JSON type.
-- They MUST reject duplicate member names at any level.
+- They MUST reject a policy that contains duplicate member names at
+  any level.
 - They MUST ignore unrecognized members unless `crit` names them
   ({{critical-members}}).
 

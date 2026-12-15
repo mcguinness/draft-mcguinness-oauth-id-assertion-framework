@@ -355,9 +355,11 @@ Table of Contents
 
 3.2.1.  Category Applicability
 
-   The server selects the policy independently of the assertion
-   (Section 5.2 step 1).  The assertion MUST NOT be able to waive any
-   category in that policy.  For example, omitting the Subject
+   Category applicability is a property of the Trust Policy, not of the
+   assertion.  Only the categories and Trust Methods that the policy
+   lists apply.  The server selects the policy independently of the
+   assertion (Section 5.2 step 1).  The assertion MUST NOT be able to
+   waive any category in that policy.  For example, omitting the Subject
    Identifier when the policy requires namespace authorization causes
    rejection in Section 5.2 step 3.
 
@@ -388,9 +390,9 @@ Table of Contents
 
    *  The rule admits no preference order or fallback among candidates.
 
-   If evaluation of the selected source fails or is Indeterminate, the
-   Resource Authorization Server MUST NOT try a different source within
-   that method (Section 3.4).
+   Within a namespace method, if evaluation of the selected source fails
+   or is Indeterminate, the Resource Authorization Server MUST NOT try a
+   different source (Section 3.4).
 
    For issuer_authentication, the policy trusts every listed source
    equally.  A Trust Method specification MAY accept evidence from any
@@ -512,7 +514,8 @@ Table of Contents
    *  They MUST reject a policy if a required member is missing or has
       the wrong JSON type.
 
-   *  They MUST reject duplicate member names at any level.
+   *  They MUST reject a policy that contains duplicate member names at
+      any level.
 
    *  They MUST ignore unrecognized members unless crit names them
       (Section 4.3).
@@ -1036,9 +1039,10 @@ Table of Contents
    tenant_context when present lets the issuer direct the server to a
    policy it controls for an address in someone else's domain.
 
-   The email extraction selects the authority from the email domain
-   alone.  Specifications registering additional extractions MUST
-   preserve deterministic selection without fallback (Section 3.3).
+   The email extraction derives the Subject Authority deterministically
+   from a single claim, email, and does not fall back.  Specifications
+   registering additional extractions MUST preserve this property
+   (Section 3.3).
 
 7.2.  Applicability Bypass
 
@@ -1564,8 +1568,8 @@ Appendix B.  Open Questions
 Appendix C.  Document History
 
    This non-normative appendix will be removed before publication.
-   Numbers in parentheses refer to closed issues in the same tracker as
-   Appendix B.
+   Numbers in parentheses refer to closed issues or pull requests in the
+   same tracker as Appendix B.
 
    -01
 
@@ -1587,9 +1591,9 @@ Appendix C.  Document History
    *  Move signed-policy processing to [DAI].  Remove signed_policy and
       the trust-policy+jwt media type from the Trust Policy (#21).
 
-   *  Assign each method to one category.  Limit each policy to one
-      namespace method and restrict the prohibition on fallback between
-      sources to namespace methods (#46).  Define how methods combine
+   *  Assign each method to one category and restrict the prohibition on
+      fallback between sources to namespace methods (#46).  Limit each
+      policy to one namespace method (#49).  Define how methods combine
       and prohibit published waivers such as monitor mode (#22).  Retain
       only the three defined lookup states.
 

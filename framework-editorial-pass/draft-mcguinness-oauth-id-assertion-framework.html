@@ -1677,7 +1677,10 @@ authenticate the issuer or establish federation membership.<a href="#section-3.2
           <h4 id="name-category-applicability">
 <a href="#section-3.2.1" class="section-number selfRef">3.2.1. </a><a href="#name-category-applicability" class="section-name selfRef">Category Applicability</a>
           </h4>
-<p id="section-3.2.1-1">The server selects the policy independently of the assertion
+<p id="section-3.2.1-1">Category applicability is a property of the Trust Policy, not of
+the assertion. Only the categories and Trust Methods that the
+policy lists apply. The server selects the policy independently of
+the assertion
 (<a href="#rasp" class="auto internal xref">Section 5.2</a> step 1). The assertion <span class="bcp14">MUST NOT</span> be able to waive any
 category in that policy. For example, omitting the Subject
 Identifier when the policy requires namespace authorization causes
@@ -1719,9 +1722,9 @@ any other input cannot affect the result.<a href="#section-3.3-3.2.1" class="pil
             <p id="section-3.3-3.3.1">The rule admits no preference order or fallback among candidates.<a href="#section-3.3-3.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-3.3-4">If evaluation of the selected source fails or is Indeterminate,
-the Resource Authorization Server <span class="bcp14">MUST NOT</span> try a different source
-within that method (<a href="#exception-handling" class="auto internal xref">Section 3.4</a>).<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+<p id="section-3.3-4">Within a namespace method, if evaluation of the selected source
+fails or is Indeterminate, the Resource Authorization Server
+<span class="bcp14">MUST NOT</span> try a different source (<a href="#exception-handling" class="auto internal xref">Section 3.4</a>).<a href="#section-3.3-4" class="pilcrow">¶</a></p>
 <p id="section-3.3-5">For <code>issuer_authentication</code>, the policy trusts every listed source
 equally. A Trust Method specification <span class="bcp14">MAY</span> accept evidence from any
 of them. For example, <code>openid_federation</code> accepts a chain to any
@@ -1890,7 +1893,8 @@ in <a href="#metadata-publication" class="auto internal xref">Section 4.1</a>.<a
 has the wrong JSON type.<a href="#section-4.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.2-3.2">
-            <p id="section-4.2-3.2.1">They <span class="bcp14">MUST</span> reject duplicate member names at any level.<a href="#section-4.2-3.2.1" class="pilcrow">¶</a></p>
+            <p id="section-4.2-3.2.1">They <span class="bcp14">MUST</span> reject a policy that contains duplicate member names at
+any level.<a href="#section-4.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-4.2-3.3">
             <p id="section-4.2-3.3.1">They <span class="bcp14">MUST</span> ignore unrecognized members unless <code>crit</code> names them
@@ -2583,10 +2587,10 @@ and <code>tenant_context</code> set to <code>attacker.example</code>. A method t
 prefers <code>tenant_context</code> when present lets the issuer direct the
 server to a policy it controls for an address in someone else's
 domain.<a href="#section-7.1-2" class="pilcrow">¶</a></p>
-<p id="section-7.1-3">The <code>email</code> extraction selects the authority from the email domain
-alone. Specifications registering additional extractions <span class="bcp14">MUST</span>
-preserve deterministic selection without fallback
-(<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-7.1-3" class="pilcrow">¶</a></p>
+<p id="section-7.1-3">The <code>email</code> extraction derives the Subject Authority
+deterministically from a single claim, <code>email</code>, and does not fall
+back. Specifications registering additional extractions <span class="bcp14">MUST</span>
+preserve this property (<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-7.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="applicability-bypass">
@@ -3292,8 +3296,8 @@ while the questions remain open. Issue numbers refer to the
 <a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
 <p id="appendix-C-1">This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to closed issues in the same tracker
-as <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+Numbers in parentheses refer to closed issues or pull requests in
+the same tracker as <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
@@ -3320,9 +3324,9 @@ servers implementing only the framework reject them.<a href="#appendix-C-3.3.1" 
 the Trust Policy (#21).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Assign each method to one category. Limit each policy to one
-namespace method and restrict the prohibition on fallback
-between sources to namespace methods (#46). Define how methods
+          <p id="appendix-C-3.5.1">Assign each method to one category and restrict the prohibition
+on fallback between sources to namespace methods (#46). Limit
+each policy to one namespace method (#49). Define how methods
 combine and prohibit published waivers such as monitor mode
 (#22). Retain only the three defined lookup states.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>

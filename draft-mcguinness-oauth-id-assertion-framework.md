@@ -718,301 +718,247 @@ registrable domain's authority.
 
 # Trust Policy Processing
 
-The Trust Policy governs whether an Assertion Issuer's identity
-assertion is acceptable to the Resource Authorization Server. It is
-necessary but not sufficient: it does not, by itself, authorize any
-particular access, scope, role, or attribute. Local policy decides
-which scopes an accepted assertion receives and how its subject is
-linked to an account, within the limits of {{subject-use}}.
+The client uses the published policy to choose an issuer. The
+Resource Authorization Server enforces the policy from its own
+configuration. Local policy governs access, scopes, roles,
+attributes, and account linking, subject to {{subject-use}}.
 
 ## Client Processing {#client-processing}
 
-A client that wants to obtain an identity assertion JWT for a Resource
-Authorization Server:
+To obtain an identity assertion for a Resource Authorization Server,
+the client takes the following steps.
 
-1. Discovers the Resource Authorization Server metadata {{RFC8414}}.
+1. Discover the server's metadata {{RFC8414}}.
+2. Confirm that `authorization_grant_profiles_supported` in the
+   metadata lists the desired grant profile ({{ID-JAG}} §7.2).
+3. Retrieve the Trust Policy at `identity_assertion_trust_policy_uri`
+   ({{metadata-publication}}).
+4. Determine whether an available Assertion Issuer can satisfy
+   the combination rule ({{combination-rule}}).
+5. Check that the issuer can supply any Subject Identifier required
+   by the grant profile in a format the policy lists, if the policy
+   includes `subject_identifier_formats_supported`.
+6. Request the identity assertion JWT from the selected issuer.
 
-2. Confirms that the authorization server metadata lists the desired
-   grant profile in `authorization_grant_profiles_supported`
-   ({{ID-JAG}} §7.2).
-
-3. Fetches the `identity_assertion_trust_policy_uri` document.
-
-4. Determines whether an available Assertion Issuer can satisfy the
-   Trust Method combination rule in {{rasp}}.
-
-5. Determines whether the Assertion Issuer can produce a Subject
-   Identifier in a format listed in
-   `subject_identifier_formats_supported`, if that member is present,
-   and required by the applicable grant profile.
-
-6. Requests an identity assertion JWT from the selected Assertion
-   Issuer.
-
-The client MUST NOT treat the Trust Policy as a guarantee that a
-particular assertion will be accepted.
+The client MUST NOT treat the policy as a guarantee that the server
+will accept a particular assertion.
 
 ## Resource Authorization Server Processing {#rasp}
 
-The Resource Authorization Server applies the rules in
-{{delegation-model}} in five steps. A category specification can
-change when its checks run and which error takes precedence, as
-{{FEDERATION}} does for client recognition.
+The Resource Authorization Server SHOULD complete any client
+authentication required by the grant profile before step 2. This
+limits the lookups an unauthenticated request can trigger. All
+fetches follow {{outbound-fetches}}.
 
-When evaluating an identity assertion JWT presented in a token
-request, the Resource Authorization Server MUST:
+A specification that registers a category states when its checks
+run, which errors take precedence, and how its methods select
+evidence sources ({{multiple-sources}}). For example,
+{{FEDERATION}} requires client authentication and recognition
+before step 2 when the selected policy lists client methods.
 
-1. **Select and validate the policy.** Select and parse the
-   Trust Policy that applies to the token request.
-   A Resource Authorization Server that holds more than one Trust
-   Policy never selects one from a claim in the assertion
-   ({{category-applicability}}). An extension, such as {{FEDERATION}},
-   can define selection from authenticated properties of the request.
-   Any other request gets the policy that applies without regard to
-   those properties, such as the one the Resource Authorization
-   Server publishes ({{metadata-publication}}). If the policy document
-   is malformed, reject the assertion.
+For an identity assertion JWT presented at the token endpoint,
+the Resource Authorization Server MUST perform the following steps.
 
-   Partition the Trust Method objects in `issuer_trust_methods`,
-   and in any other Trust Policy member that lists Trust Method
-   objects, by category ({{trust-method-categories}}). A
-   method listed in the wrong member is malformed
-   ({{trust-policy-document}}). The Resource Authorization Server
-   MUST reject the assertion if any object in such a member is not
-   recognized, is malformed, or cannot be assigned to a category it
-   knows. Silently ignoring the object would evaluate a strict
-   subset of the requirements the operator declared: a fail-open
-   category downgrade.
+1. **Select and validate the Trust Policy.** Select and parse the
+   policy for this request. Never select a policy based on claims
+   in the assertion ({{category-applicability}}). An extension can
+   define selection based on authenticated request properties.
+   Otherwise, use the policy that applies independently of those
+   properties, such as the published policy ({{metadata-publication}}).
 
-2. **Validate the assertion.** Validate it under the grant profile
-   ({{RFC7521}}, {{RFC7523}}, {{ID-JAG}}). The verification key MUST
-   be bound to the `iss` value independently of the assertion,
-   through the `jwks_uri` in that issuer's metadata (located per
-   {{ID-JAG}} §7.1, including its fallback to OpenID Connect
-   Discovery), local configuration for that issuer, or a key source
-   authenticated by a Trust Method satisfied in step 4. A key
-   or key location in the assertion's JOSE header, such as `jwk`,
-   `jku`, or `x5u`, satisfies this only when one of those sources
-   authenticates it. This strengthens {{ID-JAG}} §4.4.1, which only
+   Reject the assertion if the policy is malformed. Group all
+   Trust Method objects by category, including objects in policy
+   members other than `issuer_trust_methods`. A method in the
+   wrong member is malformed. The server MUST reject the assertion
+   if it does not recognize an object, if the object is malformed,
+   or if it cannot assign the object to a known category.
+
+2. **Validate the assertion.** Apply the grant profile's validation
+   rules ({{RFC7521}}, {{RFC7523}}, {{ID-JAG}}). The verification
+   key MUST be bound to `iss` independently of the assertion through
+   one of these sources.
+
+   - The `jwks_uri` in the issuer's metadata, located as specified
+     in {{ID-JAG}} §7.1, including its fallback to OpenID Connect
+     Discovery.
+   - Local configuration for that issuer.
+   - A key source authenticated by a Trust Method satisfied in
+     step 4.
+
+   A JOSE header parameter such as `jwk`, `jku`, or `x5u` can
+   supply a key or location only if one of these sources
+   authenticates it. This strengthens {{ID-JAG}} §4.4.1, which
    recommends `jwks_uri`.
 
-   A Trust Method MAY constrain the source of the verification key.
-   For example, `openid_federation` requires a federation-resolved
-   key set ({{FEDERATION}}). Such a method MUST NOT be treated as
-   satisfied in step 4 unless the assertion signature verifies under a
-   key it permits. A signature verified only under an
-   unconstrained source, such as
-   the `iss` URL's authorization server metadata, does not satisfy
-   it. Signature verification can therefore complete in step 4, once
-   the method's key source is resolved.
+   A Trust Method MAY restrict the source of the verification key.
+   The server MUST NOT count that method as satisfied unless the
+   signature verifies under a key the method permits. Verification
+   can finish in step 4 when the server resolves that key. For
+   example, `openid_federation` requires a federation-bound key
+   even if a key from the issuer's ordinary metadata verifies the
+   signature ({{FEDERATION}}).
 
-   Verify that the applicable grant profile has a binding
-   ({{bindings}}) and is listed in
-   `authorization_grant_profiles_supported`. If
-   `subject_identifier_formats_supported` is present and the
-   assertion uses a Subject Identifier format, verify that the format
-   is listed, unless the applicable grant profile defines a different
-   format selection rule.
+   Verify that the grant profile has a binding ({{bindings}}) and
+   appears in the policy's `authorization_grant_profiles_supported`.
+   If the assertion uses a Subject Identifier format and the policy
+   includes `subject_identifier_formats_supported`, verify that the
+   array lists the format unless the grant profile defines a
+   different selection rule.
 
-3. **Determine the Subject Authority when required.** When the
-   policy lists a `subject_namespace_authorization` method:
+3. **Determine the Subject Authority when required.** If the policy
+   lists a `subject_namespace_authorization` method, the assertion
+   MUST carry a Subject Identifier from which the server can
+   determine a Subject Authority using
+   {{subject-authority-determination}} or an equivalent registry.
+   The server MUST reject the assertion if the identifier is absent
+   or the authority cannot be determined. It MUST NOT waive the
+   category because the assertion omits the identifier.
 
-   - The assertion MUST carry a Subject Identifier from which a
-     Subject Authority can be determined per
-     {{subject-authority-determination}} or an equivalent
-     registry. If the assertion carries no such Subject
-     Identifier, or no Subject Authority can be determined, the
-     Resource Authorization Server MUST reject the assertion.
-   - The Resource Authorization Server MUST NOT treat the
-     `subject_namespace_authorization` category as inapplicable
-     because the assertion omits a Subject Identifier.
+   If the policy lists no namespace method, apply {{subject-use}}
+   to any use or disclosure of a namespace-bound identifier.
 
-   If the policy lists no such method, {{subject-use}} governs any
-   use or disclosure of a namespace-bound Subject Identifier.
-
-4. **Evaluate the Trust Methods.** Apply {{combination-rule}} to
-   the Assertion Issuer identified by `iss` and any other party a
-   listed category evaluates.
-
-   Each category present in the partitioned policy is applicable to
-   every assertion evaluated under this policy, and nothing in the
-   assertion can waive it ({{category-applicability}}). For each
-   present category, the party that the category evaluates, which
-   for the categories this document defines is the Assertion
-   Issuer, MUST satisfy at least one Trust Method from that
-   category.
-
-   Local policy MAY require satisfaction of additional Trust
+4. **Evaluate the Trust Methods.** For each category in the policy,
+   the party the category evaluates MUST satisfy at least one
+   listed method in that category ({{combination-rule}}). For both
+   categories defined here, that party is the Assertion Issuer
+   identified by `iss`. Local policy MAY require additional Trust
    Methods for specific clients, subjects, or scopes.
 
-5. **Resolve the subject and decide access.** Observe the limits
-   in {{subject-use}}. Apply local policy (account linking, consent,
-   authorization, risk) and the applicable grant profile's
-   sender-constraining. This document specifies neither.
+5. **Resolve the subject and decide access.** Apply {{subject-use}},
+   local rules for account linking, consent, authorization, and
+   risk, and the grant profile's sender-constraining requirements.
 
-Client authentication that the grant profile requires SHOULD be
-completed before step 2, so that unauthenticated requests cannot
-cause the fetches that steps 2 and 4 perform. Every fetch in this
-processing follows {{outbound-fetches}}.
-
-Rejection at any of steps 1 through 4 MUST result in an OAuth
-`invalid_grant` error unless another error is defined by the
-applicable grant profile, by the specification of a category that
-the Trust Policy lists, or by the Trust Method that failed. This rule
-covers a malformed Trust Policy (step 1) and an unlisted grant
-profile (step 2). Detailed trust-evaluation failure state MUST NOT be
-returned to public clients in the OAuth error response. That state is
-a reconnaissance target.
-
-A specification that registers a new Trust Method category states
-where in this procedure its checks run, how its errors rank against
-those defined here, and how its Trust Methods select among the
-evidence sources a Trust Policy lists ({{multiple-sources}}).
+**Errors.** Rejection in steps 1 through 4 MUST result in the OAuth
+error `invalid_grant` unless the grant profile, a listed category's
+specification, or the failed Trust Method defines another error.
+This rule covers malformed policies in step 1 and unlisted grant
+profiles in step 2. The server MUST NOT return details of the trust
+evaluation to public clients in the OAuth error response.
 
 ### Use of Subject Identifiers {#subject-use}
 
-Whatever categories the policy lists, the Resource Authorization
-Server MUST identify the subject, for subject resolution, account
-linking, and authorization, only by issuer-scoped identifiers or
-by the Subject Identifier that a
-`subject_namespace_authorization` method evaluated in step 4,
-unless local configuration trusts the Assertion Issuer for
-another subject claim. That exception does not apply to a
-namespace-bound Subject Identifier that no namespace method
-evaluated: the rule below for policies without a namespace method applies.
+For subject resolution, account linking, and authorization, the
+Resource Authorization Server MUST identify the subject using only
+the following identifiers, subject to the exceptions below.
 
-Issuer-scoped identifiers are `iss` and `sub`, with `tenant`
-when the assertion carries it ({{ID-JAG}} §6.3). Claims such as
-`aud_sub` and `sub_id` ({{ID-JAG}} §3.1) are outside the
-namespace check. An account linked by `email` MUST be linked on
-the address with its full domain in the A-label form that
-{{subject-authority-determination}} computes, not on the
-registrable domain or the result of any other Unicode mapping.
+- **Issuer-scoped identifiers.** Use `iss` and `sub` together,
+  including `tenant` when present ({{ID-JAG}} §6.3).
+- **The evaluated Subject Identifier.** Use only the identifier
+  the namespace method evaluated in step 4. When linking an account
+  by email, the server MUST use the address with its full domain in
+  the A-label form computed in {{email-extraction}}. Substituting
+  the registrable domain or another Unicode mapping can link the
+  wrong account.
 
-When the namespace category is present but cannot be evaluated, the
-Resource Authorization Server MUST NOT consume any subject or
+If the policy requires namespace authorization and the server
+cannot evaluate it, the server MUST NOT use any subject or
 identity claim from the assertion for account linking,
 authorization, or subject resolution.
 
-When the policy lists no `subject_namespace_authorization`
-method and the assertion carries a namespace-bound Subject
-Identifier, the Resource Authorization Server MUST NOT use that
-Subject Identifier for subject resolution, account linking, or
-authorization, or convey it as an attribute of the subject, such
-as in an issued token or at consent, unless local policy
-independently establishes that the Assertion Issuer has
-authority over the subject namespace. The rest of the assertion
-is evaluated as usual. A namespace-bound Subject
-Identifier is one whose format has a registered Subject
-Authority extraction procedure ({{iana-authority-registry}}), so
-the Resource Authorization Server can recognize one without
-running a namespace method. Federation membership alone does not
-establish authority over a particular subject namespace.
+**No namespace method.** A Subject Identifier is namespace-bound
+if its format has a registered extraction procedure
+({{iana-authority-registry}}). When the policy lists no namespace
+method, the server MUST NOT use a namespace-bound identifier for
+subject resolution, account linking, or authorization, or convey
+it as a subject attribute (for example, in a token or at consent),
+unless local policy independently establishes the issuer's authority
+over the namespace. Even then, extraction has to succeed. Federation
+membership alone cannot establish that authority. Evaluate the rest
+of the assertion as usual.
 
-The table summarizes these rules for an assertion that passes the
-other checks. The table is non-normative. "Namespace method" means
-a `subject_namespace_authorization` method. Step 2 checks the
-format against `subject_identifier_formats_supported` first, when
-that member is present and the grant profile defines no different
-format selection rule.
+**Other claims.** The server can use another subject claim, such
+as `aud_sub` or `sub_id` ({{ID-JAG}} §3.1), only if local
+configuration trusts the issuer for that claim. This exception
+cannot authorize use of an unevaluated namespace-bound identifier.
 
-| Namespace method in the policy | The assertion carries | The assertion | Identifiers the server may use for the subject |
+The following non-normative table assumes the assertion passes
+the other checks, including any format check in step 2. A
+namespace method is a `subject_namespace_authorization` method.
+
+| Namespace method listed? | Condition | Result | Identifiers available for subject resolution |
 |-|-|-|-|
-| Yes | A Subject Identifier for which the `subject_namespace_authorization` category is satisfied | Continues to step 5 | Issuer-scoped identifiers and the evaluated Subject Identifier |
-| Yes | No Subject Identifier, or one from which no Subject Authority can be determined, such as an `email` whose `email_verified` is not `true` | Rejected (step 3) | None |
-| Yes | A Subject Identifier with a determined Subject Authority, but the `subject_namespace_authorization` category is not satisfied ({{combination-rule}}) | Rejected (step 4) | None |
-| No | No namespace-bound Subject Identifier | Continues to step 5 | Issuer-scoped identifiers |
-| No | A namespace-bound Subject Identifier, and local policy establishes that the Assertion Issuer has authority over its namespace | Continues to step 5 | Issuer-scoped identifiers, and the Subject Identifier if its extraction succeeds |
-| No | A namespace-bound Subject Identifier, otherwise | Continues to step 5 | Issuer-scoped identifiers; the Subject Identifier is neither used nor conveyed |
-| Either | Another subject claim that is not namespace-bound, such as `aud_sub` or `sub_id` | As in the other rows | That claim only when local configuration trusts the Assertion Issuer for it |
+| Yes | No identifier or no determinable authority | Reject in step 3 | None |
+| Yes | Authority determined but method fails | Reject in step 4 | None |
+| Yes | Method succeeds | Continue to step 5 | Issuer-scoped and evaluated identifiers |
+| No | No namespace-bound identifier | Continue to step 5 | Issuer-scoped identifiers |
+| No | Local policy establishes authority and extraction succeeds | Continue to step 5 | Issuer-scoped and extracted identifiers |
+| No | Otherwise | Continue to step 5 | Issuer-scoped identifiers only. Do not convey the namespace-bound identifier. |
+
+The rule for other claims applies to every row that continues to
+step 5. For example, an ID-JAG with an unverified email address
+fails step 3 if the policy requires a namespace check. With no
+namespace method, the server discards the address and can still
+resolve the subject using issuer-scoped identifiers.
 
 ## Outbound Fetches {#outbound-fetches}
 
-Evaluating Trust Methods makes the Resource Authorization Server
-fetch resources at locations an attacker can choose:
+An assertion or a piece of evidence can direct the server to a
+location an attacker controls. The following rules cover issuer
+metadata, key sets, and all evidence a method retrieves, including
+policy documents. Each redirect hop counts as a separate fetch.
 
-- the Assertion Issuer's metadata and key sets; and
-- the evidence each Trust Method retrieves, at locations that the
-  assertion or other evidence names, such as a policy document named
-  by a Subject Authority that the attacker controls ({{DAI}}).
+- The Resource Authorization Server MUST NOT connect to private,
+  loopback, link-local, unique-local, or other non-globally routable
+  addresses unless local configuration explicitly permits the
+  address range.
+- The server MUST connect to the address it checked. Resolving the
+  name again could direct the connection to a different address.
+- The server MUST set a timeout for each fetch and MUST limit
+  response sizes.
+- The server MUST bound the number of fetches per token request.
+  A limit of at most 20 is RECOMMENDED. A lookup that would exceed
+  the limit is Indeterminate.
 
-Each redirect hop is a separate fetch under these rules. For every
-such fetch, the Resource Authorization Server:
-
-- MUST NOT connect to an address that is private-use, loopback,
-  link-local, unique-local, or otherwise not globally routable,
-  unless local configuration explicitly permits that address range,
-  for example for a deployment whose internal resolver maps public
-  names to private addresses;
-- MUST connect to the address it checked rather than resolving the
-  name again, so that a DNS answer that changes between the check
-  and the connection cannot redirect the fetch;
-- MUST apply a timeout to each fetch and MUST bound response sizes;
-  and
-- MUST bound the number of fetches one token request can cause; a bound
-  of no more than 20 is RECOMMENDED. A lookup that would exceed the
-  bound is Indeterminate.
-
-Trust Method specifications MAY add requirements; for example,
-{{DAI}} forbids following redirects for policy fetches.
+Trust Method specifications MAY impose additional requirements.
+For example, {{DAI}} prohibits redirects for policy fetches.
 
 # Grant Profile Bindings {#bindings}
 
-This section defines the binding for ID-JAG ({{id-jag-profile}}),
-the only grant profile to which this document applies.
-Other assertion-bearing grant profiles would supply analogous
-bindings, naming their grant profile identifier, their Subject
-Identifier-bearing claim, and any profile-specific JWT claims that
-participate in Trust Method evaluation. A binding under which a
-`subject_namespace_authorization` method can apply MUST name a Subject
-Identifier-bearing claim from which a Subject Authority is
-determinable.
+A binding identifies the grant profile, the claim carrying the
+Subject Identifier, and any other profile-specific JWT claims used
+to evaluate Trust Methods. If a namespace method can apply, the
+binding MUST name a claim from which the server can determine the
+Subject Authority.
 
-An ID-JAG is presented with a `grant_type` value from {{ID-JAG}}
-§4.4, and its JWT `typ` header is `oauth-id-jag+jwt` ({{ID-JAG}}
-§4.4.1). This document
-defines no binding for any other identity assertion, so {{rasp}}
-step 2 rejects one unless another specification defines a binding
-for its grant profile and the Trust Policy lists that profile.
+This document defines only the ID-JAG binding. For another profile,
+{{rasp}} step 2 requires both a binding defined by another
+specification and a policy that lists the profile.
 
 ## ID-JAG {#id-jag-profile}
 
-For ID-JAG {{ID-JAG}}, `authorization_grant_profiles_supported`
-contains `urn:ietf:params:oauth:grant-profile:id-jag`. The Subject
-Identifier for ID-JAG is the top-level `email` claim, accompanied by
-`email_verified=true`, extracted per
-{{subject-authority-determination}}. {{ID-JAG}} §3.1 does not define
-`email_verified`, so requiring it narrows {{ID-JAG}}: an Assertion
-Issuer whose `email` a Resource Authorization Server uses has to send
-it.
-When the Trust Policy contains
-a `subject_namespace_authorization` method, {{rasp}} step 3
-requires the ID-JAG to carry that Subject Identifier and requires
-rejection if it is absent or unresolvable.
+For an ID-JAG, the server uses the following values.
 
-Passing step 4 of {{rasp}} is how the Resource Authorization Server
-decides that an ID-JAG's `iss` identifies an IdP Authorization Server
-it trusts ({{ID-JAG}} §4.4.1). It does not decide the trust in `iss`
-and `tenant` together that the same section requires of a
-multi-tenant issuer for the recipient tenant, which `aud`,
-`aud_tenant`, or the server's trust relationship with the issuer
-identifies. That trust remains the Resource Authorization Server's
-own configuration.
+- The profile identifier in `authorization_grant_profiles_supported`
+  is `urn:ietf:params:oauth:grant-profile:id-jag`.
+- The token request uses a `grant_type` from {{ID-JAG}} §4.4.
+  The JWT `typ` header parameter is `oauth-id-jag+jwt`
+  ({{ID-JAG}} §4.4.1).
+- The Subject Identifier is the top-level `email` claim. Step 2 of
+  {{rasp}} checks the format. If the policy lists a namespace
+  method, step 3 rejects a missing or unresolvable identifier.
 
-A namespace method can bind authorization to a tenant using the
-`tenant` claim that {{ID-JAG}} §6.1 requires of a multi-tenant
-issuer. {{DAI}} §Shared Issuer Variant: Multi-Tenant Identity
-Provider gives an example. A match on `tenant` establishes that the
-Subject Authority authorized that (`iss`, `tenant`) pair for its
-namespace, not the recipient-tenant trust above.
+{{ID-JAG}} §3.1 does not define `email_verified`. This binding
+requires the issuer to include it with the boolean value `true`
+whenever the server uses `email` ({{email-extraction}}).
+The server uses the address only to determine the Subject Authority
+and as permitted by {{subject-use}}. It MUST NOT treat the presence
+or value of `email` as proof of the issuer's authority.
 
-The Resource Authorization Server uses the `email` claim only as
-{{subject-use}} permits and for Subject Authority evaluation, and
-step 2 of {{rasp}} checks its format against
-`subject_identifier_formats_supported`. The Resource Authorization
-Server MUST NOT treat the mere presence or value of the claim as
-proof that the ID-JAG issuer is authoritative for the subject. Issuer
-acceptability is established only by evaluating the Trust Methods.
+Step 4 of {{rasp}} establishes trust in the issuer identified by
+`iss` for {{ID-JAG}} §4.4.1. For a multi-tenant issuer, two
+decisions remain distinct.
+
+- **Namespace authorization.** {{ID-JAG}} §6.1 requires the issuer
+  to include `tenant`. A namespace method can check whether the
+  Subject Authority authorized this particular (`iss`, `tenant`)
+  pair ({{DAI}} §Shared Issuer Variant: Multi-Tenant Identity
+  Provider).
+- **Recipient tenant trust.** The Resource Authorization Server
+  uses its own configuration to decide whether it trusts that pair
+  for the recipient tenant, as required by {{ID-JAG}} §4.4.1.
+  The `aud` claim, `aud_tenant` when present, or the server's trust
+  relationship with the issuer identifies the recipient tenant.
+  A successful namespace check cannot make this decision.
 
 # Security Considerations
 

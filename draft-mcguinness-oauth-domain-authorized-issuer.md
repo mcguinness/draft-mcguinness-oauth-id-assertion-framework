@@ -199,7 +199,7 @@ This document uses these terms as defined in {{TRUST-FRAMEWORK}}:
 - **Subject Authority**: the owner of a subject namespace, such as
   the DNS domain `example.com` for `alice@example.com`.
 - **Assertion Issuer**: the authorization server that issues
-  identity assertions, typically an organization's Identity Provider.
+  identity assertions, typically an organization's identity provider.
 - **Resource Authorization Server**: the authorization server that
   receives an identity assertion and decides whether to accept it.
 - **Trust Policy**: the document in which a Resource Authorization
@@ -1483,7 +1483,7 @@ the shared-issuer case and its `tenant` binding. Security points:
   including in the inline DNS form, therefore authorizes none of its
   tenants. A Subject Authority instead authorizes a tenant by listing
   the (issuer, tenant) pair. Listing (issuer, tenant) pairs relies on a
-  multi-tenant Identity Provider sending the `tenant` claim, as
+  multi-tenant identity provider sending the `tenant` claim, as
   Section 6.1 of {{ID-JAG}} requires. A shared issuer that omits the claim
   anyway would again match an entry without `tenant`, so Subject
   Authorities SHOULD list a shared issuer only with `tenant`.
@@ -1492,7 +1492,7 @@ the shared-issuer case and its `tenant` binding. Security points:
   wire-format expression of trust, not a cryptographic guarantee.
   The Resource Authorization Server checks the claim against the
   Subject Authority's chosen tenant value but cannot verify the
-  Identity Provider's tenant isolation. A tenant-isolation defect
+  identity provider's tenant isolation. A tenant-isolation defect
   (cross-tenant minting bug, misconfigured admin operation) defeats
   the wire-format check. Subject Authorities SHOULD prefer per-tenant
   issuer identifiers where offered and treat shared-issuer listings
@@ -1580,7 +1580,7 @@ in two directions, and the policy itself is public:
   freshness lifetime of {{dii-caching}} keeps a Subject Authority
   from observing every sign-in through a very short TTL.
 - **Policy contents.** A published policy is public. It reveals the
-  Subject Authority's Identity Providers, tenant identifiers, and,
+  Subject Authority's identity providers, tenant identifiers, and,
   through `valid_until`, when its contracts end. Subject Authorities
   that consider these sensitive publish only what verification needs.
 
@@ -1595,7 +1595,7 @@ infrastructure. Specific guidance:
 
 - **Rollout.** Before publishing, check that the policy lists
   every issuer and tenant the domain authorizes. A missing regional
-  tenant or an Identity Provider still in use during a migration
+  tenant or an identity provider still in use during a migration
   can cause legitimate assertions to fail. Sign the zone with DNSSEC
   ({{dns-integrity-and-compromise}}).
 - **Change management and TTLs.** Reduce DNS TTLs before any planned
@@ -1647,12 +1647,12 @@ infrastructure. Specific guidance:
 - **Users from other namespaces.** An assertion about a user whose
   email is in another organization's namespace (for example, a guest
   at `example.org` signing in through the host organization's
-  Identity Provider) is accepted only if `example.org` authorizes
-  that Identity Provider. This follows from namespace authorization
+  identity provider) is accepted only if `example.org` authorizes
+  that identity provider. This follows from namespace authorization
   and is not a defect.
 - **Consumer mail domains.** This Trust Method is designed for
   organizational namespaces. A consumer mail provider is unlikely to
-  authorize the Identity Providers its users sign in with elsewhere,
+  authorize the identity providers its users sign in with elsewhere,
   so when the Trust Policy requires
   `domain_authorized_issuer`, assertions about those users are
   rejected.
@@ -1897,7 +1897,7 @@ discovery. Client-side discovery layered on DAI is out of scope
 ({{assertion-issuer-discovery-client-side}}).
 
 Relationship to federation-scoped and bilateral mechanisms. SAML
-federations such as InCommon constrain an Identity Provider's
+federations such as InCommon constrain an identity provider's
 namespaces with the scope metadata extension {{SHIBMD}}, which
 interfederation services such as eduGAIN {{EDUGAIN}} carry between
 federations. There, the federation operator attests scope. DAI's
@@ -1906,7 +1906,7 @@ verifier can retrieve it.
 
 Software-as-a-service providers commonly have a customer prove
 control of its domain with a one-time DNS challenge and then
-configure its Identity Provider. FastFed {{FASTFED}} automates such a
+configure its identity provider. FastFed {{FASTFED}} automates such a
 relationship, with administrator approval on both sides. Both are
 bilateral configuration held by the parties to one relationship, not
 an authorization any verifier can retrieve.
@@ -1956,11 +1956,11 @@ follows the `oauth-authorization-server` metadata precedent.
 
 ## First-Class Tenant Binding {#rationale-tenant-binding}
 
-Shared-issuer multi-tenant Identity Providers (Google Workspace,
+Shared-issuer multi-tenant identity providers (Google Workspace,
 Auth0 in some configurations, Microsoft Entra B2B in some flows) are
 common and serve many customer tenants under one issuer URL.
 Authorizing one without tenant binding would authorize every tenant
-of that Identity Provider for the namespace, which is almost never
+of that identity provider for the namespace, which is almost never
 the intent. An entry without `tenant` therefore matches only
 assertions that carry no `tenant` claim.
 
@@ -1968,7 +1968,7 @@ The `tenant` member of an `authorized_issuers[]` entry binds
 authorization to the tenant identifier in the top-level `tenant`
 claim (Sections 3.1 and 6.1 of {{ID-JAG}}). The Subject Authority's choice of
 tenant becomes observable on the wire and verifiable per assertion.
-The Identity Provider's tenant isolation is still trusted
+The identity provider's tenant isolation is still trusted
 ({{dii-multi-tenant}}).
 
 A generic claim-matching mechanism was considered instead.
@@ -2302,7 +2302,7 @@ Servers that use the HTTPS-only lookup mode:
 ## Shared Issuer Variant: Multi-Tenant Identity Provider
 
 The example above uses an issuer identifier dedicated to Acme. Some
-Identity Providers serve every tenant under one shared issuer (for
+identity providers serve every tenant under one shared issuer (for
 example, `https://accounts.shared.example`) and distinguish tenants
 by the ID-JAG top-level `tenant` claim (Section 6.1 of {{ID-JAG}}). For these,
 the `authorized_issuers[].tenant` member binds the authorization to

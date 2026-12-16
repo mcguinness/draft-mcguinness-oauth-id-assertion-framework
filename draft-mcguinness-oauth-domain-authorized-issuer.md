@@ -168,8 +168,8 @@ replaces `{A}`.
 
 An Issuer Authorization Policy lists the Assertion Issuers that
 a Subject Authority authorizes for its namespace. The HTTPS
-representation is a JSON object. {{dii-lookup}} maps inline DNS
-records to the same model.
+representation is a JSON object, and {{dii-lookup}} maps inline
+DNS records to the same model.
 
 `subject_authority`
 : REQUIRED. String identifying the Subject Authority. Publishers
@@ -201,14 +201,15 @@ object or an issuer object. Consumers MUST ignore unknown members
 unless named in `crit`. {{signed-policy}} specifies when to process
 the JWT.
 
-Each object in `authorized_issuers` describes one authorization.
-{{dii-verification}} applies all constraints within a single entry.
+Each object in `authorized_issuers` describes one authorization,
+and {{dii-verification}} applies all constraints within a single
+entry.
 
 `issuer`
 : REQUIRED. String containing a valid issuer identifier for the
   grant profile. OAuth issuer identifiers follow
   {{Section 2 of RFC8414}}. They are absolute HTTPS URLs with no
-  query or fragment. A path is allowed.
+  query or fragment, and a path is allowed.
 
 `tenant`
 : OPTIONAL. Nonempty string identifying the issuer's tenant
@@ -229,7 +230,7 @@ Each object in `authorized_issuers` describes one authorization.
   `valid_until`.
 
 In this example the first issuer's authorization expires at the
-start of 2027. The second issuer can act only for one tenant.
+start of 2027, and the second issuer can act only for one tenant.
 
 ~~~ json
 {
@@ -252,8 +253,8 @@ start of 2027. The second issuer can act only for one tenant.
 
 ## Signed Policy {#signed-policy}
 
-A `signed_policy` protects the members it carries as claims.
-The outer document still contains `subject_authority` and
+A `signed_policy` protects the members it carries as claims, but
+the outer document still contains `subject_authority` and
 `authorized_issuers`. A signature covers the full decision only
 when the JWT includes every decision-affecting member the consumer
 uses (Section 2 of {{TRUST-FRAMEWORK}}).
@@ -291,8 +292,8 @@ parameter to `issuer-authorization-policy+jwt`
 malformed if `typ` is not `issuer-authorization-policy+jwt` or
 `alg` is not an asymmetric signature algorithm. Implementations
 MUST support ES256 and SHOULD support EdDSA and ES384. They MAY
-support RS256 with
-keys of at least 2048 bits. The header SHOULD include `kid`.
+support RS256 with keys of at least 2048 bits. The header SHOULD
+include `kid`.
 The payload SHOULD NOT contain a nested `signed_policy`.
 
 The JWT MUST contain `subject_authority`, `iss`, `iat`, and `exp`.
@@ -301,7 +302,7 @@ Consumers MUST verify the signature and bind that party to the
 Subject Authority as follows.
 
 - With `key=`, verification under a pinned key establishes the
-  binding. No further constraint on `iss` applies.
+  binding, and no further constraint on `iss` applies.
 - Otherwise, require `iss` to equal `subject_authority` or identify
   a signer that local policy or an applicable Trust Method establishes
   as controlled by the Subject Authority.
@@ -315,9 +316,9 @@ For each Subject Authority, signers MUST give each new
 `signed_policy` an `iat` later than that of every previous policy,
 including across signing key changes.
 
-Consumers processing a signed policy MUST reject it if it has
-expired or if `exp` exceeds `iat` by more than 24 hours. This
-applies even to cached policies during stale use.
+Consumers processing a signed policy, including a cached one
+during stale use, MUST reject it if it has expired or if `exp`
+exceeds `iat` by more than 24 hours.
 
 For each Subject Authority, consumers MUST retain the highest
 accepted `iat` until 24 hours after that value plus any clock-skew
@@ -338,9 +339,9 @@ following restriction.
 When `key=` or local policy requires object-level integrity,
 consumers MUST verify the JWT before acting on the policy and
 MUST NOT use unsigned decision-affecting members. A missing
-recognized decision-affecting member needed for evaluation makes
-the policy malformed. This includes an outer `crit` with no signed
-counterpart. Consumers apply the signed `crit` even if the outer
+recognized decision-affecting member needed for evaluation,
+including an outer `crit` with no signed counterpart, makes the
+policy malformed. Consumers apply the signed `crit` even if the outer
 copy was removed.
 
 # Publication

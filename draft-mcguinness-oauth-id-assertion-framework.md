@@ -32,6 +32,7 @@ normative:
   RFC7519:
   RFC7523:
   RFC8414:
+  RFC8725:
   RFC9493:
   RFC9700:
   RFC9111:
@@ -290,7 +291,11 @@ authenticate an issuer.
 
 ### Category Applicability {#category-applicability}
 
-Only the categories and methods listed in the Trust Policy apply.
+Only the listed categories and methods apply. Each category applies
+to every grant profile in the Trust Policy. A profile without a
+namespace-bound Subject Identifier cannot satisfy a required
+namespace method (step 3 of {{rasp}}).
+
 The Resource Authorization Server MUST NOT skip a listed category
 based on what the assertion contains or omits. Local policy can
 require additional methods ({{downgrade}}).
@@ -629,8 +634,9 @@ or authorization.
 For those purposes, the Resource Authorization Server MUST use
 only the following identifiers.
 
-- The `iss` and `sub` claims together, including `tenant` when
-  present (Section 6.3 of {{ID-JAG}}).
+- The `iss` and `sub` claims together with any identifiers the
+  grant profile requires to distinguish subjects within an issuer
+  ({{bindings}}).
 - The Subject Identifier evaluated by the namespace method in
   step 4, or one permitted under the local policy rule below.
 - Another subject claim, such as `aud_sub` or `sub_id`, only if
@@ -645,10 +651,10 @@ the issuer's authority over that namespace. If either condition
 fails, the Resource Authorization Server discards the identifier
 and continues evaluating the assertion.
 
-For example, an unverified `email` fails step 3 if the policy
-requires namespace authorization, but with no namespace method the
-Resource Authorization Server can still use `iss` and `sub` with
-`tenant` when present.
+For example, an unverified `email` in an ID-JAG fails step 3 if
+the policy requires namespace authorization. With no namespace
+method, the Resource Authorization Server can still use `iss` and
+`sub` with `tenant` when present ({{id-jag-profile}}).
 
 Whenever it links an account by email, the Resource Authorization
 Server MUST use the address with its full A-label domain
@@ -692,10 +698,14 @@ step 4 when the method resolves the key (Section 4 of {{FEDERATION}}).
 
 # Grant Profile Bindings {#bindings}
 
-A binding identifies the grant profile and the claims that Trust
-Methods evaluate. If a namespace method can apply, the binding
-MUST identify the claim and format used to determine the Subject
-Authority. This document defines one binding.
+A binding identifies the grant profile, the claims that Trust
+Methods evaluate, and how the Resource Authorization Server
+identifies the subject.
+
+If a namespace method can apply, the binding MUST identify the
+claim and format used to determine the Subject Authority. Profiles
+that identify subjects solely within the issuer's scope need no
+namespace-bound Subject Identifier.
 
 ## ID-JAG {#id-jag-profile}
 
@@ -710,6 +720,10 @@ requires `email_verified` as specified in {{email-extraction}}.
 The Resource Authorization Server MUST NOT treat either claim as
 proof of the issuer's authority. It uses the address only for
 extraction and as {{subject-use}} permits.
+
+If the ID-JAG contains `tenant`, the Resource Authorization Server
+MUST use `iss`, `tenant`, and `sub` together whenever it uses `sub`
+under {{subject-use}} (Section 6.3 of {{ID-JAG}}).
 
 For multi-tenant issuers, Sections 6.1 and 4.4.1 of {{ID-JAG}}
 govern the `tenant` claim and trust in the (`iss`, `tenant`) pair
@@ -736,6 +750,11 @@ Identifier, without fallback ({{multiple-sources}}).
 If a legacy flag in the assertion exempted it from a category,
 any issuer could set that flag, so migration exceptions belong in
 policy selection ({{category-applicability}}).
+
+For JWTs from the same issuer under different grant profiles,
+apply mutually exclusive validation rules ({{Section 3.12 of RFC8725}}).
+Matching `iss` and `sub` values alone do not establish that the
+assertions identify the same subject.
 
 ## Evidence Source Compromise {#authority-source-compromise}
 
@@ -988,6 +1007,7 @@ Issue numbers refer to the
 | Topic | Question |
 |-|-|
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
+| Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
 | Client recognition (#47) | What evidence identifies a client named by DNS or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |

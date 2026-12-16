@@ -1377,7 +1377,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
   * Move signed policies and the `issuer-authorization-policy+jwt`
     registration here (#21). Add `key=` and rollover (#24).
     Recommend pinning for critical signatures and DNSSEC for the
-    records (#46). Add shared-host guidance.
+    records (#46). Add shared-host guidance. Reject a policy whose
+    supplied signature a consumer processes and cannot verify.
   * Bound caching and withdrawal latency (#25). Limit signed
     policies to 24 hours and retain the highest accepted `iat`
     for the full replay window (#34, #46). Require increasing

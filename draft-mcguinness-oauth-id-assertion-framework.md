@@ -1036,7 +1036,7 @@ Issue numbers refer to the
 |-|-|
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
 | Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
-| Issuer trust in ID-JAG | Section 2.1 of {{ID-JAG}} describes an issuer the Resource Authorization Server already trusts for single sign-on. Can a satisfied Trust Policy establish that trust? |
+| Issuer trust in ID-JAG | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution? |
 | Client recognition (#47) | What evidence identifies a client named by DNS or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |

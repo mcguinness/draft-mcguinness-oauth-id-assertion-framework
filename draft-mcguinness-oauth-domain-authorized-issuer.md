@@ -628,6 +628,13 @@ the local default MUST NOT exceed one hour. To reduce timing
 disclosure ({{privacy}}), consumers MAY apply a minimum freshness
 lifetime of up to five minutes even when DNS or HTTP specifies less.
 
+Consumers compute the age and HTTP freshness of an HTTPS policy
+under {{RFC9111}}, including the `Age` header field, and honor its
+cache directives. Consumers MUST NOT store a response marked
+`no-store`. For a response marked `no-cache` or `must-revalidate`,
+they MUST NOT apply the minimum freshness lifetime above or the
+stale use in {{cache-replacement}}.
+
 Consumers MUST NOT treat a DNS result as fresh for more than one
 hour unless they validated it with DNSSEC or a validating resolver
 reported successful validation over an authenticated channel.
@@ -1391,7 +1398,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     records (#46). Add shared-host guidance. Reject a policy whose
     supplied signature a consumer processes and cannot verify, or
     whose `iat` is in the future or `exp` does not follow `iat`.
-  * Bound caching and withdrawal latency (#25). Limit signed
+  * Bound caching and withdrawal latency (#25), honoring HTTP
+    `no-store`, `no-cache`, and `must-revalidate`. Limit signed
     policies to 24 hours and retain the highest accepted `iat`
     for the full replay window (#34, #46). Require increasing
     issuance times and discard cached policies on withdrawal of

@@ -630,13 +630,13 @@ The lookup ends in one of the three states of Section 3.4 of
 {{TRUST-FRAMEWORK}}. Recognized DNS records alone do not make it
 Affirmative.
 
-| Lookup outcome | State | Can it satisfy DAI? |
+| Lookup outcome | State | Effect on evaluation |
 |-|-|-|
-| Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Yes |
-| Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | No |
-| NXDOMAIN, or NOERROR with no recognized records | Negative | No |
-| Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or a pin that excludes the cached policy's key | Indeterminate | No; the cached policy is discarded ({{cache-replacement}}) |
-| Any other failure | Indeterminate | Only through cached Affirmative evidence ({{cache-replacement}}) |
+| Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Method satisfied |
+| Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | Reject |
+| The TXT query at `_oauth-issuer-policy.{A}` returns NXDOMAIN, or NOERROR with no recognized records | Negative | Reject |
+| Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or with `key=` requirements the cached policy does not meet | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
+| Any other failure, including failure to resolve or reach the policy host | Indeterminate | Reject unless {{dii-caching}} permits cached evidence |
 
 A valid 304 retains the cached policy's state
 ({{conditional-revalidation}}). Consumers MUST classify every

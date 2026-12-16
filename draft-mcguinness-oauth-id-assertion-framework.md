@@ -480,11 +480,11 @@ A Trust Method specification MUST define the following.
 - Lookup outcomes and failure handling ({{exception-handling}}).
 - Evidence lifetimes and limits on stale use, or a statement
   that the method does not cache evidence.
-- For signed evidence, how an independent channel binds the
-  signer and key to the party whose authority the evidence
-  represents. The binding prevents anyone controlling the evidence
-  or its delivery channel from substituting either the signer or
-  the key.
+- For signed evidence, how the signer and verification key are
+  bound to the party whose authority the evidence represents,
+  through a channel independent of the signed evidence and such
+  that a party that controls the evidence or its delivery channel
+  cannot substitute either the signer or the key.
 
 Evidence about an Assertion Issuer MUST identify the party whose
 authority it represents, the Assertion Issuer, the claim type or

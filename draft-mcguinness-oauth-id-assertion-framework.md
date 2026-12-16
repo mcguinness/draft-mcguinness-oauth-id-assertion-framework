@@ -32,6 +32,7 @@ normative:
   RFC7519:
   RFC7523:
   RFC8414:
+  RFC8725:
   RFC9493:
   RFC9700:
   RFC9111:
@@ -290,8 +291,11 @@ authenticate an issuer.
 
 ### Category Applicability {#category-applicability}
 
-Only the categories and methods listed in the Trust Policy apply.
-The Resource Authorization Server MUST NOT skip a listed category
+Only the listed categories and methods apply. Each category applies
+to every grant profile in the Trust Policy. A profile without a
+namespace-bound Subject Identifier cannot satisfy a required
+namespace method (step 3 of {{rasp}}). The Resource Authorization
+Server MUST NOT skip a listed category
 based on what the assertion contains or omits. Local policy can
 require additional methods ({{downgrade}}).
 
@@ -629,8 +633,9 @@ or authorization.
 For those purposes, the Resource Authorization Server MUST use
 only the following identifiers.
 
-- The `iss` and `sub` claims together, including `tenant` when
-  present (Section 6.3 of {{ID-JAG}}).
+- The `iss` and `sub` claims together with any identifiers the
+  grant profile requires to distinguish subjects within an issuer
+  ({{bindings}}).
 - The Subject Identifier evaluated by the namespace method in
   step 4, or one permitted under the local policy rule below.
 - Another subject claim, such as `aud_sub` or `sub_id`, only if
@@ -645,10 +650,10 @@ the issuer's authority over that namespace. If either condition
 fails, the Resource Authorization Server discards the identifier
 and continues evaluating the assertion.
 
-For example, an unverified `email` fails step 3 if the policy
-requires namespace authorization, but with no namespace method the
-Resource Authorization Server can still use `iss` and `sub` with
-`tenant` when present.
+For example, an unverified `email` in an ID-JAG fails step 3 if
+the policy requires namespace authorization, but with no namespace
+method the Resource Authorization Server can still use `iss` and
+`sub` with `tenant` when present ({{id-jag-profile}}).
 
 Whenever it links an account by email, the Resource Authorization
 Server MUST use the address with its full A-label domain
@@ -676,7 +681,8 @@ by prohibiting redirects.
 The Resource Authorization Server MUST bind the verification key
 to `iss` independently of the assertion using one of these sources.
 
-- The issuer's `jwks_uri`, located under Section 7.1 of {{ID-JAG}}.
+- The issuer's `jwks_uri`, located as the grant profile binding
+  specifies ({{bindings}}).
 - Local configuration for that issuer.
 - A key source authenticated by a Trust Method satisfied in step 4
   of {{rasp}}.
@@ -692,10 +698,17 @@ step 4 when the method resolves the key (Section 4 of {{FEDERATION}}).
 
 # Grant Profile Bindings {#bindings}
 
-A binding identifies the grant profile and the claims that Trust
-Methods evaluate. If a namespace method can apply, the binding
-MUST identify the claim and format used to determine the Subject
-Authority. This document defines one binding.
+A binding identifies the grant profile, the claims that Trust
+Methods evaluate, how the Resource Authorization Server identifies
+the subject, and how it locates the issuer's `jwks_uri`.
+
+If a namespace method can apply, the binding MUST identify the
+claim and format used to determine the Subject Authority.
+
+Grant profiles whose assertions the same issuer can sign need
+mutually exclusive validation rules ({{Section 3.12 of RFC8725}}),
+such as distinct `typ` values. Equal `iss` and `sub` values under
+different grant profiles do not identify the same subject.
 
 ## ID-JAG {#id-jag-profile}
 
@@ -703,13 +716,18 @@ The profile identifier is `urn:ietf:params:oauth:grant-profile:id-jag`.
 Section 4.4 of {{ID-JAG}} governs the token request and assertion
 validation. For the issuer trust check in Section 4.4.1 of
 {{ID-JAG}}, the Resource Authorization Server applies
-{{key-binding}} and the Trust Methods in step 4 of {{rasp}}.
+{{key-binding}}, locating `jwks_uri` under Section 7.1 of
+{{ID-JAG}}, and the Trust Methods in step 4 of {{rasp}}.
 
 The Subject Identifier is the top-level `email` claim, whose use
 requires `email_verified` as specified in {{email-extraction}}.
 The Resource Authorization Server MUST NOT treat either claim as
 proof of the issuer's authority. It uses the address only for
 extraction and as {{subject-use}} permits.
+
+If the ID-JAG contains `tenant`, the Resource Authorization Server
+MUST use `iss`, `tenant`, and `sub` together whenever it uses `sub`
+under {{subject-use}} (Section 6.3 of {{ID-JAG}}).
 
 For multi-tenant issuers, Sections 6.1 and 4.4.1 of {{ID-JAG}}
 govern the `tenant` claim and trust in the (`iss`, `tenant`) pair
@@ -988,6 +1006,7 @@ Issue numbers refer to the
 | Topic | Question |
 |-|-|
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
+| Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
 | Client recognition (#47) | What evidence identifies a client named by DNS or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |

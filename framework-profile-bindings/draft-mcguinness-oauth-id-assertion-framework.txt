@@ -318,11 +318,10 @@ Table of Contents
    Only the listed categories and methods apply.  Each category applies
    to every grant profile in the Trust Policy.  A profile without a
    namespace-bound Subject Identifier cannot satisfy a required
-   namespace method (step 3 of Section 5.2).
-
-   The Resource Authorization Server MUST NOT skip a listed category
-   based on what the assertion contains or omits.  Local policy can
-   require additional methods (Section 7.6).
+   namespace method (step 3 of Section 5.2).  The Resource Authorization
+   Server MUST NOT skip a listed category based on what the assertion
+   contains or omits.  Local policy can require additional methods
+   (Section 7.6).
 
    Trust Method specifications MUST NOT make a category's applicability
    depend on the assertion or define a published state that lets an
@@ -681,7 +680,7 @@ Table of Contents
    the assertion.
 
    For example, an unverified email in an ID-JAG fails step 3 if the
-   policy requires namespace authorization.  With no namespace method,
+   policy requires namespace authorization, but with no namespace method
    the Resource Authorization Server can still use iss and sub with
    tenant when present (Section 6.1).
 
@@ -713,7 +712,8 @@ Table of Contents
    The Resource Authorization Server MUST bind the verification key to
    iss independently of the assertion using one of these sources.
 
-   *  The issuer's jwks_uri, located under Section 7.1 of [ID-JAG].
+   *  The issuer's jwks_uri, located as the grant profile binding
+      specifies (Section 6).
 
    *  Local configuration for that issuer.
 
@@ -731,21 +731,25 @@ Table of Contents
 6.  Grant Profile Bindings
 
    A binding identifies the grant profile, the claims that Trust Methods
-   evaluate, and how the Resource Authorization Server identifies the
-   subject.
+   evaluate, how the Resource Authorization Server identifies the
+   subject, and how it locates the issuer's jwks_uri.
 
    If a namespace method can apply, the binding MUST identify the claim
-   and format used to determine the Subject Authority.  Profiles that
-   identify subjects solely within the issuer's scope need no namespace-
-   bound Subject Identifier.
+   and format used to determine the Subject Authority.
+
+   Grant profiles whose assertions the same issuer can sign need
+   mutually exclusive validation rules (Section 3.12 of [RFC8725]), such
+   as distinct typ values.  Equal iss and sub values under different
+   grant profiles do not identify the same subject.
 
 6.1.  ID-JAG
 
    The profile identifier is urn:ietf:params:oauth:grant-profile:id-jag.
    Section 4.4 of [ID-JAG] governs the token request and assertion
    validation.  For the issuer trust check in Section 4.4.1 of [ID-JAG],
-   the Resource Authorization Server applies Section 5.4 and the Trust
-   Methods in step 4 of Section 5.2.
+   the Resource Authorization Server applies Section 5.4, locating
+   jwks_uri under Section 7.1 of [ID-JAG], and the Trust Methods in step
+   4 of Section 5.2.
 
    The Subject Identifier is the top-level email claim, whose use
    requires email_verified as specified in Section 4.5.1.  The Resource
@@ -782,11 +786,6 @@ Table of Contents
    If a legacy flag in the assertion exempted it from a category, any
    issuer could set that flag, so migration exceptions belong in policy
    selection (Section 3.2.1).
-
-   For JWTs from the same issuer under different grant profiles, apply
-   mutually exclusive validation rules (Section 3.12 of [RFC8725]).
-   Matching iss and sub values alone do not establish that the
-   assertions identify the same subject.
 
 7.3.  Evidence Source Compromise
 

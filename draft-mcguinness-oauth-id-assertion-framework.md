@@ -815,7 +815,8 @@ telemetry.
 # Internationalization Considerations
 
 {{email-extraction}} supports internationalized domains. Local
-parts requiring SMTPUTF8 {{RFC6530}} are outside its scope.
+parts requiring SMTPUTF8 {{RFC6530}} are outside its scope, but the
+domain of such an address undergoes the same processing.
 Visually similar domains can have different A-labels. Applications
 that display addresses for account linking need to account for
 this risk even when domain comparison is exact.

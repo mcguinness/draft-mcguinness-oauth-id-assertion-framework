@@ -890,8 +890,8 @@ unambiguous when methods are combined. The specification needs
 sufficient detail for interoperable evaluation, including lookup
 states and cache limits ({{trust-method-spec-requirements}}).
 
-This document registers no methods. {{DAI}} and {{FEDERATION}}
-register the first entries.
+This document registers no methods, leaving the first entries to
+{{DAI}} and {{FEDERATION}}.
 
 ## Trust Policy Members Registry {#iana-trust-policy-members-registry}
 
@@ -923,8 +923,9 @@ Controller is the IETF, and the Specification Document is
 
 IANA is requested to create the "Subject Authority Extraction
 Procedures" registry with the fields shown below. The Subject
-Identifier Format typically comes from {{RFC9493}}. The Extraction
-Procedure references the specification defining the mapping.
+Identifier Format typically comes from {{RFC9493}}, and the
+Extraction Procedure references the specification defining the
+mapping.
 
 The designated expert checks that the format has a well-defined
 namespace authority and that the procedure specifies deterministic
@@ -944,8 +945,8 @@ The registry has one initial entry.
 
 In this example the tool provider requires only
 `domain_authorized_issuer`. An agent platform assigns Alice's
-employer a distinct issuer identifier. Her employer authorizes
-that issuer by publishing this DNS record.
+employer a distinct issuer identifier, which the employer
+authorizes by publishing this DNS record.
 
 ~~~
 _oauth-issuer-policy.example.com. IN TXT (
@@ -972,12 +973,12 @@ The platform issues an ID-JAG with the following payload.
 The tool provider authenticates the client with `private_key_jwt`
 and validates the ID-JAG. It derives `example.com` from the verified
 address and queries `_oauth-issuer-policy.example.com`. The record
-lists the exact `iss` value. If local access checks pass, the tool
-provider issues an access token.
+lists the exact `iss` value, so if local access checks pass, the
+tool provider issues an access token.
 
 An assertion from `https://attacker.example` for the same address
 and audience fails the namespace check even if its signature
-verifies. The tool provider returns `invalid_grant`.
+verifies, and the tool provider returns `invalid_grant`.
 
 # Open Questions {#questions}
 

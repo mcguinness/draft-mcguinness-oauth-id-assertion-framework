@@ -732,8 +732,9 @@ claim and format used to determine the Subject Authority.
 
 Grant profiles whose assertions the same issuer can sign need
 mutually exclusive validation rules ({{Section 3.12 of RFC8725}}),
-such as distinct `typ` values. Equal `iss` and `sub` values under
-different grant profiles do not identify the same subject.
+such as distinct `typ` values. Equal `iss` and `sub` values alone
+do not establish that assertions under different grant profiles
+identify the same subject.
 
 ## ID-JAG {#id-jag-profile}
 

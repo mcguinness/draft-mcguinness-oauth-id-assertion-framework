@@ -722,8 +722,9 @@ A signed assertion can contain `email` set to `alice@example.com`
 and `tenant_context` set to `attacker.example`. Selecting the policy
 by `tenant_context` would let the issuer choose who authorizes it
 for `example.com`. The `email` procedure uses only the email domain.
-New extraction procedures MUST preserve deterministic selection
-without fallback ({{multiple-sources}}).
+New extraction procedures MUST derive the Subject Authority
+deterministically from the one claim that carries the Subject
+Identifier, without fallback ({{multiple-sources}}).
 
 ## Applicability Bypass {#applicability-bypass}
 

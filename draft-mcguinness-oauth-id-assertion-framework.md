@@ -813,9 +813,10 @@ between deployments. Operators SHOULD publish only what clients
 need to decide whether to request an assertion.
 
 DNS resolvers and policy hosts learn the domain being checked
-(Section 10 of {{DAI}}). Treat issuer relationships as sensitive.
-Avoid including full Subject Identifiers in URLs, logs, and
-telemetry.
+(Section 10 of {{DAI}}). Resource Authorization Servers SHOULD
+treat the relationship between a Subject Authority and an Assertion
+Issuer as sensitive and avoid including full Subject Identifiers in
+URLs, logs, or telemetry.
 
 # Internationalization Considerations
 
@@ -1022,6 +1023,8 @@ the same tracker as {{questions}}.
   * Add fetch limits and key binding (#27). Refer to {{ID-JAG}}
     for grant validation and {{UTS46}} and {{PSL}} for domain
     processing. Move shared hosting guidance to {{DAI}}.
+  * Recommend keeping full Subject Identifiers out of URLs, logs,
+    and telemetry.
   * Revise examples (#29), move the FAQ and future extensions to
     the tracker (#38), and add {{questions}}.
 

@@ -133,7 +133,7 @@ identifier format, or time interval.
 Both lookup modes require a DNS record, and a Resource
 Authorization Server that accepts policies only from a dedicated
 HTTPS host uses the record to confirm the owner's opt-in
-({{trust-method-https-authorized-issuer}}).
+({{https-only-lookup}}).
 
 Deploying DAI delegates the choice of issuers to the parties that
 control the Subject Authority's DNS records and policy host. Each
@@ -170,6 +170,49 @@ Publisher:
 In the procedures below, `A` denotes the Subject Authority
 identifier, and in a DNS name or URL, the domain in A-label form
 replaces `{A}`.
+
+# Trust Method and Lookup Modes {#trust-methods}
+
+A Trust Policy selects DAI with one Trust Method object. Its
+optional `lookup` member chooses between two lookup modes.
+
+## domain_authorized_issuer {#trust-method-domain-authorized-issuer}
+
+The `domain_authorized_issuer` method authorizes the Assertion Issuer
+when the Subject Authority's policy contains a matching entry
+({{dii-verification}}). Omitting `lookup` selects canonical lookup
+({{dii-lookup}}).
+
+~~~ json
+{
+  "method": "domain_authorized_issuer"
+}
+~~~
+
+## HTTPS-Only Deployment Variant {#trust-method-https-authorized-issuer}
+
+The OPTIONAL `lookup` member, when present, MUST be the string
+`https_only`, which selects the dedicated host for the same method.
+
+~~~ json
+{
+  "method": "domain_authorized_issuer",
+  "lookup": "https_only"
+}
+~~~
+
+{{https-only-lookup}} specifies the lookup in this mode.
+
+## Choosing the Lookup Mode {#combining-dai-methods}
+
+Canonical lookup accepts both inline issuers and DNS-selected
+policy locations, while HTTPS-only lookup restricts retrieval to
+the dedicated host ({{https-only-trust-model}}).
+
+A Trust Policy lists at most one namespace method (Section 3.1 of
+{{TRUST-FRAMEWORK}}). The Resource Authorization Server MUST NOT
+try the other lookup mode if the selected mode fails or evaluate
+both as alternatives for the same assertion.
 
 # Issuer Authorization Policy Document {#dii-document}
 
@@ -499,7 +542,7 @@ and the original age of the cache entry.
 The Resource Authorization Server performs steps 1 and 2 once
 in either lookup mode. Canonical lookup continues with steps 3
 and 4, and HTTPS-only lookup uses
-{{trust-method-https-authorized-issuer}} in their place.
+{{https-only-lookup}} in their place.
 
 1. Query TXT records at `_oauth-issuer-policy.{A}` and classify
    the response under {{dii-dns-record}}.
@@ -537,6 +580,23 @@ and 4, and HTTPS-only lookup uses
    equal to `A` and one entry in `authorized_issuers` for each
    distinct `issuer=` value. Each entry contains only `issuer`.
    Apply the same verification rules as for HTTPS.
+
+## HTTPS-Only Lookup {#https-only-lookup}
+
+After steps 1 and 2 of {{dii-lookup}}, the Resource Authorization
+Server MUST apply these rules to the validated records.
+
+1. Check for the exact opt-in in {{dedicated-policy-host}}. If
+   no remaining record contains the default `uri=`, stop with an
+   Indeterminate result and discard the cached policy as specified
+   in {{cache-replacement}}.
+2. Fetch the policy at the independently constructed default URL
+   ({{dii-https-url}}) and enforce any `key=` directives. Failure
+   to resolve the dedicated host is Indeterminate.
+
+The Resource Authorization Server MUST NOT use the TXT records
+to supply issuers or select a host or path in this mode. The same
+policy validation and issuer checks apply ({{dii-verification}}).
 
 ## Failure Handling {#dii-failures}
 
@@ -662,7 +722,7 @@ denial, replaces the cached entry. Under HTTPS-only lookup, a
 valid `affirmative` DNS response with no remaining pointer to
 the default URL withdraws the opt-in. The consumer MUST discard any
 policy cached for that Subject Authority even though the lookup
-is Indeterminate ({{trust-method-https-authorized-issuer}}).
+is Indeterminate ({{https-only-lookup}}).
 A malformed response does not establish withdrawal.
 
 A valid `affirmative` DNS response whose `uri=` or `key=` values
@@ -699,59 +759,6 @@ resolver can use the full advertised TTL ({{Section 4.1.3 of RFC1035}})
 regardless of local caps. A policy host can also replay an unexpired
 signed policy to a consumer that has not accepted a newer one
 ({{policy-replay}}).
-
-# Trust Methods {#trust-methods}
-
-## domain_authorized_issuer {#trust-method-domain-authorized-issuer}
-
-The `domain_authorized_issuer` method authorizes the Assertion Issuer
-when the Subject Authority's policy contains a matching entry
-({{dii-verification}}). Omitting `lookup` selects canonical lookup
-({{dii-lookup}}).
-
-~~~ json
-{
-  "method": "domain_authorized_issuer"
-}
-~~~
-
-## HTTPS-Only Deployment Variant {#trust-method-https-authorized-issuer}
-
-The OPTIONAL `lookup` member, when present, MUST be the string
-`https_only`, which selects the dedicated host for the same method.
-
-~~~ json
-{
-  "method": "domain_authorized_issuer",
-  "lookup": "https_only"
-}
-~~~
-
-After steps 1 and 2 of {{dii-lookup}}, the Resource Authorization
-Server MUST apply these rules to the validated records.
-
-1. Check for the exact opt-in in {{dedicated-policy-host}}. If
-   no remaining record contains the default `uri=`, stop with an
-   Indeterminate result and discard the cached policy as specified
-   in {{cache-replacement}}.
-2. Fetch the policy at the independently constructed default URL
-   ({{dii-https-url}}) and enforce any `key=` directives. Failure
-   to resolve the dedicated host is Indeterminate.
-
-The Resource Authorization Server MUST NOT use the TXT records
-to supply issuers or select a host or path in this mode. The same
-policy validation and issuer checks apply ({{dii-verification}}).
-
-## Choosing the Lookup Mode {#combining-dai-methods}
-
-Canonical lookup accepts both inline issuers and DNS-selected
-policy locations, while HTTPS-only lookup restricts retrieval to
-the dedicated host ({{https-only-trust-model}}).
-
-A Trust Policy lists at most one namespace method (Section 3.1 of
-{{TRUST-FRAMEWORK}}). The Resource Authorization Server MUST NOT
-try the other lookup mode if the selected mode fails or evaluate
-both as alternatives for the same assertion.
 
 # Security Considerations {#dii-security}
 

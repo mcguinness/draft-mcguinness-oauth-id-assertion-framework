@@ -43,7 +43,6 @@
     "5.1": "Client Processing",
     "5.2": "Resource Authorization Server Processing",
     "5.3": "Outbound Fetches",
-    "7.1": "Unverified Claim Exploitation",
     "7.3": "Evidence Source Compromise",
     "7.4": "Scope of Namespace Authorization"
   }

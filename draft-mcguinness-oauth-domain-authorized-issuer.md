@@ -1937,8 +1937,9 @@ document they locate (the Issuer Authorization Policy), not the
 identity framework consuming it. No member or directive is specific
 to email or identity assertions; `subject_identifier_formats`
 ({{RFC9493}}) expresses the subject class. The identity-specific
-machinery lives in {{TRUST-FRAMEWORK}}, whose own well-known URI is
-identity-scoped for that reason.
+machinery lives in {{TRUST-FRAMEWORK}}, whose discovery parameter,
+`identity_assertion_trust_policy_uri` (Section 4.1 of
+{{TRUST-FRAMEWORK}}), is identity-scoped for that reason.
 
 A future Subject Identifier format with a DNS-publishable Subject
 Authority reuses `domain_authorized_issuer` and this record

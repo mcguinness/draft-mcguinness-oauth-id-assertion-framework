@@ -510,15 +510,26 @@ _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
     "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
 ~~~
 
-Each of the following recognized records makes the response
-malformed.
+Each of the following recognized records, shown as its TXT
+strings, makes the response malformed for the reason in the comment
+before it.
 
-| Record | Reason |
-|-|-|
-| `v=oauth-issuer-policy1 issuer=https://idp.example.net` | No `authority=`; whitespace does not separate directives |
-| `v=oauth-issuer-policy1;authority=example.com;key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E` | `key=` without `uri=` |
-| `v=oauth-issuer-policy1;authority=example.com;uri=http://p.example/` | `uri=` is not an HTTPS URL |
-| `v=oauth-issuer-policy1;authority=example.com` | Neither `uri=` nor `issuer=` |
+~~~
+; No authority=, and whitespace does not separate directives
+"v=oauth-issuer-policy1 issuer=https://idp.example.net"
+
+; key= in a record without uri=
+"v=oauth-issuer-policy1;authority=example.com;"
+"issuer=https://idp.example.net;"
+"key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E"
+
+; uri= is not an HTTPS URL
+"v=oauth-issuer-policy1;authority=example.com;"
+"uri=http://policy.example/"
+
+; Neither uri= nor issuer=
+"v=oauth-issuer-policy1;authority=example.com"
+~~~
 
 ## HTTPS Document URL {#dii-https-url}
 
@@ -730,7 +741,7 @@ For a cached policy, consumers SHOULD use conditional requests
 ({{Section 4.3.4 of RFC9111}}). Store the `uri=` and `key=` values
 used to retrieve and verify it. A consumer MUST NOT renew a policy
 on a 304 unless the current record has the same values, the policy
-is within the absolute age limit ({{dii-caching}}), and any
+is within the absolute age limit ({{freshness}}), and any
 `signed_policy` has not expired. Otherwise fetch unconditionally.
 
 A valid 304 renews freshness while preserving the lookup state

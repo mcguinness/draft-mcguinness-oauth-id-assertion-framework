@@ -1427,6 +1427,11 @@ identifier format, or time interval.<a href="#section-1-2" class="pilcrow">¶</a
 Authorization Server that accepts policies only from a dedicated
 HTTPS host uses the record to confirm the owner's opt-in
 (<a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>).<a href="#section-1-3" class="pilcrow">¶</a></p>
+<p id="section-1-4">Deploying DAI delegates the choice of issuers to the parties that
+control the Subject Authority's DNS records and policy host. Each
+Resource Authorization Server decides whether that delegation is
+acceptable for its deployment, for example by also requiring
+federation membership (<a href="#dii-security" class="auto internal xref">Section 9</a>).<a href="#section-1-4" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationships">
@@ -1548,8 +1553,8 @@ without a <code>tenant</code> claim. Use one entry per issuer and tenant pair.<a
 <dt id="section-3-5.5"><code>subject_identifier_formats</code></dt>
         <dd style="margin-left: 1.5em" id="section-3-5.6">
           <p id="section-3-5.6.1"><span class="bcp14">OPTIONAL</span>. Nonempty array of strings naming Subject Identifier
-formats. Omission permits any format that resolves to this
-Subject Authority, including formats registered later.<a href="#section-3-5.6.1" class="pilcrow">¶</a></p>
+formats. Omission permits only <code>email</code>. Any other format,
+including one registered later, needs an explicit listing.<a href="#section-3-5.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-3-5.7"><code>valid_from</code></dt>
@@ -1560,8 +1565,8 @@ Subject Authority, including formats registered later.<a href="#section-3-5.6.1"
 <dt id="section-3-5.9"><code>valid_until</code></dt>
         <dd style="margin-left: 1.5em" id="section-3-5.10">
           <p id="section-3-5.10.1"><span class="bcp14">OPTIONAL</span>. Exclusive end time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.
-If both bounds are present, <code>valid_from</code> cannot be later than
-<code>valid_until</code>.<a href="#section-3-5.10.1" class="pilcrow">¶</a></p>
+If both bounds are present, a <code>valid_from</code> that is not earlier
+than <code>valid_until</code> makes the policy malformed.<a href="#section-3-5.10.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1642,7 +1647,8 @@ parameter to <code>issuer-authorization-policy+jwt</code>
 (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>). Consumers <span class="bcp14">MUST</span> reject the policy as
 malformed if <code>typ</code> is not <code>issuer-authorization-policy+jwt</code> or
 <code>alg</code> is not an asymmetric signature algorithm. Implementations
-<span class="bcp14">MUST</span> support ES256 and <span class="bcp14">SHOULD</span> support EdDSA and ES384. They <span class="bcp14">MAY</span>
+<span class="bcp14">MUST</span> support ES256 and <span class="bcp14">SHOULD</span> support Ed25519 <span>[<a href="#RFC9864" class="cite xref">RFC9864</a>]</span> and
+ES384. They <span class="bcp14">MAY</span>
 support RS256 with keys of at least 2048 bits. The header <span class="bcp14">SHOULD</span>
 include <code>kid</code>.
 The payload <span class="bcp14">SHOULD NOT</span> contain a nested <code>signed_policy</code>.<a href="#section-3.1.2-1" class="pilcrow">¶</a></p>
@@ -1674,8 +1680,10 @@ presence in <code>authorized_issuers</code> alone.<a href="#section-3.1.2-4" cla
 <code>signed_policy</code> an <code>iat</code> later than that of every previous policy,
 including across signing key changes.<a href="#section-3.1.3-1" class="pilcrow">¶</a></p>
 <p id="section-3.1.3-2">Consumers processing a signed policy, including a cached one
-during stale use, <span class="bcp14">MUST</span> reject it if it has expired or if <code>exp</code>
-exceeds <code>iat</code> by more than 24 hours.<a href="#section-3.1.3-2" class="pilcrow">¶</a></p>
+during stale use, <span class="bcp14">MUST</span> reject it if it has expired, if <code>iat</code> is
+later than the current time plus their clock-skew allowance, if
+<code>exp</code> is not later than <code>iat</code>, or if <code>exp</code> exceeds <code>iat</code> by more
+than 24 hours.<a href="#section-3.1.3-2" class="pilcrow">¶</a></p>
 <p id="section-3.1.3-3">For each Subject Authority, consumers <span class="bcp14">MUST</span> retain the highest
 accepted <code>iat</code> until 24 hours after that value plus any clock-skew
 allowance applied to <code>exp</code>. Until then, they <span class="bcp14">MUST</span> reject any
@@ -1736,7 +1744,7 @@ enables HTTPS-only lookup.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>issuer=</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">DNS lists issuers for assertions without a tenant claim.</td>
+              <td class="text-left" rowspan="1" colspan="1">DNS lists issuers for <code>email</code> assertions without a tenant claim.</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Pointer</td>
@@ -2034,8 +2042,9 @@ b. Require <code>tenant</code> to be absent from both the entry and the
    the top-level <code>tenant</code> claim. Consumers <span class="bcp14">MUST NOT</span> compare
    tenants across issuers.<a href="#section-6-2.4.3" class="pilcrow">¶</a></p>
 <p id="section-6-2.4.4">
-c. If <code>subject_identifier_formats</code> is present, require it to
-   list the assertion's Subject Identifier format.<a href="#section-6-2.4.4" class="pilcrow">¶</a></p>
+c. Require <code>subject_identifier_formats</code> to list the assertion's
+   Subject Identifier format or, if the member is absent, require
+   that format to be <code>email</code>.<a href="#section-6-2.4.4" class="pilcrow">¶</a></p>
 <p id="section-6-2.4.5">
 d. Apply each time bound that is present. Reject an entry before
    <code>valid_from</code>, except that consumers <span class="bcp14">MAY</span> allow up to five
@@ -2098,16 +2107,22 @@ to the caps and minimum below.<a href="#section-7.1-1" class="pilcrow">¶</a></p
 the local default <span class="bcp14">MUST NOT</span> exceed one hour. To reduce timing
 disclosure (<a href="#privacy" class="auto internal xref">Section 10</a>), consumers <span class="bcp14">MAY</span> apply a minimum freshness
 lifetime of up to five minutes even when DNS or HTTP specifies less.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
-<p id="section-7.1-4">Consumers <span class="bcp14">MUST NOT</span> treat a DNS result as fresh for more than one
+<p id="section-7.1-4">Consumers compute the age and HTTP freshness of an HTTPS policy
+under <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>, including the <code>Age</code> header field, and honor its
+cache directives. Consumers <span class="bcp14">MUST NOT</span> store a response marked
+<code>no-store</code>. For a response marked <code>no-cache</code> or <code>must-revalidate</code>,
+they <span class="bcp14">MUST NOT</span> apply the minimum freshness lifetime above or the
+stale use in <a href="#cache-replacement" class="auto internal xref">Section 7.2</a>.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
+<p id="section-7.1-5">Consumers <span class="bcp14">MUST NOT</span> treat a DNS result as fresh for more than one
 hour unless they validated it with DNSSEC or a validating resolver
 reported successful validation over an authenticated channel.
 Subject Authorities <span class="bcp14">SHOULD</span> publish DNS records and HTTPS policies
-with lifetimes of at most one hour, shorter during revocation.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
-<p id="section-7.1-5">Consumers <span class="bcp14">MUST</span> cap the age of any cached policy at 24 hours or
+with lifetimes of at most one hour, shorter during revocation.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+<p id="section-7.1-6">Consumers <span class="bcp14">MUST</span> cap the age of any cached policy at 24 hours or
 less, regardless of TTL, HTTP freshness, or revalidation. Beyond
 that limit consumers <span class="bcp14">MUST</span> discard the entry and fetch
 unconditionally. The expiry and replay rules in <a href="#policy-replay" class="auto internal xref">Section 3.1.3</a>
-apply throughout.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
+apply throughout.<a href="#section-7.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cache-replacement">
@@ -2122,10 +2137,16 @@ the default URL withdraws the opt-in. The consumer <span class="bcp14">MUST</spa
 policy cached for that Subject Authority even though the lookup
 is Indeterminate (<a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>).
 A malformed response does not establish withdrawal.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2">During a transient Indeterminate result, a consumer <span class="bcp14">MAY</span> use a
+<p id="section-7.2-2">A valid <code>affirmative</code> DNS response also ends a cached policy's use
+if its <code>uri=</code> differs from the one used to retrieve that policy
+(<a href="#https-policy-document-contract" class="auto internal xref">Section 4.5</a>), or if it carries <code>key=</code>
+values and the policy does not meet the <code>key=</code> requirements of
+<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>. The consumer <span class="bcp14">MUST</span> discard such a policy, even if
+retrieval fails.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+<p id="section-7.2-3">During a transient Indeterminate result, a consumer <span class="bcp14">MAY</span> use a
 cached Affirmative policy for up to one hour after freshness ends,
 within the absolute age limit. Repeated failures cannot extend
-this interval (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-7.2-2" class="pilcrow">¶</a></p>
+this interval (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cache-results">
@@ -2351,7 +2372,8 @@ Suffix List snapshots can nevertheless query different authorities
 <p id="section-9.7-1">The Resource Authorization Server <span class="bcp14">MUST NOT</span> apply a policy outside
 its Subject Authority's namespace. Inline publication can express
 only an issuer identifier, so publishers <span class="bcp14">MUST</span> use the HTTPS form
-for tenant, format, or time restrictions and for explicit denial.
+for tenant, format, or time restrictions, for formats other than
+<code>email</code>, and for explicit denial.
 An inline record with no issuer is malformed.<a href="#section-9.7-1" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2648,8 +2670,9 @@ and the Decision-Affecting flag (Section 2 of <span>[<a href="#TRUST-FRAMEWORK" 
 For decision-affecting members, the specification describes how
 consumers that do not recognize the member behave.<a href="#section-12.5-2" class="pilcrow">¶</a></p>
 <p id="section-12.5-3">A member that narrows authorization <span class="bcp14">MUST NOT</span> be registered unless
-publishers can name it, or a top-level member defined alongside it,
-in <code>crit</code>. Section 4.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> limits <code>crit</code> to the
+its specification requires publishers to name it, or a top-level
+member defined alongside it, in <code>crit</code>. Section 4.3 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> limits <code>crit</code> to the
 enclosing object, so it cannot name members inside issuer entries.<a href="#section-12.5-3" class="pilcrow">¶</a></p>
 <p id="section-12.5-4">For the initial entries the Change Controller is the IETF and the
 Reference is <a href="#dii-document" class="auto internal xref">Section 3</a> of this document. The additional
@@ -2926,6 +2949,10 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
         <dd>
 <span class="refAuthor">Backman, A., Ed.</span>, <span class="refAuthor">Scurtescu, M.</span>, and <span class="refAuthor">P. Jain</span>, <span class="refTitle">"Subject Identifiers for Security Event Tokens"</span>, <span class="seriesInfo">RFC 9493</span>, <span class="seriesInfo">DOI 10.17487/RFC9493</span>, <time datetime="2023-12" class="refDate">December 2023</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9493">https://www.rfc-editor.org/rfc/rfc9493</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC9864">[RFC9864]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.B.</span> and <span class="refAuthor">O. Steele</span>, <span class="refTitle">"Fully-Specified Algorithms for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)"</span>, <span class="seriesInfo">RFC 9864</span>, <span class="seriesInfo">DOI 10.17487/RFC9864</span>, <time datetime="2025-10" class="refDate">October 2025</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9864">https://www.rfc-editor.org/rfc/rfc9864</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="TRUST-FRAMEWORK">[TRUST-FRAMEWORK]</dt>
       <dd>
 <span class="refTitle">"OAuth Identity Assertion Trust Framework"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/</a>&gt;</span>. </dd>
@@ -3043,8 +3070,9 @@ use different providers for email and single sign-on.<a href="#appendix-A.1-3.4.
 <a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-generic-record-name" class="section-name selfRef">Generic Record Name</a>
         </h3>
 <p id="appendix-A.2-1">The DNS label, URI suffix, and version token name the Issuer
-Authorization Policy, so future identifier formats with DNS-based
-authorities can reuse the same policy. The framework separately
+Authorization Policy, so a policy can also authorize future
+identifier formats with DNS-based authorities by listing them. The
+framework separately
 defines <code>identity_assertion_trust_policy_uri</code> for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
@@ -3381,10 +3409,12 @@ monitor mode (#22).<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
         <li class="normal" id="appendix-D-3.2">
           <p id="appendix-D-3.2.1">Limit each Trust Policy to one namespace method. Limit a
 published document to 100 entries and protect consumers
-against unknown restrictions (#27).<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
+against unknown restrictions (#27), requiring a narrowing member
+to be named in <code>crit</code>.<a href="#appendix-D-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.3">
-          <p id="appendix-D-3.3.1">Require matching tenants under every grant profile (#26, #34).
+          <p id="appendix-D-3.3.1">Require matching tenants under every grant profile (#26, #34)
+and a <code>valid_from</code> earlier than <code>valid_until</code>.
 Make the DNS ABNF normative. Forbid queries in OAuth issuer
 identifiers and userinfo in pointers (#34). In HTTPS-only
 mode, a valid record set without the default pointer yields
@@ -3392,26 +3422,33 @@ Indeterminate (#34, #46).<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.4">
           <p id="appendix-D-3.4.1">Move signed policies and the <code>issuer-authorization-policy+jwt</code>
-registration here (#21). Add <code>key=</code> and rollover (#24).
+registration here (#21), recommending <code>Ed25519</code> over the
+deprecated <code>EdDSA</code>. Add <code>key=</code> and rollover (#24).
 Recommend pinning for critical signatures and DNSSEC for the
 records (#46). Add shared-host guidance. Reject a policy whose
-supplied signature a consumer processes and cannot verify.<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
+supplied signature a consumer processes and cannot verify, or
+whose <code>iat</code> is in the future or <code>exp</code> does not follow <code>iat</code>.<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.5">
-          <p id="appendix-D-3.5.1">Bound caching and withdrawal latency (#25). Limit signed
+          <p id="appendix-D-3.5.1">Bound caching and withdrawal latency (#25), honoring HTTP
+<code>no-store</code>, <code>no-cache</code>, and <code>must-revalidate</code>. Limit signed
 policies to 24 hours and retain the highest accepted <code>iat</code>
 for the full replay window (#34, #46). Require increasing
 issuance times and discard cached policies on withdrawal of
-the HTTPS-only opt-in (#54).<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
+the HTTPS-only opt-in (#54), a changed pointer, or <code>key=</code>
+requirements the policy does not meet.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.6">
-          <p id="appendix-D-3.6.1">Use example namespaces with explicit public suffix rules
-(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Clarify related
-mechanisms (#29) and outline federation binding (#20).<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.6.1">Authorize only <code>email</code> unless an entry lists other formats.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.7">
-          <p id="appendix-D-3.7.1">Consolidate lookup, verification, and failure handling.
-Present future extensions as open questions.<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.7.1">Use example namespaces with explicit public suffix rules
+(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Clarify related
+mechanisms (#29) and outline federation binding (#20).<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.8">
+          <p id="appendix-D-3.8.1">Consolidate lookup, verification, and failure handling.
+Present future extensions as open questions.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-00<a href="#appendix-D-4" class="pilcrow">¶</a></p>

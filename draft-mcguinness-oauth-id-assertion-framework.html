@@ -1420,6 +1420,45 @@ federation. The Resource Authorization Server also checks the
 Issuer Authorization Policy published by <code>example.com</code> and rejects
 the unlisted provider's assertion with <code>invalid_grant</code>, even if
 <code>email_verified</code> is <code>true</code>.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
+<p id="section-1.1-4">Evaluating an assertion can involve five separate questions.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
+<table class="center" id="table-1">
+          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Question</th>
+              <th class="text-left" rowspan="1" colspan="1">Answered by</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Who signed the assertion?</td>
+              <td class="text-left" rowspan="1" colspan="1">Signature validation and key binding (<a href="#key-binding" class="auto internal xref">Section 5.4</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Is the issuer a recognized member of an ecosystem?</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>issuer_authentication</code> methods</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">May the issuer assert identities in the subject's namespace?</td>
+              <td class="text-left" rowspan="1" colspan="1">
+                <code>subject_namespace_authorization</code> methods</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Which local account is the subject?</td>
+              <td class="text-left" rowspan="1" colspan="1">Subject resolution (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">What access does the client receive?</td>
+              <td class="text-left" rowspan="1" colspan="1">Local authorization policy</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-1.1-6">This framework defines how to answer the first three questions when
+applicable and constrains subject resolution. The Resource
+Authorization Server determines access under its own policy, and
+<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a> lists what a successful
+evaluation does not establish.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="family">
@@ -1447,6 +1486,12 @@ HTTPS. <a href="#example-agent-platform" class="auto internal xref">Appendix A</
 workloads and agents (<a href="#iana-authority-registry" class="auto internal xref">Section 10.5</a>). Authorization to assert
 an identity conveys no authority to attest to attributes such as
 employment (<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a>).<a href="#section-1.2-3" class="pilcrow">¶</a></p>
+<p id="section-1.2-4">This document defines how a Resource Authorization Server evaluates
+an Assertion Issuer for a subject. Whether the issuer will issue an
+assertion for that server is governed by the grant profile; ID-JAG,
+for example, requires a trust relationship with the audience
+(Section 4.3.3 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). How the issuer establishes that
+trust is outside the scope of this document.<a href="#section-1.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="relationship-to-existing-mechanisms">
@@ -1793,8 +1838,9 @@ policy they cannot retrieve and validate.<a href="#section-4.1.1-2" class="pilcr
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-trust-policy-document" class="section-name selfRef">Trust Policy Document</a>
         </h3>
 <p id="section-4.2-1">The Trust Policy is an unsigned JSON object (<a href="#integrity" class="auto internal xref">Section 7.5</a>).
-Consumers <span class="bcp14">MUST</span> reject a policy with a missing or mistyped required
-member or duplicate member names at any level. They <span class="bcp14">MUST</span> ignore
+Consumers <span class="bcp14">MUST</span> reject a policy if a required member is missing, a
+recognized member has the wrong type or violates its definition, or
+a member name occurs twice in any object. They <span class="bcp14">MUST</span> ignore
 unknown members unless <code>crit</code> names them (<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <div id="members">
 <section id="section-4.2.1">
@@ -2036,7 +2082,9 @@ the Resource Authorization Server enforces its own configuration.<a href="#secti
 desired profile (Section 7.2 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.3">
-            <p id="section-5.1-2.3.1">Retrieve the advertised Trust Policy (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>).<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.3.1">Retrieve the advertised Trust Policy (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>)
+and check that its <code>authorization_grant_profiles_supported</code> lists
+the desired profile.<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.4">
             <p id="section-5.1-2.4.1">Determine whether an available issuer can satisfy the policy
@@ -2073,7 +2121,9 @@ category.<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
           <li id="section-5.2-2.2">
             <p id="section-5.2-2.2.1">Reject the assertion if its grant profile lacks a binding
 (<a href="#bindings" class="auto internal xref">Section 6</a>) or is absent from the policy. Validate the
-assertion under the profile and <a href="#key-binding" class="auto internal xref">Section 5.4</a>. If the policy
+assertion under the profile and <a href="#key-binding" class="auto internal xref">Section 5.4</a>. Signature
+verification can complete in step 4 when a Trust Method supplies
+the key. If the policy
 includes <code>subject_identifier_formats_supported</code>, reject any
 unlisted format the assertion uses unless the profile defines
 a different format selection rule.<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
@@ -2222,8 +2272,9 @@ the subject, and how it locates the issuer's <code>jwks_uri</code>.<a href="#sec
 claim and format used to determine the Subject Authority.<a href="#section-6-2" class="pilcrow">¶</a></p>
 <p id="section-6-3">Grant profiles whose assertions the same issuer can sign need
 mutually exclusive validation rules (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>),
-such as distinct <code>typ</code> values. Equal <code>iss</code> and <code>sub</code> values under
-different grant profiles do not identify the same subject.<a href="#section-6-3" class="pilcrow">¶</a></p>
+such as distinct <code>typ</code> values. Equal <code>iss</code> and <code>sub</code> values alone
+do not establish that assertions under different grant profiles
+identify the same subject.<a href="#section-6-3" class="pilcrow">¶</a></p>
 <div id="id-jag-profile">
 <section id="section-6.1">
         <h3 id="name-id-jag">
@@ -2474,8 +2525,8 @@ subdivides an existing one (<a href="#combination-rule" class="auto internal xre
 <p id="section-10.2-3">For both initial entries, the Change Controller is the IETF and
 the Specification Document is <a href="#trust-method-categories" class="auto internal xref">Section 3.1</a> of this
 document.<a href="#section-10.2-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-1">
-          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Category Name</th>
@@ -2537,8 +2588,8 @@ specification requires <code>crit</code> to name the member
 <p id="section-10.4-3">For all initial entries, Decision-Affecting is Yes, the Change
 Controller is the IETF, and the Specification Document is
 <a href="#trust-policy-document" class="auto internal xref">Section 4.2</a> of this document.<a href="#section-10.4-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Member Name</th>
@@ -2596,8 +2647,8 @@ extraction and exact matching (<a href="#subject-authority-determination" class=
 Specifications defining formats with a namespace authority are
 expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a></p>
 <p id="section-10.5-3">The registry has one initial entry.<a href="#section-10.5-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Subject Identifier Format</th>
@@ -2791,8 +2842,8 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
       </h2>
 <p id="appendix-B-1">Issue numbers refer to the
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-        <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<table class="center" id="table-5">
+        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Topic</th>
@@ -2807,6 +2858,10 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Multiple grant profiles</td>
             <td class="text-left" rowspan="1" colspan="1">How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category?</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Issuer trust in ID-JAG</td>
+            <td class="text-left" rowspan="1" colspan="1">Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> assumes for SSO and subject resolution?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Client recognition (#47)</td>
@@ -2853,7 +2908,8 @@ and shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]<
         <li class="normal" id="appendix-C-3.2">
           <p id="appendix-C-3.2.1">Discover the Trust Policy only through authorization server
 metadata. Remove the Protected Resource Metadata parameter and
-the well-known URI (#49).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+the well-known URI (#49). Reject a policy with any invalid
+recognized member.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
           <p id="appendix-C-3.3.1">Define categories, their combination, and three lookup states.

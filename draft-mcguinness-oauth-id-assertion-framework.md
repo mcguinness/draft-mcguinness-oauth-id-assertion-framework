@@ -707,6 +707,11 @@ claim and format used to determine the Subject Authority. Profiles
 that identify subjects solely within the issuer's scope need no
 namespace-bound Subject Identifier.
 
+Grant profiles whose assertions the same issuer can sign need
+mutually exclusive validation rules ({{Section 3.12 of RFC8725}}),
+such as distinct `typ` values. Equal `iss` and `sub` values under
+different grant profiles do not identify the same subject.
+
 ## ID-JAG {#id-jag-profile}
 
 The profile identifier is `urn:ietf:params:oauth:grant-profile:id-jag`.
@@ -750,11 +755,6 @@ Identifier, without fallback ({{multiple-sources}}).
 If a legacy flag in the assertion exempted it from a category,
 any issuer could set that flag, so migration exceptions belong in
 policy selection ({{category-applicability}}).
-
-For JWTs from the same issuer under different grant profiles,
-apply mutually exclusive validation rules ({{Section 3.12 of RFC8725}}).
-Matching `iss` and `sub` values alone do not establish that the
-assertions identify the same subject.
 
 ## Evidence Source Compromise {#authority-source-compromise}
 

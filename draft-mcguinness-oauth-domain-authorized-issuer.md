@@ -218,8 +218,8 @@ entry.
 
 `subject_identifier_formats`
 : OPTIONAL. Nonempty array of strings naming Subject Identifier
-  formats. Omission permits any format that resolves to this
-  Subject Authority, including formats registered later.
+  formats. Omission permits only `email`. Any other format,
+  including one registered later, needs an explicit listing.
 
 `valid_from`
 : OPTIONAL. Inclusive start time in {{RFC3339}} date-time format.
@@ -354,7 +354,7 @@ enables HTTPS-only lookup.
 
 | Publication | DNS directive | Policy |
 |-|-|-|
-| Inline | `issuer=` | DNS lists issuers for assertions without a tenant claim. |
+| Inline | `issuer=` | DNS lists issuers for `email` assertions without a tenant claim. |
 | Pointer | `uri=` | An HTTPS document can restrict each issuer by tenant, format, and time. |
 | Dedicated host | `uri=` equal to the default URL | Both lookup modes retrieve the same HTTPS document. |
 
@@ -823,7 +823,8 @@ Suffix List snapshots can nevertheless query different authorities
 The Resource Authorization Server MUST NOT apply a policy outside
 its Subject Authority's namespace. Inline publication can express
 only an issuer identifier, so publishers MUST use the HTTPS form
-for tenant, format, or time restrictions and for explicit denial.
+for tenant, format, or time restrictions, for formats other than
+`email`, and for explicit denial.
 An inline record with no issuer is malformed.
 
 ## Unauthenticated Email Local-Part {#email-local-part}
@@ -1386,6 +1387,7 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     for the full replay window (#34, #46). Require increasing
     issuance times and discard cached policies on withdrawal of
     the HTTPS-only opt-in (#54).
+  * Authorize only `email` unless an entry lists other formats.
   * Use example namespaces with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
     mechanisms (#29) and outline federation binding (#20).

@@ -280,8 +280,9 @@ presenting the assertion.
 Every listed category must pass. A category passes if at least one
 method listed in it succeeds (step 4 of {{rasp}}).
 
-The Resource Authorization Server MUST NOT count satisfaction of one
-category toward another. Federation membership alone cannot establish
+Satisfying one category MUST NOT be treated as satisfying another,
+in the Resource Authorization Server's decision or in a Trust Method
+specification. Federation membership alone cannot establish
 authority over a domain. A domain's authorization alone cannot
 authenticate an issuer.
 

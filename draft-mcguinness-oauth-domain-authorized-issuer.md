@@ -534,31 +534,31 @@ in either lookup mode. Canonical lookup continues with steps 3
 and 4, and HTTPS-only lookup uses
 {{https-only-lookup}} in their place.
 
-1. Query TXT records at `_oauth-issuer-policy.{A}` and classify
-   the response under {{dii-dns-record}}.
+1. Query TXT records at `_oauth-issuer-policy.{A}` and identify the
+   recognized records ({{dii-dns-record}}).
 
-   - `negative-authoritative` for NXDOMAIN or NOERROR with no
-     recognized records, including an empty answer.
-   - `affirmative` for NOERROR with at least one recognized record.
-   - `indeterminate` for any other outcome, including SERVFAIL,
-     REFUSED, timeout, unresolved truncation, or an unavailable
-     or untrusted resolution path.
+   - NXDOMAIN, or NOERROR with no recognized records, including an
+     empty answer: the result is Negative.
+   - NOERROR with at least one recognized record: continue with
+     step 2.
+   - Any other outcome, including SERVFAIL, REFUSED, timeout,
+     unresolved truncation, or an unavailable or untrusted
+     resolution path: the result is Indeterminate.
 
-   Proceed only on an `affirmative` response. For any other
-   result, consumers MUST NOT fetch over HTTPS. Stop and apply
-   {{dii-failures}}.
+   Only the second case continues. In the other cases, consumers
+   MUST NOT fetch over HTTPS. Stop and apply {{dii-failures}}.
 
 2. Split each recognized record at `;` and check `authority=`
    before validating other directives. A missing or repeated
-   `authority=` makes the response `malformed`. Discard records
+   `authority=` makes the response malformed. Discard records
    whose authority differs from `A` (Section 4.5 of
    {{TRUST-FRAMEWORK}}) without further validation. If none
-   remain, the response is `malformed`.
+   remain, the response is malformed.
 
    Validate all remaining records under {{dii-dns-record}},
    including the limits on distinct pointers and keys. Any
-   violation makes the response `malformed`. Stop and apply
-   {{dii-failures}} on any `malformed` response.
+   violation makes the response malformed. A malformed response
+   is Indeterminate: stop and apply {{dii-failures}}.
 
 3. If any validated record contains `uri=`, fetch the policy
    ({{dii-https-url}}) and apply any `key=` requirements. Step 2
@@ -590,25 +590,26 @@ policy validation and issuer checks apply ({{dii-verification}}).
 
 ## Failure Handling {#dii-failures}
 
-An `affirmative` DNS response means only that a recognized record
-exists, while the policy lookup has its own result under Section
-3.4 of {{TRUST-FRAMEWORK}}.
+The lookup ends in one of the three states of Section 3.4 of
+{{TRUST-FRAMEWORK}}. Recognized DNS records alone do not make it
+Affirmative.
 
-Affirmative:
-: A valid inline or HTTPS policy matches `A`, including a policy
-  with no authorized issuers. A valid 304 retains the cached
-  policy's state ({{conditional-revalidation}}).
+| Lookup outcome | State | Can it satisfy DAI? |
+|-|-|-|
+| Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Yes |
+| Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | No |
+| NXDOMAIN, or NOERROR with no recognized records | Negative | No |
+| Withdrawn HTTPS-only opt-in, or changed `uri=` or `key=` values whose retrieval fails | Indeterminate | No; the cached policy is discarded ({{cache-replacement}}) |
+| Any other failure | Indeterminate | Only through cached Affirmative evidence ({{cache-replacement}}) |
 
-Negative:
-: DNS returned `negative-authoritative`.
-
-Indeterminate:
-: Consumers MUST classify every other outcome as Indeterminate.
-  This includes failed or malformed DNS responses, failure to
-  reach or authenticate the policy host, an unacceptable HTTP
-  response, an oversized or malformed document, an authority
-  mismatch, or failed signature checks. Once DNS names a host,
-  even NXDOMAIN for that host or HTTP 404 or 410 is Indeterminate.
+A valid 304 retains the cached policy's state
+({{conditional-revalidation}}). Consumers MUST classify every
+outcome not listed as Affirmative or Negative as Indeterminate.
+This includes failed or malformed DNS responses, failure to reach
+or authenticate the policy host, an unacceptable HTTP response, an
+oversized or malformed document, an authority mismatch, or failed
+signature checks. Once DNS names a host, even NXDOMAIN for that
+host or HTTP 404 or 410 is Indeterminate.
 
 Consumers MUST NOT fall back to another channel or evidence source
 (Section 3.3 of {{TRUST-FRAMEWORK}}). Neither Negative nor
@@ -713,14 +714,15 @@ and the original age of the cache entry.
 
 An Affirmative or Negative live result, including an explicit
 denial, replaces the cached entry. Under HTTPS-only lookup, a
-valid `affirmative` DNS response with no remaining pointer to
-the default URL withdraws the opt-in. The consumer MUST discard any
+valid DNS response with recognized records but no remaining
+pointer to the default URL withdraws the opt-in. The consumer MUST
+discard any
 policy cached for that Subject Authority even though the lookup
 is Indeterminate ({{https-only-lookup}}).
 A malformed response does not establish withdrawal.
 
-A valid `affirmative` DNS response whose `uri=` or `key=` values
-differ from those stored with a cached policy
+A valid DNS response with recognized records whose `uri=` or
+`key=` values differ from those stored with a cached policy
 ({{conditional-revalidation}}) also ends that policy's use.
 The consumer MUST discard it, even if retrieval from the new
 location fails.
@@ -799,7 +801,7 @@ consumer refreshes, beyond the consumer's own cache limits.
 
 Subject Authorities SHOULD sign `_oauth-issuer-policy.{A}` with
 DNSSEC. Consumers performing DNSSEC validation MUST classify a
-validation failure as `indeterminate`. Other consumers SHOULD use
+validation failure as Indeterminate. Other consumers SHOULD use
 an authenticated channel to a trusted resolver, such as DNS over
 HTTPS or DNS over TLS.
 

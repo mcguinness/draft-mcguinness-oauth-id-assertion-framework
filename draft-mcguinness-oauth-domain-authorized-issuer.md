@@ -66,7 +66,6 @@ informative:
   RFC9990:
   RFC8461:
   RFC8659:
-  RFC9728:
   RFC8785:
   OIDC-DISCOVERY:
     title: "OpenID Connect Discovery 1.0"
@@ -167,132 +166,70 @@ A-label form for `{A}`.
 
 # Issuer Authorization Policy Document {#dii-document}
 
-The Issuer Authorization Policy is the evidence that DAI consumes. With
-it, a Subject Authority delegates to named Assertion Issuers the right
-to assert identities in its namespace. Each `authorized_issuers` entry
-is a delegation, which `valid_from`, `valid_until`, `tenant`, and
-`subject_identifier_formats` can constrain. If no current delegation
-matches the assertion ({{dii-verification}}), the Assertion Issuer is
-not authorized for the asserted namespace, whatever other properties the
-assertion has.
-
-The Issuer Authorization Policy is a JSON object served over HTTPS.
-Publishers MUST serve it with media type `application/json`;
-consumers additionally accept any media type using the structured
-`+json` suffix ({{dii-failures}}). It has the following members:
+An Issuer Authorization Policy lists the Assertion Issuers that
+a Subject Authority authorizes for its namespace. The HTTPS
+representation is a JSON object. {{dii-lookup}} maps inline DNS
+records to the same model.
 
 `subject_authority`
-: REQUIRED. String. The Subject Authority identifier this policy
-  applies to. For DNS-domain Subject Authorities the publisher MUST
-  write this value in A-label (ASCII) form per {{RFC5891}}, mirroring
-  the `authority=` directive ({{dii-dns-record}}). Consumers MUST
-  verify this value matches the Subject Authority computed in
-  Section 4.5 of {{TRUST-FRAMEWORK}} after applying
-  the comparison rules for that Subject Authority form.
+: REQUIRED. String identifying the Subject Authority. Publishers
+  MUST use A-label form for DNS domains {{RFC5891}}.
 
 `authorized_issuers`
-: REQUIRED. JSON array of authorized issuer objects, which MAY be
-empty. An empty array is an explicit denial: retrieval is
-Affirmative ({{dii-failures}}), but no entry can match
-({{dii-verification}}). Consumers MUST NOT fall through to any other
-channel on encountering a denial. Each object has:
-
-  `issuer`
-  : REQUIRED. String. The Assertion Issuer identifier. For OAuth
-  authorization server issuer identifiers, this value MUST be an
-  absolute HTTPS URL with no query or fragment component
-  ({{Section 2 of RFC8414}}). The URL MAY contain a path component.
-
-    The value and the JWT `iss` claim are compared by exact
-    case-sensitive string equality (octet-for-octet), with no
-    normalization, consistent with {{RFC8414}} issuer-identifier
-    comparison: `https://a` and `https://a/` are distinct issuers.
-
-    Issuer identifiers whose
-    string form contains a `;` cannot be expressed in the inline DNS
-    form ({{dii-dns-record}}) and MUST be published via the HTTPS
-    document instead.
-
-  `tenant`
-  : OPTIONAL. Non-empty string. The issuer-side tenant identifier
-    authorized for this Subject Authority, corresponding to a top-level
-    `tenant` claim carried by the assertion (for ID-JAG, Section 6.1 of
-    {{ID-JAG}}). When present, the assertion's top-level `tenant` claim
-    MUST be present and MUST exactly match this value using
-    case-sensitive string comparison. An assertion that lacks the
-    `tenant` claim or carries a different value does not match this
-    entry.
-
-    When absent, the entry matches only assertions that carry no
-    top-level `tenant` claim. Under a grant profile that carries no
-    `tenant` claim, only entries that omit `tenant` can match
-    ({{dii-multi-tenant}}).
-
-    Tenant values are issuer-specific and MUST NOT be compared across
-    issuers. To authorize multiple tenants of the same shared issuer,
-    publish one entry per (issuer, tenant) pair.
-
-  `subject_identifier_formats`
-  : OPTIONAL. JSON array of Subject Identifier format names
-  ({{RFC9493}}) this Assertion Issuer is authorized for. If omitted,
-  the Assertion Issuer is authorized for any format that resolves to
-  this Subject Authority, including formats whose extraction
-  procedures are registered after the policy is published.
-
-  `valid_from`
-  : OPTIONAL. {{RFC3339}} date-time. The delegation MUST NOT be treated
-  as valid before this time. A consumer MAY apply a clock-skew
-  tolerance of at most 5 minutes, consistent with JWT `nbf`
-  conventions ({{Section 4.1.5 of RFC7519}}). This tolerance applies only
-  to `valid_from` and MUST NOT be applied to `valid_until`.
-
-  `valid_until`
-  : OPTIONAL. {{RFC3339}} date-time. The delegation MUST NOT be treated
-  as valid at or after this time. No clock-skew tolerance is permitted
-  on this bound.
+: REQUIRED. Array of issuer objects. An empty array explicitly
+  denies all issuers. Retrieval of a valid policy is Affirmative
+  even when no issuer can match ({{dii-failures}}).
 
 `last_updated`
-: OPTIONAL. {{RFC3339}} date-time at which the policy was last published.
-  It is not decision-affecting (Section 2 of {{TRUST-FRAMEWORK}}).
+: OPTIONAL. Publication time in {{RFC3339}} date-time format.
+  This member does not affect authorization.
 
 `signed_policy`
-: OPTIONAL. String. A signed JWT containing policy members as claims
-  ({{signed-policy}}).
+: OPTIONAL. String containing a signed JWT ({{signed-policy}}).
 
 `crit`
-: OPTIONAL. Array of critical member names, processed as
-  Section 4.3 of {{TRUST-FRAMEWORK}} defines.
+: OPTIONAL. Nonempty array of member names processed under
+  Section 4.3 of {{TRUST-FRAMEWORK}}. Publishers using `crit`
+  MUST include it in the outer document and, when `signed_policy`
+  is present, include the same array in the JWT. The outer copy
+  reaches consumers that do not process signatures.
 
-  Publishers MUST place `crit` in the outer, unsigned document,
-  because consumers that do not process signatures cannot see a
-  `crit` carried only in the JWT. When the document carries
-  `signed_policy`, publishers MUST also include the same `crit` as a
-  claim in the signed JWT. A party that can alter the outer document
-  then cannot remove `crit` ({{signed-policy}}). The DNS record form
-  does not carry `crit` ({{crit-dns-form}}).
+Consumers MUST reject the whole policy as malformed if a required
+member is missing, a recognized member has the wrong type or
+violates a constraint, or a member name occurs twice in the policy
+object or an issuer object. Consumers MUST ignore unknown members
+unless named in `crit`. {{signed-policy}} specifies when to process
+the JWT.
 
-Consumers MUST ignore unrecognized members, except those named in
-`crit`. A document that contains duplicate member names, at the top
-level or within an `authorized_issuers` entry object, is malformed
-and MUST be rejected. The following validation rules apply. A policy
-failing any of them is malformed:
+Each object in `authorized_issuers` describes one authorization.
+{{dii-verification}} applies all constraints within a single entry.
 
-| Member | Required type / structure | Additional rule |
-|-|-|-|
-| `subject_authority` | string, required | matches the computed Subject Authority |
-| `authorized_issuers` | array of objects, required (MAY be empty for explicit denial) | each element has `issuer` |
-| `issuer` | string, required | syntactically valid issuer identifier for the applicable grant profile |
-| `tenant` | string, optional | non-empty (see member definition) |
-| `subject_identifier_formats` | array of strings, optional | non-empty |
-| `valid_from`, `valid_until`, `last_updated` | {{RFC3339}} date-time, optional | `valid_from` not later than `valid_until` when both are present |
-| `signed_policy` | string, optional | signed JWT as defined in {{signed-policy}} |
-| `crit` | array of strings, optional | non-empty; every listed member recognized and implemented, else malformed (Section 4.3 of {{TRUST-FRAMEWORK}}) |
+`issuer`
+: REQUIRED. String containing a valid issuer identifier for the
+  grant profile. OAuth issuer identifiers follow
+  {{Section 2 of RFC8414}}. They are absolute HTTPS URLs with no
+  query or fragment. A path is allowed.
 
-For OAuth authorization server issuer identifiers, a non-HTTPS URL,
-a relative URL, or a URL with a query or fragment component is a
-malformed `issuer` value ({{Section 2 of RFC8414}}).
+`tenant`
+: OPTIONAL. Nonempty string identifying the issuer's tenant
+  (Section 6.1 of {{ID-JAG}}). Omission matches only an assertion
+  without a `tenant` claim. Use one entry per issuer and tenant pair.
 
-Example:
+`subject_identifier_formats`
+: OPTIONAL. Nonempty array of strings naming Subject Identifier
+  formats. Omission permits any format that resolves to this
+  Subject Authority, including formats registered later.
+
+`valid_from`
+: OPTIONAL. Inclusive start time in {{RFC3339}} date-time format.
+
+`valid_until`
+: OPTIONAL. Exclusive end time in {{RFC3339}} date-time format.
+  If both bounds are present, `valid_from` cannot be later than
+  `valid_until`.
+
+In this example the first issuer's authorization expires at the
+start of 2027. The second issuer can act only for one tenant.
 
 ~~~ json
 {
@@ -315,141 +252,93 @@ Example:
 
 ## Signed Policy {#signed-policy}
 
-The `signed_policy` member protects the integrity of the policy
-members it carries as claims. When the signed JWT contains every
-decision-affecting member (Section 2 of {{TRUST-FRAMEWORK}}), it
-provides object-level integrity for the whole document. It follows
-the signed metadata pattern of {{RFC8414}} and {{RFC9728}}.
+A `signed_policy` protects the members it carries as claims.
+The outer document still contains `subject_authority` and
+`authorized_issuers`. A signature covers the full decision only
+when the JWT includes every decision-affecting member the consumer
+uses (Section 2 of {{TRUST-FRAMEWORK}}).
 
-A consumer processes `signed_policy` only when it has an acceptable
-verification key for it: the key a `key=` directive pins, or a key
-configured out of band for the Subject Authority. A consumer without
-one MUST treat the policy as malformed if `crit` lists `signed_policy`
-or its local policy requires object-level integrity for the Subject
-Authority. Otherwise, it ignores `signed_policy` and evaluates the
-unsigned members. Such a consumer cannot detect a modified outer
-document, an expired `signed_policy`, or a replayed older one. The
-consumer requirements in the rest of this section apply to a
-consumer that processes `signed_policy`.
+### When to Verify {#when-to-verify}
+
+A consumer MUST establish the verification key independently of
+the channel that delivered the policy, using either a `key=` pin
+({{dii-dns-record}}) or a key configured out of band for the
+Subject Authority.
+
+- With `key=` or a local requirement for object-level integrity,
+  the consumer verifies the JWT and checks that it covers the
+  full decision ({{policy-integrity}}).
+- Listing `signed_policy` in `crit` requires signature processing.
+  A publisher doing so SHOULD also publish `key=`.
+- Otherwise, a consumer processes a supplied JWT if it has an
+  acceptable key. Without one, it ignores the JWT and evaluates
+  the unsigned members, with no protection against tampering or
+  replay by the policy host.
+
+Consumers MUST reject the policy as malformed if required
+verification is unavailable or a required signature is missing.
+When processing a JWT, consumers MUST reject the policy as
+malformed if the key is unacceptable, the signature is invalid,
+or any required check below fails ({{dii-failures}}).
+
+### Signature and Claims {#policy-claims}
 
 The `signed_policy` value is a JWT {{RFC7519}} in JWS Compact
-Serialization {{RFC7515}} containing policy members as claims. The
-JWT MUST be signed with an asymmetric algorithm. It MUST contain an
-`iss` claim identifying the party attesting to the signed policy
-claims, and MUST contain `iat`. It MUST contain `exp`, which bounds
-replay of a superseded signed policy ({{third-party-policy-hosts}}).
-Consumers MUST reject an expired `signed_policy`, including a cached
-copy and during stale-if-error use ({{dii-caching}}).
+Serialization {{RFC7515}} subject to {{RFC8725}}. The signer
+MUST use an asymmetric signature and set the `typ` header
+parameter to `issuer-authorization-policy+jwt`
+({{Section 3.11 of RFC8725}}). Implementations MUST support ES256
+and SHOULD support EdDSA and ES384. They MAY support RS256 with
+keys of at least 2048 bits. The header SHOULD include `kid`.
+The payload SHOULD NOT contain a nested `signed_policy`.
 
-Consumers MUST reject a `signed_policy` whose `exp` is more than 24
-hours after its `iat`. For each Subject Authority, a consumer MUST
-retain the highest `iat` it has accepted until 24 hours after that
-`iat`, plus any clock-skew allowance it applies to `exp`, by which
-time every signed policy with an earlier `iat` has expired. It MUST
-reject a `signed_policy` for that Subject Authority
-with an earlier `iat`, even after the cached policy itself is gone.
+The JWT MUST contain `subject_authority`, `iss`, `iat`, and `exp`.
+The `iss` claim identifies the party attesting to the policy.
+Consumers MUST verify the signature and bind that party to the
+Subject Authority as follows.
 
-A party that signs policies for a Subject Authority MUST give each
-new `signed_policy` an `iat` later than that of every earlier
-`signed_policy` for that Subject Authority. Consumers reject only an
-earlier `iat`, so a policy host could otherwise replay a superseded
-policy issued in the same second.
+- With `key=`, verification under a pinned key establishes the
+  binding. No further constraint on `iss` applies.
+- Otherwise, require `iss` to equal `subject_authority` or identify
+  a signer that local policy or an applicable Trust Method establishes
+  as controlled by the Subject Authority.
 
-The JOSE header SHOULD contain a `kid` identifying the signing key.
-The JWT payload SHOULD NOT contain a `signed_policy` claim. The outer
-document carries `subject_authority` and `authorized_issuers`
-({{dii-document}}) even when the JWT repeats them.
+Consumers MUST NOT infer signing authority from the signer's
+presence in `authorized_issuers` alone.
 
-Algorithms: {{RFC8725}} (JWT Best Current Practices) applies unchanged.
-In addition, the JWT MUST NOT use a MAC algorithm (HS256/384/512), since
-a MAC scheme would require sharing the signing key with every Resource
-Authorization Server. Implementations MUST support ES256 and SHOULD
-support EdDSA and ES384; RS256 with >=2048-bit keys MAY be supported for
-compatibility.
+### Replay Protection {#policy-replay}
 
-Per {{Section 3.11 of RFC8725}} (cross-context confusion), the JWT `typ`
-header MUST be `issuer-authorization-policy+jwt`. This is the media
-type registered in {{iana-dii-media-type}}, with the `application/`
-prefix omitted, following the convention of {{Section 3.11 of RFC8725}}.
+For each Subject Authority, signers MUST give each new
+`signed_policy` an `iat` later than that of every previous policy,
+including across signing key changes.
 
-The JWT payload MUST contain `subject_authority`. When a `key=`
-directive pins the verification key, a signature that verifies with
-that key binds the signer to the Subject Authority, and the JWT `iss`
-claim is not further constrained. Otherwise, the JWT `iss` claim MUST
-either equal the `subject_authority` value (for example,
-`example.com`, not `https://example.com`) or identify a signing authority that
-local policy or an applicable Trust Method establishes as controlled
-by the Subject Authority. Consumers MUST NOT treat a signature by an
-Assertion Issuer the policy authorizes as proof of Subject Authority
-authorization unless such a relationship is explicitly established.
+Consumers processing a signed policy MUST reject it if it has
+expired or if `exp` exceeds `iat` by more than 24 hours. This
+applies even to cached policies during stale use.
 
-The verification key MUST be resolved through a channel independent
-of the one that carried the policy document, and MUST be one of:
+For each Subject Authority, consumers MUST retain the highest
+accepted `iat` until 24 hours after that value plus any clock-skew
+allowance applied to `exp`. Until then, they MUST reject any
+earlier `iat`, even after evicting the policy. Retaining the
+value only until that JWT expires would allow replay of an
+older, longer-lived policy.
 
-- a key whose thumbprint the Subject Authority publishes in a
-  `key=` directive of its DNS pointer record ({{dii-dns-record}}).
-  Such a key defeats substitution by the policy host or a shared edge
-  in front of it, but not compromise of DNS, which already selects the
-  policy host. DNSSEC raises that bound.
-- a key configured out of band at the consumer, which rests on the
-  consumer's own key-provisioning process.
+### Combining Signed and Unsigned Members {#policy-integrity}
 
-An attacker who controls the publication channel can substitute both
-the policy and, if the key is fetched over that same channel, the
-key. Absent an independent channel, the signature provides integrity
-no stronger than channel control, and consumers MUST NOT rely on it
-to defend against compromise of that channel.
+When processing a JWT, consumers MUST use the signed values and
+reject any conflict with the outer document. Compare parsed JSON
+values, ignoring object member order and insignificant whitespace
+(see {{RFC8785}}). Consumers can use additional unsigned members
+under the normal rules for unknown members, subject to the
+following restriction.
 
-If both unsigned policy members and `signed_policy` are present, the
-signed policy claims MUST be used as the policy values for all claims
-present in the JWT. Unsigned members that are not represented as
-claims in the JWT MAY be used subject to the normal processing rules
-for unrecognized members.
-
-A conflict exists when a member name appears in both the unsigned
-outer document and the signed JWT payload AND the two values are not
-equal as parsed JSON values, ignoring member order and insignificant
-whitespace; equivalently, when their JSON Canonicalization Scheme
-{{RFC8785}} serializations differ. Consumers MUST reject a policy
-that contains any such conflict. Otherwise, an attacker who can
-modify the outer document but not the signed JWT could inject
-visible-but-ignored members that mislead operators or downstream
-tooling.
-
-To require `signed_policy` processing by all conforming consumers, a
-Subject Authority lists `signed_policy` in `crit`. A consumer that
-does not implement that processing then rejects the document rather
-than silently ignoring the signature. So does a consumer that has no
-verification key for the policy (above), and either rejection is
-Indeterminate ({{dii-failures}}), which leaves the namespace
-unauthorized at that consumer. A Subject Authority that lists
-`signed_policy` in `crit` SHOULD therefore publish the key's
-thumbprint in a `key=` directive ({{dii-dns-record}}). Absent a
-`crit` entry,
-`signed_policy` provides integrity only:
-
-- for consumers that support and verify it;
-- where local policy requires signed policy processing; or
-- for lookups where a `key=` directive requires it
-  ({{dii-dns-record}}).
-
-If a consumer's local policy requires object-level integrity through
-`signed_policy`, the consumer MUST verify the signed JWT before
-acting on the policy, and the JWT payload MUST contain every
-recognized decision-affecting member used by that consumer. The
-consumer MUST NOT use unsigned recognized decision-affecting members
-that are absent from the JWT payload. This includes `crit`. The
-consumer takes `crit` from the JWT payload, so removing the outer
-copy does not remove a critical requirement. An outer `crit` with no
-signed counterpart makes the policy malformed. The consumer MUST
-reject the policy as malformed if any of the following holds:
-
-- signature verification fails;
-- the verification key is unacceptable;
-- the JWT is malformed;
-- the required issuer binding above is not satisfied; or
-- the JWT omits a recognized decision-affecting member required for
-  evaluation.
+When `key=` or local policy requires object-level integrity,
+consumers MUST verify the JWT before acting on the policy and
+MUST NOT use unsigned decision-affecting members. A missing
+recognized decision-affecting member needed for evaluation makes
+the policy malformed. This includes an outer `crit` with no signed
+counterpart. Consumers apply the signed `crit` even if the outer
+copy was removed.
 
 # Publication
 

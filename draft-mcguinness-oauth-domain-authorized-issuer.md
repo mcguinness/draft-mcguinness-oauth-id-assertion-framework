@@ -495,6 +495,31 @@ the key's thumbprint equals one of the published values and that
 the signature verifies with that key. Apply {{policy-integrity}}.
 Any failure makes the policy malformed.
 
+Each of the following records is valid on its own. The first lists
+an issuer inline. The second points to the default URL and pins a
+signing key; {{signed-policy-variant}} shows the policy it retrieves.
+
+~~~
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;issuer=https://idp.example.net" )
+
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;"
+    "uri=https://oauth-issuer-policy.example.com"
+    "/.well-known/oauth-issuer-policy;"
+    "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
+~~~
+
+Each of the following recognized records makes the response
+malformed.
+
+| Record | Reason |
+|-|-|
+| `v=oauth-issuer-policy1 issuer=https://idp.example.net` | No `authority=`; whitespace does not separate directives |
+| `v=oauth-issuer-policy1;authority=example.com;key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E` | `key=` without `uri=` |
+| `v=oauth-issuer-policy1;authority=example.com;uri=http://p.example/` | `uri=` is not an HTTPS URL |
+| `v=oauth-issuer-policy1;authority=example.com` | Neither `uri=` nor `issuer=` |
+
 ## HTTPS Document URL {#dii-https-url}
 
 The default URL uses the dedicated host and a well-known URI
@@ -1378,6 +1403,66 @@ authorizing only its tenant, `acme-corp`.
 The assertion matches only if `iss` identifies the shared issuer
 and the top-level `tenant` claim equals `acme-corp`. A different or
 missing tenant fails ({{dii-multi-tenant}}).
+
+## Signed Policy Variant {#signed-policy-variant}
+
+To keep its hosting provider from changing the policy, Acme signs
+it and pins the key with the second record in {{dii-dns-record}}.
+The JWS header carries the key, whose thumbprint equals the `key=`
+value.
+
+~~~ json
+{
+  "alg": "ES256",
+  "typ": "issuer-authorization-policy+jwt",
+  "kid": "acme-2026",
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "7QWzqIkkFOOLfZ0lb2BtDcoe3ZW5QeEBNBiGQtpo3Ec",
+    "y": "kNIkXmN-FtnaF8nNu-LrSpG6tJzaDabkcgEACiarjkQ"
+  }
+}
+~~~
+
+The payload carries every decision-affecting member the consumer
+uses, as `key=` requires ({{policy-integrity}}).
+
+~~~ json
+{
+  "iss": "example.com",
+  "subject_authority": "example.com",
+  "authorized_issuers": [
+    {
+      "issuer": "https://idp.example.net",
+      "subject_identifier_formats": ["email"]
+    }
+  ],
+  "iat": 1780160000,
+  "exp": 1780203200
+}
+~~~
+
+The document at the default URL repeats the unsigned members, which
+match the signed values, and carries the JWT.
+
+~~~ json
+{
+  "subject_authority": "example.com",
+  "authorized_issuers": [
+    {
+      "issuer": "https://idp.example.net",
+      "subject_identifier_formats": ["email"]
+    }
+  ],
+  "signed_policy": "eyJhbGciOiJFUzI1NiIsInR5cCI6Imlzc3Vl..."
+}
+~~~
+
+The consumer checks that the `jwk` thumbprint equals the `key=`
+value, verifies the signature, checks `iat` and `exp`
+({{policy-replay}}), and evaluates the signed members
+({{dii-verification}}).
 
 ## Failure Variants
 

@@ -735,30 +735,30 @@ both as alternatives for the same assertion.
 ## Namespace Authority Bootstrap
 
 DAI relies on control of the registrable domain (Section 4.5.3
-of {{TRUST-FRAMEWORK}}). A domain takeover or compromised registrar
-account can therefore change who may assert identities. Verifying
+of {{TRUST-FRAMEWORK}}), so a domain takeover or compromised
+registrar account can change who may assert identities. Verifying
 a legal entity's identity requires separate evidence.
 
 An operator that controls DNS can also change mail routing and
 receive account recovery messages. Even where account recovery
 requires stronger evidence, DAI makes DNS control relevant to
-sign-in. The impact depends on the other checks the Resource
-Authorization Server requires.
+sign-in, with an impact that depends on the other checks the
+Resource Authorization Server requires.
 
 ## Transport Integrity {#transport-integrity}
 
-Inline publication relies on DNS. For a pointer, DNS selects the
-policy host and TLS authenticates that host ({{dii-https-url}}).
+Inline publication relies on DNS, while for a pointer DNS selects
+the policy host and TLS authenticates that host ({{dii-https-url}}).
 Publishers can use CAA {{RFC8659}} and Certificate Transparency
 monitoring to reduce the risk of certificate misissuance.
 
 ## HTTPS-Only Authority Trust Model {#https-only-trust-model}
 
 With HTTPS-only lookup, changing a TXT record alone can create or
-withdraw the opt-in or disrupt key verification. It cannot select
-a different host or supply authorized issuers.
+withdraw the opt-in or disrupt key verification, but it cannot
+select a different host or supply authorized issuers.
 
-Control of the dedicated host still matters. An unclaimed subdomain
+Control of the dedicated host still matters: an unclaimed subdomain
 can expose an opted-in domain to takeover ({{dedicated-policy-host}}).
 False DNS resolution combined with a fraudulent TLS certificate
 can substitute a policy. The host operator controls policy content
@@ -780,7 +780,7 @@ an authenticated channel to a trusted resolver, such as DNS over
 HTTPS or DNS over TLS.
 
 Consumers MUST discard records whose `authority=` differs from `A`
-({{dii-lookup}}). This prevents a wildcard carrying another
+({{dii-lookup}}), which prevents a wildcard carrying another
 domain's authorization from applying to the queried namespace.
 Avoid wildcard TXT records and monitor for unexpected changes
 across resolvers.
@@ -794,8 +794,8 @@ routing, authenticated origin access, cache invalidation, and
 tenant isolation.
 
 Both the DNS `authority=` and the document's `subject_authority`
-MUST match the queried authority. Otherwise a policy intended for
-one namespace could be applied to another.
+MUST match the queried authority, so that a policy intended for
+one namespace cannot be applied to another.
 
 A Subject Authority using shared infrastructure it does not fully
 control SHOULD publish a `signed_policy` with a key held outside
@@ -804,7 +804,7 @@ For example, a `key=` directive lets a consumer verify the policy
 even if the hosting provider controls the HTTPS response.
 
 An intermediary can strip both `signed_policy` and the outer
-`crit`. Only a signature requirement established independently,
+`crit`, and only a signature requirement established independently,
 through `key=` or local policy, prevents that downgrade. A consumer
 requiring a signature MUST NOT accept TLS alone ({{signed-policy}}).
 The host can still withhold the policy or replay an older one
@@ -812,7 +812,7 @@ within the limits of {{policy-replay}}.
 
 ## Policy Conflicts and Determinism {#policy-conflicts}
 
-Record order cannot decide which issuer to trust. {{dii-lookup}}
+Record order cannot decide which issuer to trust: {{dii-lookup}}
 combines inline issuers, gives a valid pointer precedence, and
 rejects conflicting pointers. Verifiers using different Public
 Suffix List snapshots can nevertheless query different authorities
@@ -822,17 +822,17 @@ Suffix List snapshots can nevertheless query different authorities
 
 The Resource Authorization Server MUST NOT apply a policy outside
 its Subject Authority's namespace. Inline publication can express
-only an issuer identifier. Publishers MUST use the HTTPS form
+only an issuer identifier, so publishers MUST use the HTTPS form
 for tenant, format, or time restrictions and for explicit denial.
 An inline record with no issuer is malformed.
 
 ## Unauthenticated Email Local-Part {#email-local-part}
 
-DAI checks authority over the registrable domain. It cannot
+DAI checks authority over the registrable domain but cannot
 establish that the subject controls a particular mailbox. Case
 folding, stripping plus tags, or merging aliases can link the wrong
 account if the issuer and Resource Authorization Server disagree
-on mailbox equivalence. See Section 7.4 of {{TRUST-FRAMEWORK}}.
+on mailbox equivalence (Section 7.4 of {{TRUST-FRAMEWORK}}).
 
 ## Single-Issuer Multi-Tenant Identity Providers {#dii-multi-tenant}
 
@@ -847,13 +847,13 @@ provider's tenant isolation before publishing it.
 
 An inline record cannot match an assertion carrying `tenant`,
 even with a per-tenant issuer identifier. An issuer that omits the
-claim can match a tenantless entry under the DAI comparison alone.
-The grant profile's checks still apply.
+claim can match a tenantless entry under the DAI comparison alone,
+although the grant profile's checks still apply.
 
 If a profile does not attest `tenant`, DAI cannot distinguish the
-tenants of a shared issuer. Subject Authorities SHOULD NOT authorize
-such a provider under that profile unless it uses per-tenant issuer
-identifiers.
+tenants of a shared issuer, so Subject Authorities SHOULD NOT
+authorize such a provider under that profile unless it uses
+per-tenant issuer identifiers.
 
 ## Denial of Service, Amplification, and SSRF {#dos-ssrf}
 
@@ -875,8 +875,8 @@ validation. {{dii-https-url}} prohibits redirects.
 
 # Privacy Considerations {#privacy}
 
-A lookup exposes the Subject Authority and timing to DNS operators.
-The policy host also learns the Resource Authorization Server's
+A lookup exposes the Subject Authority and timing to DNS operators,
+and the policy host also learns the Resource Authorization Server's
 egress address. An employer operating the host could infer where
 and when employees sign in, even if the request omits the full
 email address.
@@ -989,8 +989,8 @@ Controller, and a Reference.
 The designated expert checks name uniqueness, conformance to the
 `value` production in {{dii-dns-record}}, and rules for multiplicity
 and duplicates. A directive that narrows authorization MUST NOT be
-registered unless its specification defines a new version token.
-Older consumers would otherwise ignore the restriction.
+registered unless its specification defines a new version token,
+because older consumers would otherwise ignore the restriction.
 
 For the initial entries the Change Controller is the IETF and the
 Reference is {{dii-dns-record}} of this document.

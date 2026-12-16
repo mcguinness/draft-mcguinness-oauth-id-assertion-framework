@@ -614,7 +614,9 @@ All lookups follow {{outbound-fetches}}.
 
 2. Reject the assertion if its grant profile lacks a binding
    ({{bindings}}) or is absent from the policy. Validate the
-   assertion under the profile and {{key-binding}}. If the policy
+   assertion under the profile and {{key-binding}}. Signature
+   verification can complete in step 4 when a Trust Method supplies
+   the key. If the policy
    includes `subject_identifier_formats_supported`, reject any
    unlisted format the assertion uses unless the profile defines
    a different format selection rule.

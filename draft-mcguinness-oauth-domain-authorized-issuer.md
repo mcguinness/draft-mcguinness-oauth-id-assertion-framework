@@ -287,8 +287,11 @@ The `signed_policy` value is a JWT {{RFC7519}} in JWS Compact
 Serialization {{RFC7515}} subject to {{RFC8725}}. The signer
 MUST use an asymmetric signature and set the `typ` header
 parameter to `issuer-authorization-policy+jwt`
-({{Section 3.11 of RFC8725}}). Implementations MUST support ES256
-and SHOULD support EdDSA and ES384. They MAY support RS256 with
+({{Section 3.11 of RFC8725}}). Consumers MUST reject the policy as
+malformed if `typ` is not `issuer-authorization-policy+jwt` or
+`alg` is not an asymmetric signature algorithm. Implementations
+MUST support ES256 and SHOULD support EdDSA and ES384. They MAY
+support RS256 with
 keys of at least 2048 bits. The header SHOULD include `kid`.
 The payload SHOULD NOT contain a nested `signed_policy`.
 

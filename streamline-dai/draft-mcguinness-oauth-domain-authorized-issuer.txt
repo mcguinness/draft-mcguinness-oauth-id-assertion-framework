@@ -304,7 +304,9 @@ Table of Contents
    The signed_policy value is a JWT [RFC7519] in JWS Compact
    Serialization [RFC7515] subject to [RFC8725].  The signer MUST use an
    asymmetric signature and set the typ header parameter to issuer-
-   authorization-policy+jwt (Section 3.11 of [RFC8725]).
+   authorization-policy+jwt (Section 3.11 of [RFC8725]).  Consumers MUST
+   reject the policy as malformed if typ is not issuer-authorization-
+   policy+jwt or alg is not an asymmetric signature algorithm.
    Implementations MUST support ES256 and SHOULD support EdDSA and
    ES384.  They MAY support RS256 with keys of at least 2048 bits.  The
    header SHOULD include kid.  The payload SHOULD NOT contain a nested
@@ -442,9 +444,9 @@ Table of Contents
       Section 3.  It can occur multiple times within and across records.
 
    key=THUMBPRINT  OPTIONAL.  SHA-256 JWK thumbprint [RFC7638] of the
-      policy signing key, base64url-encoded without padding.  It can
-      appear only in a record containing uri=. Two distinct thumbprints
-      allow key rollover (Section 11).
+      policy signing key, base64url-encoded without padding.  In a
+      record without uri=, it makes the response malformed.  Two
+      distinct thumbprints allow key rollover (Section 11).
 
    Each record MUST contain at least one uri= or issuer=. Across the
    records retained by Section 5, more than one distinct uri= or more
@@ -463,9 +465,9 @@ Table of Contents
 
    https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
 
-   This document defines a DNS representation for the email format.  The
-   dedicated host requires a Subject Authority with such a
-   representation.
+   Only a Subject Authority with a DNS-name representation can use the
+   dedicated host.  This document defines one only for the domain
+   derived from email.
 
    For both the default URL and a pointer, consumers MUST use HTTPS GET
    with TLS server authentication and MUST NOT follow redirects.  All
@@ -844,7 +846,9 @@ Table of Contents
    SHOULD authorize only specific (issuer, tenant) pairs.  This relies
    on the provider isolating tenants and including tenant as required by
    Section 6.1 of [ID-JAG].  A matching claim alone cannot establish
-   that isolation.
+   that isolation, so Subject Authorities SHOULD treat a shared-issuer
+   listing as a long-lived delegation and review the provider's tenant
+   isolation before publishing it.
 
    An inline record cannot match an assertion carrying tenant, even with
    a per-tenant issuer identifier.  An issuer that omits the claim can
@@ -1540,7 +1544,8 @@ Appendix D.  Document History
    *  Move signed policies and the issuer-authorization-policy+jwt
       registration here (#21).  Add key= and rollover (#24).  Recommend
       pinning for critical signatures and DNSSEC for the records (#46).
-      Add shared-host guidance.
+      Add shared-host guidance.  Reject a policy whose supplied
+      signature a consumer processes and cannot verify.
 
    *  Bound caching and withdrawal latency (#25).  Limit signed policies
       to 24 hours and retain the highest accepted iat for the full

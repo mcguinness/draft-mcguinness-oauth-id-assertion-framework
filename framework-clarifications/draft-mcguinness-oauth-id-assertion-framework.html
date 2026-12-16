@@ -1420,7 +1420,7 @@ federation. The Resource Authorization Server also checks the
 Issuer Authorization Policy published by <code>example.com</code> and rejects
 the unlisted provider's assertion with <code>invalid_grant</code>, even if
 <code>email_verified</code> is <code>true</code>.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
-<p id="section-1.1-4">Accepting an assertion answers five separate questions.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
+<p id="section-1.1-4">Evaluating an assertion can involve five separate questions.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
           <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -1454,10 +1454,11 @@ the unlisted provider's assertion with <code>invalid_grant</code>, even if
             </tr>
           </tbody>
         </table>
-<p id="section-1.1-6">This framework answers the first three questions and constrains the
-fourth. The Resource Authorization Server answers the last under its
-own policy, and <a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a> lists what a
-successful evaluation does not establish.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
+<p id="section-1.1-6">This framework defines how to answer the first three questions when
+applicable and constrains subject resolution. The Resource
+Authorization Server determines access under its own policy, and
+<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a> lists what a successful
+evaluation does not establish.<a href="#section-1.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="family">
@@ -2860,7 +2861,7 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Issuer trust in ID-JAG</td>
-            <td class="text-left" rowspan="1" colspan="1">Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> describes an issuer the Resource Authorization Server already trusts for single sign-on. Can a satisfied Trust Policy establish that trust?</td>
+            <td class="text-left" rowspan="1" colspan="1">Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> assumes for SSO and subject resolution?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Client recognition (#47)</td>

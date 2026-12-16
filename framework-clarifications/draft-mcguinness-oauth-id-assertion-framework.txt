@@ -176,7 +176,7 @@ Table of Contents
    unlisted provider's assertion with invalid_grant, even if
    email_verified is true.
 
-   Accepting an assertion answers five separate questions.
+   Evaluating an assertion can involve five separate questions.
 
      +============================+=================================+
      | Question                   | Answered by                     |
@@ -200,10 +200,10 @@ Table of Contents
 
                                  Table 1
 
-   This framework answers the first three questions and constrains the
-   fourth.  The Resource Authorization Server answers the last under its
-   own policy, and Section 7.4 lists what a successful evaluation does
-   not establish.
+   This framework defines how to answer the first three questions when
+   applicable and constrains subject resolution.  The Resource
+   Authorization Server determines access under its own policy, and
+   Section 7.4 lists what a successful evaluation does not establish.
 
 1.2.  Documents in the Family and Scope
 
@@ -1217,41 +1217,39 @@ Appendix B.  Open Questions
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
    framework/issues).
 
-      +=============+===============================================+
-      | Topic       | Question                                      |
-      +=============+===============================================+
-      | Mixed       | When could bilateral configuration cover a    |
-      | deployments | missing policy without overriding a           |
-      | (#14)       | suppressed denial?                            |
-      +-------------+-----------------------------------------------+
-      | Multiple    | How can a server advertise trust requirements |
-      | grant       | per grant profile without letting an issuer   |
-      | profiles    | bypass a required category?                   |
-      +-------------+-----------------------------------------------+
-      | Issuer      | Section 2.1 of [ID-JAG] describes an issuer   |
-      | trust in    | the Resource Authorization Server already     |
-      | ID-JAG      | trusts for single sign-on.  Can a satisfied   |
-      |             | Trust Policy establish that trust?            |
-      +-------------+-----------------------------------------------+
-      | Client      | What evidence identifies a client named by    |
-      | recognition | DNS or one whose registered client_id differs |
-      | (#47)       | from its federation Entity Identifier?        |
-      +-------------+-----------------------------------------------+
-      | Transient   | Can a retry signal avoid revealing the trust  |
-      | failures    | decision?                                     |
-      +-------------+-----------------------------------------------+
-      | Outbound    | Do 20 fetches suffice with both federation    |
-      | fetches     | chains uncached?                              |
-      +-------------+-----------------------------------------------+
-      | Domain      | How can publishers and servers agree on a PSL |
-      | boundaries  | snapshot when a domain changes status?        |
-      +-------------+-----------------------------------------------+
-      | Terminology | Would a shorter name for the Identity         |
-      |             | Assertion Issuer Trust Policy clarify who     |
-      |             | publishes it?                                 |
-      +-------------+-----------------------------------------------+
+   +=============+====================================================+
+   | Topic       | Question                                           |
+   +=============+====================================================+
+   | Mixed       | When could bilateral configuration cover a missing |
+   | deployments | policy without overriding a suppressed denial?     |
+   | (#14)       |                                                    |
+   +-------------+----------------------------------------------------+
+   | Multiple    | How can a server advertise trust requirements per  |
+   | grant       | grant profile without letting an issuer bypass a   |
+   | profiles    | required category?                                 |
+   +-------------+----------------------------------------------------+
+   | Issuer      | Under what conditions can a satisfied Trust Policy |
+   | trust in    | establish the issuer trust that Section 2.1 of     |
+   | ID-JAG      | [ID-JAG] assumes for SSO and subject resolution?   |
+   +-------------+----------------------------------------------------+
+   | Client      | What evidence identifies a client named by DNS or  |
+   | recognition | one whose registered client_id differs from its    |
+   | (#47)       | federation Entity Identifier?                      |
+   +-------------+----------------------------------------------------+
+   | Transient   | Can a retry signal avoid revealing the trust       |
+   | failures    | decision?                                          |
+   +-------------+----------------------------------------------------+
+   | Outbound    | Do 20 fetches suffice with both federation chains  |
+   | fetches     | uncached?                                          |
+   +-------------+----------------------------------------------------+
+   | Domain      | How can publishers and servers agree on a PSL      |
+   | boundaries  | snapshot when a domain changes status?             |
+   +-------------+----------------------------------------------------+
+   | Terminology | Would a shorter name for the Identity Assertion    |
+   |             | Issuer Trust Policy clarify who publishes it?      |
+   +-------------+----------------------------------------------------+
 
-                                  Table 5
+                                 Table 5
 
 Appendix C.  Document History
 

@@ -1631,8 +1631,11 @@ authenticate an issuer.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
           <h4 id="name-category-applicability">
 <a href="#section-3.2.1" class="section-number selfRef">3.2.1. </a><a href="#name-category-applicability" class="section-name selfRef">Category Applicability</a>
           </h4>
-<p id="section-3.2.1-1">Only the categories and methods listed in the Trust Policy apply.
-The Resource Authorization Server <span class="bcp14">MUST NOT</span> skip a listed category
+<p id="section-3.2.1-1">Only the listed categories and methods apply. Each category applies
+to every grant profile in the Trust Policy. A profile without a
+namespace-bound Subject Identifier cannot satisfy a required
+namespace method (step 3 of <a href="#rasp" class="auto internal xref">Section 5.2</a>). The Resource Authorization
+Server <span class="bcp14">MUST NOT</span> skip a listed category
 based on what the assertion contains or omits. Local policy can
 require additional methods (<a href="#downgrade" class="auto internal xref">Section 7.6</a>).<a href="#section-3.2.1-1" class="pilcrow">¶</a></p>
 <p id="section-3.2.1-2">Trust Method specifications <span class="bcp14">MUST NOT</span> make a category's applicability
@@ -2117,8 +2120,9 @@ or authorization.<a href="#section-5.2.1-1" class="pilcrow">¶</a></p>
 only the following identifiers.<a href="#section-5.2.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.2.1-3.1">
-              <p id="section-5.2.1-3.1.1">The <code>iss</code> and <code>sub</code> claims together, including <code>tenant</code> when
-present (Section 6.3 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-5.2.1-3.1.1" class="pilcrow">¶</a></p>
+              <p id="section-5.2.1-3.1.1">The <code>iss</code> and <code>sub</code> claims together with any identifiers the
+grant profile requires to distinguish subjects within an issuer
+(<a href="#bindings" class="auto internal xref">Section 6</a>).<a href="#section-5.2.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-5.2.1-3.2">
               <p id="section-5.2.1-3.2.1">The Subject Identifier evaluated by the namespace method in
@@ -2137,10 +2141,10 @@ extraction succeeds and local policy independently establishes
 the issuer's authority over that namespace. If either condition
 fails, the Resource Authorization Server discards the identifier
 and continues evaluating the assertion.<a href="#section-5.2.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-5">For example, an unverified <code>email</code> fails step 3 if the policy
-requires namespace authorization, but with no namespace method the
-Resource Authorization Server can still use <code>iss</code> and <code>sub</code> with
-<code>tenant</code> when present.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-5">For example, an unverified <code>email</code> in an ID-JAG fails step 3 if
+the policy requires namespace authorization, but with no namespace
+method the Resource Authorization Server can still use <code>iss</code> and
+<code>sub</code> with <code>tenant</code> when present (<a href="#id-jag-profile" class="auto internal xref">Section 6.1</a>).<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
 <p id="section-5.2.1-6">Whenever it links an account by email, the Resource Authorization
 Server <span class="bcp14">MUST</span> use the address with its full A-label domain
 (<a href="#email-extraction" class="auto internal xref">Section 4.5.1</a>), because substituting the registrable domain
@@ -2184,7 +2188,8 @@ by prohibiting redirects.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
 to <code>iss</code> independently of the assertion using one of these sources.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.4-2.1">
-            <p id="section-5.4-2.1.1">The issuer's <code>jwks_uri</code>, located under Section 7.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.4-2.1.1">The issuer's <code>jwks_uri</code>, located as the grant profile binding
+specifies (<a href="#bindings" class="auto internal xref">Section 6</a>).<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.4-2.2">
             <p id="section-5.4-2.2.1">Local configuration for that issuer.<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
@@ -2210,10 +2215,15 @@ step 4 when the method resolves the key (Section 4 of <span>[<a href="#FEDERATIO
       <h2 id="name-grant-profile-bindings">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-grant-profile-bindings" class="section-name selfRef">Grant Profile Bindings</a>
       </h2>
-<p id="section-6-1">A binding identifies the grant profile and the claims that Trust
-Methods evaluate. If a namespace method can apply, the binding
-<span class="bcp14">MUST</span> identify the claim and format used to determine the Subject
-Authority. This document defines one binding.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-1">A binding identifies the grant profile, the claims that Trust
+Methods evaluate, how the Resource Authorization Server identifies
+the subject, and how it locates the issuer's <code>jwks_uri</code>.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<p id="section-6-2">If a namespace method can apply, the binding <span class="bcp14">MUST</span> identify the
+claim and format used to determine the Subject Authority.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-3">Grant profiles whose assertions the same issuer can sign need
+mutually exclusive validation rules (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>),
+such as distinct <code>typ</code> values. Equal <code>iss</code> and <code>sub</code> values under
+different grant profiles do not identify the same subject.<a href="#section-6-3" class="pilcrow">¶</a></p>
 <div id="id-jag-profile">
 <section id="section-6.1">
         <h3 id="name-id-jag">
@@ -2223,16 +2233,20 @@ Authority. This document defines one binding.<a href="#section-6-1" class="pilcr
 Section 4.4 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> governs the token request and assertion
 validation. For the issuer trust check in Section 4.4.1 of
 <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, the Resource Authorization Server applies
-<a href="#key-binding" class="auto internal xref">Section 5.4</a> and the Trust Methods in step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<a href="#key-binding" class="auto internal xref">Section 5.4</a>, locating <code>jwks_uri</code> under Section 7.1 of
+<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, and the Trust Methods in step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
 <p id="section-6.1-2">The Subject Identifier is the top-level <code>email</code> claim, whose use
 requires <code>email_verified</code> as specified in <a href="#email-extraction" class="auto internal xref">Section 4.5.1</a>.
 The Resource Authorization Server <span class="bcp14">MUST NOT</span> treat either claim as
 proof of the issuer's authority. It uses the address only for
 extraction and as <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> permits.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
-<p id="section-6.1-3">For multi-tenant issuers, Sections 6.1 and 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>
+<p id="section-6.1-3">If the ID-JAG contains <code>tenant</code>, the Resource Authorization Server
+<span class="bcp14">MUST</span> use <code>iss</code>, <code>tenant</code>, and <code>sub</code> together whenever it uses <code>sub</code>
+under <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> (Section 6.3 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+<p id="section-6.1-4">For multi-tenant issuers, Sections 6.1 and 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>
 govern the <code>tenant</code> claim and trust in the (<code>iss</code>, <code>tenant</code>) pair
 for the recipient tenant. Namespace authorization of that pair
-(Appendix C.6 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>) does not establish recipient tenant trust.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+(Appendix C.6 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>) does not establish recipient tenant trust.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2655,6 +2669,10 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
         <dd>
 <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Sakimura, N.</span>, and <span class="refAuthor">J. Bradley</span>, <span class="refTitle">"OAuth 2.0 Authorization Server Metadata"</span>, <span class="seriesInfo">RFC 8414</span>, <span class="seriesInfo">DOI 10.17487/RFC8414</span>, <time datetime="2018-06" class="refDate">June 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8414">https://www.rfc-editor.org/rfc/rfc8414</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC8725">[RFC8725]</dt>
+        <dd>
+<span class="refAuthor">Sheffer, Y.</span>, <span class="refAuthor">Hardt, D.</span>, and <span class="refAuthor">M. Jones</span>, <span class="refTitle">"JSON Web Token Best Current Practices"</span>, <span class="seriesInfo">BCP 225</span>, <span class="seriesInfo">RFC 8725</span>, <span class="seriesInfo">DOI 10.17487/RFC8725</span>, <time datetime="2020-02" class="refDate">February 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8725">https://www.rfc-editor.org/rfc/rfc8725</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC9111">[RFC9111]</dt>
         <dd>
 <span class="refAuthor">Fielding, R., Ed.</span>, <span class="refAuthor">Nottingham, M., Ed.</span>, and <span class="refAuthor">J. Reschke, Ed.</span>, <span class="refTitle">"HTTP Caching"</span>, <span class="seriesInfo">STD 98</span>, <span class="seriesInfo">RFC 9111</span>, <span class="seriesInfo">DOI 10.17487/RFC9111</span>, <time datetime="2022-06" class="refDate">June 2022</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9111">https://www.rfc-editor.org/rfc/rfc9111</a>&gt;</span>. </dd>
@@ -2785,6 +2803,10 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Mixed deployments (#14)</td>
             <td class="text-left" rowspan="1" colspan="1">When could bilateral configuration cover a missing policy without overriding a suppressed denial?</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Multiple grant profiles</td>
+            <td class="text-left" rowspan="1" colspan="1">How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Client recognition (#47)</td>

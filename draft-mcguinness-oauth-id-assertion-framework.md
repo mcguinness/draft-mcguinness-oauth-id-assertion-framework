@@ -149,6 +149,21 @@ Issuer Authorization Policy published by `example.com` and rejects
 the unlisted provider's assertion with `invalid_grant`, even if
 `email_verified` is `true`.
 
+Accepting an assertion answers five separate questions.
+
+| Question | Answered by |
+|-|-|
+| Who signed the assertion? | Signature validation and key binding ({{key-binding}}) |
+| Is the issuer a recognized member of an ecosystem? | `issuer_authentication` methods |
+| May the issuer assert identities in the subject's namespace? | `subject_namespace_authorization` methods |
+| Which local account is the subject? | Subject resolution ({{subject-use}}) |
+| What access does the client receive? | Local authorization policy |
+
+This framework answers the first three questions and constrains the
+fourth. The Resource Authorization Server answers the last under its
+own policy, and {{scope-of-namespace-authorization}} lists what a
+successful evaluation does not establish.
+
 ## Documents in the Family and Scope {#family}
 
 This document defines the trust model ({{delegation-model}}),

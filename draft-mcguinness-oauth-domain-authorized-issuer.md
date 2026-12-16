@@ -118,20 +118,20 @@ is authorized to assert identities in that domain.
 # Introduction
 
 An identity provider can sign an assertion for `alice@example.com`
-even if the owner of `example.com` has never authorized it.
-Membership in a federation alone does not establish authority
+even if the owner of `example.com` has never authorized it, and
+membership in a federation alone does not establish authority
 over the domain.
 
 The Domain-Authorized Issuer (DAI) Trust Method lets the owner
 publish that decision once. For `alice@example.com`, the Resource
 Authorization Server queries the TXT records at
-`_oauth-issuer-policy.example.com`. The records list issuers or
-point to an HTTPS document that can restrict authorization by
-tenant, identifier format, or time interval.
+`_oauth-issuer-policy.example.com`, which list issuers or point
+to an HTTPS document that can restrict authorization by tenant,
+identifier format, or time interval.
 
-Both lookup modes require a DNS record. A Resource Authorization
-Server that accepts policies only from a dedicated HTTPS host
-uses the record to confirm the owner's opt-in
+Both lookup modes require a DNS record, and a Resource
+Authorization Server that accepts policies only from a dedicated
+HTTPS host uses the record to confirm the owner's opt-in
 ({{trust-method-https-authorized-issuer}}).
 
 ## Relationships {#relationships}
@@ -144,7 +144,7 @@ Authority and governs token processing. DAI defines how to publish
 ({{dii-verification}}) that authority's policy.
 
 The Subject Authority lists each issuer directly (Section 7.4 of
-{{TRUST-FRAMEWORK}}). DAI works with or without a federation.
+{{TRUST-FRAMEWORK}}), so DAI works with or without a federation.
 {{dns-authority-patterns}} compares other uses of DNS for
 authorization.
 
@@ -161,8 +161,8 @@ Publisher:
 : The Subject Authority or a policy host publishing on its behalf.
 
 In the procedures below, `A` denotes the Subject Authority
-identifier. In a DNS name or URL, substitute the domain in
-A-label form for `{A}`.
+identifier, and in a DNS name or URL, the domain in A-label form
+replaces `{A}`.
 
 # Issuer Authorization Policy Document {#dii-document}
 

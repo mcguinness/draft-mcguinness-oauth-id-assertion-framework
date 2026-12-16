@@ -488,8 +488,8 @@ and the original age of the cache entry.
 
 The Resource Authorization Server performs steps 1 and 2 once
 in either lookup mode. Canonical lookup continues with steps 3
-and 4. HTTPS-only lookup uses {{trust-method-https-authorized-issuer}}
-in their place.
+and 4, and HTTPS-only lookup uses
+{{trust-method-https-authorized-issuer}} in their place.
 
 1. Query TXT records at `_oauth-issuer-policy.{A}` and classify
    the response under {{dii-dns-record}}.
@@ -531,8 +531,8 @@ in their place.
 ## Failure Handling {#dii-failures}
 
 An `affirmative` DNS response means only that a recognized record
-exists. The policy lookup has its own result under Section 3.4
-of {{TRUST-FRAMEWORK}}.
+exists, while the policy lookup has its own result under Section
+3.4 of {{TRUST-FRAMEWORK}}.
 
 Affirmative:
 : A valid inline or HTTPS policy matches `A`, including a policy
@@ -553,8 +553,8 @@ Indeterminate:
 Consumers MUST NOT fall back to another channel or evidence source
 (Section 3.3 of {{TRUST-FRAMEWORK}}). Neither Negative nor
 Indeterminate satisfies the method (Section 3.4.2 of
-{{TRUST-FRAMEWORK}}). {{dii-caching}} limits any use of previously
-cached Affirmative evidence.
+{{TRUST-FRAMEWORK}}), and {{dii-caching}} limits any use of
+previously cached Affirmative evidence.
 
 # Verification {#dii-verification}
 
@@ -576,8 +576,8 @@ Server MUST perform the following steps.
    four checks. Entries are independent and unordered.
 
    a. Compare `issuer` with `iss` by exact, case-sensitive string
-      equality without normalization. For example, `https://a`
-      and `https://a/` differ.
+      equality without normalization, so `https://a` and
+      `https://a/` differ.
 
    b. Require `tenant` to be absent from both the entry and the
       assertion, or present in both with identical case-sensitive
@@ -598,7 +598,7 @@ Otherwise the Resource Authorization Server rejects the assertion
 with the error specified in Section 5.2 of {{TRUST-FRAMEWORK}}.
 
 For example, two entries for one issuer can authorize different
-tenants. An assertion for one tenant cannot use the format or
+tenants, but an assertion for one tenant cannot use the format or
 time window of the other tenant's entry.
 
 ## Observing Before Enforcing {#observe-before-enforce}
@@ -606,8 +606,8 @@ time window of the other tenant's entry.
 Before adding DAI to its Trust Policy, a Resource Authorization
 Server can record lookup outcomes and match results without
 affecting acceptance ({{privacy}}). Once listed, the method is
-mandatory (Section 3.2.1 of {{TRUST-FRAMEWORK}}).
-Publishers cannot waive enforcement.
+mandatory (Section 3.2.1 of {{TRUST-FRAMEWORK}}), and publishers
+cannot waive enforcement.
 
 # Caching {#dii-caching}
 
@@ -640,8 +640,8 @@ apply throughout.
 
 ## Replacing and Reusing a Policy {#cache-replacement}
 
-An Affirmative or Negative live result replaces the cached entry.
-This includes an explicit denial. Under HTTPS-only lookup, a
+An Affirmative or Negative live result, including an explicit
+denial, replaces the cached entry. Under HTTPS-only lookup, a
 valid `affirmative` DNS response with no remaining pointer to
 the default URL withdraws the opt-in. The consumer MUST discard any
 policy cached for that Subject Authority even though the lookup
@@ -695,7 +695,7 @@ when the Subject Authority's policy contains a matching entry
 ## HTTPS-Only Deployment Variant {#trust-method-https-authorized-issuer}
 
 The OPTIONAL `lookup` member, when present, MUST be the string
-`https_only`. This selects the dedicated host for the same method.
+`https_only`, which selects the dedicated host for the same method.
 
 ~~~ json
 {
@@ -722,8 +722,8 @@ policy validation and issuer checks apply ({{dii-verification}}).
 ## Choosing the Lookup Mode {#combining-dai-methods}
 
 Canonical lookup accepts both inline issuers and DNS-selected
-policy locations. Choose HTTPS-only lookup to restrict retrieval
-to the dedicated host ({{https-only-trust-model}}).
+policy locations, while HTTPS-only lookup restricts retrieval to
+the dedicated host ({{https-only-trust-model}}).
 
 A Trust Policy lists at most one namespace method (Section 3.1 of
 {{TRUST-FRAMEWORK}}). The Resource Authorization Server MUST NOT

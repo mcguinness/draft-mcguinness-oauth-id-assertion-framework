@@ -233,8 +233,8 @@ entry.
 
 `valid_until`
 : OPTIONAL. Exclusive end time in {{RFC3339}} date-time format.
-  If both bounds are present, `valid_from` is earlier than
-  `valid_until`. Equal values make the entry malformed.
+  If both bounds are present, a `valid_from` that is not earlier
+  than `valid_until` makes the policy malformed.
 
 In this example the first issuer's authorization expires at the
 start of 2027, and the second issuer can act only for one tenant.

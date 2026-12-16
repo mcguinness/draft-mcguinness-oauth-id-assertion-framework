@@ -584,8 +584,8 @@ Table of Contents
           unresolved truncation, or an unavailable or untrusted
           resolution path: the result is Indeterminate.
 
-       Only the second case continues.  In the other cases, consumers
-       MUST NOT fetch over HTTPS.  Stop and apply Section 6.2.
+       In the Negative and Indeterminate cases, consumers MUST NOT fetch
+       over HTTPS.  Stop and apply Section 6.2.
 
    2.  Split each recognized record at ; and check authority= before
        validating other directives.  A missing or repeated authority=
@@ -631,33 +631,35 @@ Table of Contents
    [TRUST-FRAMEWORK].  Recognized DNS records alone do not make it
    Affirmative.
 
-   +==================================+===============+===============+
-   | Lookup outcome                   | State         | Can it        |
-   |                                  |               | satisfy DAI?  |
-   +==================================+===============+===============+
-   | Valid inline or HTTPS policy for | Affirmative   | Yes           |
-   | A with a matching entry          |               |               |
-   +----------------------------------+---------------+---------------+
-   | Valid policy for A with no       | Affirmative   | No            |
-   | matching entry, including an     |               |               |
-   | empty authorized_issuers         |               |               |
-   +----------------------------------+---------------+---------------+
-   | NXDOMAIN, or NOERROR with no     | Negative      | No            |
-   | recognized records               |               |               |
-   +----------------------------------+---------------+---------------+
-   | Withdrawn HTTPS-only opt-in, or  | Indeterminate | No; the       |
-   | failed retrieval after a pointer |               | cached policy |
-   | change or a pin that excludes    |               | is discarded  |
-   | the cached policy's key          |               | (Section 8.3) |
-   +----------------------------------+---------------+---------------+
-   | Any other failure                | Indeterminate | Only through  |
-   |                                  |               | cached        |
-   |                                  |               | Affirmative   |
-   |                                  |               | evidence      |
-   |                                  |               | (Section 8.3) |
-   +----------------------------------+---------------+---------------+
+   +==================================+===============+================+
+   | Lookup outcome                   | State         | Effect on      |
+   |                                  |               | evaluation     |
+   +==================================+===============+================+
+   | Valid inline or HTTPS policy for | Affirmative   | Method         |
+   | A with a matching entry          |               | satisfied      |
+   +----------------------------------+---------------+----------------+
+   | Valid policy for A with no       | Affirmative   | Reject         |
+   | matching entry, including an     |               |                |
+   | empty authorized_issuers         |               |                |
+   +----------------------------------+---------------+----------------+
+   | The TXT query at _oauth-issuer-  | Negative      | Reject         |
+   | policy.{A} returns NXDOMAIN, or  |               |                |
+   | NOERROR with no recognized       |               |                |
+   | records                          |               |                |
+   +----------------------------------+---------------+----------------+
+   | Withdrawn HTTPS-only opt-in, or  | Indeterminate | Discard the    |
+   | failed retrieval after a pointer |               | cached policy  |
+   | change or with key= requirements |               | and reject     |
+   | the cached policy does not meet  |               | (Section 8.3)  |
+   +----------------------------------+---------------+----------------+
+   | Any other failure, including     | Indeterminate | Reject unless  |
+   | failure to resolve or reach the  |               | Section 8      |
+   | policy host                      |               | permits        |
+   |                                  |               | cached         |
+   |                                  |               | evidence       |
+   +----------------------------------+---------------+----------------+
 
-                                 Table 2
+                                  Table 2
 
    A valid 304 retains the cached policy's state (Section 8.2).
    Consumers MUST classify every outcome not listed as Affirmative or
@@ -785,9 +787,9 @@ Table of Contents
 
    A valid DNS response with recognized records also ends a cached
    policy's use if its uri= differs from the one used to retrieve that
-   policy (Section 8.2), or if it carries key= values and the policy was
-   not verified under one of them.  The consumer MUST discard such a
-   policy, even if retrieval fails.
+   policy (Section 8.2), or if it carries key= values and the policy
+   does not meet the key= requirements of Section 5.3.  The consumer
+   MUST discard such a policy, even if retrieval fails.
 
    During a transient Indeterminate result, a consumer MAY use a cached
    Affirmative policy for up to one hour after freshness ends, within
@@ -1702,8 +1704,7 @@ Appendix D.  Document History
       hours and retain the highest accepted iat for the full replay
       window (#34, #46).  Require increasing issuance times and discard
       cached policies on withdrawal of the HTTPS-only opt-in (#54), a
-      changed pointer, or a pin that no longer covers the policy's
-      signing key.
+      changed pointer, or key= requirements the policy does not meet.
 
    *  Authorize only email unless an entry lists other formats.
 

@@ -2026,8 +2026,8 @@ resolution path: the result is Indeterminate.<a href="#section-6-2.1.2.3.1" clas
 </li>
           </ul>
 <p id="section-6-2.1.3">
-Only the second case continues. In the other cases, consumers
-<span class="bcp14">MUST NOT</span> fetch over HTTPS. Stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.1.3" class="pilcrow">¶</a></p>
+In the Negative and Indeterminate cases, consumers <span class="bcp14">MUST NOT</span> fetch
+over HTTPS. Stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.1.3" class="pilcrow">¶</a></p>
 </li>
         <li id="section-6-2.2">
           <p id="section-6-2.2.1">Split each recognized record at <code>;</code> and check <code>authority=</code>
@@ -2095,35 +2095,35 @@ Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Lookup outcome</th>
               <th class="text-left" rowspan="1" colspan="1">State</th>
-              <th class="text-left" rowspan="1" colspan="1">Can it satisfy DAI?</th>
+              <th class="text-left" rowspan="1" colspan="1">Effect on evaluation</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Valid inline or HTTPS policy for <code>A</code> with a matching entry</td>
               <td class="text-left" rowspan="1" colspan="1">Affirmative</td>
-              <td class="text-left" rowspan="1" colspan="1">Yes</td>
+              <td class="text-left" rowspan="1" colspan="1">Method satisfied</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">Valid policy for <code>A</code> with no matching entry, including an empty <code>authorized_issuers</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">Affirmative</td>
-              <td class="text-left" rowspan="1" colspan="1">No</td>
+              <td class="text-left" rowspan="1" colspan="1">Reject</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">NXDOMAIN, or NOERROR with no recognized records</td>
+              <td class="text-left" rowspan="1" colspan="1">The TXT query at <code>_oauth-issuer-policy.{A}</code> returns NXDOMAIN, or NOERROR with no recognized records</td>
               <td class="text-left" rowspan="1" colspan="1">Negative</td>
-              <td class="text-left" rowspan="1" colspan="1">No</td>
+              <td class="text-left" rowspan="1" colspan="1">Reject</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or a pin that excludes the cached policy's key</td>
+              <td class="text-left" rowspan="1" colspan="1">Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or with <code>key=</code> requirements the cached policy does not meet</td>
               <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
-              <td class="text-left" rowspan="1" colspan="1">No; the cached policy is discarded (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Discard the cached policy and reject (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Any other failure</td>
+              <td class="text-left" rowspan="1" colspan="1">Any other failure, including failure to resolve or reach the policy host</td>
               <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
-              <td class="text-left" rowspan="1" colspan="1">Only through cached Affirmative evidence (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
+              <td class="text-left" rowspan="1" colspan="1">Reject unless <a href="#dii-caching" class="auto internal xref">Section 8</a> permits cached evidence</td>
             </tr>
           </tbody>
         </table>
@@ -2275,15 +2275,15 @@ and the original age of the cache entry.<a href="#section-8.2-2" class="pilcrow"
 denial, replaces the cached entry. Under HTTPS-only lookup, a
 valid DNS response with recognized records but no remaining
 pointer to the default URL withdraws the opt-in. The consumer <span class="bcp14">MUST</span>
-discard any
-policy cached for that Subject Authority even though the lookup
-is Indeterminate (<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>).
+discard any policy cached for that Subject Authority even though
+the lookup is Indeterminate (<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>).
 A malformed response does not establish withdrawal.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
 <p id="section-8.3-2">A valid DNS response with recognized records also ends a cached
 policy's use if its <code>uri=</code> differs from the one used to retrieve
 that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), or if it carries <code>key=</code>
-values and the policy was not verified under one of them. The
-consumer <span class="bcp14">MUST</span> discard such a policy, even if retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+values and the policy does not meet the <code>key=</code> requirements of
+<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>. The consumer <span class="bcp14">MUST</span> discard such a policy, even if
+retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 <p id="section-8.3-3">During a transient Indeterminate result, a consumer <span class="bcp14">MAY</span> use a
 cached Affirmative policy for up to one hour after freshness ends,
 within the absolute age limit. Repeated failures cannot extend
@@ -3571,8 +3571,8 @@ whose <code>iat</code> is in the future or <code>exp</code> does not follow <cod
 policies to 24 hours and retain the highest accepted <code>iat</code>
 for the full replay window (#34, #46). Require increasing
 issuance times and discard cached policies on withdrawal of
-the HTTPS-only opt-in (#54), a changed pointer, or a pin that no
-longer covers the policy's signing key.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
+the HTTPS-only opt-in (#54), a changed pointer, or <code>key=</code>
+requirements the policy does not meet.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.6">
           <p id="appendix-D-3.6.1">Authorize only <code>email</code> unless an entry lists other formats.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>

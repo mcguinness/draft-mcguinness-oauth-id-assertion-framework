@@ -349,7 +349,7 @@ copy was removed.
 ## Publication Channels {#publication-profiles}
 
 The Subject Authority publishes one or more TXT records at
-`_oauth-issuer-policy.{A}`. A pointer to the default URL also
+`_oauth-issuer-policy.{A}`, and a pointer to the default URL also
 enables HTTPS-only lookup.
 
 | Publication | DNS directive | Policy |
@@ -364,15 +364,15 @@ HTTPS form because a semicolon terminates a DNS directive.
 ## Dedicated Policy Host {#dedicated-policy-host}
 
 To opt in to HTTPS-only lookup, publish a record whose `uri=`
-matches the default URL in {{dii-https-url}} octet for octet.
-Construct that URL from the lowercase A-label form of `{A}`.
+matches, octet for octet, the default URL in {{dii-https-url}}
+constructed from the lowercase A-label form of `{A}`.
 Neither provisioning the host alone nor publishing a different
 pointer or an inline record opts in.
 
 A Subject Authority that lets others claim subdomains SHOULD
 reserve `oauth-issuer-policy` ({{Section 10.3 of RFC8461}}).
 It can delegate this host to a provider without giving the provider
-control of its web origin. Pinning a key limits the provider's
+control of its web origin, and pinning a key limits the provider's
 authority ({{third-party-policy-hosts}}).
 
 ## DNS Record {#dii-dns-record}
@@ -390,12 +390,11 @@ record, whitespace, or `;`.
 Consumers MUST ignore other records, including unknown versions.
 Subject Authorities MUST publish at most one version at a time.
 
-Recognition precedes validation. For example,
-`v=oauth-issuer-policy1 issuer=x` is recognized but malformed.
-After the authority check in {{dii-lookup}}, each remaining record
-MUST match the following ABNF ({{RFC5234}}, {{RFC7405}}).
-It excludes non-ASCII octets, empty directives, and whitespace
-inside names or values.
+Recognition precedes validation: `v=oauth-issuer-policy1 issuer=x`,
+for example, is recognized but malformed. After the authority check
+in {{dii-lookup}}, each remaining record MUST match the following
+ABNF ({{RFC5234}}, {{RFC7405}}), which excludes non-ASCII octets,
+empty directives, and whitespace inside names or values.
 
 ~~~ abnf
 record        = OWS version OWS *( ";" directive ) [ ";" OWS ]
@@ -468,7 +467,8 @@ is a 304 meeting {{https-policy-document-contract}}.
 ## HTTPS Policy Document Contract {#https-policy-document-contract}
 
 Consumers MUST validate the complete JSON object under
-{{dii-document}}. A single malformed entry invalidates the policy.
+{{dii-document}}, so a single malformed entry invalidates the
+policy.
 
 Publishers MUST limit documents to 64 KiB and 100 issuer entries.
 Consumers MUST support at least those limits and MAY reject larger

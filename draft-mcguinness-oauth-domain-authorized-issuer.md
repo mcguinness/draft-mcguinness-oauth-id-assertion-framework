@@ -728,441 +728,192 @@ both as alternatives for the same assertion.
 
 # Security Considerations {#dii-security}
 
-The Issuer Authorization Policy is security-critical: its integrity
-determines which Assertion Issuers can assert identities in the
-Subject Authority's namespace.
-
 ## Namespace Authority Bootstrap
 
-DAI's authority binding is DNS control of the registrable domain
-and, under the HTTPS-only lookup mode, of the dedicated policy host
-name under it. As in CAA {{RFC8659}} and MTA-STS {{RFC8461}},
-bootstrap uses an explicit DNS opt-in, a dedicated policy host, and
-no redirects. Pre-existing DNS risks apply unchanged: typosquatting,
-expired-domain takeover, and registrar account compromise. The
-registrable-domain default contains subdomain-takeover impact
-(Section 4.5.3 of {{TRUST-FRAMEWORK}}). Identity
-binding beyond DNS control (legal-entity verification) requires
-out-of-band mechanisms.
+DAI relies on control of the registrable domain (Section 4.5.3
+of {{TRUST-FRAMEWORK}}). A domain takeover or compromised registrar
+account can therefore change who may assert identities. Verifying
+a legal entity's identity requires separate evidence.
 
-In practice, DNS control is also control of the domain's mail.
-Whoever controls the zone can change its MX records and receive
-password-reset and account-recovery messages for its addresses. If
-email-based recovery alone can take over an account at a Resource
-Authorization Server, an attacker who controls the domain's DNS
-gains little from this Trust Method that it did not already have.
-{{I-D.hardt-email-verification}} makes the same observation about
-its own DNS delegation. If accounts have stronger recovery, for
-example phishing-resistant authenticators or administrator-approved
-recovery, DNS control alone does not take them over. But this Trust
-Method makes DNS control a direct route to asserting identities in
-the namespace.
+An operator that controls DNS can also change mail routing and
+receive account recovery messages. Even where account recovery
+requires stronger evidence, DAI makes DNS control relevant to
+sign-in. The impact depends on the other checks the Resource
+Authorization Server requires.
 
 ## Transport Integrity {#transport-integrity}
 
-HTTPS retrieval integrity rests on TLS server authentication of
-the policy host; the inline DNS form rests on DNS resolution
-alone; the pointer form rests on both. Subject Authorities
-concerned about TLS misissuance are encouraged to publish CAA
-records {{RFC8659}} for the policy-hosting domain and to monitor
-Certificate Transparency logs.
+Inline publication relies on DNS. For a pointer, DNS selects the
+policy host and TLS authenticates that host ({{dii-https-url}}).
+Publishers can use CAA {{RFC8659}} and Certificate Transparency
+monitoring to reduce the risk of certificate misissuance.
 
 ## HTTPS-Only Authority Trust Model {#https-only-trust-model}
 
-The HTTPS-only lookup mode
-({{trust-method-https-authorized-issuer}}) substitutes TLS-server
-authentication for DNS-published authority. Its threat surfaces
-differ from those of canonical DNS-first lookup:
+With HTTPS-only lookup, changing a TXT record alone can create or
+withdraw the opt-in or disrupt key verification. It cannot select
+a different host or supply authorized issuers.
 
-- DNS-record attacks ({{dns-integrity-and-compromise}}) can create
-  or remove the opt-in, or publish a `key=` that makes retrieval fail
-  (Indeterminate). They cannot choose the policy or its host: the
-  opt-in record's `uri=` is the default URL, and its `issuer=` values
-  are not used.
-- A domain that lets untrusted users claim subdomains could lose
-  the dedicated host name to an attacker ({{Section 10.3 of RFC8461}}).
-  Only a record whose `uri=` is the default URL opts in, so a domain
-  that publishes only an inline record, or a pointer to another
-  host, is not exposed. A domain that opts in has set up the
-  dedicated host itself ({{dedicated-policy-host}}).
-- Resolution of the dedicated host still uses DNS. A DNS redirect
-  of that host combined with TLS misissuance substitutes the
-  policy; CAA records and Certificate Transparency monitoring are
-  the primary defenses ({{transport-integrity}}).
-- The policy's integrity rests on whoever operates the dedicated
-  host ({{third-party-policy-hosts}}) unless a `key=` directive pins
-  the policy's signing key.
-- Because the dedicated host is a separate name, a Subject
-  Authority whose apex is on a marketing site or CDN it does not
-  control can still participate by provisioning or delegating it.
-
-{{rationale-https-only}} discusses the trade-off between the two
-lookup modes.
+Control of the dedicated host still matters. An unclaimed subdomain
+can expose an opted-in domain to takeover ({{dedicated-policy-host}}).
+False DNS resolution combined with a fraudulent TLS certificate
+can substitute a policy. The host operator controls policy content
+unless the consumer requires independent integrity protection
+({{third-party-policy-hosts}}).
 
 ## DNS Integrity and Compromise {#dns-integrity-and-compromise}
 
-An adversary who can forge DNS responses, through off-path resolver
-spoofing, authoritative nameserver hijack, registrar account
-compromise, BGP hijack, or recursive cache poisoning, can substitute
-the Subject Authority's policy. It can:
+An altered DNS response can add an inline issuer, replace a pointer
+and its key pin, or delay withdrawal by causing lookup failures.
+A forged Negative result can deny service, but cannot authorize an
+issuer. A poisoned resolver can repeat a false answer each time the
+consumer refreshes, beyond the consumer's own cache limits.
 
-- add an attacker-controlled Assertion Issuer to the inline form;
-- redirect a `uri=` pointer; or
-- force `indeterminate` outcomes to benefit a cached
-  attacker-friendly policy.
+Subject Authorities SHOULD sign `_oauth-issuer-policy.{A}` with
+DNSSEC. Consumers performing DNSSEC validation MUST classify a
+validation failure as `indeterminate`. Other consumers SHOULD use
+an authenticated channel to a trusted resolver, such as DNS over
+HTTPS or DNS over TLS.
 
-For the pointer form, TLS authentication of the pointed-at host does
-not mitigate the DNS compromise that selected that host.
-
-Absent DNSSEC or an authenticated resolver path, the inline DNS form's
-integrity is no stronger than the recursive resolver path between
-consumer and authoritative server. The pointer form does not change
-that: DNS also selects the policy host and carries any `key=`
-thumbprint, so `key=` protects the policy against its host
-({{third-party-policy-hosts}}), not against DNS compromise.
-Deployments needing a stronger guarantee sign the zone with DNSSEC,
-as recommended below. The inline form's "common case" simplicity
-({{publication-profiles}}) is an operability tradeoff, not an
-integrity guarantee.
-
-Required framework defenses:
-
-- Consumers MUST discard records whose `authority=` does not match
-  the queried Subject Authority. This is the wildcard mitigation:
-  a permissive parent-zone wildcard cannot authorize subdomains
-  because consumers reject records lacking the matching
-  `authority=` directive.
-- Consumers MUST verify TLS for any host named by `uri=`.
-- Consumers MUST bound cache lifetimes ({{dii-caching}}). In the
-  consumer's own cache, a spoofed answer that was not
-  DNSSEC-validated stays fresh for at most 1 hour, and can be served
-  for at most 1 more hour while the live channel is Indeterminate. A
-  poisoned recursive resolver can return the spoofed answer again
-  when the consumer re-queries, so this bound does not cover
-  recursive cache poisoning.
-- Consumers performing DNSSEC validation MUST treat validation
-  failure as `indeterminate`, not `negative-authoritative`, so that a
-  stripped or broken signature produces a retryable failure rather
-  than a cacheable Negative.
-- Subject Authorities SHOULD sign `_oauth-issuer-policy.{A}` with
-  DNSSEC. Consumers that do not validate DNSSEC SHOULD use a
-  trustworthy resolver path (DNS over HTTPS or DNS over TLS to a
-  vetted resolver).
-
-Forged negative answers: a `negative-authoritative` DNS result is
-Negative ({{dii-lookup}}). A forged negative answer can deny service
-for the namespace. It cannot substitute a policy or cause another
-method to authorize the issuer. The cache limit ({{dii-caching}})
-bounds the effect of one forged answer. It cannot prevent an
-attacker from forging fresh answers.
-
-Subject Authorities are encouraged to apply these operational
-defenses:
-
-- registrar account lock;
-- monitoring of the record set and policy document for unexpected
-  changes;
-- cross-region and cross-resolver checks to detect localized
-  substitution; and
-- avoiding wildcard TXT records in zones participating in this
-  mechanism.
+Consumers MUST discard records whose `authority=` differs from `A`
+({{dii-lookup}}). This prevents a wildcard carrying another
+domain's authorization from applying to the queried namespace.
+Avoid wildcard TXT records and monitor for unexpected changes
+across resolvers.
 
 ## Policy Hosts {#third-party-policy-hosts}
 
-The DNS pointer form moves rich policy from DNS into an HTTPS
-document. On shared infrastructure, TLS authenticates the host.
-A routing error, a dangling origin, a poisoned cache, or a failure
-to isolate tenants can still allow another customer to serve a
-policy for the victim's namespace.
+On a shared host, TLS can authenticate the correct host even when
+a routing or cache error serves another customer's document.
+Administrators SHOULD avoid shared hosting unless they control
+routing, authenticated origin access, cache invalidation, and
+tenant isolation.
 
-Administrators SHOULD avoid delegating security-critical well-known
-paths to multi-tenant infrastructure unless they can ensure exclusive
-control over routing for those paths, authenticated origin access,
-cache invalidation, and tenant isolation.
+Both the DNS `authority=` and the document's `subject_authority`
+MUST match the queried authority. Otherwise a policy intended for
+one namespace could be applied to another.
 
-The following considerations apply to the policy host:
+A Subject Authority using shared infrastructure it does not fully
+control SHOULD publish a `signed_policy` with a key held outside
+that infrastructure and bound through an independent channel.
+For example, a `key=` directive lets a consumer verify the policy
+even if the hosting provider controls the HTTPS response.
 
-- The pointer target is trusted fully for the policy contents and
-  is appropriate only when the host is operated for, or otherwise
-  controlled by, the Subject Authority.
-- Both the DNS-side `authority=` directive and the JSON-side
-  `subject_authority` member MUST match the queried Subject
-  Authority. Each binding is published through a different control
-  path; one missing check would let a compromise of either party
-  claim arbitrary namespaces.
-- The `uri=` pointer is a long-lived trust delegation. Subject
-  Authorities SHOULD reduce DNS TTLs in advance of any planned
-  change of policy host.
-- A Subject Authority whose policy host is shared infrastructure, or
-  is operated by a provider, can publish a `key=` thumbprint
-  ({{dii-dns-record}}). The host then cannot alter the policy,
-  provided the Subject Authority, not the host, holds the signing
-  key. The host can still withhold the policy. It can also replay an
-  older signed policy whose `exp` has not passed, to a consumer that
-  has not accepted a newer one ({{signed-policy}}). The 24-hour cap
-  on `exp` bounds that replay. Removing a hostile host takes a `key=`
-  rotation or a new `uri=`.
-
-A Subject Authority that hosts its Issuer Authorization Policy on
-shared infrastructure it does not control end to end SHOULD publish
-`signed_policy` with a signing key:
-
-- held outside that infrastructure; and
-- resolvable through a channel independent of that infrastructure,
-  such as a `key=` thumbprint ({{signed-policy}}).
-
-Publisher-side criticality does not defend against stripping by an
-on-path or edge attacker. `crit` is itself carried in the unsigned
-document, so an attacker who can strip `signed_policy` can strip
-`crit` with it. A signature defeats such an attacker only if
-consumers require the signature, through local configuration or a
-`key=` directive. Such consumers take `crit` from the signed JWT
-({{signed-policy}}), so the attacker cannot remove a critical
-requirement either.
-
-A consumer configured to require `signed_policy` for a Subject
-Authority:
-
-- MUST verify `signed_policy` before acting on that Subject
-  Authority's policy;
-- MUST reject a policy whose signature is missing or invalid; and
-- MUST NOT treat a valid TLS connection to a shared edge as
-  sufficient by itself.
+An intermediary can strip both `signed_policy` and the outer
+`crit`. Only a signature requirement established independently,
+through `key=` or local policy, prevents that downgrade. A consumer
+requiring a signature MUST NOT accept TLS alone ({{signed-policy}}).
+The host can still withhold the policy or replay an older one
+within the limits of {{policy-replay}}.
 
 ## Policy Conflicts and Determinism {#policy-conflicts}
 
-The lookup procedure ({{dii-lookup}}) resolves the common conflicts
-among coexisting records or sources deterministically, as specified
-in {{dii-failures}}. Determinism is a security property. Two
-verifiers reach the same conclusion about what policy, if any,
-applies if they:
-
-- receive the same DNS and HTTPS responses;
-- use the same Public Suffix List snapshot (Section 4.5.2 of
-  {{TRUST-FRAMEWORK}}); and
-- stay within the limits of {{https-policy-document-contract}}.
-
-An attacker with partial control of one publication channel
-therefore cannot exploit interpretive ambiguity at the consumer.
+Record order cannot decide which issuer to trust. {{dii-lookup}}
+combines inline issuers, gives a valid pointer precedence, and
+rejects conflicting pointers. Verifiers using different Public
+Suffix List snapshots can nevertheless query different authorities
+(Section 4.5.2 of {{TRUST-FRAMEWORK}}).
 
 ## Mechanism Limits {#mechanism-limits}
 
-- **Authentication.** The inline DNS form has no signing mechanism;
-  its authority binding is DNS control. The pointer form
-  relies on DNS selection plus TLS to the selected policy host.
-- **Scope.** A Resource Authorization Server MUST NOT use a
-  matched Issuer Authorization Policy to establish trust for
-  subjects outside that Subject Authority's namespace.
-- **Inline-form features.** The inline DNS form expresses only
-  "issuer X is authorized for Subject Authority A." Deployments
-  needing `tenant`, `subject_identifier_formats`, `valid_from`,
-  `valid_until`, or explicit denial (an empty `authorized_issuers`
-  array, {{dii-document}}) MUST use the pointer form. A recognized
-  inline record with no `issuer=` is malformed, so the inline form
-  cannot publish an empty delegation set. Under a grant profile that
-  carries `tenant`, an inline record that names a shared multi-tenant
-  issuer authorizes none of its tenants ({{dii-multi-tenant}}). Nor
-  does one that names a per-tenant issuer identifier whose assertions
-  also carry `tenant` ({{trust-method-domain-authorized-issuer}}).
+The Resource Authorization Server MUST NOT apply a policy outside
+its Subject Authority's namespace. Inline publication can express
+only an issuer identifier. Publishers MUST use the HTTPS form
+for tenant, format, or time restrictions and for explicit denial.
+An inline record with no issuer is malformed.
 
 ## Unauthenticated Email Local-Part {#email-local-part}
 
-`domain_authorized_issuer` evaluates only the email's registrable
-domain and does not authenticate the local-part. It attests that the
-Assertion Issuer may assert about emails in the namespace, not that
-any specific local-part is correct. A Resource Authorization Server
-that normalizes local-parts (case folding, plus-address stripping,
-alias collapsing) inherits those assumptions from the Assertion
-Issuer. An attacker controlling an issuer-accepted alias can then
-land on a different normalized user. Either disable local-part
-normalization or verify the local-part through a mechanism outside
-this document. See also Section 7.4 of {{TRUST-FRAMEWORK}}.
+DAI checks authority over the registrable domain. It cannot
+establish that the subject controls a particular mailbox. Case
+folding, stripping plus tags, or merging aliases can link the wrong
+account if the issuer and Resource Authorization Server disagree
+on mailbox equivalence. See Section 7.4 of {{TRUST-FRAMEWORK}}.
 
 ## Single-Issuer Multi-Tenant Identity Providers {#dii-multi-tenant}
 
-The Shared Issuer Variant of the End-to-End Example demonstrates
-the shared-issuer case and its `tenant` binding. Security points:
+Subject Authorities SHOULD prefer per-tenant issuer identifiers.
+Where tenants share an issuer identifier, the Subject Authority
+SHOULD authorize only specific (`issuer`, `tenant`) pairs. This
+relies on the provider isolating tenants and including `tenant`
+as required by Section 6.1 of {{ID-JAG}}. A matching claim alone
+cannot establish that isolation.
 
-- **Shared issuers are authorized per tenant.** Under a grant
-  profile that carries `tenant`, an entry without `tenant` matches
-  only assertions that carry no `tenant` claim
-  ({{dii-verification}}). Listing a shared issuer without `tenant`,
-  including in the inline DNS form, therefore authorizes none of its
-  tenants. A Subject Authority instead authorizes a tenant by listing
-  the (issuer, tenant) pair. Listing (issuer, tenant) pairs relies on a
-  multi-tenant identity provider sending the `tenant` claim, as
-  Section 6.1 of {{ID-JAG}} requires. A shared issuer that omits the claim
-  anyway would again match an entry without `tenant`, so Subject
-  Authorities SHOULD list a shared issuer only with `tenant`.
+An inline record cannot match an assertion carrying `tenant`,
+even with a per-tenant issuer identifier. An issuer that omits the
+claim can match a tenantless entry under the DAI comparison alone.
+The grant profile's checks still apply.
 
-- **Tenant-isolation dependency.** The `tenant` binding is a
-  wire-format expression of trust, not a cryptographic guarantee.
-  The Resource Authorization Server checks the claim against the
-  Subject Authority's chosen tenant value but cannot verify the
-  identity provider's tenant isolation. A tenant-isolation defect
-  (cross-tenant minting bug, misconfigured admin operation) defeats
-  the wire-format check. Subject Authorities SHOULD prefer per-tenant
-  issuer identifiers where offered and treat shared-issuer listings
-  as long-lived delegations requiring due diligence on the Identity
-  Provider's tenant-isolation guarantees.
-
-- **Grant profiles without a `tenant` claim.** Under a grant
-  profile that carries no `tenant` claim, tenant-scoped
-  authorization is not expressible.
-  An entry with `tenant` matches no assertion, because the profile
-  does not attest the claim. An entry without `tenant` matches only
-  assertions that carry no `tenant` claim. But a shared issuer that
-  omits the claim under such a profile is indistinguishable across
-  its tenants, so the entry matches assertions from every one of
-  them. A Subject Authority relying on a shared multi-tenant
-  Assertion Issuer SHOULD NOT authorize that issuer for such a grant
-  unless per-tenant issuer identifiers are used.
+If a profile does not attest `tenant`, DAI cannot distinguish the
+tenants of a shared issuer. Subject Authorities SHOULD NOT authorize
+such a provider under that profile unless it uses per-tenant issuer
+identifiers.
 
 ## Denial of Service, Amplification, and SSRF {#dos-ssrf}
 
-The `domain_authorized_issuer` lookup can run before the Assertion
-Issuer is known to be trustworthy. An attacker operating its own
-authorization server controls the key that verifies the assertion
-signature. The attacker can therefore drive lookups at will,
-creating three risks:
+An untrusted issuer can cause DNS queries and HTTPS fetches for
+many domains. Consumers MUST enforce global and per-Subject-Authority
+rate limits and bound concurrent lookups. They can also limit the
+number of distinct authorities queried per interval and classify
+excess lookups as Indeterminate.
 
-- **Reflection/amplification and cache exhaustion.** A flood of
-  assertions with distinct Subject Authorities
-  (`email: x@{random}.example`) makes the Resource Authorization
-  Server issue a live DNS query per authority, plus an HTTPS fetch
-  per `uri=` target. The flood turns the Resource Authorization
-  Server into a request amplifier aimed at third-party DNS and HTTPS
-  infrastructure and fills its cache with distinct-authority
-  entries. Consumers MUST bound lookup work:
-  enforce per-Subject-Authority and global rate limits and bound
-  concurrent outstanding lookups. Consumers SHOULD cache Negative
-  outcomes, and MAY cache Indeterminate outcomes, per
-  {{dii-caching}}. Consumers MAY impose a maximum number of
-  distinct-authority lookups per unit time, shedding load by treating
-  excess as Indeterminate (fail-closed).
-- **Server-Side Request Forgery.** Every HTTPS policy fetch resolves a
-  host the attacker may control: the `uri=` target named by a Subject
-  Authority under the attacker's control, or the dedicated host under
-  the HTTPS-only mode. For the dedicated host, the attacker presents an
-  assertion in a namespace it owns and points the host's A/AAAA records
-  at an internal address. The fetch occurs whether or not the body
-  validates, enabling blind internal probing through timing and error
-  differentials. Every such fetch follows the address, timeout, and size
-  rules of Section 5.3 of {{TRUST-FRAMEWORK}}. Redirects are not
-  followed ({{dii-https-url}}), so the target is always the host the
-  lookup named.
-- **Cost asymmetry.** A single small assertion can cause a full
-  DNS+HTTPS round trip. Consumers SHOULD prefer cached results.
-  Consumers SHOULD NOT perform a live lookup until the client is
-  authenticated and the assertion has passed the cheaper
-  grant-profile validation checks (signature, audience, expiry;
-  Section 5.2 of {{TRUST-FRAMEWORK}}).
+Consumers SHOULD prefer cached results within {{dii-caching}} and
+SHOULD defer live lookups until after client authentication and
+inexpensive assertion checks, including signature, audience, and
+expiry (Section 5.2 of {{TRUST-FRAMEWORK}}).
+
+In both modes an untrusted party can control the address to which
+a policy host resolves. Apply the address, timeout, and size limits
+in Section 5.3 of {{TRUST-FRAMEWORK}} before relying on document
+validation. {{dii-https-url}} prohibits redirects.
 
 # Privacy Considerations {#privacy}
 
-The lookup is verifier-side and per-verification, so it leaks metadata
-in two directions, and the policy itself is public:
+A lookup exposes the Subject Authority and timing to DNS operators.
+The policy host also learns the Resource Authorization Server's
+egress address. An employer operating the host could infer where
+and when employees sign in, even if the request omits the full
+email address.
 
-- **To the resolver path.** A DNS query for
-  `_oauth-issuer-policy.{A}` exposes to every resolver and on-path
-  observer which Subject Authority `{A}` is evaluated, and when. It
-  omits the full subject identifier for formats such as `email`, but
-  the authority plus timing can reveal organizational relationships
-  and login activity. Resource Authorization Servers
-  SHOULD use a privacy-preserving resolver path (DNS over HTTPS or
-  DNS over TLS to a vetted resolver). They SHOULD NOT perform the
-  lookup until it is needed for a concrete verification decision.
-- **To the Subject Authority.** For the dedicated-host and `uri=`
-  channels, the Subject Authority's own server, or its chosen policy
-  host, observes the Resource Authorization Server's egress IP
-  address and the timing of each fetch. That server or host thereby
-  learns which Resource Authorization Servers the namespace's users
-  authenticate to. The authoritative DNS operator for `{A}` observes
-  per-lookup timing. An employer acting as its own Subject
-  Authority can thus obtain a near-real-time signal of where
-  employees sign in. Caching ({{dii-caching}}) is the primary
-  mitigation: it coarsens timing and collapses repeated lookups, so
-  consumers SHOULD cache to the bounds permitted rather than
-  re-fetching per verification. A consumer that applies the minimum
-  freshness lifetime of {{dii-caching}} keeps a Subject Authority
-  from observing every sign-in through a very short TTL.
-- **Policy contents.** A published policy is public. It reveals the
-  Subject Authority's identity providers, tenant identifiers, and,
-  through `valid_until`, when its contracts end. Subject Authorities
-  that consider these sensitive publish only what verification needs.
+Resource Authorization Servers SHOULD use a privacy-preserving
+resolver path and SHOULD NOT perform lookups until needed for a
+specific verification decision. Consumers SHOULD reuse policies
+within {{dii-caching}} to reduce timing disclosure.
+
+Published policies can reveal identity providers, tenant identifiers,
+and contract end dates. Publish only the information needed for
+verification.
 
 # Operational Considerations {#operational}
 
-Publishing a DAI record makes DNS and HTTPS control a real-time
-input to sign-in authorization. A lapse in the record or its host
-can block legitimate assertions, and an unauthorized change can
-authorize an attacker. Subject Authorities SHOULD operate the record
-and any policy host with the same rigor as other sign-in-path
-infrastructure. Specific guidance:
+Publish a separate policy for each registrable domain. Check
+coverage for regional issuers, shared tenants, and migrations
+before enabling enforcement ({{observe-before-enforce}}).
+Guest users depend on their own domain's authorization.
 
-- **Rollout.** Before publishing, check that the policy lists
-  every issuer and tenant the domain authorizes. A missing regional
-  tenant or an identity provider still in use during a migration
-  can cause legitimate assertions to fail. Sign the zone with DNSSEC
-  ({{dns-integrity-and-compromise}}).
-- **Change management and TTLs.** Reduce DNS TTLs before any planned
-  change to the record or `uri=` pointer
-  ({{third-party-policy-hosts}}). Choose steady-state TTLs that
-  balance propagation speed against resolver load and the consumer
-  cache bounds of {{dii-caching}}.
-- **Rotation.** To rotate an authorized issuer, publish the new
-  `authorized_issuers` entry alongside the old one. Remove the old
-  entry only after the old issuer is decommissioned and caches have
-  expired. Overlapping validity windows (`valid_from`/`valid_until`)
-  make the transition observable and bounded.
-- **Signing-key rollover.** To roll over a `key=`-pinned signing
-  key, first publish the new thumbprint beside the old one. Keep
-  signing with the old key until the record carrying both
-  thumbprints has reached every authoritative server, and then for
-  the full TTL the old record advertised, plus any minimum freshness
-  lifetime consumers apply. Recursive resolvers can serve
-  the old record for its whole TTL ({{Section 4.1.3 of RFC1035}}),
-  whatever cap a consumer places on its own cache. Then re-sign the
-  policy with the new key, and remove the old thumbprint once cached
-  copies of the policy signed with the old key have expired.
-- **Withdrawal.** To withdraw every authorization, remove the TXT
-  record (Negative) or publish an empty `authorized_issuers` array
-  (explicit denial). Deleting the policy document instead makes
-  lookups Indeterminate, so consumers can keep using a cached policy
-  within the stale-if-error bound of {{dii-caching}}.
-- **Monitoring and zone hygiene.** Apply the operational defenses of
-  {{dns-integrity-and-compromise}}, including monitoring for
-  unexpected changes and avoiding wildcard TXT records. A wildcard
-  with a non-matching `authority=` causes recognized-but-discarded
-  records and can push a lookup to Indeterminate.
-- **Availability.** Negative and Indeterminate outcomes fail closed
-  ({{dii-failures}}), so provision the authoritative DNS and any
-  policy host for availability.
-- **Media type.** Serve the policy document with
-  `Content-Type: application/json`. Static hosts often label a file
-  without an extension `application/octet-stream`, which consumers
-  treat as Indeterminate ({{dii-failures}}).
-- **Stable issuer identifiers.** Issuer comparison is octet-for-octet
-  ({{dii-document}}), so changing an issuer identifier breaks every
-  Subject Authority that lists it until each republishes. Identity
-  Provider operators keep issuer identifiers stable and announce
-  changes ahead of time.
-- **Many domains.** Each registrable domain is a separate Subject
-  Authority (`subject_authority` names exactly one), so an
-  organization with many domains publishes a record, and for the
-  pointer form a document, for each.
-- **Users from other namespaces.** An assertion about a user whose
-  email is in another organization's namespace (for example, a guest
-  at `example.org` signing in through the host organization's
-  identity provider) is accepted only if `example.org` authorizes
-  that identity provider. This follows from namespace authorization
-  and is not a defect.
-- **Consumer mail domains.** This Trust Method is designed for
-  organizational namespaces. A consumer mail provider is unlikely to
-  authorize the identity providers its users sign in with elsewhere,
-  so when the Trust Policy requires
-  `domain_authorized_issuer`, assertions about those users are
-  rejected.
+Subject Authorities SHOULD lower DNS TTLs in advance of a host
+change. Allow time for old records and documents to expire
+({{withdrawal-latency}}). Verify that the host serves
+`application/json` even for a path without a file extension.
+
+To change issuers, publish both entries during the transition.
+Changing even a trailing slash in an issuer identifier requires
+an updated policy ({{dii-verification}}).
+
+To rotate a pinned policy signing key without interrupting service,
+follow these steps.
+
+1. Publish the new thumbprint alongside the old one.
+2. Keep signing with the old key until all authoritative servers
+   publish both pins. Then wait the full previous TTL plus any
+   minimum freshness lifetime consumers apply.
+3. Sign with the new key and a later `iat`. Remove the old pin
+   after cached copies signed with the old key expire.
+
+To withdraw all authorizations, remove the TXT records (Negative)
+or publish an empty `authorized_issuers` array (explicit denial).
+Deleting the HTTPS document produces an Indeterminate result and
+can leave a cached policy usable under {{cache-replacement}}.
 
 # IANA Considerations
 

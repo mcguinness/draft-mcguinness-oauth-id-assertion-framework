@@ -2821,52 +2821,49 @@ the same tracker as <a href="#questions" class="auto internal xref">Appendix B</
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Limit the binding to ID-JAG and bind verification keys to
-<code>iss</code> (#38, #46). Rely on Section 6.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for
-<code>tenant</code> (#26).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.1.1">Bind the rules only to ID-JAG, removing the generic JWT bearer
+binding (#38). Move the OpenID Federation 1.1 methods, client
+recognition, and the federation walkthrough to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>
+(#20, #32, #38); policies with <code>client_trust_methods</code> list it in
+<code>crit</code>. Move <code>signed_policy</code>, the <code>trust-policy+jwt</code> media type,
+and shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Keep only authorization server metadata discovery. Remove
-the Protected Resource Metadata parameter and well-known URI.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Discover the Trust Policy only through authorization server
+metadata. Remove the Protected Resource Metadata parameter and
+the well-known URI (#49).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Move OpenID Federation 1.1 methods and client recognition to
-<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#20, #32, #38). Policies with
-<code>client_trust_methods</code> now list it in <code>crit</code>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.3.1">Define categories, their combination, and three lookup states.
+A namespace method classifies an explicit denial as Affirmative
+(#46). Prohibit published waivers (#22), allow at most one
+namespace method (#49), and prohibit fallback within it (#46).<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Move signed-policy processing to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>. Remove <code>signed_policy</code>
-and the <code>trust-policy+jwt</code> media type from this framework (#21).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Define five processing steps with <code>invalid_grant</code> as the default
+error in steps 1 through 4. Recommend early client authentication
+(#28), recognize the client before validating the assertion, and
+limit federation evidence reuse to 24 hours (#34).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Define categories, combination, and three lookup states.
-Prohibit published waivers (#22). Allow at most one namespace
-method (#49) and prohibit fallback only within it (#46).<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.5.1">Limit which subject claims can be used (#34, #46). Link accounts
+by the full A-label domain, and reject domains matched only by
+the implicit PSL rule. With no namespace method, discard an
+unusable identifier and continue.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Define five processing steps with <code>invalid_grant</code> as the default
-error in steps 1 through 4. Recommend early client authentication
-(#28). Move client recognition before assertion validation and
-limit federation evidence reuse to 24 hours (#34).<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Add outbound fetch limits and bind verification keys to <code>iss</code>
+(#27, #46). Recommend keeping full Subject Identifiers out of
+URLs, logs, and telemetry.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Limit use of subject claims (#34, #46) in <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>.
-Require the full A-label domain for linking and reject domains
-matched only by the implicit PSL rule. With no namespace method,
-discard an unusable identifier and continue.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.7.1">Refer to <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for grant validation and <code>tenant</code> (#26), and
+to <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domain processing.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.8">
-          <p id="appendix-C-3.8.1">Add fetch limits and key binding (#27). Refer to <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>
-for grant validation and <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domain
-processing. Move shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.9">
-          <p id="appendix-C-3.9.1">Recommend keeping full Subject Identifiers out of URLs, logs,
-and telemetry.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.10">
-          <p id="appendix-C-3.10.1">Revise examples (#29), move the FAQ and future extensions to
-the tracker (#38), and add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.8.1">Revise examples (#29), move the FAQ and future extensions to the
+tracker (#38), remove the design rationale and observability
+guidance, add <a href="#questions" class="auto internal xref">Appendix B</a>, and shorten the text.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

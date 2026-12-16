@@ -1097,309 +1097,116 @@ This appendix is non-normative.
 
 ## Following Existing DNS Authority Patterns {#dns-authority-patterns}
 
-DAI applies the authority-publication pattern that domain owners already
-use for CAA {{RFC8659}}, MTA-STS {{RFC8461}}, SPF, DKIM, DMARC, and the
-Email Verification Protocol {{I-D.hardt-email-verification}}. Section 3
-of {{TRUST-FRAMEWORK}} describes how a Resource Authorization Server
-evaluates such evidence. The `name=value` record syntax is closest to
-DMARC's, and DMARC's experience with the organizational-domain boundary
-informs Section 4.5 of {{TRUST-FRAMEWORK}}. DMARC has since replaced the
-Public Suffix List with a DNS tree walk ({{RFC9989}}); see the Public
-Suffix List discussion there.
+Domain owners already publish authorization decisions in DNS.
+DAI uses a TXT record for explicit opt-in, as in MTA-STS
+{{RFC8461}}, and lets the owner name authorized parties, as in
+CAA {{RFC8659}}. DAI uses the framework's registrable domain
+(Section 4.5 of {{TRUST-FRAMEWORK}}). DMARC uses a DNS tree
+walk {{RFC9989}}.
 
-Unlike CAA (deployment-time), SPF/DKIM (spam-score signal), and
-MTA-STS (inbound mail), the `_oauth-issuer-policy` record is
-consumed during user sign-in ({{operational}}).
+Other mechanisms answer related questions.
 
-Relationship to issuer discovery. WebFinger {{RFC7033}} and OpenID
-Connect Discovery tell a client, given a user identifier, where to
-authenticate the user. DAI tells a verifier, given an assertion,
-whether its issuer is authorized for the subject's namespace. DAI is
-published per namespace (not per user), over a DNS channel whose
-control establishes the authority binding, and carries authorization
-semantics (validity windows, tenant binding, format restrictions)
-that a discovery record does not.
-
-An earlier proposal, {{I-D.sanz-openid-dns-discovery}}, published a
-domain's OpenID issuer in a similar DNS TXT record, also for
-discovery. Client-side discovery layered on DAI is out of scope
-({{assertion-issuer-discovery-client-side}}).
-
-Relationship to federation-scoped and bilateral mechanisms. SAML
-federations such as InCommon constrain an identity provider's
-namespaces with the scope metadata extension {{SHIBMD}}, which
-interfederation services such as eduGAIN {{EDUGAIN}} carry between
-federations. There, the federation operator attests scope. DAI's
-authorization is instead published by the namespace owner, where any
-verifier can retrieve it.
-
-Software-as-a-service providers commonly have a customer prove
-control of its domain with a one-time DNS challenge and then
-configure its identity provider. FastFed {{FASTFED}} automates such a
-relationship, with administrator approval on both sides. Both are
-bilateral configuration held by the parties to one relationship, not
-an authorization any verifier can retrieve.
-
-Relationship to the Email Verification Protocol. EVP
-{{I-D.hardt-email-verification}} also publishes an email domain's
-issuer in DNS: its relying party resolves
-`_email-verification.{domain}` at verification time and rejects a
-token whose `iss` does not match. The two records differ in role and
-in scope.
-
-In role, EVP names the issuer that verifies *control of an email
-address*, while DAI names the issuers *authorized to assert
-identities* in a namespace. A domain that uses one provider for mail
-and another for single sign-on can rightly give different answers.
-
-In scope, EVP allows exactly one issuer, an HTTPS origin with no
-path, for the raw email domain and for EVP tokens only. DAI, in
-contrast:
-
-- allows several issuers with full issuer identifiers (including
-  path components);
-- binds them to tenants;
-- carries authorization constraints; and
-- normalizes to the registrable domain.
-
-Convergence on a shared record or node name is possible future work
-({{email-verification-protocol-bridge}}).
+- WebFinger {{RFC7033}}, OpenID Connect Discovery {{OIDC-DISCOVERY}},
+  and {{I-D.sanz-openid-dns-discovery}} help clients find issuers.
+  DAI checks the issuer of an assertion already received.
+- A federation operator can attest to an issuer's scope using
+  {{SHIBMD}}, including across federations through {{EDUGAIN}}.
+  With DAI, the domain owner publishes that scope directly.
+- FastFed {{FASTFED}} automates bilateral configuration. A DAI
+  policy is available to any verifier.
+- The Email Verification Protocol {{I-D.hardt-email-verification}}
+  identifies who can verify control of a mailbox. A domain can
+  use different providers for email and single sign-on.
 
 ## Generic Record Name {#rationale-generic-name}
 
-The DNS node name, well-known URI suffix, and version token name the
-document they locate (the Issuer Authorization Policy), not the
-identity framework consuming it. No member or directive is specific
-to email or identity assertions; `subject_identifier_formats`
-({{RFC9493}}) expresses the subject class. The identity-specific
-machinery lives in {{TRUST-FRAMEWORK}}, whose discovery parameter,
-`identity_assertion_trust_policy_uri` (Section 4.1 of
-{{TRUST-FRAMEWORK}}), is identity-scoped for that reason.
-
-A future Subject Identifier format with a DNS-publishable Subject
-Authority reuses `domain_authorized_issuer` and this record
-(Section 4.5 of {{TRUST-FRAMEWORK}}), where an
-identity-scoped name would force a second record at a second DNS
-name. One
-per-domain policy surface, extended through registered members,
-follows the `oauth-authorization-server` metadata precedent.
+The DNS label, URI suffix, and version token name the Issuer
+Authorization Policy. Future identifier formats with DNS-based
+authorities can reuse the same policy. The framework separately
+defines `identity_assertion_trust_policy_uri` for discovering
+the Resource Authorization Server's Trust Policy (Section 4.1 of
+{{TRUST-FRAMEWORK}}).
 
 ## First-Class Tenant Binding {#rationale-tenant-binding}
 
-Shared-issuer multi-tenant identity providers (Google Workspace,
-Auth0 in some configurations, Microsoft Entra B2B in some flows) are
-common and serve many customer tenants under one issuer URL.
-Authorizing one without tenant binding would authorize every tenant
-of that identity provider for the namespace, which is almost never
-the intent. An entry without `tenant` therefore matches only
-assertions that carry no `tenant` claim.
-
-The `tenant` member of an `authorized_issuers[]` entry binds
-authorization to the tenant identifier in the top-level `tenant`
-claim (Sections 3.1 and 6.1 of {{ID-JAG}}). The Subject Authority's choice of
-tenant becomes observable on the wire and verifiable per assertion.
-The identity provider's tenant isolation is still trusted
-({{dii-multi-tenant}}).
-
-A generic claim-matching mechanism was considered instead.
-First-class `tenant` was preferred because {{ID-JAG}} standardizes
-the claim name, the deployment intent is unambiguous, and the wire
-format is simpler.
+Section 6.1 of {{ID-JAG}} defines the `tenant` claim. A dedicated
+member lets the domain owner authorize a particular customer of a
+shared provider without a general language for matching claims.
 
 ## Choosing Between DNS-Published and HTTPS-Only Authority {#rationale-https-only}
 
-Canonical DNS-first lookup and HTTPS-only lookup are not strictly
-ordered by security strength; they trade different risks
-({{transport-integrity}}, {{https-only-trust-model}}). The inline
-DNS form resists TLS misissuance; an attacker needs DNS-write or
-DNSSEC-bypass capability. HTTPS-only lookup resists substitution of
-the TXT record's issuers or policy location, but a DNS redirect
-combined with TLS misissuance defeats it. The DNS pointer form is
-exposed to both.
-
-A Subject Authority with strong DNSSEC and weak TLS-issuance
-controls favors the inline DNS form. A Subject Authority with
-strong CAA/CT monitoring that prefers to keep its issuer list out of
-DNS favors the dedicated host and HTTPS-only lookup.
+Inline publication avoids dependence on a TLS certificate.
+HTTPS-only lookup fixes the policy location independently of
+the TXT record. A general pointer gives the domain owner more
+hosting options but relies on both DNS and the selected host
+({{transport-integrity}}, {{https-only-trust-model}}).
 
 ## DNS Opt-In and Dedicated Policy Host {#rationale-opt-in}
 
-Fetching a well-known URL on the Subject Authority's apex whenever
-DNS reports no record would make every domain DAI-covered unless it
-opted out. An attacker who could serve content on a domain's apex
-could then publish a policy for a domain that never adopted DAI,
-with no DNS forgery, through:
-
-- a dangling address record;
-- a site builder that lets customers place files at arbitrary
-  paths; or
-- a takeover of a host the apex redirects to.
-
-This document follows MTA-STS {{RFC8461}} instead. The TXT record is
-the opt-in in both lookup modes; for the HTTPS-only lookup mode its
-`uri=` names the dedicated host's default URL, the policy lives on
-that host, and redirects are not followed. A host name alone is not
-an opt-in ({{dedicated-policy-host}}). The cost is that a Subject
-Authority with no control of its DNS cannot participate. The full
-JSON policy remains available to every Subject Authority through the
-`uri=` pointer.
+An automatic fallback to the domain's web origin would let a site
+builder or a party controlling a dangling redirect publish a policy
+for a domain that never adopted DAI. Requiring the TXT record
+makes adoption explicit. A separate host lets an organization
+operate its policy independently of its public website.
 
 # Future Extensions {#future-extensions}
 
-This appendix is non-normative. It sketches deferred features that
-future specifications may register.
+These questions are open. None of the extensions below is part of
+the lookup or verification procedure.
 
 ## Federation-Bound Issuer Authorization Policy
 
-Where a Subject Authority is a federation Entity, a future extension
-could authenticate the Issuer Authorization Policy on the dedicated
-policy host through a digest in the Entity Configuration of the
-Entity that serves it, using a mechanism such as the proposed
-Well-Known Binding specification {{OIDF-WKB}}. The Subject Authority
-would still author and publish the policy under `{A}`; federation
-would add integrity protection, not move namespace authority to a
-trust anchor. That protection depends on federation enrollment and
-key control being independent of the domain publication channel.
-Such an extension would need to define:
-
-- Coverage of the HTTPS-only lookup mode. Inline DNS TXT policies
-  would not be covered, and a `uri=` pointer only if it names the
-  default URL.
-- An exact mapping from Subject Authority `{A}` to Entity Identifier
-  `https://oauth-issuer-policy.{A}`, with no path or explicit port,
-  as {{OIDF-WKB}} requires of any protocol whose peer identifier is
-  not an `https` URL. A binding keyed to an Entity's own well-known
-  URIs ({{OIDF-WKB}}) covers documents only on the Entity
-  Identifier's host, and the fixed label keeps any other subdomain
-  Entity from speaking for the registrable domain.
-- A trust-anchor parameter on `domain_authorized_issuer`, separate
-  from any `openid_federation.trust_anchors` configuration.
-- Indeterminate outcomes for a missing binding, digest mismatch, or
-  trust-chain failure, with no fallback to an unbound policy.
-- A cache lifetime bounded by the minimum of this document's caching
-  limits, the Entity Configuration's `exp`, and the trust chain's
-  expiry.
-- Revocation handling: overlapping old and new digests lets an origin
-  attacker replay a policy that still authorizes a revoked issuer.
-  Emergency revocations should omit that overlap, as {{OIDF-WKB}}
-  specifies for any replacement that is a revocation, while
-  accounting for residual exposure from cached Entity Configurations.
+Could a federation Entity Configuration authenticate the dedicated
+host's policy using a digest such as {{OIDF-WKB}}? A binding would
+need independent control of federation keys, a mapping from domain
+to entity, and rules for cache expiry and emergency revocation.
 
 ## Critical Directives for the DNS Record Form {#crit-dns-form}
 
-In the JSON document, an extension can mark a new decision-affecting
-top-level member critical with `crit` ({{dii-document}}), and
-already-deployed consumers honor it. An extension that narrows
-`authorized_issuers` entries defines a top-level member for
-publishers to list in `crit`, since `crit` does not reach entry
-members ({{iana-dii-members}}).
-
-The DNS record form has no per-directive criticality mechanism. Its
-version token ({{dii-dns-record}}) prevents misinterpretation of
-incompatible future syntax by making unrecognized versions ignored.
-As a result, a Subject Authority that publishes only an unrecognized
-version is Negative to an older consumer. A future extension that
-needs per-directive fail-closed semantics in the DNS form would
-define a `crit=` directive and its recognition rules.
+A new version token protects older consumers from unknown
+restrictions ({{iana-dii-directives}}). Would critical directives
+within a version justify an additional recognition rule?
 
 ## Evaluation Reports
 
-A Subject Authority learns which assertions Resource Authorization
-Servers reject for its namespace only out of band
-({{observe-before-enforce}}). A future extension can define
-aggregate reporting like DMARC's {{RFC9990}}: a policy member naming
-a reporting endpoint, a report format (observed issuers, match and
-mismatch counts, time window), and delivery requirements. It is
-deferred because reporting carries privacy and abuse considerations
-that deserve their own document: a reporting endpoint learns which
-Resource Authorization Servers a namespace's users sign in to,
-concentrating the metadata discussed in {{privacy}}.
+Could aggregate reports like {{RFC9990}} help a domain owner
+diagnose rejections without revealing where users sign in
+({{privacy}})?
 
 ## Audience-Scoped Delegations
 
-An `authorized_issuers` entry does not limit which Resource
-Authorization Servers accept the issuer's assertions, so a
-compromised but listed issuer can assert the namespace's users to any
-consumer (Section 7.4 of {{TRUST-FRAMEWORK}}). A
-future `permitted_audiences` entry member would let a Subject
-Authority bound that blast radius by enumerating or pattern-matching
-audiences. It is deferred because audience identifiers are
-grant-profile-specific and the open-world deployments this mechanism
-targets have no enumerable audience set. A design likely needs
-audience patterns and a rule for its interaction with the
-assertion's `aud` claim.
+A compromised issuer can target any Resource Authorization Server
+that trusts it (Section 7.4 of {{TRUST-FRAMEWORK}}). How could a
+domain restrict audiences when it cannot enumerate recipients and
+grant profiles interpret `aud` differently?
 
 ## Email Verification Protocol Bridge {#email-verification-protocol-bridge}
 
-The Email Verification Protocol {{I-D.hardt-email-verification}}
-defines a DNS TXT record at `_email-verification.{domain}` whose
-`iss=` value names an authorized issuer for the namespace. A future
-Trust Method (provisionally `email_verification_dns`) could let a
-Resource Authorization Server honor those records without an
-`_oauth-issuer-policy` record. It would add:
-
-- a second record format;
-- a different issuer-identifier shape: a bare hostname, yielding an
-  HTTPS origin with no path; and
-- different email-domain semantics: the email's raw domain part
-  rather than the registrable domain.
-
-It is deferred for that cost, and because
-{{I-D.hardt-email-verification}} progresses on its own timeline.
-Meanwhile, a deployment can publish both an `_oauth-issuer-policy`
-record satisfying `domain_authorized_issuer` and its existing
-`_email-verification` record for other consumers.
+Could a separate method use `_email-verification` records safely?
+{{I-D.hardt-email-verification}} uses the email domain directly
+and names one issuer origin. DAI uses the registrable domain and
+allows several issuers with paths and tenant restrictions.
 
 ## Assertion Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
 
-The same DAI records could let a client discover, before any
-assertion exists, which Assertion Issuer is authoritative for a
-subject identifier's namespace. Given `alice@example.com`, a client
-can:
+How would a client choose among unordered entries? A discovery
+procedure would also need to address disclosure of the user's
+domain before authentication.
 
-- query `_oauth-issuer-policy.example.com`;
-- retrieve the Issuer Authorization Policy; and
-- resolve an authorized issuer's authorization server metadata to
-  find its token endpoint.
+# End-to-End Example
 
-Entry order carries no semantics, so a profiling document would
-specify issuer selection. The use case is deferred because:
-
-- It adds a second mental model: back-channel discovery versus
-  verification at token exchange.
-- Its query reveals the Subject Authority to DNS resolvers and to the
-  policy host before any user interaction, a privacy concern
-  distinct from verification.
-- It is not on the Resource Authorization Server implementer's
-  critical path.
-
-A future specification can profile it with privacy guidance and
-integration with OAuth Authorization Server Metadata {{RFC8414}} and
-OpenID Connect Discovery {{OIDC-DISCOVERY}}.
-
-# DNS-Based Domain-Authorized Issuer End-to-End Example
-
-This appendix is non-normative.
-
-The Subject Authority publishes a DAI record, an Assertion Issuer
-issues an identity assertion, and the Resource Authorization Server
-uses the record to verify that the issuer is authorized for the
-asserted namespace.
+This example illustrates canonical lookup without a federation.
 
 ## Cast
 
-- **Subject Authority**, `example.com`. A small organization that owns
-  its DNS but does not operate an authorization server capable of
-  issuing identity assertions.
-- **Assertion Issuer**, `https://idp.example.net`. A managed
-  authorization server service `example.com` has contracted with.
-- **Resource Authorization Server**, `https://api.resource.example`.
-- **Client**, a backend SaaS integration.
-- **End user**, Alice (`alice@example.com`).
+Alice (`alice@example.com`) works for Acme, which controls
+`example.com`. A client obtains an ID-JAG from Acme's provider,
+`https://idp.example.net`, for the Resource Authorization Server
+at `https://api.resource.example`.
 
 ## Publication
 
-The Subject Authority publishes a single DNS TXT record:
+Acme publishes one TXT record.
 
 ~~~
 _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
@@ -1407,11 +1214,8 @@ _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
     "issuer=https://idp.example.net" )
 ~~~
 
-The quoted segments form one record ({{dii-dns-record}}). No HTTPS
-endpoint is operated on `example.com`.
-
-The Resource Authorization Server publishes a Trust Policy that lists
-`domain_authorized_issuer` with canonical lookup:
+The Resource Authorization Server publishes the following Trust
+Policy. Omitting `lookup` selects canonical lookup.
 
 ~~~ json
 {
@@ -1430,10 +1234,8 @@ The Resource Authorization Server publishes a Trust Policy that lists
 
 ## Issuance and Token Request
 
-1. The Client, configured outside DAI to use `https://idp.example.net`
-   for Acme users, authenticates Alice at that issuer and requests an
-   ID-JAG with audience `https://api.resource.example` carrying
-   Alice's email:
+1. The client requests an ID-JAG for Alice from the issuer
+   configured for Acme. The JWT contains the following claims.
 
    ~~~ json
    {
@@ -1449,8 +1251,8 @@ The Resource Authorization Server publishes a Trust Policy that lists
    }
    ~~~
 
-2. The Client posts to the Resource Authorization Server's token
-   endpoint with `private_key_jwt` client authentication:
+2. The client presents the ID-JAG at the token endpoint and
+   authenticates with `private_key_jwt`.
 
    ~~~ http
    POST /token HTTP/1.1
@@ -1466,39 +1268,23 @@ The Resource Authorization Server publishes a Trust Policy that lists
 
    Line breaks in the request body are for display only.
 
-## Verification (Resource Authorization Server Side)
+## Verification
 
-3. The Resource Authorization Server validates `private_key_jwt`
-   client authentication, then the ID-JAG: signature (via
-   `https://idp.example.net/.well-known/openid-configuration`
-   JWKS), `aud`, `exp`, `iat`, replay protection.
+The Resource Authorization Server authenticates the client and
+validates the ID-JAG under Section 5.2 of {{TRUST-FRAMEWORK}}.
+From the verified email address it derives `example.com` and
+queries `_oauth-issuer-policy.example.com`.
 
-4. The Resource Authorization Server evaluates the
-   `domain_authorized_issuer` Trust Method.
-
-   a. It extracts the Subject Authority from the top-level `email`
-      claim (with `email_verified=true`): `example.com`.
-
-   b. Applying the canonical lookup procedure ({{dii-lookup}}), it
-      queries DNS TXT at `_oauth-issuer-policy.example.com` and
-      parses the record published above.
-
-   c. The `authority=example.com` directive matches and no `uri=` is
-      present, so it constructs a virtual policy for `example.com`
-      with one `authorized_issuers` entry for
-      `https://idp.example.net`.
-
-   d. The ID-JAG `iss` value `https://idp.example.net` matches
-      the single entry's `issuer` value. Verification succeeds.
-
-5. The Resource Authorization Server issues an access token in the
-   response body.
+The record's `authority=` matches. With no pointer, the single
+inline entry supplies the policy. Its issuer matches `iss` and
+neither the entry nor the assertion carries `tenant`. If local
+access checks also pass, the Resource Authorization Server issues
+an access token.
 
 ## Migration Variant: Pointer Form
 
-If `example.com` later wants to express validity windows, format
-restrictions, or tenant binding, it can switch to the pointer form
-without changing any consumer behavior:
+To add a backup issuer and limit the original authorization in
+time, Acme replaces its inline record with a pointer.
 
 ~~~
 _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
@@ -1507,9 +1293,8 @@ _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
     "/.well-known/oauth-issuer-policy" )
 ~~~
 
-and publish the richer JSON document at that URL, the default URL on
-its dedicated policy host, which also serves Resource Authorization
-Servers that use the HTTPS-only lookup mode:
+Acme serves the following document at the default URL. Both
+lookup modes now reach it.
 
 ~~~ json
 {
@@ -1531,16 +1316,9 @@ Servers that use the HTTPS-only lookup mode:
 
 ## Shared Issuer Variant: Multi-Tenant Identity Provider
 
-The example above uses an issuer identifier dedicated to Acme. Some
-identity providers serve every tenant under one shared issuer (for
-example, `https://accounts.shared.example`) and distinguish tenants
-by the ID-JAG top-level `tenant` claim (Section 6.1 of {{ID-JAG}}). For these,
-the `authorized_issuers[].tenant` member binds the authorization to
-one tenant of the shared issuer.
-
-Suppose Acme's tenant identifier at the shared issuer
-`https://accounts.shared.example` is `acme-corp`. Acme publishes the
-pointer form, pointing at this JSON:
+Suppose Acme instead uses `https://accounts.shared.example`,
+which serves many tenants. Acme publishes a pointer to a policy
+authorizing only its tenant, `acme-corp`.
 
 ~~~ json
 {
@@ -1556,94 +1334,56 @@ pointer form, pointing at this JSON:
 }
 ~~~
 
-Verification adds one check to the simple flow: besides matching
-`iss`, the Resource Authorization Server requires the ID-JAG's
-top-level `tenant` claim to equal `"acme-corp"`. An assertion from
-`https://accounts.shared.example` with a different `tenant` value
-(or no `tenant`) does not match this entry ({{dii-multi-tenant}}).
+The assertion matches only if `iss` identifies the shared issuer
+and the top-level `tenant` claim equals `acme-corp`. A different or
+missing tenant fails ({{dii-multi-tenant}}).
 
 ## Failure Variants
 
-- A DNS SERVFAIL at `_oauth-issuer-policy.example.com` is
-  classified as `indeterminate` ({{dii-failures}}). The Resource
-  Authorization Server consults no HTTPS location; it returns
-  `invalid_grant`.
+Assume no usable cached policy. In each case DAI fails and the
+Resource Authorization Server returns `invalid_grant`.
 
-- If `example.com` published no TXT record, the lookup would be
-  Negative and the assertion rejected, even if a document existed at
-  the default URL on `oauth-issuer-policy.example.com`: the TXT
-  record is the opt-in.
-
-- A wildcard record at `*.example.com`, which DNS uses to answer a
-  query for `_oauth-issuer-policy.example.com` when no record exists
-  at that name, would have to carry `authority=example.com` to be
-  accepted. A wildcard
-  with a different `authority=` is discarded; if no other recognized
-  record remains, the response is `malformed` (Indeterminate) and
-  the assertion is rejected.
-
-- If `example.com` rotates its authorized Assertion Issuer, a
-  Resource Authorization Server holding a cached virtual policy can
-  keep accepting assertions from the old issuer until its cache
-  expires. Short DNS TTLs during rotation shorten that window, and
-  consumers enforce a local cache ceiling per {{dii-caching}}.
+- No TXT record yields Negative, even with a document at the
+  default URL.
+- DNS SERVFAIL yields Indeterminate. The consumer tries no
+  HTTPS location.
+- A wildcard answer from `*.example.com` with a different
+  `authority=` is discarded. If no recognized record remains
+  after filtering, the result is Indeterminate.
 
 # Document History
 
-This appendix is non-normative and will be removed before publication.
-A number in parentheses is a closed issue in the
-[issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues)
-that this document shares with {{TRUST-FRAMEWORK}}, which holds the
-details of that change.
+Remove this non-normative appendix before publication. Numbers
+refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
 
 -01
 
-  * Align failure handling, rollout guidance, and the one-object rule
-    with the framework's limit of one namespace method per Trust
-    Policy.
-  * Use `example.com` and `example.org` as the example namespaces.
-    The Public Suffix List has no rule for `.example`, so the
-    framework rejects addresses under it
-    (Section 4.5.1 of {{TRUST-FRAMEWORK}}).
-  * Carry the framework's shared-infrastructure hosting guidance into
-    Policy Hosts ({{third-party-policy-hosts}}).
-  * Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
-    fetch HTTPS-only policies from the dedicated host
-    `oauth-issuer-policy.{A}`; stop following redirects (#23).
-  * Remove monitor mode: the `mode` member and `mode=` directive
-    (#22).
-  * An entry without `tenant` no longer matches an assertion that
-    carries `tenant` (#26).
-  * Allow at most one `domain_authorized_issuer` object per Trust
-    Policy and 100 entries per published policy, and constrain
-    narrowing extensions (#27).
-  * Add the `key=` directive, which pins the signed-policy key and
-    allows rollover (#24).
-  * Bound every cache lifetime, and state the overall revocation
-    window (#25).
-  * Define signed-policy processing and register the
-    `issuer-authorization-policy+jwt` media type here, moved from the
-    framework (#21).
-  * Sketch a federation-bound Issuer Authorization Policy as a
-    non-normative future extension (#20).
-  * Correct the relationship to the Email Verification Protocol, add
-    related mechanisms, and gloss terms borrowed from the framework
-    (#29).
-  * Make the record ABNF normative, cap a signed policy's validity at
-    24 hours, apply tenant matching under every grant profile,
-    treat a record without the default `uri=` as Indeterminate under
-    HTTPS-only lookup, and forbid query components in OAuth issuer
-    identifiers (#34).
-  * Retain the highest signed-policy `iat` for 24 hours; publish
-    `key=` with a critical `signed_policy`; recommend DNSSEC, not the
-    pointer form, against DNS compromise; forbid userinfo in `uri=`
-    (#46).
-  * Stop using a cached policy once a DNS response withdraws the
-    HTTPS-only opt-in.
-  * Require each new signed policy to carry a later `iat` than every
-    earlier one for the same Subject Authority.
-  * Editorial changes for readability.
+  * Require DNS opt-in for both modes. Use the dedicated host
+    for HTTPS-only lookup and prohibit redirects (#23). Remove
+    monitor mode (#22).
+  * Limit each Trust Policy to one namespace method. Limit a
+    published document to 100 entries and protect consumers
+    against unknown restrictions (#27).
+  * Require matching tenants under every grant profile (#26, #34).
+    Make the DNS ABNF normative. Forbid queries in OAuth issuer
+    identifiers and userinfo in pointers (#34). In HTTPS-only
+    mode, a valid record set without the default pointer yields
+    Indeterminate (#34, #46).
+  * Move signed policies and the `issuer-authorization-policy+jwt`
+    registration here (#21). Add `key=` and rollover (#24).
+    Recommend pinning for critical signatures and DNSSEC for the
+    records (#46). Add shared-host guidance.
+  * Bound caching and withdrawal latency (#25). Limit signed
+    policies to 24 hours and retain the highest accepted `iat`
+    for the full replay window (#34, #46). Require increasing
+    issuance times and discard cached policies on withdrawal of
+    the HTTPS-only opt-in (#54).
+  * Use example namespaces with explicit public suffix rules
+    (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
+    mechanisms (#29) and outline federation binding (#20).
+  * Consolidate lookup, verification, and failure handling.
+    Present future extensions as open questions.
 
 -00
 
-  * initial draft
+  * Initial version.

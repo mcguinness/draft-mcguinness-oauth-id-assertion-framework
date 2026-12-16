@@ -682,7 +682,8 @@ by prohibiting redirects.
 The Resource Authorization Server MUST bind the verification key
 to `iss` independently of the assertion using one of these sources.
 
-- The issuer's `jwks_uri`, located under Section 7.1 of {{ID-JAG}}.
+- The issuer's `jwks_uri`, located as the grant profile binding
+  specifies ({{bindings}}).
 - Local configuration for that issuer.
 - A key source authenticated by a Trust Method satisfied in step 4
   of {{rasp}}.
@@ -699,8 +700,8 @@ step 4 when the method resolves the key (Section 4 of {{FEDERATION}}).
 # Grant Profile Bindings {#bindings}
 
 A binding identifies the grant profile, the claims that Trust
-Methods evaluate, and how the Resource Authorization Server
-identifies the subject.
+Methods evaluate, how the Resource Authorization Server identifies
+the subject, and how it locates the issuer's `jwks_uri`.
 
 If a namespace method can apply, the binding MUST identify the
 claim and format used to determine the Subject Authority. Profiles
@@ -718,7 +719,8 @@ The profile identifier is `urn:ietf:params:oauth:grant-profile:id-jag`.
 Section 4.4 of {{ID-JAG}} governs the token request and assertion
 validation. For the issuer trust check in Section 4.4.1 of
 {{ID-JAG}}, the Resource Authorization Server applies
-{{key-binding}} and the Trust Methods in step 4 of {{rasp}}.
+{{key-binding}}, locating `jwks_uri` under Section 7.1 of
+{{ID-JAG}}, and the Trust Methods in step 4 of {{rasp}}.
 
 The Subject Identifier is the top-level `email` claim, whose use
 requires `email_verified` as specified in {{email-extraction}}.

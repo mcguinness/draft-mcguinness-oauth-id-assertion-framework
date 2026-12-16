@@ -149,6 +149,22 @@ Issuer Authorization Policy published by `example.com` and rejects
 the unlisted provider's assertion with `invalid_grant`, even if
 `email_verified` is `true`.
 
+Evaluating an assertion can involve five separate questions.
+
+| Question | Answered by |
+|-|-|
+| Who signed the assertion? | Signature validation and key binding ({{key-binding}}) |
+| Is the issuer a recognized member of an ecosystem? | `issuer_authentication` methods |
+| May the issuer assert identities in the subject's namespace? | `subject_namespace_authorization` methods |
+| Which local account is the subject? | Subject resolution ({{subject-use}}) |
+| What access does the client receive? | Local authorization policy |
+
+This framework defines how to answer the first three questions when
+applicable and constrains subject resolution. The Resource
+Authorization Server determines access under its own policy, and
+{{scope-of-namespace-authorization}} lists what a successful
+evaluation does not establish.
+
 ## Documents in the Family and Scope {#family}
 
 This document defines the trust model ({{delegation-model}}),
@@ -167,6 +183,13 @@ The `email` format covers users, and other formats can cover
 workloads and agents ({{iana-authority-registry}}). Authorization to assert
 an identity conveys no authority to attest to attributes such as
 employment ({{scope-of-namespace-authorization}}).
+
+This document defines how a Resource Authorization Server evaluates
+an Assertion Issuer for a subject. Whether the issuer will issue an
+assertion for that server is governed by the grant profile; ID-JAG,
+for example, requires a trust relationship with the audience
+(Section 4.3.3 of {{ID-JAG}}). How the issuer establishes that
+trust is outside the scope of this document.
 
 ## Relationship to Existing Mechanisms
 
@@ -412,8 +435,9 @@ policy they cannot retrieve and validate.
 ## Trust Policy Document {#trust-policy-document}
 
 The Trust Policy is an unsigned JSON object ({{integrity}}).
-Consumers MUST reject a policy with a missing or mistyped required
-member or duplicate member names at any level. They MUST ignore
+Consumers MUST reject a policy if a required member is missing, a
+recognized member has the wrong type or violates its definition, or
+a member name occurs twice in any object. They MUST ignore
 unknown members unless `crit` names them ({{critical-members}}).
 
 ### Members
@@ -567,7 +591,9 @@ To select an Assertion Issuer, the client follows these steps.
 1. Discover the Resource Authorization Server's metadata {{RFC8414}}.
 2. Check that `authorization_grant_profiles_supported` lists the
    desired profile (Section 7.2 of {{ID-JAG}}).
-3. Retrieve the advertised Trust Policy ({{metadata-publication}}).
+3. Retrieve the advertised Trust Policy ({{metadata-publication}})
+   and check that its `authorization_grant_profiles_supported` lists
+   the desired profile.
 4. Determine whether an available issuer can satisfy the policy
    ({{combination-rule}}).
 5. Check that the issuer can supply any required Subject Identifier
@@ -591,7 +617,9 @@ All lookups follow {{outbound-fetches}}.
 
 2. Reject the assertion if its grant profile lacks a binding
    ({{bindings}}) or is absent from the policy. Validate the
-   assertion under the profile and {{key-binding}}. If the policy
+   assertion under the profile and {{key-binding}}. Signature
+   verification can complete in step 4 when a Trust Method supplies
+   the key. If the policy
    includes `subject_identifier_formats_supported`, reject any
    unlisted format the assertion uses unless the profile defines
    a different format selection rule.
@@ -707,8 +735,9 @@ claim and format used to determine the Subject Authority.
 
 Grant profiles whose assertions the same issuer can sign need
 mutually exclusive validation rules ({{Section 3.12 of RFC8725}}),
-such as distinct `typ` values. Equal `iss` and `sub` values under
-different grant profiles do not identify the same subject.
+such as distinct `typ` values. Equal `iss` and `sub` values alone
+do not establish that assertions under different grant profiles
+identify the same subject.
 
 ## ID-JAG {#id-jag-profile}
 
@@ -1007,6 +1036,7 @@ Issue numbers refer to the
 |-|-|
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
 | Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
+| Issuer trust in ID-JAG | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution? |
 | Client recognition (#47) | What evidence identifies a client named by DNS or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |
@@ -1029,7 +1059,8 @@ the same tracker as {{questions}}.
     and shared hosting guidance to {{DAI}} (#21).
   * Discover the Trust Policy only through authorization server
     metadata. Remove the Protected Resource Metadata parameter and
-    the well-known URI (#49).
+    the well-known URI (#49). Reject a policy with any invalid
+    recognized member.
   * Define categories, their combination, and three lookup states.
     A namespace method classifies an explicit denial as Affirmative
     (#46). Prohibit published waivers (#22), allow at most one

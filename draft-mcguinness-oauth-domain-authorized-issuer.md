@@ -135,6 +135,12 @@ Authorization Server that accepts policies only from a dedicated
 HTTPS host uses the record to confirm the owner's opt-in
 ({{trust-method-https-authorized-issuer}}).
 
+Deploying DAI delegates the choice of issuers to the parties that
+control the Subject Authority's DNS records and policy host. Each
+Resource Authorization Server decides whether that delegation is
+acceptable for its deployment, for example by also requiring
+federation membership ({{dii-security}}).
+
 ## Relationships {#relationships}
 
 DAI implements the `subject_namespace_authorization` category of

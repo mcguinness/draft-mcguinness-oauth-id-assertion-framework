@@ -595,8 +595,9 @@ Server MUST perform the following steps.
       the top-level `tenant` claim. Consumers MUST NOT compare
       tenants across issuers.
 
-   c. If `subject_identifier_formats` is present, require it to
-      list the assertion's Subject Identifier format.
+   c. Require `subject_identifier_formats` to list the assertion's
+      Subject Identifier format or, if the member is absent, require
+      that format to be `email`.
 
    d. Apply each time bound that is present. Reject an entry before
       `valid_from`, except that consumers MAY allow up to five
@@ -1152,8 +1153,9 @@ Other mechanisms answer related questions.
 ## Generic Record Name {#rationale-generic-name}
 
 The DNS label, URI suffix, and version token name the Issuer
-Authorization Policy, so future identifier formats with DNS-based
-authorities can reuse the same policy. The framework separately
+Authorization Policy, so a policy can also authorize future
+identifier formats with DNS-based authorities by listing them. The
+framework separately
 defines `identity_assertion_trust_policy_uri` for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 {{TRUST-FRAMEWORK}}).

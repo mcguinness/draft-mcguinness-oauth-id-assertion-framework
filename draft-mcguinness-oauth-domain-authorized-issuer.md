@@ -342,107 +342,56 @@ copy was removed.
 
 # Publication
 
-A Subject Authority publishes the Issuer Authorization Policy
-through one of the publication channels defined in
-{{publication-profiles}}. Throughout this document, `{A}` denotes
-the Subject Authority rendered as a DNS name (A-label form,
-{{dii-dns-record}}).
-
 ## Publication Channels {#publication-profiles}
 
-This document defines three publication channels. A Subject
-Authority chooses based on operational constraints; all carry the
-same document model ({{dii-document}}), although the inline form
-expresses only part of it ({{mechanism-limits}}).
+The Subject Authority publishes one or more TXT records at
+`_oauth-issuer-policy.{A}`. A pointer to the default URL also
+enables HTTPS-only lookup.
 
-| Channel | DNS form | Document | Authority binding | When to use |
-|-|-|-|-|-|
-| 1: Inline | TXT with `issuer=` ({{dii-dns-record}}) | None (carried in TXT) | DNS control of `{A}` | Common case: authorize an issuer that has its own issuer identifier, with no rich policy; cannot carry `tenant` ({{mechanism-limits}}) |
-| 2: Pointer | TXT with `uri=`, consumed by canonical lookup | HTTPS-hosted JSON under Subject Authority's operational control | DNS control of `{A}` AND TLS on the authority-operated host | Rich policy (validity windows, format restrictions, tenant binding) at a controlled origin |
-| 3: Dedicated Policy Host | TXT with `uri=` naming the default URL, consumed by the HTTPS-only lookup mode as the opt-in | HTTPS-hosted JSON at `https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy` | DNS control of `{A}` (opt-in record) AND of `oauth-issuer-policy.{A}`, AND TLS on that host | Serving Resource Authorization Servers that use the HTTPS-only lookup mode |
+| Publication | DNS directive | Policy |
+|-|-|-|
+| Inline | `issuer=` | DNS lists issuers for assertions without a tenant claim. |
+| Pointer | `uri=` | An HTTPS document can restrict each issuer by tenant, format, and time. |
+| Dedicated host | `uri=` equal to the default URL | Both lookup modes retrieve the same HTTPS document. |
+
+To publish an issuer identifier containing a semicolon, use the
+HTTPS form because a semicolon terminates a DNS directive.
 
 ## Dedicated Policy Host {#dedicated-policy-host}
 
-To serve Resource Authorization Servers that use the HTTPS-only
-lookup mode, a Subject Authority publishes the policy at the default
-URL on the dedicated policy host `oauth-issuer-policy.{A}`
-({{dii-https-url}}). The opt-in to that mode is a recognized record
-at `_oauth-issuer-policy.{A}` ({{dii-dns-record}}) whose `uri=`
-value equals, octet for octet, the default URL built from the
-lowercase A-label form of `{A}`. That mode requires such a record
-before it fetches from the dedicated host
-({{trust-method-https-authorized-issuer}}). The same record directs
-canonical lookups to the same document.
+To opt in to HTTPS-only lookup, publish a record whose `uri=`
+matches the default URL in {{dii-https-url}} octet for octet.
+Construct that URL from the lowercase A-label form of `{A}`.
+Neither provisioning the host alone nor publishing a different
+pointer or an inline record opts in.
 
-The host name alone is not an opt-in. Some domains let untrusted
-users claim subdomains or serve content on them. On such a domain,
-an attacker could claim `oauth-issuer-policy`
-({{Section 10.3 of RFC8461}}). Subject Authorities whose domains let
-others claim subdomains SHOULD reserve the `oauth-issuer-policy`
-label, in addition to publishing the opt-in record. Nor is every TXT
-record at `_oauth-issuer-policy.{A}` an opt-in. An inline record, or
-a pointer to another host, does not set up the dedicated host.
-
-Unlike the apex, the dedicated host can be delegated to a hosting
-provider (for example, by a CNAME record) without giving that
-provider control of the Subject Authority's web origin. A `key=`
-directive in the opt-in record keeps that provider from altering the
-policy ({{third-party-policy-hosts}}).
+A Subject Authority that lets others claim subdomains SHOULD
+reserve `oauth-issuer-policy` ({{Section 10.3 of RFC8461}}).
+It can delegate this host to a provider without giving the provider
+control of its web origin. Pinning a key limits the provider's
+authority ({{third-party-policy-hosts}}).
 
 ## DNS Record {#dii-dns-record}
 
-The Subject Authority publishes one or more DNS TXT records at
-`_oauth-issuer-policy.{A}`. Internationalized names are converted
-to A-labels by the procedure of
-Section 4.5.1 of {{TRUST-FRAMEWORK}} before the
-prefix is prepended. DNS lookup names are formed without a trailing
-dot for comparison purposes; the wire-format root label is not part
-of the Subject Authority value.
+Form the lookup name by converting the domain to A-labels under
+Section 4.5.1 of {{TRUST-FRAMEWORK}} before prepending
+`_oauth-issuer-policy.`. Exclude the DNS root label and trailing
+dot from `A`.
 
-The string segments of a TXT record ({{RFC1035}}) are concatenated
-without separator and interpreted as ASCII text. A recognized record
-(defined below) that contains a non-ASCII octet is malformed, since
-all defined directive values are ASCII by construction; other records
-are ignored.
+Concatenate each TXT record's strings {{RFC1035}} without a
+separator. Whitespace means space or horizontal tab. A record is
+*recognized* if, after optional whitespace, it begins with the
+case-sensitive token `v=oauth-issuer-policy1` followed by end of
+record, whitespace, or `;`.
+Consumers MUST ignore other records, including unknown versions.
+Subject Authorities MUST publish at most one version at a time.
 
-A record is *recognized* if, after optional leading whitespace, it
-begins with the case-sensitive version token `v=oauth-issuer-policy1`
-followed by end of record, whitespace, or `;`. In a recognized
-record, the version token is followed by optional whitespace and then
-end of record or a `;` separator. Anything else makes the record
-malformed ({{dii-failures}}). A record that begins with a different
-version token, such as a future `v=oauth-issuer-policy2`, is
-unrecognized, not malformed. Records that do not begin with a
-supported version token MUST be ignored. A `v=` directive anywhere
-other than the start of a recognized record makes the record
-malformed ({{dii-failures}}).
-
-The remainder of a recognized record is a sequence of `name=value`
-directives separated by `;`. Parsing rules:
-
-- Whitespace (space and horizontal tab) immediately before and after
-  each directive is ignored. A value MUST NOT contain whitespace or
-  non-ASCII characters.
-- Directive names are case-insensitive ASCII. Values are
-  case-sensitive and preserved as written.
-- A directive splits into name and value at the first `=`. Subsequent
-  `=` characters are part of the value. A directive with no `=` makes
-  the record malformed ({{dii-failures}}). So does a directive whose
-  name does not match the `name` production below, for example
-  because whitespace precedes the `=`.
-- The value runs to the next `;` or end of record. The character `;`
-  MUST NOT appear in a value (see the issuer-identifier constraint in
-  {{dii-document}}).
-- CR, LF, and NUL MUST NOT appear in a value.
-- An empty directive (two consecutive `;` separators with no
-  intervening `name=value`) makes the record malformed
-  ({{dii-failures}}).
-- Unrecognized directives MUST be ignored.
-
-The following ABNF ({{RFC5234}} with the case-sensitive string
-extension of {{RFC7405}}) is normative for the record syntax. A
-recognized record that does not match `record` is malformed
-({{dii-failures}}).
+Recognition precedes validation. For example,
+`v=oauth-issuer-policy1 issuer=x` is recognized but malformed.
+After the authority check in {{dii-lookup}}, each remaining record
+MUST match the following ABNF ({{RFC5234}}, {{RFC7405}}).
+It excludes non-ASCII octets, empty directives, and whitespace
+inside names or values.
 
 ~~~ abnf
 record        = OWS version OWS *( ";" directive ) [ ";" OWS ]
@@ -454,133 +403,82 @@ vchar-no-semi = %x21-3A / %x3C-7E   ; VCHAR (%x21-7E) minus ";"
 OWS           = *( SP / HTAB )
 ~~~
 
-The following directives are defined:
+Compare directive names without regard to ASCII case. Split at
+the first `=` and preserve the case-sensitive value, including any
+subsequent `=`. Consumers MUST ignore unknown directives that
+conform to the grammar. A repeated `v=` is malformed.
 
 `authority=A`
-: REQUIRED. The Subject Authority identifier this record claims to
-  bind. The publisher MUST write this value in A-label (ASCII) form
-  per {{RFC5891}}. Consumers compare it with the Subject Authority
-  computed from the query name, also in A-label form. The comparison
-  uses the case-insensitive ASCII rules in
-  Section 4.5.1 of {{TRUST-FRAMEWORK}}. Records whose
-  `authority=` value does not match are discarded ({{dii-lookup}}).
-  A recognized record containing more than one `authority=` directive
-  is malformed ({{dii-failures}}).
+: REQUIRED exactly once. The Subject Authority in A-label form
+  {{RFC5891}}. Compare using case-insensitive ASCII comparison
+  (Section 4.5.1 of {{TRUST-FRAMEWORK}}).
 
 `uri=URL`
-: OPTIONAL. An HTTPS URL identifying an Issuer Authorization Policy
-  document. The URL MAY be on a different host than `A`. MUST use the
-  `https://` scheme and MUST NOT contain a userinfo or fragment
-  component.
+: OPTIONAL. HTTPS URL of the policy. The host can differ from `A`.
+  Userinfo and fragments are prohibited.
 
 `issuer=ISSUER_URL`
-: OPTIONAL. An Assertion Issuer identifier authorized by the Subject
-Authority for `A`. For OAuth authorization server issuer identifiers,
-the value MUST be an absolute HTTPS URL and MUST NOT contain a
-query or fragment component. MAY appear multiple times within a record and
-across records.
+: OPTIONAL. Issuer identifier as defined in {{dii-document}}.
+  It can occur multiple times within and across records.
 
 `key=THUMBPRINT`
-: OPTIONAL. The JWK SHA-256 thumbprint {{RFC7638}}, base64url-encoded
-without padding, of the key that signs the `signed_policy` of the
-document named by `uri=`. That key is the Subject Authority's
-policy-signing key, not an Assertion Issuer's assertion-signing key.
+: OPTIONAL. SHA-256 JWK thumbprint {{RFC7638}} of the policy
+  signing key, base64url-encoded without padding. It can appear
+  only in a record containing `uri=`. Two distinct thumbprints
+  allow key rollover ({{operational}}).
 
-  The directive is valid only in a record that carries `uri=`; in any
-  other record it is malformed. Two distinct `key=` values across the
-  remaining records let a Subject Authority publish an old and a new
-  key during a rollover; more than two is malformed.
+Each record MUST contain at least one `uri=` or `issuer=`.
+Across the records retained by {{dii-lookup}}, more than one
+distinct `uri=` or more than two distinct `key=` values makes
+the response malformed.
 
-  When `key=` is present:
-
-  - the fetched document MUST carry a `signed_policy` whose JWS header
-    carries the signing key in its `jwk` parameter
-    ({{Section 4.1.3 of RFC7515}});
-  - the thumbprint of that key MUST equal one of the `key=` values;
-    and
-  - the signature MUST verify with that key ({{signed-policy}}).
-
-  A document that fails any of these checks is malformed, and so
-  Indeterminate ({{dii-failures}}).
-
-  A `key=` directive also makes the consumer process the document as
-  if the consumer's local policy required object-level integrity
-  ({{signed-policy}}). When `key=` is present, the signed JWT MUST
-  contain every decision-affecting member the consumer uses, and the
-  consumer MUST NOT use unsigned decision-affecting members that are
-  absent from it, including `crit` ({{signed-policy}}).
-
-A recognized record MUST contain at least one `uri=` directive or at
-least one `issuer=` directive. Recognized records containing neither
-MUST be treated as malformed (see {{dii-failures}}).
-
-A Subject Authority MUST publish records for at most one version of
-this mechanism at a time. This document defines only
-`oauth-issuer-policy1`.
+With `key=`, the consumer MUST require a `signed_policy` whose
+JWS header includes the signing key in `jwk`
+({{Section 4.1.3 of RFC7515}}). The consumer MUST verify that
+the key's thumbprint equals one of the published values and that
+the signature verifies with that key. Apply {{policy-integrity}}.
+Any failure makes the policy malformed.
 
 ## HTTPS Document URL {#dii-https-url}
 
-The default Issuer Authorization Policy URL is:
+The default URL uses the dedicated host and a well-known URI
+{{RFC8615}}.
 
 ~~~
 https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
 ~~~
 
-The URL's path is a well-known URI {{RFC8615}}, and the URL has no
-userinfo, port, query, or fragment component. A Subject Authority
-whose form has no DNS-name representation cannot use the dedicated
-host. This document defines a DNS-name representation only for the
-`email`-derived DNS domain. Consumers fetch this URL with an HTTP
-GET over HTTPS with TLS server authentication and interpret the
-response body as the JSON document defined in {{dii-document}}.
+This document defines a DNS representation for the `email` format.
+The dedicated host requires a Subject Authority with such a
+representation.
 
-A URL obtained from a DNS `uri=` directive is fetched the same way;
-TLS authenticates the host serving that URL, not `A`.
+For both the default URL and a pointer, consumers MUST use HTTPS
+GET with TLS server authentication and MUST NOT follow redirects.
+All fetches follow Section 5.3 of {{TRUST-FRAMEWORK}}.
 
-Every policy fetch defined here is an outbound fetch subject to
-Section 5.3 of {{TRUST-FRAMEWORK}}; see also {{dos-ssrf}}.
-
-Consumers MUST NOT follow HTTP redirects when fetching a policy, as
-in MTA-STS ({{Section 3.3 of RFC8461}}). A 3xx response other than a
-304 validating a held cached policy is Indeterminate
-({{dii-failures}}). Hosting the policy elsewhere is expressed only
-through the `uri=` pointer, which publishes the delegation in DNS.
-The response MUST have HTTP status 200 and a media type of
-`application/json` or any media type using the structured `+json`
-suffix. Media type parameters are ignored. Any other status is
-classified per {{dii-failures}}.
+Publishers MUST serve the policy as `application/json`. Consumers
+MUST require status 200 and that media type or a type with the
+`+json` suffix, ignoring media type parameters. The sole exception
+is a 304 meeting {{https-policy-document-contract}}.
 
 ## HTTPS Policy Document Contract {#https-policy-document-contract}
 
-The document fetched from the default URL or from a DNS `uri=`
-pointer is the Issuer Authorization Policy defined in
-{{dii-document}}. Consumers MUST NOT interpret any other JSON shape
-as an Issuer Authorization Policy. Consumers MUST validate the
-complete policy as a unit: a malformed entry makes the whole policy
-malformed, not just that entry.
+Consumers MUST validate the complete JSON object under
+{{dii-document}}. A single malformed entry invalidates the policy.
 
-The following bounds apply. A response exceeding any bound is
-classified per {{dii-failures}}.
+Publishers MUST limit documents to 64 KiB and 100 issuer entries.
+Consumers MUST support at least those limits and MAY reject larger
+policies. They SHOULD bound JSON nesting depth.
 
-- Consumers MUST accept a policy document of at least 64 KiB and MAY
-  reject one larger. Publishers MUST keep the document within 64 KiB.
-- Consumers MUST accept at least 100 `authorized_issuers` entries and
-  MAY reject more. Publishers MUST NOT publish more than 100.
-- Consumers SHOULD limit JSON nesting depth (the defined document has
-  a fixed shallow structure).
-- Fetch timeouts follow Section 5.3 of {{TRUST-FRAMEWORK}}.
+For a cached policy, consumers SHOULD use conditional requests
+({{Section 4.3.4 of RFC9111}}). Store the `uri=` and `key=` values
+used to retrieve and verify it. A consumer MUST NOT renew a policy
+on a 304 unless the current record has the same values, the policy
+is within the absolute age limit ({{dii-caching}}), and any
+`signed_policy` has not expired. Otherwise fetch unconditionally.
 
-Consumers SHOULD send a conditional request (for example,
-`If-None-Match`) when they hold a cached policy, treating a 304
-response per {{dii-failures}}. A consumer MUST NOT treat a 304 as
-renewing a held policy unless:
-
-- the current record's `uri=` and `key=` values equal those under
-  which the held policy was retrieved and verified; and
-- any `signed_policy` in the held policy has not expired.
-
-The consumer stores those values with the cached policy. If either
-condition does not hold, it fetches without a conditional request.
+A valid 304 renews freshness while preserving the lookup state
+and the original age of the cache entry.
 
 # Lookup Procedure {#dii-lookup}
 

@@ -216,8 +216,8 @@ Namespace method:
 
 Subject Authority:
 : The party that can authorize issuers to assert identities in a
-  namespace. The term also denotes that party's identifier. For
-  `email`, this is the registrable domain.
+  namespace. The term also denotes that party's identifier, which
+  for `email` is the registrable domain.
 
 Trust Policy:
 : The Identity Assertion Issuer Trust Policy, a JSON document in
@@ -268,24 +268,24 @@ categories, both of which evaluate the Assertion Issuer:
 
 A Resource Authorization Server accepting assertions about
 namespace-bound subjects SHOULD list a namespace method. A Trust
-Policy MUST NOT list more than one namespace method object.
-A second object makes the policy malformed (step 1 of {{rasp}}).
+Policy MUST NOT list more than one namespace method object, and a
+second object makes the policy malformed (step 1 of {{rasp}}).
 
 Other specifications can register categories
-({{iana-trust-method-categories-registry}}). For example,
-{{FEDERATION}} registers `client_recognition` for the client
-presenting the assertion.
+({{iana-trust-method-categories-registry}}), as {{FEDERATION}}
+does with `client_recognition` for the client presenting the
+assertion.
 
 ## Cross-Category Combination Rule {#combination-rule}
 
 The Resource Authorization Server requires every listed category to
-pass. A category passes if at least one method listed in it
+pass, and a category passes if at least one method listed in it
 succeeds (step 4 of {{rasp}}).
 
 Satisfying one category MUST NOT be treated as satisfying another,
 in the Resource Authorization Server's decision or in a Trust Method
 specification. Federation membership alone cannot establish
-authority over a domain. A domain's authorization alone cannot
+authority over a domain, and a domain's authorization alone cannot
 authenticate an issuer.
 
 ### Category Applicability {#category-applicability}
@@ -305,12 +305,12 @@ waive a required check by publishing a monitoring policy.
 A namespace method specification MUST define which inputs select
 the evidence source. The same inputs always select exactly one
 source or produce the same failure, regardless of any other input
-({{unverified-claim}}). There is no preference order or fallback.
+({{unverified-claim}}), with no preference order or fallback.
 If evaluation fails or is Indeterminate, the Resource Authorization
 Server MUST NOT try another source within that method.
 
 For `issuer_authentication`, all listed sources are equally
-trusted. For example, `openid_federation` accepts a chain to any
+trusted: `openid_federation`, for example, accepts a chain to any
 listed trust anchor (Section 3.2 of {{FEDERATION}}).
 
 ## Lookup States and Fail-Closed {#exception-handling}
@@ -349,8 +349,8 @@ whether a denial is Negative or an Affirmative retrieval of a denial.
 
 The Resource Authorization Server MUST assign each lookup one
 state before deciding whether to accept an assertion. It MUST
-fail closed on Negative and Indeterminate results. Neither satisfies
-the method. A method specification MUST NOT permit treating
+fail closed on Negative and Indeterminate results, neither of which
+satisfies the method. A method specification MUST NOT permit treating
 Indeterminate as Affirmative.
 
 During a transient Indeterminate result on the live channel, the

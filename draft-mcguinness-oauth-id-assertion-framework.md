@@ -448,7 +448,7 @@ MUST reject the document as malformed in any of these cases.
 - It names a member the consumer does not recognize or cannot
   process.
 
-Names refer only to the enclosing object. Each SHOULD name a
+Names refer only to the enclosing object, and each SHOULD name a
 member present in that object. For example, Section 5.2 of
 {{FEDERATION}} requires `crit` to name `client_trust_methods`
 when present. Other policy documents can adopt these rules, as
@@ -460,14 +460,14 @@ when present. Other policy documents can adopt these rules, as
 
 A Trust Method object is a JSON object with a string member `method`
 whose value is a registered identifier
-({{iana-trust-methods-registry}}). The method defines its other
+({{iana-trust-methods-registry}}), and the method defines its other
 members. An object is malformed if a required member is missing,
 has the wrong type, or violates a constraint on its value.
 Consumers ignore unrecognized members of a recognized object.
 
-A client discovering capabilities MAY skip unknown methods.
-At the token endpoint, an unknown method causes rejection
-(step 1 of {{rasp}}).
+A client discovering capabilities MAY skip unknown methods, but at
+the token endpoint an unknown method causes rejection (step 1 of
+{{rasp}}).
 
 ### Requirements on Trust Method Specifications {#trust-method-spec-requirements}
 
@@ -497,13 +497,14 @@ scope covered, and any applicable validity bounds.
 
 A namespace method uses evidence from the Subject Authority
 itself (for example, {{DAI}}). The Subject Authority lists each
-authorized issuer directly. An issuer cannot delegate this
+authorized issuer directly, and an issuer cannot delegate this
 authority to another issuer ({{scope-of-namespace-authorization}}).
 
 ## Subject Authority Determination {#subject-authority-determination}
 
 The grant profile binding ({{bindings}}) identifies the claim and
-its format. An assertion uses that format if the claim is present.
+its format, and an assertion uses that format if the claim is
+present.
 For every use of a namespace-bound Subject Identifier, the Resource
 Authorization Server applies the registered extraction procedure
 for that format ({{iana-authority-registry}}).
@@ -517,11 +518,11 @@ extraction failure.
 ### Email Extraction {#email-extraction}
 
 For `alice@sales.example.com`, the Subject Authority is
-`example.com`. Account linking retains `sales.example.com`.
+`example.com`, while account linking retains `sales.example.com`.
 
 For the `email` format ({{Section 3.2.2 of RFC9493}}), consumers
 MUST apply the following steps to the top-level `email` claim.
-If any step fails, the identifier is invalid. The claim still
+If any step fails, the identifier is invalid, but the claim still
 counts as present for the format check in step 2 of {{rasp}}.
 
 1. Require the top-level `email_verified` claim to be the JSON
@@ -547,7 +548,7 @@ Verifiers that need identical results SHOULD agree on a snapshot.
 ### Subdomain Authority {#subdomain-authority}
 
 Control of `sales.example.com` alone confers no authority to
-override the policy of `example.com`. The `email` procedure
+override the policy of `example.com`, and the `email` procedure
 provides no subdomain delegation.
 
 # Trust Policy Processing

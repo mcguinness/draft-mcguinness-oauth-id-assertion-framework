@@ -108,85 +108,46 @@ informative:
 --- abstract
 
 This document defines the Domain-Authorized Issuer (DAI) Trust
-Method, a `subject_namespace_authorization` Trust Method for the
-OAuth Identity Assertion Trust Framework. The owner of a DNS domain
-publishes, in DNS and optionally in an HTTPS document, an Issuer
-Authorization Policy that lists the OAuth authorization servers it
-authorizes to assert identities in that domain, following the
-authority-publication pattern of CAA, MTA-STS, SPF, and DKIM. A
-Resource Authorization Server that receives an identity assertion
-uses the policy to verify that the assertion's issuer is authorized
-for the subject's domain. This document also defines the format of
-the Issuer Authorization Policy.
+Method for the OAuth Identity Assertion Trust Framework. A domain
+owner lists issuers in DNS or publishes a DNS pointer to an
+Issuer Authorization Policy served over HTTPS. A Resource
+Authorization Server uses the policy to check whether an issuer
+is authorized to assert identities in that domain.
 
 --- middle
 
 # Introduction
 
-OAuth deployments that accept identity-assertion grants need to
-determine whether an Assertion Issuer is authorized to assert
-identities in a subject's namespace. One such grant is the Identity
-Assertion JWT
-Authorization Grant (ID-JAG), to which {{TRUST-FRAMEWORK}} applies.
-Federation
-membership authenticates an issuer but does not by itself entitle
-it to assert about any particular namespace. Only the namespace
-owner can authoritatively delegate that.
+An identity provider can sign an assertion for `alice@example.com`
+even if the owner of `example.com` has never authorized it.
+Membership in a federation alone does not establish authority
+over the domain.
 
-The Domain-Authorized Issuer (DAI) Trust Method lets the owner of a
-DNS-namable subject namespace publish, in DNS, the Assertion Issuers
-it authorizes for its namespace. The DNS record lists the issuers
-inline or points at an HTTPS-hosted JSON document. That document
-carries richer policy: validity windows, format restrictions, and
-tenant binding. A Resource Authorization Server that does not take
-issuers or a policy location from DNS can instead fetch the policy
-from a dedicated HTTPS host, `oauth-issuer-policy.{domain}`. Either
-way, the DNS record is the Subject Authority's explicit opt-in. A
-namespace that publishes no record is not covered.
+The Domain-Authorized Issuer (DAI) Trust Method lets the owner
+publish that decision once. For `alice@example.com`, the Resource
+Authorization Server queries the TXT records at
+`_oauth-issuer-policy.example.com`. The records list issuers or
+point to an HTTPS document that can restrict authorization by
+tenant, identifier format, or time interval.
 
-Authority is established by control of the publication channel:
-whoever can publish at `_oauth-issuer-policy.{domain}` is the
-Subject Authority for `{domain}`. The pattern follows CAA
-{{RFC8659}}, MTA-STS {{RFC8461}}, SPF, and DKIM
-({{dns-authority-patterns}}).
-
-A Resource Authorization Server applies DAI when it verifies an
-identity assertion: the Subject Authority's published policy decides
-whether the asserting issuer is authorized for the subject's
-namespace.
-
-DAI is non-transitive: a Subject Authority directly lists each
-Assertion Issuer it authorizes (Section 7.4 of {{TRUST-FRAMEWORK}}).
-
-DAI is also independent of OpenID Federation: a Subject Authority
-can publish DAI records and a Resource Authorization Server can
-evaluate them without any federation infrastructure.
+Both lookup modes require a DNS record. A Resource Authorization
+Server that accepts policies only from a dedicated HTTPS host
+uses the record to confirm the owner's opt-in
+({{trust-method-https-authorized-issuer}}).
 
 ## Relationships {#relationships}
 
-DAI is a `subject_namespace_authorization` Trust Method
-specification under {{TRUST-FRAMEWORK}}. The Trust Method's evidence
-is the Issuer Authorization Policy, in which the Subject Authority
-authorizes Assertion Issuers. The DNS record (or DNS pointer plus
-HTTPS document) is one publication channel for it.
+DAI implements the `subject_namespace_authorization` category of
+{{TRUST-FRAMEWORK}}. For an Identity Assertion JWT Authorization
+Grant (ID-JAG) {{ID-JAG}}, the framework determines the Subject
+Authority and governs token processing. DAI defines how to publish
+({{publication-profiles}}), retrieve ({{dii-lookup}}), and apply
+({{dii-verification}}) that authority's policy.
 
-Lookup state classification and fail-closed requirements follow
-Section 3.4 of {{TRUST-FRAMEWORK}}.
-
-DAI extends {{TRUST-FRAMEWORK}}, which owns the Trust Policy
-document format, Trust Method machinery, Subject Authority
-Determination, and the OAuth grant-profile binding. This document
-defines:
-
-- the Issuer Authorization Policy document ({{dii-document}});
-- the DNS and HTTPS publication channels ({{publication-profiles}});
-- the lookup procedure ({{dii-lookup}});
-- the verification rules ({{dii-verification}}); and
-- the `domain_authorized_issuer` Trust Method, with an HTTPS-only
-  deployment variant ({{trust-method-https-authorized-issuer}}).
-
-A bridge to the Email Verification Protocol's DNS records and a
-client-side discovery use case are sketched in {{future-extensions}}.
+The Subject Authority lists each issuer directly (Section 7.4 of
+{{TRUST-FRAMEWORK}}). DAI works with or without a federation.
+{{dns-authority-patterns}} compares other uses of DNS for
+authorization.
 
 ## Conventions
 
@@ -194,25 +155,15 @@ client-side discovery use case are sketched in {{future-extensions}}.
 
 # Terminology
 
-This document uses the terms Resource Authorization Server, identity
-assertion, Assertion Issuer, Subject Identifier, Subject Authority,
-Trust Policy, Trust Method, Issuer Authorization Policy, Consumer,
-decision-affecting member, and namespace method as defined in Section 2
-of {{TRUST-FRAMEWORK}}. {{dii-document}} defines the format of the
-Issuer Authorization Policy for this Trust Method.
-
-Subject Identifier formats follow {{RFC9493}}.
-
-This document defines two terms:
-
-Domain-Authorized Issuer (DAI):
-: The Trust Method defined here, in which a Subject Authority
-publishes, over DNS and HTTPS, the Assertion Issuers it authorizes
-for its namespace.
+This document uses the terms in Section 2 of {{TRUST-FRAMEWORK}}
+and Subject Identifier formats from {{RFC9493}}.
 
 Publisher:
-: The Subject Authority, or a policy host acting for it, when it
-publishes a DNS record or an Issuer Authorization Policy.
+: The Subject Authority or a policy host publishing on its behalf.
+
+In the procedures below, `A` denotes the Subject Authority
+identifier. In a DNS name or URL, substitute the domain in
+A-label form for `{A}`.
 
 # Issuer Authorization Policy Document {#dii-document}
 

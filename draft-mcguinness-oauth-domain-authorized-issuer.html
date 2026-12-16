@@ -4145,8 +4145,9 @@ document they locate (the Issuer Authorization Policy), not the
 identity framework consuming it. No member or directive is specific
 to email or identity assertions; <code>subject_identifier_formats</code>
 (<span>[<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>) expresses the subject class. The identity-specific
-machinery lives in <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>, whose own well-known URI is
-identity-scoped for that reason.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
+machinery lives in <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>, whose discovery parameter,
+<code>identity_assertion_trust_policy_uri</code> (Section 4.1 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), is identity-scoped for that reason.<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
 <p id="appendix-A.2-2">A future Subject Identifier format with a DNS-publishable Subject
 Authority reuses <code>domain_authorized_issuer</code> and this record
 (Section 4.5 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), where an

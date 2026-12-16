@@ -1515,7 +1515,9 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
     mechanisms (#29) and outline federation binding (#20).
   * Consolidate lookup, verification, and failure handling.
-    Present future extensions as open questions.
+    Present future extensions as open questions. Describe the
+    Trust Method first, summarize lookup outcomes in a table, and
+    add DNS record and signed-policy examples.
 
 -00
 

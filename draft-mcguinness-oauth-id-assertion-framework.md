@@ -723,8 +723,8 @@ and client authentication.
 
 ## Unverified Claim Exploitation {#unverified-claim}
 
-A signed assertion can contain `email` set to `alice@example.com`
-and `tenant_context` set to `attacker.example`. Selecting the policy
+If a signed assertion contains `email` set to `alice@example.com`
+and `tenant_context` set to `attacker.example`, selecting the policy
 by `tenant_context` would let the issuer choose who authorizes it
 for `example.com`. The `email` procedure uses only the email domain.
 New extraction procedures MUST derive the Subject Authority
@@ -734,8 +734,8 @@ Identifier, without fallback ({{multiple-sources}}).
 ## Applicability Bypass {#applicability-bypass}
 
 If a legacy flag in the assertion exempted it from a category,
-any issuer could set that flag. Migration exceptions therefore
-belong in policy selection ({{category-applicability}}).
+any issuer could set that flag, so migration exceptions belong in
+policy selection ({{category-applicability}}).
 
 ## Evidence Source Compromise {#authority-source-compromise}
 
@@ -746,9 +746,9 @@ of {{DAI}} for DNS and HTTPS defenses and Section 7.1 of
 
 ## Scope of Namespace Authorization {#scope-of-namespace-authorization}
 
-Authorization covers only the issuers the Subject Authority lists
-and only for its namespace. It does not extend to other federation
-members. The Resource Authorization Server also relies on the
+Authorization covers only the issuers the Subject Authority lists,
+not other federation members, and only for its namespace. The
+Resource Authorization Server also relies on the
 parties that control the list and the issuer's keys ({{key-binding}}).
 
 - A federation superior can supply the issuer's key source
@@ -775,21 +775,21 @@ Authorization Server MUST NOT infer any of the following.
 For example, `aud_sub` could name an unrelated account even when
 `email` passes the namespace check ({{subject-use}}). A compromised
 authorized issuer can target any Resource Authorization Server that
-trusts it. The grant profile's audience, replay, and client-binding
-checks still apply.
+trusts it, although the grant profile's audience, replay, and
+client-binding checks still apply.
 
-Cached evidence can delay withdrawal (Section 7 of {{DAI}}).
-Withdrawal does not revoke outstanding assertions or tokens
+Cached evidence can delay withdrawal (Section 7 of {{DAI}}), and
+withdrawal does not revoke outstanding assertions or tokens
 ({{RFC7009}}, {{RFC7662}}).
 
 ## Policy Document Integrity {#integrity}
 
 The Resource Authorization Server MUST serve its Trust Policy
 over HTTPS with TLS server authentication. Substitution can mislead
-a client choosing an issuer. The Resource Authorization Server
+a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.
 
-An Issuer Authorization Policy directly affects acceptance. Its
+An Issuer Authorization Policy directly affects acceptance, and its
 method defines integrity protection (for example, Section 3.1 of
 {{DAI}}).
 
@@ -825,9 +825,9 @@ URLs, logs, or telemetry.
 {{email-extraction}} supports internationalized domains. Local
 parts requiring SMTPUTF8 {{RFC6530}} are outside its scope, but the
 domain of such an address undergoes the same processing.
-Visually similar domains can have different A-labels. Applications
-that display addresses for account linking need to account for
-this risk even when domain comparison is exact.
+Visually similar domains can have different A-labels, so
+applications that display addresses for account linking need to
+account for this risk even when domain comparison is exact.
 
 # IANA Considerations
 

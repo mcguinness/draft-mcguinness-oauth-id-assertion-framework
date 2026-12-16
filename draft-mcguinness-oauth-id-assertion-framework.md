@@ -590,7 +590,9 @@ To select an Assertion Issuer, the client follows these steps.
 1. Discover the Resource Authorization Server's metadata {{RFC8414}}.
 2. Check that `authorization_grant_profiles_supported` lists the
    desired profile (Section 7.2 of {{ID-JAG}}).
-3. Retrieve the advertised Trust Policy ({{metadata-publication}}).
+3. Retrieve the advertised Trust Policy ({{metadata-publication}})
+   and check that its `authorization_grant_profiles_supported` lists
+   the desired profile.
 4. Determine whether an available issuer can satisfy the policy
    ({{combination-rule}}).
 5. Check that the issuer can supply any required Subject Identifier

@@ -119,7 +119,7 @@ linking and access.
 ## Overview {#overview}
 
 Two identity providers in the same federation can each sign an
-assertion for `alice@example.com`. Only one has permission from
+assertion for `alice@example.com`, but only one has permission from
 the owner of `example.com`. The following Trust Policy requires
 both federation membership and the domain owner's authorization.
 
@@ -144,7 +144,7 @@ both federation membership and the domain owner's authorization.
 
 Both signatures verify under keys bound to the issuers by the
 federation. The Resource Authorization Server also checks the
-Issuer Authorization Policy published by `example.com`. It rejects
+Issuer Authorization Policy published by `example.com` and rejects
 the unlisted provider's assertion with `invalid_grant`, even if
 `email_verified` is `true`.
 
@@ -153,7 +153,8 @@ the unlisted provider's assertion with `invalid_grant`, even if
 This document defines the trust model ({{delegation-model}}),
 Trust Policy ({{trust-policy-document}}), and token endpoint
 processing ({{rasp}}). It binds these rules to ID-JAG
-({{id-jag-profile}}). Other grant profiles need their own binding.
+({{id-jag-profile}}), and other grant profiles need their own
+binding.
 
 - {{DAI}} defines `domain_authorized_issuer` and how a domain owner
   publishes an Issuer Authorization Policy using DNS and optionally
@@ -161,15 +162,15 @@ processing ({{rasp}}). It binds these rules to ID-JAG
 - {{FEDERATION}} defines `openid_federation` for issuers and
   `openid_federation_client` for clients presenting assertions.
 
-The `email` format covers users. Other formats can cover workloads
-and agents ({{iana-authority-registry}}). Authorization to assert
+The `email` format covers users, and other formats can cover
+workloads and agents ({{iana-authority-registry}}). Authorization to assert
 an identity conveys no authority to attest to attributes such as
 employment ({{scope-of-namespace-authorization}}).
 
 ## Relationship to Existing Mechanisms
 
 WebFinger {{RFC7033}} and OpenID Connect Discovery
-{{OIDC-DISCOVERY}} help clients find issuers. This framework
+{{OIDC-DISCOVERY}} help clients find issuers, whereas this framework
 evaluates the issuer of an assertion already received. Appendix A.1
 of {{DAI}} compares the domain check with other uses of DNS.
 

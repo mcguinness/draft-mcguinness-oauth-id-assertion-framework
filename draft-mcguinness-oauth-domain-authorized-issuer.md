@@ -226,8 +226,8 @@ entry.
 
 `valid_until`
 : OPTIONAL. Exclusive end time in {{RFC3339}} date-time format.
-  If both bounds are present, `valid_from` cannot be later than
-  `valid_until`.
+  If both bounds are present, `valid_from` is earlier than
+  `valid_until`. Equal values make the entry malformed.
 
 In this example the first issuer's authorization expires at the
 start of 2027, and the second issuer can act only for one tenant.
@@ -1387,7 +1387,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
   * Limit each Trust Policy to one namespace method. Limit a
     published document to 100 entries and protect consumers
     against unknown restrictions (#27).
-  * Require matching tenants under every grant profile (#26, #34).
+  * Require matching tenants under every grant profile (#26, #34)
+    and a `valid_from` earlier than `valid_until`.
     Make the DNS ABNF normative. Forbid queries in OAuth issuer
     identifiers and userinfo in pointers (#34). In HTTPS-only
     mode, a valid record set without the default pointer yields

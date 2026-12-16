@@ -168,6 +168,13 @@ workloads and agents ({{iana-authority-registry}}). Authorization to assert
 an identity conveys no authority to attest to attributes such as
 employment ({{scope-of-namespace-authorization}}).
 
+This document defines how a Resource Authorization Server evaluates
+an Assertion Issuer for a subject. Whether the issuer will issue an
+assertion for that server is governed by the grant profile; ID-JAG,
+for example, requires a trust relationship with the audience
+(Section 4.3.3 of {{ID-JAG}}). How the issuer establishes that
+trust is outside the scope of this document.
+
 ## Relationship to Existing Mechanisms
 
 WebFinger {{RFC7033}} and OpenID Connect Discovery
@@ -1007,6 +1014,7 @@ Issue numbers refer to the
 |-|-|
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
 | Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
+| Issuer trust in ID-JAG | Section 2.1 of {{ID-JAG}} describes an issuer the Resource Authorization Server already trusts for single sign-on. Can a satisfied Trust Policy establish that trust? |
 | Client recognition (#47) | What evidence identifies a client named by DNS or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |

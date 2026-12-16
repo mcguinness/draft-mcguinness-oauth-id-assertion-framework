@@ -570,8 +570,9 @@ The policy does not guarantee acceptance of any particular assertion.
 
 ## Resource Authorization Server Processing {#rasp}
 
-At the token endpoint, the Resource Authorization Server MUST
-perform the following steps. All lookups follow {{outbound-fetches}}.
+When a client presents an identity assertion at the token endpoint,
+the Resource Authorization Server MUST perform the following steps.
+All lookups follow {{outbound-fetches}}.
 
 1. Select the Trust Policy independently of the assertion
    ({{metadata-publication}}). Validate the policy and group Trust

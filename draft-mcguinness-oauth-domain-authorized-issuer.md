@@ -317,8 +317,10 @@ For each Subject Authority, signers MUST give each new
 including across signing key changes.
 
 Consumers processing a signed policy, including a cached one
-during stale use, MUST reject it if it has expired or if `exp`
-exceeds `iat` by more than 24 hours.
+during stale use, MUST reject it if it has expired, if `iat` is
+later than the current time plus their clock-skew allowance, if
+`exp` is not later than `iat`, or if `exp` exceeds `iat` by more
+than 24 hours.
 
 For each Subject Authority, consumers MUST retain the highest
 accepted `iat` until 24 hours after that value plus any clock-skew
@@ -1387,7 +1389,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     registration here (#21). Add `key=` and rollover (#24).
     Recommend pinning for critical signatures and DNSSEC for the
     records (#46). Add shared-host guidance. Reject a policy whose
-    supplied signature a consumer processes and cannot verify.
+    supplied signature a consumer processes and cannot verify, or
+    whose `iat` is in the future or `exp` does not follow `iat`.
   * Bound caching and withdrawal latency (#25). Limit signed
     policies to 24 hours and retain the highest accepted `iat`
     for the full replay window (#34, #46). Require increasing

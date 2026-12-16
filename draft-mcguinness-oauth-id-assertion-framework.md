@@ -277,8 +277,9 @@ presenting the assertion.
 
 ## Cross-Category Combination Rule {#combination-rule}
 
-Every listed category must pass. A category passes if at least one
-method listed in it succeeds (step 4 of {{rasp}}).
+The Resource Authorization Server requires every listed category to
+pass. A category passes if at least one method listed in it
+succeeds (step 4 of {{rasp}}).
 
 Satisfying one category MUST NOT be treated as satisfying another,
 in the Resource Authorization Server's decision or in a Trust Method
@@ -330,8 +331,9 @@ Affirmative:
 
 Negative:
 : The channel authoritatively reports that evidence is absent.
-  If a method consults several channels for one source, every
-  channel consulted must report authoritative absence.
+  If a method consults several channels for one source, the result
+  is Negative only if every channel consulted reports authoritative
+  absence.
 
 Indeterminate:
 : The lookup established neither result. Retrieval or validation
@@ -898,7 +900,9 @@ Change Controller, and Specification Document.
 The designated expert checks name uniqueness, semantics, JSON type,
 and the Decision-Affecting flag. For a decision-affecting member,
 the specification describes how consumers that do not recognize it
-behave. If they must reject the policy, use {{critical-members}}.
+behave. If such consumers need to reject the policy, the
+specification requires `crit` to name the member
+({{critical-members}}).
 
 For all initial entries, Decision-Affecting is Yes, the Change
 Controller is the IETF, and the Specification Document is

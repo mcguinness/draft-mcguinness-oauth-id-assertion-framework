@@ -919,8 +919,8 @@ can leave a cached policy usable under {{cache-replacement}}.
 
 ## Well-Known URI for Issuer Authorization Policy
 
-Registers the following well-known URI in the IANA "Well-Known URIs"
-registry {{RFC8615}}, for use by this document:
+IANA is requested to register this entry in the "Well-Known URIs"
+registry {{RFC8615}}.
 
 URI Suffix:
 : `oauth-issuer-policy`
@@ -937,14 +937,10 @@ Status:
 Related Information:
 : None
 
-The suffix names the document rather than the consuming framework;
-see {{rationale-generic-name}}.
-
 ## Underscored DNS Node Name
 
-Registers the following entry in the IANA "Underscored and Globally
-Scoped DNS Node Names" registry per {{RFC8552}} and {{RFC8553}}, for
-use by this document:
+IANA is requested to register this entry in the "Underscored and
+Globally Scoped DNS Node Names" registry {{RFC8552}} {{RFC8553}}.
 
 RR Type:
 : TXT
@@ -957,9 +953,8 @@ Reference:
 
 ## Trust Method Registrations
 
-This document registers the following entry in the Identity
-Assertion Trust Methods registry
-(Section 10.3 of {{TRUST-FRAMEWORK}}):
+IANA is requested to register this entry in the Identity Assertion
+Trust Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
 
 Identifier:
 : `domain_authorized_issuer`
@@ -968,8 +963,8 @@ Category:
 : `subject_namespace_authorization`
 
 Parameters:
-: `lookup` (string, OPTIONAL; the value `https_only` selects the
-  HTTPS-only lookup mode, {{trust-method-https-authorized-issuer}})
+: `lookup` (OPTIONAL string). The only defined value, `https_only`,
+  selects {{trust-method-https-authorized-issuer}}.
 
 Change Controller:
 : IETF
@@ -979,85 +974,63 @@ Reference:
 
 ## Issuer Authorization Policy Directives Registry {#iana-dii-directives}
 
-IANA is requested to establish a new registry titled "OAuth Issuer
-Authorization Policy DNS Directives" under the "OAuth Parameters"
-registry group, for the `name=value` directives carried in the DNS
-TXT record ({{dii-dns-record}}).
+IANA is requested to create the "OAuth Issuer Authorization Policy
+DNS Directives" registry in the "OAuth Parameters" group under
+Specification Required {{RFC8126}}. Each entry contains a Directive
+Name using characters from `[a-z0-9_-]`, a Description, a Change
+Controller, and a Reference.
 
-Registration policy: Specification Required {{RFC8126}}.
+The designated expert checks name uniqueness, conformance to the
+`value` production in {{dii-dns-record}}, and rules for multiplicity
+and duplicates. A directive that narrows authorization MUST NOT be
+registered unless its specification defines a new version token.
+Older consumers would otherwise ignore the restriction.
 
-Each entry contains a Directive Name (character set `[a-z0-9_-]`), a
-Description, a Change Controller, and a Reference.
+For the initial entries the Change Controller is the IETF and the
+Reference is {{dii-dns-record}} of this document.
 
-Designated Expert instructions: the expert verifies that:
-
-- the directive name is unique;
-- its value syntax is specified within the ABNF value production of
-  {{dii-dns-record}} (ASCII, no `;`, no whitespace); and
-- its multiplicity and duplicate-handling rules are stated.
-
-A directive that narrows what a record authorizes, so that a consumer
-ignoring it would accept more than the Subject Authority intended,
-MUST NOT be registered unless its specification also defines a new
-version token ({{dii-dns-record}}). Consumers that do not implement
-the directive then ignore the record rather than the directive.
-
-Initial entries:
-
-| Directive Name | Description | Change Controller | Reference |
-|-|-|-|-|
-| `v` | Version token; appears first | IETF | This document |
-| `authority` | Subject Authority this record binds (A-label) | IETF | This document |
-| `uri` | HTTPS URL of an Issuer Authorization Policy document | IETF | This document |
-| `key` | Thumbprint of the `signed_policy` signing key (pointer records only) | IETF | This document |
-| `issuer` | An authorized Assertion Issuer identifier | IETF | This document |
+| Directive Name | Description |
+|-|-|
+| `v` | Version token, always first |
+| `authority` | Subject Authority in A-label form |
+| `uri` | HTTPS URL of the policy |
+| `key` | Signing key thumbprint for a pointer |
+| `issuer` | Authorized Assertion Issuer identifier |
 
 ## Issuer Authorization Policy Members Registry {#iana-dii-members}
 
-IANA is requested to establish a new registry titled "OAuth Issuer
-Authorization Policy Members" under the "OAuth Parameters" registry
-group, for the JSON members of the Issuer Authorization Policy
-document ({{dii-document}}).
+IANA is requested to create the "OAuth Issuer Authorization Policy
+Members" registry in the "OAuth Parameters" group under
+Specification Required {{RFC8126}}. Each entry contains a Member
+Name, Description, Decision-Affecting flag, Change Controller,
+and Reference.
 
-Registration policy: Specification Required {{RFC8126}}.
+The designated expert checks name uniqueness, JSON type, semantics,
+and the Decision-Affecting flag (Section 2 of {{TRUST-FRAMEWORK}}).
+For decision-affecting members, the specification describes how
+consumers that do not recognize the member behave.
 
-Each entry contains a Member Name, a Description, whether the member
-is decision-affecting, a Change Controller, and a Reference.
+A member that narrows authorization MUST NOT be registered unless
+publishers can name it, or a top-level member defined alongside it,
+in `crit`. Section 4.3 of {{TRUST-FRAMEWORK}} limits `crit` to the
+enclosing object, so it cannot name members inside issuer entries.
 
-Designated Expert instructions: the expert verifies that:
+For the initial entries the Change Controller is the IETF and the
+Reference is {{dii-document}} of this document. The additional
+reference for `crit` is Section 4.3 of {{TRUST-FRAMEWORK}}.
 
-- the member name does not collide with an existing member;
-- its JSON type and semantics are specified;
-- the registration states whether the member is decision-affecting
-  (Section 2 of {{TRUST-FRAMEWORK}}); and
-- any decision-affecting member states how a consumer that does not
-  recognize it behaves.
-
-The default is to ignore unrecognized members. A member requiring
-fail-closed handling uses the `crit` mechanism of Section 4.3 of
-{{TRUST-FRAMEWORK}}.
-
-A member that narrows what a policy authorizes, so that a consumer
-ignoring it would accept more than the Subject Authority intended,
-MUST NOT be registered unless publishers can list it, or a top-level
-member its specification defines alongside it, in `crit`. The `crit`
-member does not reach members of `authorized_issuers` entries.
-
-Initial entries; all are decision-affecting except `last_updated` and
-`signed_policy`:
-
-| Member Name | Description | Change Controller | Reference |
-|-|-|-|-|
-| `subject_authority` | Subject Authority this policy applies to | IETF | This document |
-| `authorized_issuers` | Array of authorized issuer objects | IETF | This document |
-| `issuer` | Authorized Assertion Issuer identifier (within an entry) | IETF | This document |
-| `tenant` | Issuer-side tenant identifier (within an entry) | IETF | This document |
-| `subject_identifier_formats` | Permitted Subject Identifier formats (within an entry) | IETF | This document |
-| `valid_from` | Delegation start time (within an entry) | IETF | This document |
-| `valid_until` | Delegation end time (within an entry) | IETF | This document |
-| `last_updated` | Policy publication time | IETF | This document |
-| `signed_policy` | Signed JWT of the policy members | IETF | This document |
-| `crit` | Names decision-affecting members that a consumer has to understand to process the document | IETF | This document; Section 4.3 of {{TRUST-FRAMEWORK}} |
+| Member Name | Description | Decision-Affecting |
+|-|-|-|
+| `subject_authority` | Namespace covered | Yes |
+| `authorized_issuers` | Array of issuer entries | Yes |
+| `issuer` | Issuer identifier in an entry | Yes |
+| `tenant` | Issuer tenant in an entry | Yes |
+| `subject_identifier_formats` | Permitted formats in an entry | Yes |
+| `valid_from` | Inclusive start in an entry | Yes |
+| `valid_until` | Exclusive end in an entry | Yes |
+| `last_updated` | Publication time | No |
+| `signed_policy` | Signed policy JWT | No |
+| `crit` | Members requiring processing | Yes |
 
 ## Media Type Registration {#iana-dii-media-type}
 
@@ -1078,8 +1051,8 @@ Optional parameters:
 : N/A
 
 Encoding considerations:
-: 8bit; the value is a JWT in JWS Compact Serialization, a sequence of
-  base64url-encoded values separated by periods ({{Section 10.3.1 of RFC7519}}).
+: 8bit. The value is a JWT in JWS Compact Serialization
+  ({{Section 10.3.1 of RFC7519}}).
 
 Security considerations:
 : See {{signed-policy}} and {{dii-security}} of this document.

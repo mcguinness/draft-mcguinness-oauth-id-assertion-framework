@@ -515,7 +515,7 @@ All fetches follow Section 5.3 of {{TRUST-FRAMEWORK}}.
 Publishers MUST serve the policy as `application/json`. Consumers
 MUST require status 200 and that media type or a type with the
 `+json` suffix, ignoring media type parameters. The sole exception
-is a 304 meeting {{https-policy-document-contract}}.
+is a 304 meeting {{conditional-revalidation}}.
 
 ## HTTPS Policy Document Contract {#https-policy-document-contract}
 
@@ -526,16 +526,6 @@ policy.
 Publishers MUST limit documents to 64 KiB and 100 issuer entries.
 Consumers MUST support at least those limits and MAY reject larger
 policies. They SHOULD bound JSON nesting depth.
-
-For a cached policy, consumers SHOULD use conditional requests
-({{Section 4.3.4 of RFC9111}}). Store the `uri=` and `key=` values
-used to retrieve and verify it. A consumer MUST NOT renew a policy
-on a 304 unless the current record has the same values, the policy
-is within the absolute age limit ({{dii-caching}}), and any
-`signed_policy` has not expired. Otherwise fetch unconditionally.
-
-A valid 304 renews freshness while preserving the lookup state
-and the original age of the cache entry.
 
 # Lookup Procedure {#dii-lookup}
 
@@ -607,7 +597,7 @@ exists, while the policy lookup has its own result under Section
 Affirmative:
 : A valid inline or HTTPS policy matches `A`, including a policy
   with no authorized issuers. A valid 304 retains the cached
-  policy's state ({{https-policy-document-contract}}).
+  policy's state ({{conditional-revalidation}}).
 
 Negative:
 : DNS returned `negative-authoritative`.
@@ -715,6 +705,18 @@ that limit consumers MUST discard the entry and fetch
 unconditionally. The expiry and replay rules in {{policy-replay}}
 apply throughout.
 
+## Conditional Revalidation {#conditional-revalidation}
+
+For a cached policy, consumers SHOULD use conditional requests
+({{Section 4.3.4 of RFC9111}}). Store the `uri=` and `key=` values
+used to retrieve and verify it. A consumer MUST NOT renew a policy
+on a 304 unless the current record has the same values, the policy
+is within the absolute age limit ({{dii-caching}}), and any
+`signed_policy` has not expired. Otherwise fetch unconditionally.
+
+A valid 304 renews freshness while preserving the lookup state
+and the original age of the cache entry.
+
 ## Replacing and Reusing a Policy {#cache-replacement}
 
 An Affirmative or Negative live result, including an explicit
@@ -727,7 +729,7 @@ A malformed response does not establish withdrawal.
 
 A valid `affirmative` DNS response whose `uri=` or `key=` values
 differ from those stored with a cached policy
-({{https-policy-document-contract}}) also ends that policy's use.
+({{conditional-revalidation}}) also ends that policy's use.
 The consumer MUST discard it, even if retrieval from the new
 location fails.
 

@@ -44,6 +44,7 @@ normative:
   RFC9493:
   RFC9111:
   RFC2308:
+  RFC9864:
   ID-JAG:
     title: "Identity Assertion JWT Authorization Grant"
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
@@ -291,7 +292,8 @@ parameter to `issuer-authorization-policy+jwt`
 ({{Section 3.11 of RFC8725}}). Consumers MUST reject the policy as
 malformed if `typ` is not `issuer-authorization-policy+jwt` or
 `alg` is not an asymmetric signature algorithm. Implementations
-MUST support ES256 and SHOULD support EdDSA and ES384. They MAY
+MUST support ES256 and SHOULD support Ed25519 {{RFC9864}} and
+ES384. They MAY
 support RS256 with keys of at least 2048 bits. The header SHOULD
 include `kid`.
 The payload SHOULD NOT contain a nested `signed_policy`.
@@ -1396,7 +1398,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     mode, a valid record set without the default pointer yields
     Indeterminate (#34, #46).
   * Move signed policies and the `issuer-authorization-policy+jwt`
-    registration here (#21). Add `key=` and rollover (#24).
+    registration here (#21), recommending `Ed25519` over the
+    deprecated `EdDSA`. Add `key=` and rollover (#24).
     Recommend pinning for critical signatures and DNSSEC for the
     records (#46). Add shared-host guidance. Reject a policy whose
     supplied signature a consumer processes and cannot verify, or

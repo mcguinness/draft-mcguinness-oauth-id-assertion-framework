@@ -276,8 +276,8 @@ entry.
 
 `valid_until`
 : OPTIONAL. Exclusive end time in {{RFC3339}} date-time format.
-  If both bounds are present, `valid_from` is earlier than
-  `valid_until`. Equal values make the entry malformed.
+  If both bounds are present, a `valid_from` that is not earlier
+  than `valid_until` makes the policy malformed.
 
 In this example the first issuer's authorization expires at the
 start of 2027, and the second issuer can act only for one tenant.
@@ -624,7 +624,7 @@ Affirmative.
 | Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Yes |
 | Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | No |
 | NXDOMAIN, or NOERROR with no recognized records | Negative | No |
-| Withdrawn HTTPS-only opt-in, or changed `uri=` or `key=` values whose retrieval fails | Indeterminate | No; the cached policy is discarded ({{cache-replacement}}) |
+| Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or a pin that excludes the cached policy's key | Indeterminate | No; the cached policy is discarded ({{cache-replacement}}) |
 | Any other failure | Indeterminate | Only through cached Affirmative evidence ({{cache-replacement}}) |
 
 A valid 304 retains the cached policy's state
@@ -671,8 +671,9 @@ Server MUST perform the following steps.
       the top-level `tenant` claim. Consumers MUST NOT compare
       tenants across issuers.
 
-   c. If `subject_identifier_formats` is present, require it to
-      list the assertion's Subject Identifier format.
+   c. Require `subject_identifier_formats` to list the assertion's
+      Subject Identifier format or, if the member is absent, require
+      that format to be `email`.
 
    d. Apply each time bound that is present. Reject an entry before
       `valid_from`, except that consumers MAY allow up to five
@@ -746,11 +747,11 @@ policy cached for that Subject Authority even though the lookup
 is Indeterminate ({{https-only-lookup}}).
 A malformed response does not establish withdrawal.
 
-A valid DNS response with recognized records whose `uri=` or
-`key=` values differ from those stored with a cached policy
-({{conditional-revalidation}}) also ends that policy's use.
-The consumer MUST discard it, even if retrieval from the new
-location fails.
+A valid DNS response with recognized records also ends a cached
+policy's use if its `uri=` differs from the one used to retrieve
+that policy ({{conditional-revalidation}}), or if it carries `key=`
+values and the policy was not verified under one of them. The
+consumer MUST discard such a policy, even if retrieval fails.
 
 During a transient Indeterminate result, a consumer MAY use a
 cached Affirmative policy for up to one hour after freshness ends,
@@ -1186,8 +1187,9 @@ Other mechanisms answer related questions.
 ## Generic Record Name {#rationale-generic-name}
 
 The DNS label, URI suffix, and version token name the Issuer
-Authorization Policy, so future identifier formats with DNS-based
-authorities can reuse the same policy. The framework separately
+Authorization Policy, so a policy can also authorize future
+identifier formats with DNS-based authorities by listing them. The
+framework separately
 defines `identity_assertion_trust_policy_uri` for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 {{TRUST-FRAMEWORK}}).
@@ -1509,7 +1511,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     policies to 24 hours and retain the highest accepted `iat`
     for the full replay window (#34, #46). Require increasing
     issuance times and discard cached policies on withdrawal of
-    the HTTPS-only opt-in (#54) or a change of pointer or key pins.
+    the HTTPS-only opt-in (#54), a changed pointer, or a pin that no
+    longer covers the policy's signing key.
   * Authorize only `email` unless an entry lists other formats.
   * Use example namespaces with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related

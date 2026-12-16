@@ -840,7 +840,9 @@ Where tenants share an issuer identifier, the Subject Authority
 SHOULD authorize only specific (`issuer`, `tenant`) pairs. This
 relies on the provider isolating tenants and including `tenant`
 as required by Section 6.1 of {{ID-JAG}}. A matching claim alone
-cannot establish that isolation.
+cannot establish that isolation, so Subject Authorities SHOULD treat
+a shared-issuer listing as a long-lived delegation and review the
+provider's tenant isolation before publishing it.
 
 An inline record cannot match an assertion carrying `tenant`,
 even with a per-tenant issuer identifier. An issuer that omits the

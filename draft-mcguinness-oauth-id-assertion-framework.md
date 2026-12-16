@@ -701,7 +701,7 @@ Resource Authorization Server MUST enforce the following limits.
   redirect hop separately. A limit of at most 20 is RECOMMENDED.
   A lookup that would exceed the limit is Indeterminate.
 
-Methods can impose tighter limits, as Section 4.4 of {{DAI}} does
+Methods can impose tighter limits, as Section 5.4 of {{DAI}} does
 by prohibiting redirects.
 
 ## Verification Key Binding {#key-binding}
@@ -825,7 +825,7 @@ authorized issuer can target any Resource Authorization Server that
 trusts it, although the grant profile's audience, replay, and
 client-binding checks still apply.
 
-Cached evidence can delay withdrawal (Section 7 of {{DAI}}), and
+Cached evidence can delay withdrawal (Section 8 of {{DAI}}), and
 withdrawal does not revoke outstanding assertions or tokens
 ({{RFC7009}}, {{RFC7662}}).
 
@@ -837,7 +837,7 @@ a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.
 
 An Issuer Authorization Policy directly affects acceptance, and its
-method defines integrity protection (for example, Section 3.1 of
+method defines integrity protection (for example, Section 4.1 of
 {{DAI}}).
 
 ## Downgrade Attacks {#downgrade}

@@ -133,7 +133,7 @@ identifier format, or time interval.
 Both lookup modes require a DNS record, and a Resource
 Authorization Server that accepts policies only from a dedicated
 HTTPS host uses the record to confirm the owner's opt-in
-({{trust-method-https-authorized-issuer}}).
+({{https-only-lookup}}).
 
 Deploying DAI delegates the choice of issuers to the parties that
 control the Subject Authority's DNS records and policy host. Each
@@ -170,6 +170,49 @@ Publisher:
 In the procedures below, `A` denotes the Subject Authority
 identifier, and in a DNS name or URL, the domain in A-label form
 replaces `{A}`.
+
+# Trust Method and Lookup Modes {#trust-methods}
+
+A Trust Policy selects DAI with one Trust Method object. Its
+optional `lookup` member chooses between two lookup modes.
+
+## domain_authorized_issuer {#trust-method-domain-authorized-issuer}
+
+The `domain_authorized_issuer` method authorizes the Assertion Issuer
+when the Subject Authority's policy contains a matching entry
+({{dii-verification}}). Omitting `lookup` selects canonical lookup
+({{dii-lookup}}).
+
+~~~ json
+{
+  "method": "domain_authorized_issuer"
+}
+~~~
+
+## HTTPS-Only Deployment Variant {#trust-method-https-authorized-issuer}
+
+The OPTIONAL `lookup` member, when present, MUST be the string
+`https_only`, which selects the dedicated host for the same method.
+
+~~~ json
+{
+  "method": "domain_authorized_issuer",
+  "lookup": "https_only"
+}
+~~~
+
+{{https-only-lookup}} specifies the lookup in this mode.
+
+## Choosing the Lookup Mode {#combining-dai-methods}
+
+Canonical lookup accepts both inline issuers and DNS-selected
+policy locations, while HTTPS-only lookup restricts retrieval to
+the dedicated host ({{https-only-trust-model}}).
+
+A Trust Policy lists at most one namespace method (Section 3.1 of
+{{TRUST-FRAMEWORK}}). The Resource Authorization Server MUST NOT
+try the other lookup mode if the selected mode fails or evaluate
+both as alternatives for the same assertion.
 
 # Issuer Authorization Policy Document {#dii-document}
 
@@ -452,6 +495,42 @@ the key's thumbprint equals one of the published values and that
 the signature verifies with that key. Apply {{policy-integrity}}.
 Any failure makes the policy malformed.
 
+Each of the following records is valid on its own. The first lists
+an issuer inline. The second points to the default URL and pins a
+signing key; {{signed-policy-variant}} shows the policy it retrieves.
+
+~~~
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;issuer=https://idp.example.net" )
+
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;"
+    "uri=https://oauth-issuer-policy.example.com"
+    "/.well-known/oauth-issuer-policy;"
+    "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
+~~~
+
+Each of the following recognized records, shown as its TXT
+strings, makes the response malformed for the reason in the comment
+before it.
+
+~~~
+; No authority=, and whitespace does not separate directives
+"v=oauth-issuer-policy1 issuer=https://idp.example.net"
+
+; key= in a record without uri=
+"v=oauth-issuer-policy1;authority=example.com;"
+"issuer=https://idp.example.net;"
+"key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E"
+
+; uri= is not an HTTPS URL
+"v=oauth-issuer-policy1;authority=example.com;"
+"uri=http://policy.example/"
+
+; Neither uri= nor issuer=
+"v=oauth-issuer-policy1;authority=example.com"
+~~~
+
 ## HTTPS Document URL {#dii-https-url}
 
 The default URL uses the dedicated host and a well-known URI
@@ -472,7 +551,7 @@ All fetches follow Section 5.3 of {{TRUST-FRAMEWORK}}.
 Publishers MUST serve the policy as `application/json`. Consumers
 MUST require status 200 and that media type or a type with the
 `+json` suffix, ignoring media type parameters. The sole exception
-is a 304 meeting {{https-policy-document-contract}}.
+is a 304 meeting {{conditional-revalidation}}.
 
 ## HTTPS Policy Document Contract {#https-policy-document-contract}
 
@@ -484,48 +563,38 @@ Publishers MUST limit documents to 64 KiB and 100 issuer entries.
 Consumers MUST support at least those limits and MAY reject larger
 policies. They SHOULD bound JSON nesting depth.
 
-For a cached policy, consumers SHOULD use conditional requests
-({{Section 4.3.4 of RFC9111}}). Store the `uri=` and `key=` values
-used to retrieve and verify it. A consumer MUST NOT renew a policy
-on a 304 unless the current record has the same values, the policy
-is within the absolute age limit ({{dii-caching}}), and any
-`signed_policy` has not expired. Otherwise fetch unconditionally.
-
-A valid 304 renews freshness while preserving the lookup state
-and the original age of the cache entry.
-
 # Lookup Procedure {#dii-lookup}
 
 The Resource Authorization Server performs steps 1 and 2 once
 in either lookup mode. Canonical lookup continues with steps 3
 and 4, and HTTPS-only lookup uses
-{{trust-method-https-authorized-issuer}} in their place.
+{{https-only-lookup}} in their place.
 
-1. Query TXT records at `_oauth-issuer-policy.{A}` and classify
-   the response under {{dii-dns-record}}.
+1. Query TXT records at `_oauth-issuer-policy.{A}` and identify the
+   recognized records ({{dii-dns-record}}).
 
-   - `negative-authoritative` for NXDOMAIN or NOERROR with no
-     recognized records, including an empty answer.
-   - `affirmative` for NOERROR with at least one recognized record.
-   - `indeterminate` for any other outcome, including SERVFAIL,
-     REFUSED, timeout, unresolved truncation, or an unavailable
-     or untrusted resolution path.
+   - NXDOMAIN, or NOERROR with no recognized records, including an
+     empty answer: the result is Negative.
+   - NOERROR with at least one recognized record: continue with
+     step 2.
+   - Any other outcome, including SERVFAIL, REFUSED, timeout,
+     unresolved truncation, or an unavailable or untrusted
+     resolution path: the result is Indeterminate.
 
-   Proceed only on an `affirmative` response. For any other
-   result, consumers MUST NOT fetch over HTTPS. Stop and apply
-   {{dii-failures}}.
+   In the Negative and Indeterminate cases, consumers MUST NOT fetch
+   over HTTPS. Stop and apply {{dii-failures}}.
 
 2. Split each recognized record at `;` and check `authority=`
    before validating other directives. A missing or repeated
-   `authority=` makes the response `malformed`. Discard records
+   `authority=` makes the response malformed. Discard records
    whose authority differs from `A` (Section 4.5 of
    {{TRUST-FRAMEWORK}}) without further validation. If none
-   remain, the response is `malformed`.
+   remain, the response is malformed.
 
    Validate all remaining records under {{dii-dns-record}},
    including the limits on distinct pointers and keys. Any
-   violation makes the response `malformed`. Stop and apply
-   {{dii-failures}} on any `malformed` response.
+   violation makes the response malformed. A malformed response
+   is Indeterminate: stop and apply {{dii-failures}}.
 
 3. If any validated record contains `uri=`, fetch the policy
    ({{dii-https-url}}) and apply any `key=` requirements. Step 2
@@ -538,27 +607,45 @@ and 4, and HTTPS-only lookup uses
    distinct `issuer=` value. Each entry contains only `issuer`.
    Apply the same verification rules as for HTTPS.
 
+## HTTPS-Only Lookup {#https-only-lookup}
+
+After steps 1 and 2 of {{dii-lookup}}, the Resource Authorization
+Server MUST apply these rules to the validated records.
+
+1. Check for the exact opt-in in {{dedicated-policy-host}}. If
+   no remaining record contains the default `uri=`, stop with an
+   Indeterminate result and discard the cached policy as specified
+   in {{cache-replacement}}.
+2. Fetch the policy at the independently constructed default URL
+   ({{dii-https-url}}) and enforce any `key=` directives. Failure
+   to resolve the dedicated host is Indeterminate.
+
+The Resource Authorization Server MUST NOT use the TXT records
+to supply issuers or select a host or path in this mode. The same
+policy validation and issuer checks apply ({{dii-verification}}).
+
 ## Failure Handling {#dii-failures}
 
-An `affirmative` DNS response means only that a recognized record
-exists, while the policy lookup has its own result under Section
-3.4 of {{TRUST-FRAMEWORK}}.
+The lookup ends in one of the three states of Section 3.4 of
+{{TRUST-FRAMEWORK}}. Recognized DNS records alone do not make it
+Affirmative.
 
-Affirmative:
-: A valid inline or HTTPS policy matches `A`, including a policy
-  with no authorized issuers. A valid 304 retains the cached
-  policy's state ({{https-policy-document-contract}}).
+| Lookup outcome | State | Effect on evaluation |
+|-|-|-|
+| Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Method satisfied |
+| Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | Reject |
+| The TXT query at `_oauth-issuer-policy.{A}` returns NXDOMAIN, or NOERROR with no recognized records | Negative | Reject |
+| Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or with `key=` requirements the cached policy does not meet | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
+| Any other failure, including failure to resolve or reach the policy host | Indeterminate | Reject unless {{dii-caching}} permits cached evidence |
 
-Negative:
-: DNS returned `negative-authoritative`.
-
-Indeterminate:
-: Consumers MUST classify every other outcome as Indeterminate.
-  This includes failed or malformed DNS responses, failure to
-  reach or authenticate the policy host, an unacceptable HTTP
-  response, an oversized or malformed document, an authority
-  mismatch, or failed signature checks. Once DNS names a host,
-  even NXDOMAIN for that host or HTTP 404 or 410 is Indeterminate.
+A valid 304 retains the cached policy's state
+({{conditional-revalidation}}). Consumers MUST classify every
+outcome not listed as Affirmative or Negative as Indeterminate.
+This includes failed or malformed DNS responses, failure to reach
+or authenticate the policy host, an unacceptable HTTP response, an
+oversized or malformed document, an authority mismatch, or failed
+signature checks. Once DNS names a host, even NXDOMAIN for that
+host or HTTP 404 or 410 is Indeterminate.
 
 Consumers MUST NOT fall back to another channel or evidence source
 (Section 3.3 of {{TRUST-FRAMEWORK}}). Neither Negative nor
@@ -612,14 +699,6 @@ For example, two entries for one issuer can authorize different
 tenants, but an assertion for one tenant cannot use the format or
 time window of the other tenant's entry.
 
-## Observing Before Enforcing {#observe-before-enforce}
-
-Before adding DAI to its Trust Policy, a Resource Authorization
-Server can record lookup outcomes and match results without
-affecting acceptance ({{privacy}}). Once listed, the method is
-mandatory (Section 3.2.1 of {{TRUST-FRAMEWORK}}), and publishers
-cannot waive enforcement.
-
 # Caching {#dii-caching}
 
 ## Freshness {#freshness}
@@ -656,19 +735,31 @@ that limit consumers MUST discard the entry and fetch
 unconditionally. The expiry and replay rules in {{policy-replay}}
 apply throughout.
 
+## Conditional Revalidation {#conditional-revalidation}
+
+For a cached policy, consumers SHOULD use conditional requests
+({{Section 4.3.4 of RFC9111}}). Store the `uri=` and `key=` values
+used to retrieve and verify it. A consumer MUST NOT renew a policy
+on a 304 unless the current record has the same values, the policy
+is within the absolute age limit ({{freshness}}), and any
+`signed_policy` has not expired. Otherwise fetch unconditionally.
+
+A valid 304 renews freshness while preserving the lookup state
+and the original age of the cache entry.
+
 ## Replacing and Reusing a Policy {#cache-replacement}
 
 An Affirmative or Negative live result, including an explicit
 denial, replaces the cached entry. Under HTTPS-only lookup, a
-valid `affirmative` DNS response with no remaining pointer to
-the default URL withdraws the opt-in. The consumer MUST discard any
-policy cached for that Subject Authority even though the lookup
-is Indeterminate ({{trust-method-https-authorized-issuer}}).
+valid DNS response with recognized records but no remaining
+pointer to the default URL withdraws the opt-in. The consumer MUST
+discard any policy cached for that Subject Authority even though
+the lookup is Indeterminate ({{https-only-lookup}}).
 A malformed response does not establish withdrawal.
 
-A valid `affirmative` DNS response also ends a cached policy's use
-if its `uri=` differs from the one used to retrieve that policy
-({{https-policy-document-contract}}), or if it carries `key=`
+A valid DNS response with recognized records also ends a cached
+policy's use if its `uri=` differs from the one used to retrieve
+that policy ({{conditional-revalidation}}), or if it carries `key=`
 values and the policy does not meet the `key=` requirements of
 {{dii-dns-record}}. The consumer MUST discard such a policy, even if
 retrieval fails.
@@ -701,59 +792,6 @@ resolver can use the full advertised TTL ({{Section 4.1.3 of RFC1035}})
 regardless of local caps. A policy host can also replay an unexpired
 signed policy to a consumer that has not accepted a newer one
 ({{policy-replay}}).
-
-# Trust Methods {#trust-methods}
-
-## domain_authorized_issuer {#trust-method-domain-authorized-issuer}
-
-The `domain_authorized_issuer` method authorizes the Assertion Issuer
-when the Subject Authority's policy contains a matching entry
-({{dii-verification}}). Omitting `lookup` selects canonical lookup
-({{dii-lookup}}).
-
-~~~ json
-{
-  "method": "domain_authorized_issuer"
-}
-~~~
-
-## HTTPS-Only Deployment Variant {#trust-method-https-authorized-issuer}
-
-The OPTIONAL `lookup` member, when present, MUST be the string
-`https_only`, which selects the dedicated host for the same method.
-
-~~~ json
-{
-  "method": "domain_authorized_issuer",
-  "lookup": "https_only"
-}
-~~~
-
-After steps 1 and 2 of {{dii-lookup}}, the Resource Authorization
-Server MUST apply these rules to the validated records.
-
-1. Check for the exact opt-in in {{dedicated-policy-host}}. If
-   no remaining record contains the default `uri=`, stop with an
-   Indeterminate result and discard the cached policy as specified
-   in {{cache-replacement}}.
-2. Fetch the policy at the independently constructed default URL
-   ({{dii-https-url}}) and enforce any `key=` directives. Failure
-   to resolve the dedicated host is Indeterminate.
-
-The Resource Authorization Server MUST NOT use the TXT records
-to supply issuers or select a host or path in this mode. The same
-policy validation and issuer checks apply ({{dii-verification}}).
-
-## Choosing the Lookup Mode {#combining-dai-methods}
-
-Canonical lookup accepts both inline issuers and DNS-selected
-policy locations, while HTTPS-only lookup restricts retrieval to
-the dedicated host ({{https-only-trust-model}}).
-
-A Trust Policy lists at most one namespace method (Section 3.1 of
-{{TRUST-FRAMEWORK}}). The Resource Authorization Server MUST NOT
-try the other lookup mode if the selected mode fails or evaluate
-both as alternatives for the same assertion.
 
 # Security Considerations {#dii-security}
 
@@ -800,7 +838,7 @@ consumer refreshes, beyond the consumer's own cache limits.
 
 Subject Authorities SHOULD sign `_oauth-issuer-policy.{A}` with
 DNSSEC. Consumers performing DNSSEC validation MUST classify a
-validation failure as `indeterminate`. Other consumers SHOULD use
+validation failure as Indeterminate. Other consumers SHOULD use
 an authenticated channel to a trusted resolver, such as DNS over
 HTTPS or DNS over TLS.
 
@@ -920,8 +958,14 @@ verification.
 
 Publish a separate policy for each registrable domain. Check
 coverage for regional issuers, shared tenants, and migrations
-before enabling enforcement ({{observe-before-enforce}}).
-Guest users depend on their own domain's authorization.
+before enabling enforcement. Guest users depend on their own
+domain's authorization.
+
+Before adding DAI to its Trust Policy, a Resource Authorization
+Server can record lookup outcomes and match results without
+affecting acceptance ({{privacy}}). Once listed, the method is
+mandatory (Section 3.2.1 of {{TRUST-FRAMEWORK}}), and publishers
+cannot waive enforcement.
 
 Subject Authorities SHOULD lower DNS TTLs in advance of a host
 change. Allow time for old records and documents to expire
@@ -1373,6 +1417,66 @@ The assertion matches only if `iss` identifies the shared issuer
 and the top-level `tenant` claim equals `acme-corp`. A different or
 missing tenant fails ({{dii-multi-tenant}}).
 
+## Signed Policy Variant {#signed-policy-variant}
+
+To keep its hosting provider from changing the policy, Acme signs
+it and pins the key with the second record in {{dii-dns-record}}.
+The JWS header carries the key, whose thumbprint equals the `key=`
+value.
+
+~~~ json
+{
+  "alg": "ES256",
+  "typ": "issuer-authorization-policy+jwt",
+  "kid": "acme-2026",
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "7QWzqIkkFOOLfZ0lb2BtDcoe3ZW5QeEBNBiGQtpo3Ec",
+    "y": "kNIkXmN-FtnaF8nNu-LrSpG6tJzaDabkcgEACiarjkQ"
+  }
+}
+~~~
+
+The payload carries every decision-affecting member the consumer
+uses, as `key=` requires ({{policy-integrity}}).
+
+~~~ json
+{
+  "iss": "example.com",
+  "subject_authority": "example.com",
+  "authorized_issuers": [
+    {
+      "issuer": "https://idp.example.net",
+      "subject_identifier_formats": ["email"]
+    }
+  ],
+  "iat": 1780160000,
+  "exp": 1780203200
+}
+~~~
+
+The document at the default URL repeats the unsigned members, which
+match the signed values, and carries the JWT.
+
+~~~ json
+{
+  "subject_authority": "example.com",
+  "authorized_issuers": [
+    {
+      "issuer": "https://idp.example.net",
+      "subject_identifier_formats": ["email"]
+    }
+  ],
+  "signed_policy": "eyJhbGciOiJFUzI1NiIsInR5cCI6Imlzc3Vl..."
+}
+~~~
+
+The consumer checks that the `jwk` thumbprint equals the `key=`
+value, verifies the signature, checks `iat` and `exp`
+({{policy-replay}}), and evaluates the signed members
+({{dii-verification}}).
+
 ## Failure Variants
 
 Assuming no usable cached policy, DAI fails in each case, and the
@@ -1425,7 +1529,9 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
     mechanisms (#29) and outline federation binding (#20).
   * Consolidate lookup, verification, and failure handling.
-    Present future extensions as open questions.
+    Present future extensions as open questions. Describe the
+    Trust Method first, summarize lookup outcomes in a table, and
+    add DNS record and signed-policy examples.
 
 -00
 

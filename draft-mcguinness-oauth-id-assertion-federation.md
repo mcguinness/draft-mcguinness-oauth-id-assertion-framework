@@ -788,7 +788,7 @@ The `client_recognition` category evaluates the client identified by the
 token request's client authentication
 ({{client-recognition-processing}}), not by the assertion. An attacker
 who controls an assertion's claims therefore cannot choose which client
-is evaluated (Section 7.1 of {{TRUST-FRAMEWORK}}). Recognition admits a
+is evaluated. Recognition admits a
 client to the exchange. It does not authorize the client to act for a
 particular user, says nothing about the subject or the Assertion Issuer,
 and leaves the other categories in force.

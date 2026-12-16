@@ -705,7 +705,7 @@ validation. For the issuer trust check in Section 4.4.1 of
 {{ID-JAG}}, apply {{key-binding}} and the Trust Methods in step 4
 of {{rasp}}.
 
-The Subject Identifier is the top-level `email` claim. Its use
+The Subject Identifier is the top-level `email` claim, whose use
 requires `email_verified` as specified in {{email-extraction}}.
 The Resource Authorization Server MUST NOT treat either claim as
 proof of the issuer's authority. It uses the address only for

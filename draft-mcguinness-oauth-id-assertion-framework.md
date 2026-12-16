@@ -768,8 +768,10 @@ Authorization Server MUST NOT infer any of the following.
   requirement.
 
 For example, `aud_sub` could name an unrelated account even when
-`email` passes the namespace check ({{subject-use}}). The grant
-profile's audience, replay, and client-binding checks still apply.
+`email` passes the namespace check ({{subject-use}}). A compromised
+authorized issuer can target any Resource Authorization Server that
+trusts it. The grant profile's audience, replay, and client-binding
+checks still apply.
 
 Cached evidence can delay withdrawal (Section 7 of {{DAI}}).
 Withdrawal does not revoke outstanding assertions or tokens

@@ -553,8 +553,8 @@ provides no subdomain delegation.
 
 # Trust Policy Processing
 
-The client uses the published Trust Policy to choose an issuer.
-The Resource Authorization Server enforces its own configuration.
+The client uses the published Trust Policy to choose an issuer, and
+the Resource Authorization Server enforces its own configuration.
 
 ## Client Processing {#client-processing}
 
@@ -609,9 +609,9 @@ All lookups follow {{outbound-fetches}}.
 To limit unauthenticated lookups, the Resource Authorization Server
 SHOULD complete any required client authentication before step 2.
 Category specifications define source selection, timing, and error
-precedence. When the policy lists client methods, Section 5.3 of
-{{FEDERATION}} requires client authentication and recognition
-between steps 1 and 2.
+precedence: when the policy lists client methods, for example,
+Section 5.3 of {{FEDERATION}} requires client authentication and
+recognition between steps 1 and 2.
 
 For rejection in steps 1 through 4, the Resource Authorization
 Server MUST return `invalid_grant` ({{Section 5.2 of RFC6749}})
@@ -646,14 +646,14 @@ fails, the Resource Authorization Server discards the identifier
 and continues evaluating the assertion.
 
 For example, an unverified `email` fails step 3 if the policy
-requires namespace authorization. With no namespace method, the
+requires namespace authorization, but with no namespace method the
 Resource Authorization Server can still use `iss` and `sub` with
 `tenant` when present.
 
 Whenever it links an account by email, the Resource Authorization
 Server MUST use the address with its full A-label domain
-({{email-extraction}}). Substituting the registrable domain can
-link the wrong account.
+({{email-extraction}}), because substituting the registrable domain
+can link the wrong account.
 
 ## Outbound Fetches {#outbound-fetches}
 
@@ -668,8 +668,8 @@ Resource Authorization Server MUST enforce the following limits.
   redirect hop separately. A limit of at most 20 is RECOMMENDED.
   A lookup that would exceed the limit is Indeterminate.
 
-Methods can impose tighter limits. Section 4.4 of {{DAI}}, for
-example, prohibits redirects.
+Methods can impose tighter limits, as Section 4.4 of {{DAI}} does
+by prohibiting redirects.
 
 ## Verification Key Binding {#key-binding}
 

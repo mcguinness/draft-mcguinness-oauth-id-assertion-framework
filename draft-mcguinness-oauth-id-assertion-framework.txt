@@ -149,7 +149,7 @@ Table of Contents
 1.1.  Overview
 
    Two identity providers in the same federation can each sign an
-   assertion for alice@example.com.  Only one has permission from the
+   assertion for alice@example.com, but only one has permission from the
    owner of example.com.  The following Trust Policy requires both
    federation membership and the domain owner's authorization.
 
@@ -172,7 +172,7 @@ Table of Contents
 
    Both signatures verify under keys bound to the issuers by the
    federation.  The Resource Authorization Server also checks the Issuer
-   Authorization Policy published by example.com.  It rejects the
+   Authorization Policy published by example.com and rejects the
    unlisted provider's assertion with invalid_grant, even if
    email_verified is true.
 
@@ -180,8 +180,8 @@ Table of Contents
 
    This document defines the trust model (Section 3), Trust Policy
    (Section 4.2), and token endpoint processing (Section 5.2).  It binds
-   these rules to ID-JAG (Section 6.1).  Other grant profiles need their
-   own binding.
+   these rules to ID-JAG (Section 6.1), and other grant profiles need
+   their own binding.
 
    *  [DAI] defines domain_authorized_issuer and how a domain owner
       publishes an Issuer Authorization Policy using DNS and optionally
@@ -190,17 +190,17 @@ Table of Contents
    *  [FEDERATION] defines openid_federation for issuers and
       openid_federation_client for clients presenting assertions.
 
-   The email format covers users.  Other formats can cover workloads and
-   agents (Section 10.5).  Authorization to assert an identity conveys
-   no authority to attest to attributes such as employment
+   The email format covers users, and other formats can cover workloads
+   and agents (Section 10.5).  Authorization to assert an identity
+   conveys no authority to attest to attributes such as employment
    (Section 7.4).
 
 1.3.  Relationship to Existing Mechanisms
 
    WebFinger [RFC7033] and OpenID Connect Discovery [OIDC-DISCOVERY]
-   help clients find issuers.  This framework evaluates the issuer of an
-   assertion already received.  Appendix A.1 of [DAI] compares the
-   domain check with other uses of DNS.
+   help clients find issuers, whereas this framework evaluates the
+   issuer of an assertion already received.  Appendix A.1 of [DAI]
+   compares the domain check with other uses of DNS.
 
 1.4.  Conventions
 
@@ -245,7 +245,7 @@ Table of Contents
 
    Subject Authority:  The party that can authorize issuers to assert
       identities in a namespace.  The term also denotes that party's
-      identifier.  For email, this is the registrable domain.
+      identifier, which for email is the registrable domain.
 
    Trust Policy:  The Identity Assertion Issuer Trust Policy, a JSON
       document in which a Resource Authorization Server states its trust
@@ -294,23 +294,23 @@ Table of Contents
 
    A Resource Authorization Server accepting assertions about namespace-
    bound subjects SHOULD list a namespace method.  A Trust Policy MUST
-   NOT list more than one namespace method object.  A second object
+   NOT list more than one namespace method object, and a second object
    makes the policy malformed (step 1 of Section 5.2).
 
-   Other specifications can register categories (Section 10.2).  For
-   example, [FEDERATION] registers client_recognition for the client
-   presenting the assertion.
+   Other specifications can register categories (Section 10.2), as
+   [FEDERATION] does with client_recognition for the client presenting
+   the assertion.
 
 3.2.  Cross-Category Combination Rule
 
    The Resource Authorization Server requires every listed category to
-   pass.  A category passes if at least one method listed in it succeeds
-   (step 4 of Section 5.2).
+   pass, and a category passes if at least one method listed in it
+   succeeds (step 4 of Section 5.2).
 
    Satisfying one category MUST NOT be treated as satisfying another, in
    the Resource Authorization Server's decision or in a Trust Method
    specification.  Federation membership alone cannot establish
-   authority over a domain.  A domain's authorization alone cannot
+   authority over a domain, and a domain's authorization alone cannot
    authenticate an issuer.
 
 3.2.1.  Category Applicability
@@ -330,12 +330,12 @@ Table of Contents
    A namespace method specification MUST define which inputs select the
    evidence source.  The same inputs always select exactly one source or
    produce the same failure, regardless of any other input
-   (Section 7.1).  There is no preference order or fallback.  If
-   evaluation fails or is Indeterminate, the Resource Authorization
-   Server MUST NOT try another source within that method.
+   (Section 7.1), with no preference order or fallback.  If evaluation
+   fails or is Indeterminate, the Resource Authorization Server MUST NOT
+   try another source within that method.
 
-   For issuer_authentication, all listed sources are equally trusted.
-   For example, openid_federation accepts a chain to any listed trust
+   For issuer_authentication, all listed sources are equally trusted:
+   openid_federation, for example, accepts a chain to any listed trust
    anchor (Section 3.2 of [FEDERATION]).
 
 3.4.  Lookup States and Fail-Closed
@@ -371,9 +371,9 @@ Table of Contents
 
    The Resource Authorization Server MUST assign each lookup one state
    before deciding whether to accept an assertion.  It MUST fail closed
-   on Negative and Indeterminate results.  Neither satisfies the method.
-   A method specification MUST NOT permit treating Indeterminate as
-   Affirmative.
+   on Negative and Indeterminate results, neither of which satisfies the
+   method.  A method specification MUST NOT permit treating
+   Indeterminate as Affirmative.
 
    During a transient Indeterminate result on the live channel, the
    Resource Authorization Server MAY rely on previously cached
@@ -468,24 +468,24 @@ Table of Contents
    *  It names a member the consumer does not recognize or cannot
       process.
 
-   Names refer only to the enclosing object.  Each SHOULD name a member
-   present in that object.  For example, Section 5.2 of [FEDERATION]
-   requires crit to name client_trust_methods when present.  Other
-   policy documents can adopt these rules, as [DAI] does.
+   Names refer only to the enclosing object, and each SHOULD name a
+   member present in that object.  For example, Section 5.2 of
+   [FEDERATION] requires crit to name client_trust_methods when present.
+   Other policy documents can adopt these rules, as [DAI] does.
 
 4.4.  Trust Methods
 
 4.4.1.  Trust Method Object Structure
 
    A Trust Method object is a JSON object with a string member method
-   whose value is a registered identifier (Section 10.3).  The method
+   whose value is a registered identifier (Section 10.3), and the method
    defines its other members.  An object is malformed if a required
    member is missing, has the wrong type, or violates a constraint on
    its value.  Consumers ignore unrecognized members of a recognized
    object.
 
-   A client discovering capabilities MAY skip unknown methods.  At the
-   token endpoint, an unknown method causes rejection (step 1 of
+   A client discovering capabilities MAY skip unknown methods, but at
+   the token endpoint an unknown method causes rejection (step 1 of
    Section 5.2).
 
 4.4.2.  Requirements on Trust Method Specifications
@@ -521,14 +521,14 @@ Table of Contents
 
    A namespace method uses evidence from the Subject Authority itself
    (for example, [DAI]).  The Subject Authority lists each authorized
-   issuer directly.  An issuer cannot delegate this authority to another
-   issuer (Section 7.4).
+   issuer directly, and an issuer cannot delegate this authority to
+   another issuer (Section 7.4).
 
 4.5.  Subject Authority Determination
 
    The grant profile binding (Section 6) identifies the claim and its
-   format.  An assertion uses that format if the claim is present.  For
-   every use of a namespace-bound Subject Identifier, the Resource
+   format, and an assertion uses that format if the claim is present.
+   For every use of a namespace-bound Subject Identifier, the Resource
    Authorization Server applies the registered extraction procedure for
    that format (Section 10.5).  An unregistered format yields no Subject
    Authority.
@@ -540,13 +540,13 @@ Table of Contents
 
 4.5.1.  Email Extraction
 
-   For alice@sales.example.com, the Subject Authority is example.com.
-   Account linking retains sales.example.com.
+   For alice@sales.example.com, the Subject Authority is example.com,
+   while account linking retains sales.example.com.
 
    For the email format (Section 3.2.2 of [RFC9493]), consumers MUST
    apply the following steps to the top-level email claim.  If any step
-   fails, the identifier is invalid.  The claim still counts as present
-   for the format check in step 2 of Section 5.2.
+   fails, the identifier is invalid, but the claim still counts as
+   present for the format check in step 2 of Section 5.2.
 
    1.  Require the top-level email_verified claim to be the JSON boolean
        true.  Require exactly one @, an unquoted local part, and a
@@ -572,13 +572,13 @@ Table of Contents
 4.5.3.  Subdomain Authority
 
    Control of sales.example.com alone confers no authority to override
-   the policy of example.com.  The email procedure provides no subdomain
-   delegation.
+   the policy of example.com, and the email procedure provides no
+   subdomain delegation.
 
 5.  Trust Policy Processing
 
-   The client uses the published Trust Policy to choose an issuer.  The
-   Resource Authorization Server enforces its own configuration.
+   The client uses the published Trust Policy to choose an issuer, and
+   the Resource Authorization Server enforces its own configuration.
 
 5.1.  Client Processing
 
@@ -637,9 +637,9 @@ Table of Contents
    To limit unauthenticated lookups, the Resource Authorization Server
    SHOULD complete any required client authentication before step 2.
    Category specifications define source selection, timing, and error
-   precedence.  When the policy lists client methods, Section 5.3 of
-   [FEDERATION] requires client authentication and recognition between
-   steps 1 and 2.
+   precedence: when the policy lists client methods, for example,
+   Section 5.3 of [FEDERATION] requires client authentication and
+   recognition between steps 1 and 2.
 
    For rejection in steps 1 through 4, the Resource Authorization Server
    MUST return invalid_grant (Section 5.2 of [RFC6749]) unless the grant
@@ -676,14 +676,14 @@ Table of Contents
    the assertion.
 
    For example, an unverified email fails step 3 if the policy requires
-   namespace authorization.  With no namespace method, the Resource
+   namespace authorization, but with no namespace method the Resource
    Authorization Server can still use iss and sub with tenant when
    present.
 
    Whenever it links an account by email, the Resource Authorization
    Server MUST use the address with its full A-label domain
-   (Section 4.5.1).  Substituting the registrable domain can link the
-   wrong account.
+   (Section 4.5.1), because substituting the registrable domain can link
+   the wrong account.
 
 5.3.  Outbound Fetches
 
@@ -700,8 +700,8 @@ Table of Contents
       redirect hop separately.  A limit of at most 20 is RECOMMENDED.  A
       lookup that would exceed the limit is Indeterminate.
 
-   Methods can impose tighter limits.  Section 4.4 of [DAI], for
-   example, prohibits redirects.
+   Methods can impose tighter limits, as Section 4.4 of [DAI] does by
+   prohibiting redirects.
 
 5.4.  Verification Key Binding
 
@@ -735,9 +735,10 @@ Table of Contents
    The profile identifier is urn:ietf:params:oauth:grant-profile:id-jag.
    Section 4.4 of [ID-JAG] governs the token request and assertion
    validation.  For the issuer trust check in Section 4.4.1 of [ID-JAG],
-   apply Section 5.4 and the Trust Methods in step 4 of Section 5.2.
+   the Resource Authorization Server applies Section 5.4 and the Trust
+   Methods in step 4 of Section 5.2.
 
-   The Subject Identifier is the top-level email claim.  Its use
+   The Subject Identifier is the top-level email claim, whose use
    requires email_verified as specified in Section 4.5.1.  The Resource
    Authorization Server MUST NOT treat either claim as proof of the
    issuer's authority.  It uses the address only for extraction and as
@@ -755,8 +756,8 @@ Table of Contents
 
 7.1.  Unverified Claim Exploitation
 
-   A signed assertion can contain email set to alice@example.com and
-   tenant_context set to attacker.example.  Selecting the policy by
+   If a signed assertion contains email set to alice@example.com and
+   tenant_context set to attacker.example, selecting the policy by
    tenant_context would let the issuer choose who authorizes it for
    example.com.  The email procedure uses only the email domain.  New
    extraction procedures MUST derive the Subject Authority
@@ -766,8 +767,8 @@ Table of Contents
 7.2.  Applicability Bypass
 
    If a legacy flag in the assertion exempted it from a category, any
-   issuer could set that flag.  Migration exceptions therefore belong in
-   policy selection (Section 3.2.1).
+   issuer could set that flag, so migration exceptions belong in policy
+   selection (Section 3.2.1).
 
 7.3.  Evidence Source Compromise
 
@@ -778,10 +779,10 @@ Table of Contents
 
 7.4.  Scope of Namespace Authorization
 
-   Authorization covers only the issuers the Subject Authority lists and
-   only for its namespace.  It does not extend to other federation
-   members.  The Resource Authorization Server also relies on the
-   parties that control the list and the issuer's keys (Section 5.4).
+   Authorization covers only the issuers the Subject Authority lists,
+   not other federation members, and only for its namespace.  The
+   Resource Authorization Server also relies on the parties that control
+   the list and the issuer's keys (Section 5.4).
 
    *  A federation superior can supply the issuer's key source
       (Section 7.2 of [FEDERATION]).
@@ -812,22 +813,22 @@ Table of Contents
 
    For example, aud_sub could name an unrelated account even when email
    passes the namespace check (Section 5.2.1).  A compromised authorized
-   issuer can target any Resource Authorization Server that trusts it.
-   The grant profile's audience, replay, and client-binding checks still
-   apply.
+   issuer can target any Resource Authorization Server that trusts it,
+   although the grant profile's audience, replay, and client-binding
+   checks still apply.
 
-   Cached evidence can delay withdrawal (Section 7 of [DAI]).
-   Withdrawal does not revoke outstanding assertions or tokens
+   Cached evidence can delay withdrawal (Section 7 of [DAI]), and
+   withdrawal does not revoke outstanding assertions or tokens
    ([RFC7009], [RFC7662]).
 
 7.5.  Policy Document Integrity
 
    The Resource Authorization Server MUST serve its Trust Policy over
    HTTPS with TLS server authentication.  Substitution can mislead a
-   client choosing an issuer.  The Resource Authorization Server
+   client choosing an issuer, but the Resource Authorization Server
    enforces its own copy.
 
-   An Issuer Authorization Policy directly affects acceptance.  Its
+   An Issuer Authorization Policy directly affects acceptance, and its
    method defines integrity protection (for example, Section 3.1 of
    [DAI]).
 
@@ -863,7 +864,7 @@ Table of Contents
    Section 4.5.1 supports internationalized domains.  Local parts
    requiring SMTPUTF8 [RFC6530] are outside its scope, but the domain of
    such an address undergoes the same processing.  Visually similar
-   domains can have different A-labels.  Applications that display
+   domains can have different A-labels, so applications that display
    addresses for account linking need to account for this risk even when
    domain comparison is exact.
 
@@ -933,8 +934,8 @@ Table of Contents
    sufficient detail for interoperable evaluation, including lookup
    states and cache limits (Section 4.4.2).
 
-   This document registers no methods.  [DAI] and [FEDERATION] register
-   the first entries.
+   This document registers no methods, leaving the first entries to
+   [DAI] and [FEDERATION].
 
 10.4.  Trust Policy Members Registry
 
@@ -983,7 +984,7 @@ Table of Contents
 
    IANA is requested to create the "Subject Authority Extraction
    Procedures" registry with the fields shown below.  The Subject
-   Identifier Format typically comes from [RFC9493].  The Extraction
+   Identifier Format typically comes from [RFC9493], and the Extraction
    Procedure references the specification defining the mapping.
 
    The designated expert checks that the format has a well-defined
@@ -1116,7 +1117,7 @@ Appendix A.  Agent Platform Walkthrough
 
    In this example the tool provider requires only
    domain_authorized_issuer.  An agent platform assigns Alice's employer
-   a distinct issuer identifier.  Her employer authorizes that issuer by
+   a distinct issuer identifier, which the employer authorizes by
    publishing this DNS record.
 
    _oauth-issuer-policy.example.com. IN TXT (
@@ -1140,12 +1141,12 @@ Appendix A.  Agent Platform Walkthrough
    The tool provider authenticates the client with private_key_jwt and
    validates the ID-JAG.  It derives example.com from the verified
    address and queries _oauth-issuer-policy.example.com.  The record
-   lists the exact iss value.  If local access checks pass, the tool
+   lists the exact iss value, so if local access checks pass, the tool
    provider issues an access token.
 
    An assertion from https://attacker.example for the same address and
-   audience fails the namespace check even if its signature verifies.
-   The tool provider returns invalid_grant.
+   audience fails the namespace check even if its signature verifies,
+   and the tool provider returns invalid_grant.
 
 Appendix B.  Open Questions
 

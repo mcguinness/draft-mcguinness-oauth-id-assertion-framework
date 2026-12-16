@@ -44,6 +44,7 @@ normative:
   RFC9493:
   RFC9111:
   RFC2308:
+  RFC9864:
   ID-JAG:
     title: "Identity Assertion JWT Authorization Grant"
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
@@ -134,6 +135,12 @@ Authorization Server that accepts policies only from a dedicated
 HTTPS host uses the record to confirm the owner's opt-in
 ({{trust-method-https-authorized-issuer}}).
 
+Deploying DAI delegates the choice of issuers to the parties that
+control the Subject Authority's DNS records and policy host. Each
+Resource Authorization Server decides whether that delegation is
+acceptable for its deployment, for example by also requiring
+federation membership ({{dii-security}}).
+
 ## Relationships {#relationships}
 
 DAI implements the `subject_namespace_authorization` category of
@@ -218,16 +225,16 @@ entry.
 
 `subject_identifier_formats`
 : OPTIONAL. Nonempty array of strings naming Subject Identifier
-  formats. Omission permits any format that resolves to this
-  Subject Authority, including formats registered later.
+  formats. Omission permits only `email`. Any other format,
+  including one registered later, needs an explicit listing.
 
 `valid_from`
 : OPTIONAL. Inclusive start time in {{RFC3339}} date-time format.
 
 `valid_until`
 : OPTIONAL. Exclusive end time in {{RFC3339}} date-time format.
-  If both bounds are present, `valid_from` cannot be later than
-  `valid_until`.
+  If both bounds are present, a `valid_from` that is not earlier
+  than `valid_until` makes the policy malformed.
 
 In this example the first issuer's authorization expires at the
 start of 2027, and the second issuer can act only for one tenant.
@@ -291,7 +298,8 @@ parameter to `issuer-authorization-policy+jwt`
 ({{Section 3.11 of RFC8725}}). Consumers MUST reject the policy as
 malformed if `typ` is not `issuer-authorization-policy+jwt` or
 `alg` is not an asymmetric signature algorithm. Implementations
-MUST support ES256 and SHOULD support EdDSA and ES384. They MAY
+MUST support ES256 and SHOULD support Ed25519 {{RFC9864}} and
+ES384. They MAY
 support RS256 with keys of at least 2048 bits. The header SHOULD
 include `kid`.
 The payload SHOULD NOT contain a nested `signed_policy`.
@@ -317,8 +325,10 @@ For each Subject Authority, signers MUST give each new
 including across signing key changes.
 
 Consumers processing a signed policy, including a cached one
-during stale use, MUST reject it if it has expired or if `exp`
-exceeds `iat` by more than 24 hours.
+during stale use, MUST reject it if it has expired, if `iat` is
+later than the current time plus their clock-skew allowance, if
+`exp` is not later than `iat`, or if `exp` exceeds `iat` by more
+than 24 hours.
 
 For each Subject Authority, consumers MUST retain the highest
 accepted `iat` until 24 hours after that value plus any clock-skew
@@ -354,7 +364,7 @@ enables HTTPS-only lookup.
 
 | Publication | DNS directive | Policy |
 |-|-|-|
-| Inline | `issuer=` | DNS lists issuers for assertions without a tenant claim. |
+| Inline | `issuer=` | DNS lists issuers for `email` assertions without a tenant claim. |
 | Pointer | `uri=` | An HTTPS document can restrict each issuer by tenant, format, and time. |
 | Dedicated host | `uri=` equal to the default URL | Both lookup modes retrieve the same HTTPS document. |
 
@@ -585,8 +595,9 @@ Server MUST perform the following steps.
       the top-level `tenant` claim. Consumers MUST NOT compare
       tenants across issuers.
 
-   c. If `subject_identifier_formats` is present, require it to
-      list the assertion's Subject Identifier format.
+   c. Require `subject_identifier_formats` to list the assertion's
+      Subject Identifier format or, if the member is absent, require
+      that format to be `email`.
 
    d. Apply each time bound that is present. Reject an entry before
       `valid_from`, except that consumers MAY allow up to five
@@ -626,6 +637,13 @@ the local default MUST NOT exceed one hour. To reduce timing
 disclosure ({{privacy}}), consumers MAY apply a minimum freshness
 lifetime of up to five minutes even when DNS or HTTP specifies less.
 
+Consumers compute the age and HTTP freshness of an HTTPS policy
+under {{RFC9111}}, including the `Age` header field, and honor its
+cache directives. Consumers MUST NOT store a response marked
+`no-store`. For a response marked `no-cache` or `must-revalidate`,
+they MUST NOT apply the minimum freshness lifetime above or the
+stale use in {{cache-replacement}}.
+
 Consumers MUST NOT treat a DNS result as fresh for more than one
 hour unless they validated it with DNSSEC or a validating resolver
 reported successful validation over an authenticated channel.
@@ -647,6 +665,13 @@ the default URL withdraws the opt-in. The consumer MUST discard any
 policy cached for that Subject Authority even though the lookup
 is Indeterminate ({{trust-method-https-authorized-issuer}}).
 A malformed response does not establish withdrawal.
+
+A valid `affirmative` DNS response also ends a cached policy's use
+if its `uri=` differs from the one used to retrieve that policy
+({{https-policy-document-contract}}), or if it carries `key=`
+values and the policy does not meet the `key=` requirements of
+{{dii-dns-record}}. The consumer MUST discard such a policy, even if
+retrieval fails.
 
 During a transient Indeterminate result, a consumer MAY use a
 cached Affirmative policy for up to one hour after freshness ends,
@@ -823,7 +848,8 @@ Suffix List snapshots can nevertheless query different authorities
 The Resource Authorization Server MUST NOT apply a policy outside
 its Subject Authority's namespace. Inline publication can express
 only an issuer identifier, so publishers MUST use the HTTPS form
-for tenant, format, or time restrictions and for explicit denial.
+for tenant, format, or time restrictions, for formats other than
+`email`, and for explicit denial.
 An inline record with no issuer is malformed.
 
 ## Unauthenticated Email Local-Part {#email-local-part}
@@ -1017,8 +1043,9 @@ For decision-affecting members, the specification describes how
 consumers that do not recognize the member behave.
 
 A member that narrows authorization MUST NOT be registered unless
-publishers can name it, or a top-level member defined alongside it,
-in `crit`. Section 4.3 of {{TRUST-FRAMEWORK}} limits `crit` to the
+its specification requires publishers to name it, or a top-level
+member defined alongside it, in `crit`. Section 4.3 of
+{{TRUST-FRAMEWORK}} limits `crit` to the
 enclosing object, so it cannot name members inside issuer entries.
 
 For the initial entries the Change Controller is the IETF and the
@@ -1127,8 +1154,9 @@ Other mechanisms answer related questions.
 ## Generic Record Name {#rationale-generic-name}
 
 The DNS label, URI suffix, and version token name the Issuer
-Authorization Policy, so future identifier formats with DNS-based
-authorities can reuse the same policy. The framework separately
+Authorization Policy, so a policy can also authorize future
+identifier formats with DNS-based authorities by listing them. The
+framework separately
 defines `identity_assertion_trust_policy_uri` for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 {{TRUST-FRAMEWORK}}).
@@ -1370,22 +1398,29 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     monitor mode (#22).
   * Limit each Trust Policy to one namespace method. Limit a
     published document to 100 entries and protect consumers
-    against unknown restrictions (#27).
-  * Require matching tenants under every grant profile (#26, #34).
+    against unknown restrictions (#27), requiring a narrowing member
+    to be named in `crit`.
+  * Require matching tenants under every grant profile (#26, #34)
+    and a `valid_from` earlier than `valid_until`.
     Make the DNS ABNF normative. Forbid queries in OAuth issuer
     identifiers and userinfo in pointers (#34). In HTTPS-only
     mode, a valid record set without the default pointer yields
     Indeterminate (#34, #46).
   * Move signed policies and the `issuer-authorization-policy+jwt`
-    registration here (#21). Add `key=` and rollover (#24).
+    registration here (#21), recommending `Ed25519` over the
+    deprecated `EdDSA`. Add `key=` and rollover (#24).
     Recommend pinning for critical signatures and DNSSEC for the
     records (#46). Add shared-host guidance. Reject a policy whose
-    supplied signature a consumer processes and cannot verify.
-  * Bound caching and withdrawal latency (#25). Limit signed
+    supplied signature a consumer processes and cannot verify, or
+    whose `iat` is in the future or `exp` does not follow `iat`.
+  * Bound caching and withdrawal latency (#25), honoring HTTP
+    `no-store`, `no-cache`, and `must-revalidate`. Limit signed
     policies to 24 hours and retain the highest accepted `iat`
     for the full replay window (#34, #46). Require increasing
     issuance times and discard cached policies on withdrawal of
-    the HTTPS-only opt-in (#54).
+    the HTTPS-only opt-in (#54), a changed pointer, or `key=`
+    requirements the policy does not meet.
+  * Authorize only `email` unless an entry lists other formats.
   * Use example namespaces with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
     mechanisms (#29) and outline federation binding (#20).

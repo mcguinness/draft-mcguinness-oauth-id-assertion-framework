@@ -1166,91 +1166,92 @@ is authorized to assert identities in that domain.<a href="#section-abstract-1" 
             <p id="section-toc.1-1.2.1"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
-            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-issuer-authorization-policy" class="internal xref">Issuer Authorization Policy Document</a></p>
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-trust-method-and-lookup-mod" class="internal xref">Trust Method and Lookup Modes</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
-                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-signed-policy" class="internal xref">Signed Policy</a></p>
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-domain_authorized_issuer" class="internal xref">domain_authorized_issuer</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
+                <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-https-only-deployment-varia" class="internal xref">HTTPS-Only Deployment Variant</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-choosing-the-lookup-mode" class="internal xref">Choosing the Lookup Mode</a></p>
+</li>
+            </ul>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-issuer-authorization-policy" class="internal xref">Issuer Authorization Policy Document</a></p>
 <ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1.2.1">
-                    <p id="section-toc.1-1.3.2.1.2.1.1"><a href="#section-3.1.1" class="auto internal xref">3.1.1</a>.  <a href="#name-when-to-verify" class="internal xref">When to Verify</a></p>
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
+                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-signed-policy" class="internal xref">Signed Policy</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1.2.1">
+                    <p id="section-toc.1-1.4.2.1.2.1.1"><a href="#section-4.1.1" class="auto internal xref">4.1.1</a>.  <a href="#name-when-to-verify" class="internal xref">When to Verify</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1.2.2">
-                    <p id="section-toc.1-1.3.2.1.2.2.1"><a href="#section-3.1.2" class="auto internal xref">3.1.2</a>.  <a href="#name-signature-and-claims" class="internal xref">Signature and Claims</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1.2.2">
+                    <p id="section-toc.1-1.4.2.1.2.2.1"><a href="#section-4.1.2" class="auto internal xref">4.1.2</a>.  <a href="#name-signature-and-claims" class="internal xref">Signature and Claims</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1.2.3">
-                    <p id="section-toc.1-1.3.2.1.2.3.1"><a href="#section-3.1.3" class="auto internal xref">3.1.3</a>.  <a href="#name-replay-protection" class="internal xref">Replay Protection</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1.2.3">
+                    <p id="section-toc.1-1.4.2.1.2.3.1"><a href="#section-4.1.3" class="auto internal xref">4.1.3</a>.  <a href="#name-replay-protection" class="internal xref">Replay Protection</a></p>
 </li>
-                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1.2.4">
-                    <p id="section-toc.1-1.3.2.1.2.4.1"><a href="#section-3.1.4" class="auto internal xref">3.1.4</a>.  <a href="#name-combining-signed-and-unsign" class="internal xref">Combining Signed and Unsigned Members</a></p>
+                  <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1.2.4">
+                    <p id="section-toc.1-1.4.2.1.2.4.1"><a href="#section-4.1.4" class="auto internal xref">4.1.4</a>.  <a href="#name-combining-signed-and-unsign" class="internal xref">Combining Signed and Unsigned Members</a></p>
 </li>
                 </ul>
 </li>
             </ul>
 </li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
-            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-publication" class="internal xref">Publication</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
-                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-publication-channels" class="internal xref">Publication Channels</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
-                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-dedicated-policy-host" class="internal xref">Dedicated Policy Host</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.3">
-                <p id="section-toc.1-1.4.2.3.1"><a href="#section-4.3" class="auto internal xref">4.3</a>.  <a href="#name-dns-record" class="internal xref">DNS Record</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.4">
-                <p id="section-toc.1-1.4.2.4.1"><a href="#section-4.4" class="auto internal xref">4.4</a>.  <a href="#name-https-document-url" class="internal xref">HTTPS Document URL</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.5">
-                <p id="section-toc.1-1.4.2.5.1"><a href="#section-4.5" class="auto internal xref">4.5</a>.  <a href="#name-https-policy-document-contr" class="internal xref">HTTPS Policy Document Contract</a></p>
-</li>
-            </ul>
-</li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
-            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-lookup-procedure" class="internal xref">Lookup Procedure</a></p>
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-publication" class="internal xref">Publication</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
-                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-failure-handling" class="internal xref">Failure Handling</a></p>
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-publication-channels" class="internal xref">Publication Channels</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-dedicated-policy-host" class="internal xref">Dedicated Policy Host</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-dns-record" class="internal xref">DNS Record</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-https-document-url" class="internal xref">HTTPS Document URL</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.5">
+                <p id="section-toc.1-1.5.2.5.1"><a href="#section-5.5" class="auto internal xref">5.5</a>.  <a href="#name-https-policy-document-contr" class="internal xref">HTTPS Policy Document Contract</a></p>
 </li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
-            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-verification" class="internal xref">Verification</a></p>
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-lookup-procedure" class="internal xref">Lookup Procedure</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.1">
-                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-observing-before-enforcing" class="internal xref">Observing Before Enforcing</a></p>
+                <p id="section-toc.1-1.6.2.1.1"><a href="#section-6.1" class="auto internal xref">6.1</a>.  <a href="#name-https-only-lookup" class="internal xref">HTTPS-Only Lookup</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6.2.2">
+                <p id="section-toc.1-1.6.2.2.1"><a href="#section-6.2" class="auto internal xref">6.2</a>.  <a href="#name-failure-handling" class="internal xref">Failure Handling</a></p>
 </li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
-            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-caching" class="internal xref">Caching</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
-                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-freshness" class="internal xref">Freshness</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
-                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-replacing-and-reusing-a-pol" class="internal xref">Replacing and Reusing a Policy</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
-                <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-other-lookup-results" class="internal xref">Other Lookup Results</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.4">
-                <p id="section-toc.1-1.7.2.4.1"><a href="#section-7.4" class="auto internal xref">7.4</a>.  <a href="#name-withdrawal-latency" class="internal xref">Withdrawal Latency</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-verification" class="internal xref">Verification</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
-            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-trust-methods" class="internal xref">Trust Methods</a></p>
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-caching" class="internal xref">Caching</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
-                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-domain_authorized_issuer" class="internal xref">domain_authorized_issuer</a></p>
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-freshness" class="internal xref">Freshness</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
-                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-https-only-deployment-varia" class="internal xref">HTTPS-Only Deployment Variant</a></p>
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-conditional-revalidation" class="internal xref">Conditional Revalidation</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.3">
-                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-choosing-the-lookup-mode" class="internal xref">Choosing the Lookup Mode</a></p>
+                <p id="section-toc.1-1.8.2.3.1"><a href="#section-8.3" class="auto internal xref">8.3</a>.  <a href="#name-replacing-and-reusing-a-pol" class="internal xref">Replacing and Reusing a Policy</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.4">
+                <p id="section-toc.1-1.8.2.4.1"><a href="#section-8.4" class="auto internal xref">8.4</a>.  <a href="#name-other-lookup-results" class="internal xref">Other Lookup Results</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.5">
+                <p id="section-toc.1-1.8.2.5.1"><a href="#section-8.5" class="auto internal xref">8.5</a>.  <a href="#name-withdrawal-latency" class="internal xref">Withdrawal Latency</a></p>
 </li>
             </ul>
 </li>
@@ -1394,7 +1395,10 @@ is authorized to assert identities in that domain.<a href="#section-abstract-1" 
                 <p id="section-toc.1-1.16.2.6.1"><a href="#appendix-C.6" class="auto internal xref">C.6</a>.  <a href="#name-shared-issuer-variant-multi" class="internal xref">Shared Issuer Variant: Multi-Tenant Identity Provider</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.7">
-                <p id="section-toc.1-1.16.2.7.1"><a href="#appendix-C.7" class="auto internal xref">C.7</a>.  <a href="#name-failure-variants" class="internal xref">Failure Variants</a></p>
+                <p id="section-toc.1-1.16.2.7.1"><a href="#appendix-C.7" class="auto internal xref">C.7</a>.  <a href="#name-signed-policy-variant" class="internal xref">Signed Policy Variant</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.16.2.8">
+                <p id="section-toc.1-1.16.2.8.1"><a href="#appendix-C.8" class="auto internal xref">C.8</a>.  <a href="#name-failure-variants" class="internal xref">Failure Variants</a></p>
 </li>
             </ul>
 </li>
@@ -1426,7 +1430,7 @@ identifier format, or time interval.<a href="#section-1-2" class="pilcrow">¶</a
 <p id="section-1-3">Both lookup modes require a DNS record, and a Resource
 Authorization Server that accepts policies only from a dedicated
 HTTPS host uses the record to confirm the owner's opt-in
-(<a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>).<a href="#section-1-3" class="pilcrow">¶</a></p>
+(<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>).<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">Deploying DAI delegates the choice of issuers to the parties that
 control the Subject Authority's DNS records and policy host. Each
 Resource Authorization Server decides whether that delegation is
@@ -1441,8 +1445,8 @@ federation membership (<a href="#dii-security" class="auto internal xref">Sectio
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. For an Identity Assertion JWT Authorization
 Grant (ID-JAG) <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, the framework determines the Subject
 Authority and governs token processing. DAI defines how to publish
-(<a href="#publication-profiles" class="auto internal xref">Section 4.1</a>), retrieve (<a href="#dii-lookup" class="auto internal xref">Section 5</a>), and apply
-(<a href="#dii-verification" class="auto internal xref">Section 6</a>) that authority's policy.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+(<a href="#publication-profiles" class="auto internal xref">Section 5.1</a>), retrieve (<a href="#dii-lookup" class="auto internal xref">Section 6</a>), and apply
+(<a href="#dii-verification" class="auto internal xref">Section 7</a>) that authority's policy.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
 <p id="section-1.1-2">The Subject Authority lists each issuer directly (Section 7.4 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), so DAI works with or without a federation.
 <a href="#dns-authority-patterns" class="auto internal xref">Appendix A.1</a> compares other uses of DNS for
@@ -1481,98 +1485,157 @@ identifier, and in a DNS name or URL, the domain in A-label form
 replaces <code>{A}</code>.<a href="#section-2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="dii-document">
+<div id="trust-methods">
 <section id="section-3">
-      <h2 id="name-issuer-authorization-policy">
-<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-issuer-authorization-policy" class="section-name selfRef">Issuer Authorization Policy Document</a>
+      <h2 id="name-trust-method-and-lookup-mod">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-trust-method-and-lookup-mod" class="section-name selfRef">Trust Method and Lookup Modes</a>
       </h2>
-<p id="section-3-1">An Issuer Authorization Policy lists the Assertion Issuers that
+<p id="section-3-1">A Trust Policy selects DAI with one Trust Method object. Its
+optional <code>lookup</code> member chooses between two lookup modes.<a href="#section-3-1" class="pilcrow">¶</a></p>
+<div id="trust-method-domain-authorized-issuer">
+<section id="section-3.1">
+        <h3 id="name-domain_authorized_issuer">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-domain_authorized_issuer" class="section-name selfRef">domain_authorized_issuer</a>
+        </h3>
+<p id="section-3.1-1">The <code>domain_authorized_issuer</code> method authorizes the Assertion Issuer
+when the Subject Authority's policy contains a matching entry
+(<a href="#dii-verification" class="auto internal xref">Section 7</a>). Omitting <code>lookup</code> selects canonical lookup
+(<a href="#dii-lookup" class="auto internal xref">Section 6</a>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.1-2">
+<pre>
+{
+  "method": "domain_authorized_issuer"
+}
+</pre><a href="#section-3.1-2" class="pilcrow">¶</a>
+</div>
+</section>
+</div>
+<div id="trust-method-https-authorized-issuer">
+<section id="section-3.2">
+        <h3 id="name-https-only-deployment-varia">
+<a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-https-only-deployment-varia" class="section-name selfRef">HTTPS-Only Deployment Variant</a>
+        </h3>
+<p id="section-3.2-1">The <span class="bcp14">OPTIONAL</span> <code>lookup</code> member, when present, <span class="bcp14">MUST</span> be the string
+<code>https_only</code>, which selects the dedicated host for the same method.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-3.2-2">
+<pre>
+{
+  "method": "domain_authorized_issuer",
+  "lookup": "https_only"
+}
+</pre><a href="#section-3.2-2" class="pilcrow">¶</a>
+</div>
+<p id="section-3.2-3"><a href="#https-only-lookup" class="auto internal xref">Section 6.1</a> specifies the lookup in this mode.<a href="#section-3.2-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="combining-dai-methods">
+<section id="section-3.3">
+        <h3 id="name-choosing-the-lookup-mode">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-choosing-the-lookup-mode" class="section-name selfRef">Choosing the Lookup Mode</a>
+        </h3>
+<p id="section-3.3-1">Canonical lookup accepts both inline issuers and DNS-selected
+policy locations, while HTTPS-only lookup restricts retrieval to
+the dedicated host (<a href="#https-only-trust-model" class="auto internal xref">Section 9.3</a>).<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">A Trust Policy lists at most one namespace method (Section 3.1 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). The Resource Authorization Server <span class="bcp14">MUST NOT</span>
+try the other lookup mode if the selected mode fails or evaluate
+both as alternatives for the same assertion.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+</section>
+</div>
+<div id="dii-document">
+<section id="section-4">
+      <h2 id="name-issuer-authorization-policy">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-issuer-authorization-policy" class="section-name selfRef">Issuer Authorization Policy Document</a>
+      </h2>
+<p id="section-4-1">An Issuer Authorization Policy lists the Assertion Issuers that
 a Subject Authority authorizes for its namespace. The HTTPS
-representation is a JSON object, and <a href="#dii-lookup" class="auto internal xref">Section 5</a> maps inline
-DNS records to the same model.<a href="#section-3-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-3-2">
-        <dt id="section-3-2.1"><code>subject_authority</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-2.2">
-          <p id="section-3-2.2.1"><span class="bcp14">REQUIRED</span>. String identifying the Subject Authority. Publishers
-<span class="bcp14">MUST</span> use A-label form for DNS domains <span>[<a href="#RFC5891" class="cite xref">RFC5891</a>]</span>.<a href="#section-3-2.2.1" class="pilcrow">¶</a></p>
+representation is a JSON object, and <a href="#dii-lookup" class="auto internal xref">Section 6</a> maps inline
+DNS records to the same model.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4-2">
+        <dt id="section-4-2.1"><code>subject_authority</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.2">
+          <p id="section-4-2.2.1"><span class="bcp14">REQUIRED</span>. String identifying the Subject Authority. Publishers
+<span class="bcp14">MUST</span> use A-label form for DNS domains <span>[<a href="#RFC5891" class="cite xref">RFC5891</a>]</span>.<a href="#section-4-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-2.3"><code>authorized_issuers</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-2.4">
-          <p id="section-3-2.4.1"><span class="bcp14">REQUIRED</span>. Array of issuer objects. An empty array explicitly
+<dt id="section-4-2.3"><code>authorized_issuers</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.4">
+          <p id="section-4-2.4.1"><span class="bcp14">REQUIRED</span>. Array of issuer objects. An empty array explicitly
 denies all issuers. Retrieval of a valid policy is Affirmative
-even when no issuer can match (<a href="#dii-failures" class="auto internal xref">Section 5.1</a>).<a href="#section-3-2.4.1" class="pilcrow">¶</a></p>
+even when no issuer can match (<a href="#dii-failures" class="auto internal xref">Section 6.2</a>).<a href="#section-4-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-2.5"><code>last_updated</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-2.6">
-          <p id="section-3-2.6.1"><span class="bcp14">OPTIONAL</span>. Publication time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.
-This member does not affect authorization.<a href="#section-3-2.6.1" class="pilcrow">¶</a></p>
+<dt id="section-4-2.5"><code>last_updated</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.6">
+          <p id="section-4-2.6.1"><span class="bcp14">OPTIONAL</span>. Publication time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.
+This member does not affect authorization.<a href="#section-4-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-2.7"><code>signed_policy</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-2.8">
-          <p id="section-3-2.8.1"><span class="bcp14">OPTIONAL</span>. String containing a signed JWT (<a href="#signed-policy" class="auto internal xref">Section 3.1</a>).<a href="#section-3-2.8.1" class="pilcrow">¶</a></p>
+<dt id="section-4-2.7"><code>signed_policy</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.8">
+          <p id="section-4-2.8.1"><span class="bcp14">OPTIONAL</span>. String containing a signed JWT (<a href="#signed-policy" class="auto internal xref">Section 4.1</a>).<a href="#section-4-2.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-2.9"><code>crit</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-2.10">
-          <p id="section-3-2.10.1"><span class="bcp14">OPTIONAL</span>. Nonempty array of member names processed under
+<dt id="section-4-2.9"><code>crit</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-2.10">
+          <p id="section-4-2.10.1"><span class="bcp14">OPTIONAL</span>. Nonempty array of member names processed under
 Section 4.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Publishers using <code>crit</code>
             <span class="bcp14">MUST</span> include it in the outer document and, when <code>signed_policy</code>
 is present, include the same array in the JWT. The outer copy
-reaches consumers that do not process signatures.<a href="#section-3-2.10.1" class="pilcrow">¶</a></p>
+reaches consumers that do not process signatures.<a href="#section-4-2.10.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
-<p id="section-3-3">Consumers <span class="bcp14">MUST</span> reject the whole policy as malformed if a required
+<p id="section-4-3">Consumers <span class="bcp14">MUST</span> reject the whole policy as malformed if a required
 member is missing, a recognized member has the wrong type or
 violates a constraint, or a member name occurs twice in the policy
 object or an issuer object. Consumers <span class="bcp14">MUST</span> ignore unknown members
-unless named in <code>crit</code>. <a href="#signed-policy" class="auto internal xref">Section 3.1</a> specifies when to process
-the JWT.<a href="#section-3-3" class="pilcrow">¶</a></p>
-<p id="section-3-4">Each object in <code>authorized_issuers</code> describes one authorization,
-and <a href="#dii-verification" class="auto internal xref">Section 6</a> applies all constraints within a single
-entry.<a href="#section-3-4" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-3-5">
-        <dt id="section-3-5.1"><code>issuer</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-5.2">
-          <p id="section-3-5.2.1"><span class="bcp14">REQUIRED</span>. String containing a valid issuer identifier for the
+unless named in <code>crit</code>. <a href="#signed-policy" class="auto internal xref">Section 4.1</a> specifies when to process
+the JWT.<a href="#section-4-3" class="pilcrow">¶</a></p>
+<p id="section-4-4">Each object in <code>authorized_issuers</code> describes one authorization,
+and <a href="#dii-verification" class="auto internal xref">Section 7</a> applies all constraints within a single
+entry.<a href="#section-4-4" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-4-5">
+        <dt id="section-4-5.1"><code>issuer</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-5.2">
+          <p id="section-4-5.2.1"><span class="bcp14">REQUIRED</span>. String containing a valid issuer identifier for the
 grant profile. OAuth issuer identifiers follow
 <span><a href="https://rfc-editor.org/rfc/rfc8414#section-2" class="relref">Section 2</a> of [<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>. They are absolute HTTPS URLs with no
-query or fragment, and a path is allowed.<a href="#section-3-5.2.1" class="pilcrow">¶</a></p>
+query or fragment, and a path is allowed.<a href="#section-4-5.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-5.3"><code>tenant</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-5.4">
-          <p id="section-3-5.4.1"><span class="bcp14">OPTIONAL</span>. Nonempty string identifying the issuer's tenant
+<dt id="section-4-5.3"><code>tenant</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-5.4">
+          <p id="section-4-5.4.1"><span class="bcp14">OPTIONAL</span>. Nonempty string identifying the issuer's tenant
 (Section 6.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). Omission matches only an assertion
-without a <code>tenant</code> claim. Use one entry per issuer and tenant pair.<a href="#section-3-5.4.1" class="pilcrow">¶</a></p>
+without a <code>tenant</code> claim. Use one entry per issuer and tenant pair.<a href="#section-4-5.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-5.5"><code>subject_identifier_formats</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-5.6">
-          <p id="section-3-5.6.1"><span class="bcp14">OPTIONAL</span>. Nonempty array of strings naming Subject Identifier
+<dt id="section-4-5.5"><code>subject_identifier_formats</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-5.6">
+          <p id="section-4-5.6.1"><span class="bcp14">OPTIONAL</span>. Nonempty array of strings naming Subject Identifier
 formats. Omission permits only <code>email</code>. Any other format,
-including one registered later, needs an explicit listing.<a href="#section-3-5.6.1" class="pilcrow">¶</a></p>
+including one registered later, needs an explicit listing.<a href="#section-4-5.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-5.7"><code>valid_from</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-5.8">
-          <p id="section-3-5.8.1"><span class="bcp14">OPTIONAL</span>. Inclusive start time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.<a href="#section-3-5.8.1" class="pilcrow">¶</a></p>
+<dt id="section-4-5.7"><code>valid_from</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-5.8">
+          <p id="section-4-5.8.1"><span class="bcp14">OPTIONAL</span>. Inclusive start time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.<a href="#section-4-5.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-3-5.9"><code>valid_until</code></dt>
-        <dd style="margin-left: 1.5em" id="section-3-5.10">
-          <p id="section-3-5.10.1"><span class="bcp14">OPTIONAL</span>. Exclusive end time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.
+<dt id="section-4-5.9"><code>valid_until</code></dt>
+        <dd style="margin-left: 1.5em" id="section-4-5.10">
+          <p id="section-4-5.10.1"><span class="bcp14">OPTIONAL</span>. Exclusive end time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.
 If both bounds are present, a <code>valid_from</code> that is not earlier
-than <code>valid_until</code> makes the policy malformed.<a href="#section-3-5.10.1" class="pilcrow">¶</a></p>
+than <code>valid_until</code> makes the policy malformed.<a href="#section-4-5.10.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
-<p id="section-3-6">In this example the first issuer's authorization expires at the
-start of 2027, and the second issuer can act only for one tenant.<a href="#section-3-6" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-3-7">
+<p id="section-4-6">In this example the first issuer's authorization expires at the
+start of 2027, and the second issuer can act only for one tenant.<a href="#section-4-6" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-4-7">
 <pre>
 {
   "subject_authority": "example.com",
@@ -1590,57 +1653,57 @@ start of 2027, and the second issuer can act only for one tenant.<a href="#secti
   ],
   "last_updated": "2026-05-01T00:00:00Z"
 }
-</pre><a href="#section-3-7" class="pilcrow">¶</a>
+</pre><a href="#section-4-7" class="pilcrow">¶</a>
 </div>
 <div id="signed-policy">
-<section id="section-3.1">
+<section id="section-4.1">
         <h3 id="name-signed-policy">
-<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-signed-policy" class="section-name selfRef">Signed Policy</a>
+<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-signed-policy" class="section-name selfRef">Signed Policy</a>
         </h3>
-<p id="section-3.1-1">A <code>signed_policy</code> protects the members it carries as claims, but
+<p id="section-4.1-1">A <code>signed_policy</code> protects the members it carries as claims, but
 the outer document still contains <code>subject_authority</code> and
 <code>authorized_issuers</code>. A signature covers the full decision only
 when the JWT includes every decision-affecting member the consumer
-uses (Section 2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+uses (Section 2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <div id="when-to-verify">
-<section id="section-3.1.1">
+<section id="section-4.1.1">
           <h4 id="name-when-to-verify">
-<a href="#section-3.1.1" class="section-number selfRef">3.1.1. </a><a href="#name-when-to-verify" class="section-name selfRef">When to Verify</a>
+<a href="#section-4.1.1" class="section-number selfRef">4.1.1. </a><a href="#name-when-to-verify" class="section-name selfRef">When to Verify</a>
           </h4>
-<p id="section-3.1.1-1">A consumer <span class="bcp14">MUST</span> establish the verification key independently of
+<p id="section-4.1.1-1">A consumer <span class="bcp14">MUST</span> establish the verification key independently of
 the channel that delivered the policy, using either a <code>key=</code> pin
-(<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>) or a key configured out of band for the
-Subject Authority.<a href="#section-3.1.1-1" class="pilcrow">¶</a></p>
+(<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>) or a key configured out of band for the
+Subject Authority.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.1.1-2.1">
-              <p id="section-3.1.1-2.1.1">With <code>key=</code> or a local requirement for object-level integrity,
+<li class="normal" id="section-4.1.1-2.1">
+              <p id="section-4.1.1-2.1.1">With <code>key=</code> or a local requirement for object-level integrity,
 the consumer verifies the JWT and checks that it covers the
-full decision (<a href="#policy-integrity" class="auto internal xref">Section 3.1.4</a>).<a href="#section-3.1.1-2.1.1" class="pilcrow">¶</a></p>
+full decision (<a href="#policy-integrity" class="auto internal xref">Section 4.1.4</a>).<a href="#section-4.1.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-3.1.1-2.2">
-              <p id="section-3.1.1-2.2.1">Listing <code>signed_policy</code> in <code>crit</code> requires signature processing.
-A publisher doing so <span class="bcp14">SHOULD</span> also publish <code>key=</code>.<a href="#section-3.1.1-2.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-4.1.1-2.2">
+              <p id="section-4.1.1-2.2.1">Listing <code>signed_policy</code> in <code>crit</code> requires signature processing.
+A publisher doing so <span class="bcp14">SHOULD</span> also publish <code>key=</code>.<a href="#section-4.1.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-3.1.1-2.3">
-              <p id="section-3.1.1-2.3.1">Otherwise, a consumer processes a supplied JWT if it has an
+            <li class="normal" id="section-4.1.1-2.3">
+              <p id="section-4.1.1-2.3.1">Otherwise, a consumer processes a supplied JWT if it has an
 acceptable key. Without one, it ignores the JWT and evaluates
 the unsigned members, with no protection against tampering or
-replay by the policy host.<a href="#section-3.1.1-2.3.1" class="pilcrow">¶</a></p>
+replay by the policy host.<a href="#section-4.1.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-3.1.1-3">Consumers <span class="bcp14">MUST</span> reject the policy as malformed if required
+<p id="section-4.1.1-3">Consumers <span class="bcp14">MUST</span> reject the policy as malformed if required
 verification is unavailable or a required signature is missing.
 When processing a JWT, consumers <span class="bcp14">MUST</span> reject the policy as
 malformed if the key is unacceptable, the signature is invalid,
-or any required check below fails (<a href="#dii-failures" class="auto internal xref">Section 5.1</a>).<a href="#section-3.1.1-3" class="pilcrow">¶</a></p>
+or any required check below fails (<a href="#dii-failures" class="auto internal xref">Section 6.2</a>).<a href="#section-4.1.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="policy-claims">
-<section id="section-3.1.2">
+<section id="section-4.1.2">
           <h4 id="name-signature-and-claims">
-<a href="#section-3.1.2" class="section-number selfRef">3.1.2. </a><a href="#name-signature-and-claims" class="section-name selfRef">Signature and Claims</a>
+<a href="#section-4.1.2" class="section-number selfRef">4.1.2. </a><a href="#name-signature-and-claims" class="section-name selfRef">Signature and Claims</a>
           </h4>
-<p id="section-3.1.2-1">The <code>signed_policy</code> value is a JWT <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> in JWS Compact
+<p id="section-4.1.2-1">The <code>signed_policy</code> value is a JWT <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span> in JWS Compact
 Serialization <span>[<a href="#RFC7515" class="cite xref">RFC7515</a>]</span> subject to <span>[<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>. The signer
 <span class="bcp14">MUST</span> use an asymmetric signature and set the <code>typ</code> header
 parameter to <code>issuer-authorization-policy+jwt</code>
@@ -1651,65 +1714,65 @@ malformed if <code>typ</code> is not <code>issuer-authorization-policy+jwt</code
 ES384. They <span class="bcp14">MAY</span>
 support RS256 with keys of at least 2048 bits. The header <span class="bcp14">SHOULD</span>
 include <code>kid</code>.
-The payload <span class="bcp14">SHOULD NOT</span> contain a nested <code>signed_policy</code>.<a href="#section-3.1.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.1.2-2">The JWT <span class="bcp14">MUST</span> contain <code>subject_authority</code>, <code>iss</code>, <code>iat</code>, and <code>exp</code>.
+The payload <span class="bcp14">SHOULD NOT</span> contain a nested <code>signed_policy</code>.<a href="#section-4.1.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-2">The JWT <span class="bcp14">MUST</span> contain <code>subject_authority</code>, <code>iss</code>, <code>iat</code>, and <code>exp</code>.
 The <code>iss</code> claim identifies the party attesting to the policy.
 Consumers <span class="bcp14">MUST</span> verify the signature and bind that party to the
-Subject Authority as follows.<a href="#section-3.1.2-2" class="pilcrow">¶</a></p>
+Subject Authority as follows.<a href="#section-4.1.2-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.1.2-3.1">
-              <p id="section-3.1.2-3.1.1">With <code>key=</code>, verification under a pinned key establishes the
-binding, and no further constraint on <code>iss</code> applies.<a href="#section-3.1.2-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.1.2-3.1">
+              <p id="section-4.1.2-3.1.1">With <code>key=</code>, verification under a pinned key establishes the
+binding, and no further constraint on <code>iss</code> applies.<a href="#section-4.1.2-3.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-3.1.2-3.2">
-              <p id="section-3.1.2-3.2.1">Otherwise, require <code>iss</code> to equal <code>subject_authority</code> or identify
+            <li class="normal" id="section-4.1.2-3.2">
+              <p id="section-4.1.2-3.2.1">Otherwise, require <code>iss</code> to equal <code>subject_authority</code> or identify
 a signer that local policy or an applicable Trust Method establishes
-as controlled by the Subject Authority.<a href="#section-3.1.2-3.2.1" class="pilcrow">¶</a></p>
+as controlled by the Subject Authority.<a href="#section-4.1.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-3.1.2-4">Consumers <span class="bcp14">MUST NOT</span> infer signing authority from the signer's
-presence in <code>authorized_issuers</code> alone.<a href="#section-3.1.2-4" class="pilcrow">¶</a></p>
+<p id="section-4.1.2-4">Consumers <span class="bcp14">MUST NOT</span> infer signing authority from the signer's
+presence in <code>authorized_issuers</code> alone.<a href="#section-4.1.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="policy-replay">
-<section id="section-3.1.3">
+<section id="section-4.1.3">
           <h4 id="name-replay-protection">
-<a href="#section-3.1.3" class="section-number selfRef">3.1.3. </a><a href="#name-replay-protection" class="section-name selfRef">Replay Protection</a>
+<a href="#section-4.1.3" class="section-number selfRef">4.1.3. </a><a href="#name-replay-protection" class="section-name selfRef">Replay Protection</a>
           </h4>
-<p id="section-3.1.3-1">For each Subject Authority, signers <span class="bcp14">MUST</span> give each new
+<p id="section-4.1.3-1">For each Subject Authority, signers <span class="bcp14">MUST</span> give each new
 <code>signed_policy</code> an <code>iat</code> later than that of every previous policy,
-including across signing key changes.<a href="#section-3.1.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.1.3-2">Consumers processing a signed policy, including a cached one
+including across signing key changes.<a href="#section-4.1.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.3-2">Consumers processing a signed policy, including a cached one
 during stale use, <span class="bcp14">MUST</span> reject it if it has expired, if <code>iat</code> is
 later than the current time plus their clock-skew allowance, if
 <code>exp</code> is not later than <code>iat</code>, or if <code>exp</code> exceeds <code>iat</code> by more
-than 24 hours.<a href="#section-3.1.3-2" class="pilcrow">¶</a></p>
-<p id="section-3.1.3-3">For each Subject Authority, consumers <span class="bcp14">MUST</span> retain the highest
+than 24 hours.<a href="#section-4.1.3-2" class="pilcrow">¶</a></p>
+<p id="section-4.1.3-3">For each Subject Authority, consumers <span class="bcp14">MUST</span> retain the highest
 accepted <code>iat</code> until 24 hours after that value plus any clock-skew
 allowance applied to <code>exp</code>. Until then, they <span class="bcp14">MUST</span> reject any
 earlier <code>iat</code>, even after evicting the policy. Retaining the
 value only until that JWT expires would allow replay of an
-older, longer-lived policy.<a href="#section-3.1.3-3" class="pilcrow">¶</a></p>
+older, longer-lived policy.<a href="#section-4.1.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="policy-integrity">
-<section id="section-3.1.4">
+<section id="section-4.1.4">
           <h4 id="name-combining-signed-and-unsign">
-<a href="#section-3.1.4" class="section-number selfRef">3.1.4. </a><a href="#name-combining-signed-and-unsign" class="section-name selfRef">Combining Signed and Unsigned Members</a>
+<a href="#section-4.1.4" class="section-number selfRef">4.1.4. </a><a href="#name-combining-signed-and-unsign" class="section-name selfRef">Combining Signed and Unsigned Members</a>
           </h4>
-<p id="section-3.1.4-1">When processing a JWT, consumers <span class="bcp14">MUST</span> use the signed values and
+<p id="section-4.1.4-1">When processing a JWT, consumers <span class="bcp14">MUST</span> use the signed values and
 reject any conflict with the outer document. Compare parsed JSON
 values, ignoring object member order and insignificant whitespace
 (see <span>[<a href="#RFC8785" class="cite xref">RFC8785</a>]</span>). Consumers can use additional unsigned members
 under the normal rules for unknown members, subject to the
-following restriction.<a href="#section-3.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.1.4-2">When <code>key=</code> or local policy requires object-level integrity,
+following restriction.<a href="#section-4.1.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.4-2">When <code>key=</code> or local policy requires object-level integrity,
 consumers <span class="bcp14">MUST</span> verify the JWT before acting on the policy and
 <span class="bcp14">MUST NOT</span> use unsigned decision-affecting members. A missing
 recognized decision-affecting member needed for evaluation,
 including an outer <code>crit</code> with no signed counterpart, makes the
 policy malformed. Consumers apply the signed <code>crit</code> even if the outer
-copy was removed.<a href="#section-3.1.4-2" class="pilcrow">¶</a></p>
+copy was removed.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1717,18 +1780,18 @@ copy was removed.<a href="#section-3.1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="publication">
-<section id="section-4">
+<section id="section-5">
       <h2 id="name-publication">
-<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-publication" class="section-name selfRef">Publication</a>
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-publication" class="section-name selfRef">Publication</a>
       </h2>
 <div id="publication-profiles">
-<section id="section-4.1">
+<section id="section-5.1">
         <h3 id="name-publication-channels">
-<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-publication-channels" class="section-name selfRef">Publication Channels</a>
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-publication-channels" class="section-name selfRef">Publication Channels</a>
         </h3>
-<p id="section-4.1-1">The Subject Authority publishes one or more TXT records at
+<p id="section-5.1-1">The Subject Authority publishes one or more TXT records at
 <code>_oauth-issuer-policy.{A}</code>, and a pointer to the default URL also
-enables HTTPS-only lookup.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+enables HTTPS-only lookup.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
           <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -1761,49 +1824,49 @@ enables HTTPS-only lookup.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
             </tr>
           </tbody>
         </table>
-<p id="section-4.1-3">To publish an issuer identifier containing a semicolon, use the
-HTTPS form because a semicolon terminates a DNS directive.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-3">To publish an issuer identifier containing a semicolon, use the
+HTTPS form because a semicolon terminates a DNS directive.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="dedicated-policy-host">
-<section id="section-4.2">
+<section id="section-5.2">
         <h3 id="name-dedicated-policy-host">
-<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-dedicated-policy-host" class="section-name selfRef">Dedicated Policy Host</a>
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-dedicated-policy-host" class="section-name selfRef">Dedicated Policy Host</a>
         </h3>
-<p id="section-4.2-1">To opt in to HTTPS-only lookup, publish a record whose <code>uri=</code>
-matches, octet for octet, the default URL in <a href="#dii-https-url" class="auto internal xref">Section 4.4</a>
+<p id="section-5.2-1">To opt in to HTTPS-only lookup, publish a record whose <code>uri=</code>
+matches, octet for octet, the default URL in <a href="#dii-https-url" class="auto internal xref">Section 5.4</a>
 constructed from the lowercase A-label form of <code>{A}</code>.
 Neither provisioning the host alone nor publishing a different
-pointer or an inline record opts in.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">A Subject Authority that lets others claim subdomains <span class="bcp14">SHOULD</span>
+pointer or an inline record opts in.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">A Subject Authority that lets others claim subdomains <span class="bcp14">SHOULD</span>
 reserve <code>oauth-issuer-policy</code> (<span><a href="https://rfc-editor.org/rfc/rfc8461#section-10.3" class="relref">Section 10.3</a> of [<a href="#RFC8461" class="cite xref">RFC8461</a>]</span>).
 It can delegate this host to a provider without giving the provider
 control of its web origin, and pinning a key limits the provider's
-authority (<a href="#third-party-policy-hosts" class="auto internal xref">Section 9.5</a>).<a href="#section-4.2-2" class="pilcrow">¶</a></p>
+authority (<a href="#third-party-policy-hosts" class="auto internal xref">Section 9.5</a>).<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="dii-dns-record">
-<section id="section-4.3">
+<section id="section-5.3">
         <h3 id="name-dns-record">
-<a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-dns-record" class="section-name selfRef">DNS Record</a>
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-dns-record" class="section-name selfRef">DNS Record</a>
         </h3>
-<p id="section-4.3-1">Form the lookup name by converting the domain to A-labels under
+<p id="section-5.3-1">Form the lookup name by converting the domain to A-labels under
 Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> before prepending
 <code>_oauth-issuer-policy.</code>. Exclude the DNS root label and trailing
-dot from <code>A</code>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
-<p id="section-4.3-2">Concatenate each TXT record's strings <span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> without a
+dot from <code>A</code>.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-2">Concatenate each TXT record's strings <span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> without a
 separator. Whitespace means space or horizontal tab. A record is
 <em>recognized</em> if, after optional whitespace, it begins with the
 case-sensitive token <code>v=oauth-issuer-policy1</code> followed by end of
 record, whitespace, or <code>;</code>.
 Consumers <span class="bcp14">MUST</span> ignore other records, including unknown versions.
-Subject Authorities <span class="bcp14">MUST</span> publish at most one version at a time.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">Recognition precedes validation: <code>v=oauth-issuer-policy1 issuer=x</code>,
+Subject Authorities <span class="bcp14">MUST</span> publish at most one version at a time.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">Recognition precedes validation: <code>v=oauth-issuer-policy1 issuer=x</code>,
 for example, is recognized but malformed. After the authority check
-in <a href="#dii-lookup" class="auto internal xref">Section 5</a>, each remaining record <span class="bcp14">MUST</span> match the following
+in <a href="#dii-lookup" class="auto internal xref">Section 6</a>, each remaining record <span class="bcp14">MUST</span> match the following
 ABNF (<span>[<a href="#RFC5234" class="cite xref">RFC5234</a>]</span>, <span>[<a href="#RFC7405" class="cite xref">RFC7405</a>]</span>), which excludes non-ASCII octets,
-empty directives, and whitespace inside names or values.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
-<div class="lang-abnf sourcecode" id="section-4.3-4">
+empty directives, and whitespace inside names or values.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<div class="lang-abnf sourcecode" id="section-5.3-4">
 <pre>
 record        = OWS version OWS *( ";" directive ) [ ";" OWS ]
 version       = %s"v=oauth-issuer-policy1"
@@ -1812,280 +1875,343 @@ name          = 1*( ALPHA / DIGIT / "_" / "-" )
 value         = *vchar-no-semi
 vchar-no-semi = %x21-3A / %x3C-7E   ; VCHAR (%x21-7E) minus ";"
 OWS           = *( SP / HTAB )
-</pre><a href="#section-4.3-4" class="pilcrow">¶</a>
+</pre><a href="#section-5.3-4" class="pilcrow">¶</a>
 </div>
-<p id="section-4.3-5">Compare directive names without regard to ASCII case. Split at
+<p id="section-5.3-5">Compare directive names without regard to ASCII case. Split at
 the first <code>=</code> and preserve the case-sensitive value, including any
 subsequent <code>=</code>. Consumers <span class="bcp14">MUST</span> ignore unknown directives that
-conform to the grammar. A repeated <code>v=</code> is malformed.<a href="#section-4.3-5" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-4.3-6">
-          <dt id="section-4.3-6.1"><code>authority=A</code></dt>
-          <dd style="margin-left: 1.5em" id="section-4.3-6.2">
-            <p id="section-4.3-6.2.1"><span class="bcp14">REQUIRED</span> exactly once. The Subject Authority in A-label form
+conform to the grammar. A repeated <code>v=</code> is malformed.<a href="#section-5.3-5" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-5.3-6">
+          <dt id="section-5.3-6.1"><code>authority=A</code></dt>
+          <dd style="margin-left: 1.5em" id="section-5.3-6.2">
+            <p id="section-5.3-6.2.1"><span class="bcp14">REQUIRED</span> exactly once. The Subject Authority in A-label form
 <span>[<a href="#RFC5891" class="cite xref">RFC5891</a>]</span>. Compare using case-insensitive ASCII comparison
-(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-4.3-6.2.1" class="pilcrow">¶</a></p>
+(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-5.3-6.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-4.3-6.3"><code>uri=URL</code></dt>
-          <dd style="margin-left: 1.5em" id="section-4.3-6.4">
-            <p id="section-4.3-6.4.1"><span class="bcp14">OPTIONAL</span>. HTTPS URL of the policy. The host can differ from <code>A</code>.
-Userinfo and fragments are prohibited.<a href="#section-4.3-6.4.1" class="pilcrow">¶</a></p>
+<dt id="section-5.3-6.3"><code>uri=URL</code></dt>
+          <dd style="margin-left: 1.5em" id="section-5.3-6.4">
+            <p id="section-5.3-6.4.1"><span class="bcp14">OPTIONAL</span>. HTTPS URL of the policy. The host can differ from <code>A</code>.
+Userinfo and fragments are prohibited.<a href="#section-5.3-6.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-4.3-6.5"><code>issuer=ISSUER_URL</code></dt>
-          <dd style="margin-left: 1.5em" id="section-4.3-6.6">
-            <p id="section-4.3-6.6.1"><span class="bcp14">OPTIONAL</span>. Issuer identifier as defined in <a href="#dii-document" class="auto internal xref">Section 3</a>.
-It can occur multiple times within and across records.<a href="#section-4.3-6.6.1" class="pilcrow">¶</a></p>
+<dt id="section-5.3-6.5"><code>issuer=ISSUER_URL</code></dt>
+          <dd style="margin-left: 1.5em" id="section-5.3-6.6">
+            <p id="section-5.3-6.6.1"><span class="bcp14">OPTIONAL</span>. Issuer identifier as defined in <a href="#dii-document" class="auto internal xref">Section 4</a>.
+It can occur multiple times within and across records.<a href="#section-5.3-6.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-4.3-6.7"><code>key=THUMBPRINT</code></dt>
-          <dd style="margin-left: 1.5em" id="section-4.3-6.8">
-            <p id="section-4.3-6.8.1"><span class="bcp14">OPTIONAL</span>. SHA-256 JWK thumbprint <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span> of the policy
+<dt id="section-5.3-6.7"><code>key=THUMBPRINT</code></dt>
+          <dd style="margin-left: 1.5em" id="section-5.3-6.8">
+            <p id="section-5.3-6.8.1"><span class="bcp14">OPTIONAL</span>. SHA-256 JWK thumbprint <span>[<a href="#RFC7638" class="cite xref">RFC7638</a>]</span> of the policy
 signing key, base64url-encoded without padding. In a record
 without <code>uri=</code>, it makes the response malformed. Two distinct
-thumbprints allow key rollover (<a href="#operational" class="auto internal xref">Section 11</a>).<a href="#section-4.3-6.8.1" class="pilcrow">¶</a></p>
+thumbprints allow key rollover (<a href="#operational" class="auto internal xref">Section 11</a>).<a href="#section-5.3-6.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-4.3-7">Each record <span class="bcp14">MUST</span> contain at least one <code>uri=</code> or <code>issuer=</code>.
-Across the records retained by <a href="#dii-lookup" class="auto internal xref">Section 5</a>, more than one
+<p id="section-5.3-7">Each record <span class="bcp14">MUST</span> contain at least one <code>uri=</code> or <code>issuer=</code>.
+Across the records retained by <a href="#dii-lookup" class="auto internal xref">Section 6</a>, more than one
 distinct <code>uri=</code> or more than two distinct <code>key=</code> values makes
-the response malformed.<a href="#section-4.3-7" class="pilcrow">¶</a></p>
-<p id="section-4.3-8">With <code>key=</code>, the consumer <span class="bcp14">MUST</span> require a <code>signed_policy</code> whose
+the response malformed.<a href="#section-5.3-7" class="pilcrow">¶</a></p>
+<p id="section-5.3-8">With <code>key=</code>, the consumer <span class="bcp14">MUST</span> require a <code>signed_policy</code> whose
 JWS header includes the signing key in <code>jwk</code>
 (<span><a href="https://rfc-editor.org/rfc/rfc7515#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC7515" class="cite xref">RFC7515</a>]</span>). The consumer <span class="bcp14">MUST</span> verify that
 the key's thumbprint equals one of the published values and that
-the signature verifies with that key. Apply <a href="#policy-integrity" class="auto internal xref">Section 3.1.4</a>.
-Any failure makes the policy malformed.<a href="#section-4.3-8" class="pilcrow">¶</a></p>
+the signature verifies with that key. Apply <a href="#policy-integrity" class="auto internal xref">Section 4.1.4</a>.
+Any failure makes the policy malformed.<a href="#section-5.3-8" class="pilcrow">¶</a></p>
+<p id="section-5.3-9">Each of the following records is valid on its own. The first lists
+an issuer inline. The second points to the default URL and pins a
+signing key; <a href="#signed-policy-variant" class="auto internal xref">Appendix C.7</a> shows the policy it retrieves.<a href="#section-5.3-9" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.3-10">
+<pre>
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;issuer=https://idp.example.net" )
+
+_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+    "authority=example.com;"
+    "uri=https://oauth-issuer-policy.example.com"
+    "/.well-known/oauth-issuer-policy;"
+    "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
+</pre><a href="#section-5.3-10" class="pilcrow">¶</a>
+</div>
+<p id="section-5.3-11">Each of the following recognized records, shown as its TXT
+strings, makes the response malformed for the reason in the comment
+before it.<a href="#section-5.3-11" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.3-12">
+<pre>
+; No authority=, and whitespace does not separate directives
+"v=oauth-issuer-policy1 issuer=https://idp.example.net"
+
+; key= in a record without uri=
+"v=oauth-issuer-policy1;authority=example.com;"
+"issuer=https://idp.example.net;"
+"key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E"
+
+; uri= is not an HTTPS URL
+"v=oauth-issuer-policy1;authority=example.com;"
+"uri=http://policy.example/"
+
+; Neither uri= nor issuer=
+"v=oauth-issuer-policy1;authority=example.com"
+</pre><a href="#section-5.3-12" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="dii-https-url">
-<section id="section-4.4">
+<section id="section-5.4">
         <h3 id="name-https-document-url">
-<a href="#section-4.4" class="section-number selfRef">4.4. </a><a href="#name-https-document-url" class="section-name selfRef">HTTPS Document URL</a>
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-https-document-url" class="section-name selfRef">HTTPS Document URL</a>
         </h3>
-<p id="section-4.4-1">The default URL uses the dedicated host and a well-known URI
-<span>[<a href="#RFC8615" class="cite xref">RFC8615</a>]</span>.<a href="#section-4.4-1" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="section-4.4-2">
+<p id="section-5.4-1">The default URL uses the dedicated host and a well-known URI
+<span>[<a href="#RFC8615" class="cite xref">RFC8615</a>]</span>.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.4-2">
 <pre>
 https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
-</pre><a href="#section-4.4-2" class="pilcrow">¶</a>
+</pre><a href="#section-5.4-2" class="pilcrow">¶</a>
 </div>
-<p id="section-4.4-3">Only a Subject Authority with a DNS-name representation can use the
+<p id="section-5.4-3">Only a Subject Authority with a DNS-name representation can use the
 dedicated host. This document defines one only for the domain
-derived from <code>email</code>.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
-<p id="section-4.4-4">For both the default URL and a pointer, consumers <span class="bcp14">MUST</span> use HTTPS
+derived from <code>email</code>.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">For both the default URL and a pointer, consumers <span class="bcp14">MUST</span> use HTTPS
 GET with TLS server authentication and <span class="bcp14">MUST NOT</span> follow redirects.
-All fetches follow Section 5.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
-<p id="section-4.4-5">Publishers <span class="bcp14">MUST</span> serve the policy as <code>application/json</code>. Consumers
+All fetches follow Section 5.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
+<p id="section-5.4-5">Publishers <span class="bcp14">MUST</span> serve the policy as <code>application/json</code>. Consumers
 <span class="bcp14">MUST</span> require status 200 and that media type or a type with the
 <code>+json</code> suffix, ignoring media type parameters. The sole exception
-is a 304 meeting <a href="#https-policy-document-contract" class="auto internal xref">Section 4.5</a>.<a href="#section-4.4-5" class="pilcrow">¶</a></p>
+is a 304 meeting <a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="https-policy-document-contract">
-<section id="section-4.5">
+<section id="section-5.5">
         <h3 id="name-https-policy-document-contr">
-<a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-https-policy-document-contr" class="section-name selfRef">HTTPS Policy Document Contract</a>
+<a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-https-policy-document-contr" class="section-name selfRef">HTTPS Policy Document Contract</a>
         </h3>
-<p id="section-4.5-1">Consumers <span class="bcp14">MUST</span> validate the complete JSON object under
-<a href="#dii-document" class="auto internal xref">Section 3</a>, so a single malformed entry invalidates the
-policy.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
-<p id="section-4.5-2">Publishers <span class="bcp14">MUST</span> limit documents to 64 KiB and 100 issuer entries.
+<p id="section-5.5-1">Consumers <span class="bcp14">MUST</span> validate the complete JSON object under
+<a href="#dii-document" class="auto internal xref">Section 4</a>, so a single malformed entry invalidates the
+policy.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
+<p id="section-5.5-2">Publishers <span class="bcp14">MUST</span> limit documents to 64 KiB and 100 issuer entries.
 Consumers <span class="bcp14">MUST</span> support at least those limits and <span class="bcp14">MAY</span> reject larger
-policies. They <span class="bcp14">SHOULD</span> bound JSON nesting depth.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
-<p id="section-4.5-3">For a cached policy, consumers <span class="bcp14">SHOULD</span> use conditional requests
-(<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>). Store the <code>uri=</code> and <code>key=</code> values
-used to retrieve and verify it. A consumer <span class="bcp14">MUST NOT</span> renew a policy
-on a 304 unless the current record has the same values, the policy
-is within the absolute age limit (<a href="#dii-caching" class="auto internal xref">Section 7</a>), and any
-<code>signed_policy</code> has not expired. Otherwise fetch unconditionally.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
-<p id="section-4.5-4">A valid 304 renews freshness while preserving the lookup state
-and the original age of the cache entry.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+policies. They <span class="bcp14">SHOULD</span> bound JSON nesting depth.<a href="#section-5.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
 <div id="dii-lookup">
-<section id="section-5">
+<section id="section-6">
       <h2 id="name-lookup-procedure">
-<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-lookup-procedure" class="section-name selfRef">Lookup Procedure</a>
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-lookup-procedure" class="section-name selfRef">Lookup Procedure</a>
       </h2>
-<p id="section-5-1">The Resource Authorization Server performs steps 1 and 2 once
+<p id="section-6-1">The Resource Authorization Server performs steps 1 and 2 once
 in either lookup mode. Canonical lookup continues with steps 3
 and 4, and HTTPS-only lookup uses
-<a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a> in their place.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-5-2">
-<li id="section-5-2.1">
-          <p id="section-5-2.1.1">Query TXT records at <code>_oauth-issuer-policy.{A}</code> and classify
-the response under <a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>.<a href="#section-5-2.1.1" class="pilcrow">¶</a></p>
+<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a> in their place.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-6-2">
+<li id="section-6-2.1">
+          <p id="section-6-2.1.1">Query TXT records at <code>_oauth-issuer-policy.{A}</code> and identify the
+recognized records (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>).<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5-2.1.2.1">
-              <p id="section-5-2.1.2.1.1"><code>negative-authoritative</code> for NXDOMAIN or NOERROR with no
-recognized records, including an empty answer.<a href="#section-5-2.1.2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-6-2.1.2.1">
+              <p id="section-6-2.1.2.1.1">NXDOMAIN, or NOERROR with no recognized records, including an
+empty answer: the result is Negative.<a href="#section-6-2.1.2.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-5-2.1.2.2">
-              <p id="section-5-2.1.2.2.1"><code>affirmative</code> for NOERROR with at least one recognized record.<a href="#section-5-2.1.2.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-6-2.1.2.2">
+              <p id="section-6-2.1.2.2.1">NOERROR with at least one recognized record: continue with
+step 2.<a href="#section-6-2.1.2.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-5-2.1.2.3">
-              <p id="section-5-2.1.2.3.1"><code>indeterminate</code> for any other outcome, including SERVFAIL,
-REFUSED, timeout, unresolved truncation, or an unavailable
-or untrusted resolution path.<a href="#section-5-2.1.2.3.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-6-2.1.2.3">
+              <p id="section-6-2.1.2.3.1">Any other outcome, including SERVFAIL, REFUSED, timeout,
+unresolved truncation, or an unavailable or untrusted
+resolution path: the result is Indeterminate.<a href="#section-6-2.1.2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-5-2.1.3">
-Proceed only on an <code>affirmative</code> response. For any other
-result, consumers <span class="bcp14">MUST NOT</span> fetch over HTTPS. Stop and apply
-<a href="#dii-failures" class="auto internal xref">Section 5.1</a>.<a href="#section-5-2.1.3" class="pilcrow">¶</a></p>
+<p id="section-6-2.1.3">
+In the Negative and Indeterminate cases, consumers <span class="bcp14">MUST NOT</span> fetch
+over HTTPS. Stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.1.3" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-5-2.2">
-          <p id="section-5-2.2.1">Split each recognized record at <code>;</code> and check <code>authority=</code>
+        <li id="section-6-2.2">
+          <p id="section-6-2.2.1">Split each recognized record at <code>;</code> and check <code>authority=</code>
 before validating other directives. A missing or repeated
-<code>authority=</code> makes the response <code>malformed</code>. Discard records
+<code>authority=</code> makes the response malformed. Discard records
 whose authority differs from <code>A</code> (Section 4.5 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>) without further validation. If none
-remain, the response is <code>malformed</code>.<a href="#section-5-2.2.1" class="pilcrow">¶</a></p>
-<p id="section-5-2.2.2">
-Validate all remaining records under <a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>,
+remain, the response is malformed.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+<p id="section-6-2.2.2">
+Validate all remaining records under <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>,
 including the limits on distinct pointers and keys. Any
-violation makes the response <code>malformed</code>. Stop and apply
-<a href="#dii-failures" class="auto internal xref">Section 5.1</a> on any <code>malformed</code> response.<a href="#section-5-2.2.2" class="pilcrow">¶</a></p>
+violation makes the response malformed. A malformed response
+is Indeterminate: stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.2.2" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-5-2.3">
-          <p id="section-5-2.3.1">If any validated record contains <code>uri=</code>, fetch the policy
-(<a href="#dii-https-url" class="auto internal xref">Section 4.4</a>) and apply any <code>key=</code> requirements. Step 2
+        <li id="section-6-2.3">
+          <p id="section-6-2.3.1">If any validated record contains <code>uri=</code>, fetch the policy
+(<a href="#dii-https-url" class="auto internal xref">Section 5.4</a>) and apply any <code>key=</code> requirements. Step 2
 checks the syntax of all <code>issuer=</code> values, but none can
 authorize an issuer in this case, even if retrieval fails.
-This ends the lookup.<a href="#section-5-2.3.1" class="pilcrow">¶</a></p>
+This ends the lookup.<a href="#section-6-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-5-2.4">
-          <p id="section-5-2.4.1">Otherwise, construct a virtual policy with <code>subject_authority</code>
+        <li id="section-6-2.4">
+          <p id="section-6-2.4.1">Otherwise, construct a virtual policy with <code>subject_authority</code>
 equal to <code>A</code> and one entry in <code>authorized_issuers</code> for each
 distinct <code>issuer=</code> value. Each entry contains only <code>issuer</code>.
-Apply the same verification rules as for HTTPS.<a href="#section-5-2.4.1" class="pilcrow">¶</a></p>
+Apply the same verification rules as for HTTPS.<a href="#section-6-2.4.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<div id="dii-failures">
-<section id="section-5.1">
-        <h3 id="name-failure-handling">
-<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-failure-handling" class="section-name selfRef">Failure Handling</a>
+<div id="https-only-lookup">
+<section id="section-6.1">
+        <h3 id="name-https-only-lookup">
+<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-https-only-lookup" class="section-name selfRef">HTTPS-Only Lookup</a>
         </h3>
-<p id="section-5.1-1">An <code>affirmative</code> DNS response means only that a recognized record
-exists, while the policy lookup has its own result under Section
-3.4 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-5.1-2">
-          <dt id="section-5.1-2.1">Affirmative:</dt>
-          <dd style="margin-left: 1.5em" id="section-5.1-2.2">
-            <p id="section-5.1-2.2.1">A valid inline or HTTPS policy matches <code>A</code>, including a policy
-with no authorized issuers. A valid 304 retains the cached
-policy's state (<a href="#https-policy-document-contract" class="auto internal xref">Section 4.5</a>).<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-5.1-2.3">Negative:</dt>
-          <dd style="margin-left: 1.5em" id="section-5.1-2.4">
-            <p id="section-5.1-2.4.1">DNS returned <code>negative-authoritative</code>.<a href="#section-5.1-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-5.1-2.5">Indeterminate:</dt>
-          <dd style="margin-left: 1.5em" id="section-5.1-2.6">
-            <p id="section-5.1-2.6.1">Consumers <span class="bcp14">MUST</span> classify every other outcome as Indeterminate.
-This includes failed or malformed DNS responses, failure to
-reach or authenticate the policy host, an unacceptable HTTP
-response, an oversized or malformed document, an authority
-mismatch, or failed signature checks. Once DNS names a host,
-even NXDOMAIN for that host or HTTP 404 or 410 is Indeterminate.<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-</dl>
-<p id="section-5.1-3">Consumers <span class="bcp14">MUST NOT</span> fall back to another channel or evidence source
+<p id="section-6.1-1">After steps 1 and 2 of <a href="#dii-lookup" class="auto internal xref">Section 6</a>, the Resource Authorization
+Server <span class="bcp14">MUST</span> apply these rules to the validated records.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-6.1-2">
+<li id="section-6.1-2.1">
+            <p id="section-6.1-2.1.1">Check for the exact opt-in in <a href="#dedicated-policy-host" class="auto internal xref">Section 5.2</a>. If
+no remaining record contains the default <code>uri=</code>, stop with an
+Indeterminate result and discard the cached policy as specified
+in <a href="#cache-replacement" class="auto internal xref">Section 8.3</a>.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li id="section-6.1-2.2">
+            <p id="section-6.1-2.2.1">Fetch the policy at the independently constructed default URL
+(<a href="#dii-https-url" class="auto internal xref">Section 5.4</a>) and enforce any <code>key=</code> directives. Failure
+to resolve the dedicated host is Indeterminate.<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        </ol>
+<p id="section-6.1-3">The Resource Authorization Server <span class="bcp14">MUST NOT</span> use the TXT records
+to supply issuers or select a host or path in this mode. The same
+policy validation and issuer checks apply (<a href="#dii-verification" class="auto internal xref">Section 7</a>).<a href="#section-6.1-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="dii-failures">
+<section id="section-6.2">
+        <h3 id="name-failure-handling">
+<a href="#section-6.2" class="section-number selfRef">6.2. </a><a href="#name-failure-handling" class="section-name selfRef">Failure Handling</a>
+        </h3>
+<p id="section-6.2-1">The lookup ends in one of the three states of Section 3.4 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Recognized DNS records alone do not make it
+Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<thead>
+            <tr>
+              <th class="text-left" rowspan="1" colspan="1">Lookup outcome</th>
+              <th class="text-left" rowspan="1" colspan="1">State</th>
+              <th class="text-left" rowspan="1" colspan="1">Effect on evaluation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Valid inline or HTTPS policy for <code>A</code> with a matching entry</td>
+              <td class="text-left" rowspan="1" colspan="1">Affirmative</td>
+              <td class="text-left" rowspan="1" colspan="1">Method satisfied</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Valid policy for <code>A</code> with no matching entry, including an empty <code>authorized_issuers</code>
+</td>
+              <td class="text-left" rowspan="1" colspan="1">Affirmative</td>
+              <td class="text-left" rowspan="1" colspan="1">Reject</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">The TXT query at <code>_oauth-issuer-policy.{A}</code> returns NXDOMAIN, or NOERROR with no recognized records</td>
+              <td class="text-left" rowspan="1" colspan="1">Negative</td>
+              <td class="text-left" rowspan="1" colspan="1">Reject</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or with <code>key=</code> requirements the cached policy does not meet</td>
+              <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
+              <td class="text-left" rowspan="1" colspan="1">Discard the cached policy and reject (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
+            </tr>
+            <tr>
+              <td class="text-left" rowspan="1" colspan="1">Any other failure, including failure to resolve or reach the policy host</td>
+              <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
+              <td class="text-left" rowspan="1" colspan="1">Reject unless <a href="#dii-caching" class="auto internal xref">Section 8</a> permits cached evidence</td>
+            </tr>
+          </tbody>
+        </table>
+<p id="section-6.2-3">A valid 304 retains the cached policy's state
+(<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>). Consumers <span class="bcp14">MUST</span> classify every
+outcome not listed as Affirmative or Negative as Indeterminate.
+This includes failed or malformed DNS responses, failure to reach
+or authenticate the policy host, an unacceptable HTTP response, an
+oversized or malformed document, an authority mismatch, or failed
+signature checks. Once DNS names a host, even NXDOMAIN for that
+host or HTTP 404 or 410 is Indeterminate.<a href="#section-6.2-3" class="pilcrow">¶</a></p>
+<p id="section-6.2-4">Consumers <span class="bcp14">MUST NOT</span> fall back to another channel or evidence source
 (Section 3.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Neither Negative nor
 Indeterminate satisfies the method (Section 3.4.2 of
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), and <a href="#dii-caching" class="auto internal xref">Section 7</a> limits any use of
-previously cached Affirmative evidence.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), and <a href="#dii-caching" class="auto internal xref">Section 8</a> limits any use of
+previously cached Affirmative evidence.<a href="#section-6.2-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
 <div id="dii-verification">
-<section id="section-6">
+<section id="section-7">
       <h2 id="name-verification">
-<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-verification" class="section-name selfRef">Verification</a>
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-verification" class="section-name selfRef">Verification</a>
       </h2>
-<p id="section-6-1">To evaluate <code>domain_authorized_issuer</code>, the Resource Authorization
-Server <span class="bcp14">MUST</span> perform the following steps.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-6-2">
-<li id="section-6-2.1">
-          <p id="section-6-2.1.1">Use <code>A</code> determined under Section 4.5 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.
+<p id="section-7-1">To evaluate <code>domain_authorized_issuer</code>, the Resource Authorization
+Server <span class="bcp14">MUST</span> perform the following steps.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-7-2">
+<li id="section-7-2.1">
+          <p id="section-7-2.1.1">Use <code>A</code> determined under Section 4.5 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.
 If no authority can be determined, reject the assertion in
-step 3 of Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
+step 3 of Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-7-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-6-2.2">
-          <p id="section-6-2.2.1">Retrieve the policy using the configured lookup mode
-(<a href="#combining-dai-methods" class="auto internal xref">Section 8.3</a>), subject to <a href="#dii-caching" class="auto internal xref">Section 7</a>.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+        <li id="section-7-2.2">
+          <p id="section-7-2.2.1">Retrieve the policy using the configured lookup mode
+(<a href="#combining-dai-methods" class="auto internal xref">Section 3.3</a>), subject to <a href="#dii-caching" class="auto internal xref">Section 8</a>.<a href="#section-7-2.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-6-2.3">
-          <p id="section-6-2.3.1">Compare <code>subject_authority</code> with <code>A</code> under Section 4.5 of
+        <li id="section-7-2.3">
+          <p id="section-7-2.3.1">Compare <code>subject_authority</code> with <code>A</code> under Section 4.5 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. A mismatch makes the policy malformed
-(<a href="#dii-failures" class="auto internal xref">Section 5.1</a>). A virtual policy matches by construction.<a href="#section-6-2.3.1" class="pilcrow">¶</a></p>
+(<a href="#dii-failures" class="auto internal xref">Section 6.2</a>). A virtual policy matches by construction.<a href="#section-7-2.3.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-6-2.4">
-          <p id="section-6-2.4.1">Require at least one entry in <code>authorized_issuers</code> to pass all
-four checks. Entries are independent and unordered.<a href="#section-6-2.4.1" class="pilcrow">¶</a></p>
-<p id="section-6-2.4.2">
+        <li id="section-7-2.4">
+          <p id="section-7-2.4.1">Require at least one entry in <code>authorized_issuers</code> to pass all
+four checks. Entries are independent and unordered.<a href="#section-7-2.4.1" class="pilcrow">¶</a></p>
+<p id="section-7-2.4.2">
 a. Compare <code>issuer</code> with <code>iss</code> by exact, case-sensitive string
    equality without normalization, so <code>https://a</code> and
-   <code>https://a/</code> differ.<a href="#section-6-2.4.2" class="pilcrow">¶</a></p>
-<p id="section-6-2.4.3">
+   <code>https://a/</code> differ.<a href="#section-7-2.4.2" class="pilcrow">¶</a></p>
+<p id="section-7-2.4.3">
 b. Require <code>tenant</code> to be absent from both the entry and the
    assertion, or present in both with identical case-sensitive
    values. The latter case requires a grant profile that attests
    the top-level <code>tenant</code> claim. Consumers <span class="bcp14">MUST NOT</span> compare
-   tenants across issuers.<a href="#section-6-2.4.3" class="pilcrow">¶</a></p>
-<p id="section-6-2.4.4">
+   tenants across issuers.<a href="#section-7-2.4.3" class="pilcrow">¶</a></p>
+<p id="section-7-2.4.4">
 c. Require <code>subject_identifier_formats</code> to list the assertion's
    Subject Identifier format or, if the member is absent, require
-   that format to be <code>email</code>.<a href="#section-6-2.4.4" class="pilcrow">¶</a></p>
-<p id="section-6-2.4.5">
+   that format to be <code>email</code>.<a href="#section-7-2.4.4" class="pilcrow">¶</a></p>
+<p id="section-7-2.4.5">
 d. Apply each time bound that is present. Reject an entry before
    <code>valid_from</code>, except that consumers <span class="bcp14">MAY</span> allow up to five
    minutes of clock skew at that bound. They <span class="bcp14">MUST NOT</span> accept
-   an entry at or after <code>valid_until</code>, even with clock skew.<a href="#section-6-2.4.5" class="pilcrow">¶</a></p>
+   an entry at or after <code>valid_until</code>, even with clock skew.<a href="#section-7-2.4.5" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-6-3">A valid policy with a matching entry satisfies the method.
+<p id="section-7-3">A valid policy with a matching entry satisfies the method.
 Otherwise the Resource Authorization Server rejects the assertion
-with the error specified in Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-6-3" class="pilcrow">¶</a></p>
-<p id="section-6-4">For example, two entries for one issuer can authorize different
+with the error specified in Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-7-3" class="pilcrow">¶</a></p>
+<p id="section-7-4">For example, two entries for one issuer can authorize different
 tenants, but an assertion for one tenant cannot use the format or
-time window of the other tenant's entry.<a href="#section-6-4" class="pilcrow">¶</a></p>
-<div id="observe-before-enforce">
-<section id="section-6.1">
-        <h3 id="name-observing-before-enforcing">
-<a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-observing-before-enforcing" class="section-name selfRef">Observing Before Enforcing</a>
-        </h3>
-<p id="section-6.1-1">Before adding DAI to its Trust Policy, a Resource Authorization
-Server can record lookup outcomes and match results without
-affecting acceptance (<a href="#privacy" class="auto internal xref">Section 10</a>). Once listed, the method is
-mandatory (Section 3.2.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), and publishers
-cannot waive enforcement.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
-</section>
-</div>
+time window of the other tenant's entry.<a href="#section-7-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="dii-caching">
-<section id="section-7">
+<section id="section-8">
       <h2 id="name-caching">
-<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-caching" class="section-name selfRef">Caching</a>
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-caching" class="section-name selfRef">Caching</a>
       </h2>
 <div id="freshness">
-<section id="section-7.1">
+<section id="section-8.1">
         <h3 id="name-freshness">
-<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-freshness" class="section-name selfRef">Freshness</a>
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-freshness" class="section-name selfRef">Freshness</a>
         </h3>
-<p id="section-7.1-1">Consumers <span class="bcp14">MUST</span> limit freshness to the following lifetimes, subject
-to the caps and minimum below.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<p id="section-8.1-1">Consumers <span class="bcp14">MUST</span> limit freshness to the following lifetimes, subject
+to the caps and minimum below.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Representation</th>
@@ -2103,155 +2229,96 @@ to the caps and minimum below.<a href="#section-7.1-1" class="pilcrow">¶</a></p
             </tr>
           </tbody>
         </table>
-<p id="section-7.1-3">If <span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span> yields no explicit HTTP lifetime,
+<p id="section-8.1-3">If <span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.2.1" class="relref">Section 4.2.1</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span> yields no explicit HTTP lifetime,
 the local default <span class="bcp14">MUST NOT</span> exceed one hour. To reduce timing
 disclosure (<a href="#privacy" class="auto internal xref">Section 10</a>), consumers <span class="bcp14">MAY</span> apply a minimum freshness
-lifetime of up to five minutes even when DNS or HTTP specifies less.<a href="#section-7.1-3" class="pilcrow">¶</a></p>
-<p id="section-7.1-4">Consumers compute the age and HTTP freshness of an HTTPS policy
+lifetime of up to five minutes even when DNS or HTTP specifies less.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
+<p id="section-8.1-4">Consumers compute the age and HTTP freshness of an HTTPS policy
 under <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>, including the <code>Age</code> header field, and honor its
 cache directives. Consumers <span class="bcp14">MUST NOT</span> store a response marked
 <code>no-store</code>. For a response marked <code>no-cache</code> or <code>must-revalidate</code>,
 they <span class="bcp14">MUST NOT</span> apply the minimum freshness lifetime above or the
-stale use in <a href="#cache-replacement" class="auto internal xref">Section 7.2</a>.<a href="#section-7.1-4" class="pilcrow">¶</a></p>
-<p id="section-7.1-5">Consumers <span class="bcp14">MUST NOT</span> treat a DNS result as fresh for more than one
+stale use in <a href="#cache-replacement" class="auto internal xref">Section 8.3</a>.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
+<p id="section-8.1-5">Consumers <span class="bcp14">MUST NOT</span> treat a DNS result as fresh for more than one
 hour unless they validated it with DNSSEC or a validating resolver
 reported successful validation over an authenticated channel.
 Subject Authorities <span class="bcp14">SHOULD</span> publish DNS records and HTTPS policies
-with lifetimes of at most one hour, shorter during revocation.<a href="#section-7.1-5" class="pilcrow">¶</a></p>
-<p id="section-7.1-6">Consumers <span class="bcp14">MUST</span> cap the age of any cached policy at 24 hours or
+with lifetimes of at most one hour, shorter during revocation.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
+<p id="section-8.1-6">Consumers <span class="bcp14">MUST</span> cap the age of any cached policy at 24 hours or
 less, regardless of TTL, HTTP freshness, or revalidation. Beyond
 that limit consumers <span class="bcp14">MUST</span> discard the entry and fetch
-unconditionally. The expiry and replay rules in <a href="#policy-replay" class="auto internal xref">Section 3.1.3</a>
-apply throughout.<a href="#section-7.1-6" class="pilcrow">¶</a></p>
+unconditionally. The expiry and replay rules in <a href="#policy-replay" class="auto internal xref">Section 4.1.3</a>
+apply throughout.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="conditional-revalidation">
+<section id="section-8.2">
+        <h3 id="name-conditional-revalidation">
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-conditional-revalidation" class="section-name selfRef">Conditional Revalidation</a>
+        </h3>
+<p id="section-8.2-1">For a cached policy, consumers <span class="bcp14">SHOULD</span> use conditional requests
+(<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>). Store the <code>uri=</code> and <code>key=</code> values
+used to retrieve and verify it. A consumer <span class="bcp14">MUST NOT</span> renew a policy
+on a 304 unless the current record has the same values, the policy
+is within the absolute age limit (<a href="#freshness" class="auto internal xref">Section 8.1</a>), and any
+<code>signed_policy</code> has not expired. Otherwise fetch unconditionally.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">A valid 304 renews freshness while preserving the lookup state
+and the original age of the cache entry.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cache-replacement">
-<section id="section-7.2">
+<section id="section-8.3">
         <h3 id="name-replacing-and-reusing-a-pol">
-<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-replacing-and-reusing-a-pol" class="section-name selfRef">Replacing and Reusing a Policy</a>
+<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-replacing-and-reusing-a-pol" class="section-name selfRef">Replacing and Reusing a Policy</a>
         </h3>
-<p id="section-7.2-1">An Affirmative or Negative live result, including an explicit
+<p id="section-8.3-1">An Affirmative or Negative live result, including an explicit
 denial, replaces the cached entry. Under HTTPS-only lookup, a
-valid <code>affirmative</code> DNS response with no remaining pointer to
-the default URL withdraws the opt-in. The consumer <span class="bcp14">MUST</span> discard any
-policy cached for that Subject Authority even though the lookup
-is Indeterminate (<a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>).
-A malformed response does not establish withdrawal.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2">A valid <code>affirmative</code> DNS response also ends a cached policy's use
-if its <code>uri=</code> differs from the one used to retrieve that policy
-(<a href="#https-policy-document-contract" class="auto internal xref">Section 4.5</a>), or if it carries <code>key=</code>
+valid DNS response with recognized records but no remaining
+pointer to the default URL withdraws the opt-in. The consumer <span class="bcp14">MUST</span>
+discard any policy cached for that Subject Authority even though
+the lookup is Indeterminate (<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>).
+A malformed response does not establish withdrawal.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+<p id="section-8.3-2">A valid DNS response with recognized records also ends a cached
+policy's use if its <code>uri=</code> differs from the one used to retrieve
+that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), or if it carries <code>key=</code>
 values and the policy does not meet the <code>key=</code> requirements of
-<a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>. The consumer <span class="bcp14">MUST</span> discard such a policy, even if
-retrieval fails.<a href="#section-7.2-2" class="pilcrow">¶</a></p>
-<p id="section-7.2-3">During a transient Indeterminate result, a consumer <span class="bcp14">MAY</span> use a
+<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>. The consumer <span class="bcp14">MUST</span> discard such a policy, even if
+retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+<p id="section-8.3-3">During a transient Indeterminate result, a consumer <span class="bcp14">MAY</span> use a
 cached Affirmative policy for up to one hour after freshness ends,
 within the absolute age limit. Repeated failures cannot extend
-this interval (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-7.2-3" class="pilcrow">¶</a></p>
+this interval (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-8.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cache-results">
-<section id="section-7.3">
+<section id="section-8.4">
         <h3 id="name-other-lookup-results">
-<a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-other-lookup-results" class="section-name selfRef">Other Lookup Results</a>
+<a href="#section-8.4" class="section-number selfRef">8.4. </a><a href="#name-other-lookup-results" class="section-name selfRef">Other Lookup Results</a>
         </h3>
-<p id="section-7.3-1">Consumers <span class="bcp14">SHOULD</span> cache Negative results to limit lookup work, but
+<p id="section-8.4-1">Consumers <span class="bcp14">SHOULD</span> cache Negative results to limit lookup work, but
 <span class="bcp14">MUST NOT</span> exceed the shorter of one hour and the DNS answer's
 lifetime. Use the negative TTL from <span>[<a href="#RFC2308" class="cite xref">RFC2308</a>]</span> for NXDOMAIN or
 NODATA and the remaining TXT record set TTL for an answer with no
 recognized records. Five minutes or the remaining lifetime, if
 shorter, is <span class="bcp14">RECOMMENDED</span>. The same cap <span class="bcp14">SHOULD</span> apply to an explicit
-denial so that a new authorization takes effect promptly.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3-2">Consumers <span class="bcp14">MAY</span> briefly cache Indeterminate results to limit retries.
+denial so that a new authorization takes effect promptly.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
+<p id="section-8.4-2">Consumers <span class="bcp14">MAY</span> briefly cache Indeterminate results to limit retries.
 At most five minutes is <span class="bcp14">RECOMMENDED</span>. A cached failure <span class="bcp14">MUST NOT</span>
-serve as a policy.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+serve as a policy.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="withdrawal-latency">
-<section id="section-7.4">
+<section id="section-8.5">
         <h3 id="name-withdrawal-latency">
-<a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-withdrawal-latency" class="section-name selfRef">Withdrawal Latency</a>
+<a href="#section-8.5" class="section-number selfRef">8.5. </a><a href="#name-withdrawal-latency" class="section-name selfRef">Withdrawal Latency</a>
         </h3>
-<p id="section-7.4-1">An issuer can remain authorized for the sum of the propagation
+<p id="section-8.5-1">An issuer can remain authorized for the sum of the propagation
 time to authoritative servers, upstream DNS and HTTP cache lifetimes,
 and the consumer's freshness and stale-use intervals. A recursive
 resolver can use the full advertised TTL (<span><a href="https://rfc-editor.org/rfc/rfc1035#section-4.1.3" class="relref">Section 4.1.3</a> of [<a href="#RFC1035" class="cite xref">RFC1035</a>]</span>)
 regardless of local caps. A policy host can also replay an unexpired
 signed policy to a consumer that has not accepted a newer one
-(<a href="#policy-replay" class="auto internal xref">Section 3.1.3</a>).<a href="#section-7.4-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-</section>
-</div>
-<div id="trust-methods">
-<section id="section-8">
-      <h2 id="name-trust-methods">
-<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-trust-methods" class="section-name selfRef">Trust Methods</a>
-      </h2>
-<div id="trust-method-domain-authorized-issuer">
-<section id="section-8.1">
-        <h3 id="name-domain_authorized_issuer">
-<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-domain_authorized_issuer" class="section-name selfRef">domain_authorized_issuer</a>
-        </h3>
-<p id="section-8.1-1">The <code>domain_authorized_issuer</code> method authorizes the Assertion Issuer
-when the Subject Authority's policy contains a matching entry
-(<a href="#dii-verification" class="auto internal xref">Section 6</a>). Omitting <code>lookup</code> selects canonical lookup
-(<a href="#dii-lookup" class="auto internal xref">Section 5</a>).<a href="#section-8.1-1" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-8.1-2">
-<pre>
-{
-  "method": "domain_authorized_issuer"
-}
-</pre><a href="#section-8.1-2" class="pilcrow">¶</a>
-</div>
-</section>
-</div>
-<div id="trust-method-https-authorized-issuer">
-<section id="section-8.2">
-        <h3 id="name-https-only-deployment-varia">
-<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-https-only-deployment-varia" class="section-name selfRef">HTTPS-Only Deployment Variant</a>
-        </h3>
-<p id="section-8.2-1">The <span class="bcp14">OPTIONAL</span> <code>lookup</code> member, when present, <span class="bcp14">MUST</span> be the string
-<code>https_only</code>, which selects the dedicated host for the same method.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-8.2-2">
-<pre>
-{
-  "method": "domain_authorized_issuer",
-  "lookup": "https_only"
-}
-</pre><a href="#section-8.2-2" class="pilcrow">¶</a>
-</div>
-<p id="section-8.2-3">After steps 1 and 2 of <a href="#dii-lookup" class="auto internal xref">Section 5</a>, the Resource Authorization
-Server <span class="bcp14">MUST</span> apply these rules to the validated records.<a href="#section-8.2-3" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-8.2-4">
-<li id="section-8.2-4.1">
-            <p id="section-8.2-4.1.1">Check for the exact opt-in in <a href="#dedicated-policy-host" class="auto internal xref">Section 4.2</a>. If
-no remaining record contains the default <code>uri=</code>, stop with an
-Indeterminate result and discard the cached policy as specified
-in <a href="#cache-replacement" class="auto internal xref">Section 7.2</a>.<a href="#section-8.2-4.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-8.2-4.2">
-            <p id="section-8.2-4.2.1">Fetch the policy at the independently constructed default URL
-(<a href="#dii-https-url" class="auto internal xref">Section 4.4</a>) and enforce any <code>key=</code> directives. Failure
-to resolve the dedicated host is Indeterminate.<a href="#section-8.2-4.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ol>
-<p id="section-8.2-5">The Resource Authorization Server <span class="bcp14">MUST NOT</span> use the TXT records
-to supply issuers or select a host or path in this mode. The same
-policy validation and issuer checks apply (<a href="#dii-verification" class="auto internal xref">Section 6</a>).<a href="#section-8.2-5" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="combining-dai-methods">
-<section id="section-8.3">
-        <h3 id="name-choosing-the-lookup-mode">
-<a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-choosing-the-lookup-mode" class="section-name selfRef">Choosing the Lookup Mode</a>
-        </h3>
-<p id="section-8.3-1">Canonical lookup accepts both inline issuers and DNS-selected
-policy locations, while HTTPS-only lookup restricts retrieval to
-the dedicated host (<a href="#https-only-trust-model" class="auto internal xref">Section 9.3</a>).<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">A Trust Policy lists at most one namespace method (Section 3.1 of
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). The Resource Authorization Server <span class="bcp14">MUST NOT</span>
-try the other lookup mode if the selected mode fails or evaluate
-both as alternatives for the same assertion.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+(<a href="#policy-replay" class="auto internal xref">Section 4.1.3</a>).<a href="#section-8.5-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2283,7 +2350,7 @@ Resource Authorization Server requires.<a href="#section-9.1-2" class="pilcrow">
 <a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-transport-integrity" class="section-name selfRef">Transport Integrity</a>
         </h3>
 <p id="section-9.2-1">Inline publication relies on DNS, while for a pointer DNS selects
-the policy host and TLS authenticates that host (<a href="#dii-https-url" class="auto internal xref">Section 4.4</a>).
+the policy host and TLS authenticates that host (<a href="#dii-https-url" class="auto internal xref">Section 5.4</a>).
 Publishers can use CAA <span>[<a href="#RFC8659" class="cite xref">RFC8659</a>]</span> and Certificate Transparency
 monitoring to reduce the risk of certificate misissuance.<a href="#section-9.2-1" class="pilcrow">¶</a></p>
 </section>
@@ -2297,7 +2364,7 @@ monitoring to reduce the risk of certificate misissuance.<a href="#section-9.2-1
 withdraw the opt-in or disrupt key verification, but it cannot
 select a different host or supply authorized issuers.<a href="#section-9.3-1" class="pilcrow">¶</a></p>
 <p id="section-9.3-2">Control of the dedicated host still matters: an unclaimed subdomain
-can expose an opted-in domain to takeover (<a href="#dedicated-policy-host" class="auto internal xref">Section 4.2</a>).
+can expose an opted-in domain to takeover (<a href="#dedicated-policy-host" class="auto internal xref">Section 5.2</a>).
 False DNS resolution combined with a fraudulent TLS certificate
 can substitute a policy. The host operator controls policy content
 unless the consumer requires independent integrity protection
@@ -2316,11 +2383,11 @@ issuer. A poisoned resolver can repeat a false answer each time the
 consumer refreshes, beyond the consumer's own cache limits.<a href="#section-9.4-1" class="pilcrow">¶</a></p>
 <p id="section-9.4-2">Subject Authorities <span class="bcp14">SHOULD</span> sign <code>_oauth-issuer-policy.{A}</code> with
 DNSSEC. Consumers performing DNSSEC validation <span class="bcp14">MUST</span> classify a
-validation failure as <code>indeterminate</code>. Other consumers <span class="bcp14">SHOULD</span> use
+validation failure as Indeterminate. Other consumers <span class="bcp14">SHOULD</span> use
 an authenticated channel to a trusted resolver, such as DNS over
 HTTPS or DNS over TLS.<a href="#section-9.4-2" class="pilcrow">¶</a></p>
 <p id="section-9.4-3">Consumers <span class="bcp14">MUST</span> discard records whose <code>authority=</code> differs from <code>A</code>
-(<a href="#dii-lookup" class="auto internal xref">Section 5</a>), which prevents a wildcard carrying another
+(<a href="#dii-lookup" class="auto internal xref">Section 6</a>), which prevents a wildcard carrying another
 domain's authorization from applying to the queried namespace.
 Avoid wildcard TXT records and monitor for unexpected changes
 across resolvers.<a href="#section-9.4-3" class="pilcrow">¶</a></p>
@@ -2347,9 +2414,9 @@ even if the hosting provider controls the HTTPS response.<a href="#section-9.5-3
 <p id="section-9.5-4">An intermediary can strip both <code>signed_policy</code> and the outer
 <code>crit</code>, and only a signature requirement established independently,
 through <code>key=</code> or local policy, prevents that downgrade. A consumer
-requiring a signature <span class="bcp14">MUST NOT</span> accept TLS alone (<a href="#signed-policy" class="auto internal xref">Section 3.1</a>).
+requiring a signature <span class="bcp14">MUST NOT</span> accept TLS alone (<a href="#signed-policy" class="auto internal xref">Section 4.1</a>).
 The host can still withhold the policy or replay an older one
-within the limits of <a href="#policy-replay" class="auto internal xref">Section 3.1.3</a>.<a href="#section-9.5-4" class="pilcrow">¶</a></p>
+within the limits of <a href="#policy-replay" class="auto internal xref">Section 4.1.3</a>.<a href="#section-9.5-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="policy-conflicts">
@@ -2357,7 +2424,7 @@ within the limits of <a href="#policy-replay" class="auto internal xref">Section
         <h3 id="name-policy-conflicts-and-determ">
 <a href="#section-9.6" class="section-number selfRef">9.6. </a><a href="#name-policy-conflicts-and-determ" class="section-name selfRef">Policy Conflicts and Determinism</a>
         </h3>
-<p id="section-9.6-1">Record order cannot decide which issuer to trust: <a href="#dii-lookup" class="auto internal xref">Section 5</a>
+<p id="section-9.6-1">Record order cannot decide which issuer to trust: <a href="#dii-lookup" class="auto internal xref">Section 6</a>
 combines inline issuers, gives a valid pointer precedence, and
 rejects conflicting pointers. Verifiers using different Public
 Suffix List snapshots can nevertheless query different authorities
@@ -2422,14 +2489,14 @@ many domains. Consumers <span class="bcp14">MUST</span> enforce global and per-S
 rate limits and bound concurrent lookups. They can also limit the
 number of distinct authorities queried per interval and classify
 excess lookups as Indeterminate.<a href="#section-9.10-1" class="pilcrow">¶</a></p>
-<p id="section-9.10-2">Consumers <span class="bcp14">SHOULD</span> prefer cached results within <a href="#dii-caching" class="auto internal xref">Section 7</a> and
+<p id="section-9.10-2">Consumers <span class="bcp14">SHOULD</span> prefer cached results within <a href="#dii-caching" class="auto internal xref">Section 8</a> and
 <span class="bcp14">SHOULD</span> defer live lookups until after client authentication and
 inexpensive assertion checks, including signature, audience, and
 expiry (Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-9.10-2" class="pilcrow">¶</a></p>
 <p id="section-9.10-3">In both modes an untrusted party can control the address to which
 a policy host resolves. Apply the address, timeout, and size limits
 in Section 5.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> before relying on document
-validation. <a href="#dii-https-url" class="auto internal xref">Section 4.4</a> prohibits redirects.<a href="#section-9.10-3" class="pilcrow">¶</a></p>
+validation. <a href="#dii-https-url" class="auto internal xref">Section 5.4</a> prohibits redirects.<a href="#section-9.10-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2447,7 +2514,7 @@ email address.<a href="#section-10-1" class="pilcrow">¶</a></p>
 <p id="section-10-2">Resource Authorization Servers <span class="bcp14">SHOULD</span> use a privacy-preserving
 resolver path and <span class="bcp14">SHOULD NOT</span> perform lookups until needed for a
 specific verification decision. Consumers <span class="bcp14">SHOULD</span> reuse policies
-within <a href="#dii-caching" class="auto internal xref">Section 7</a> to reduce timing disclosure.<a href="#section-10-2" class="pilcrow">¶</a></p>
+within <a href="#dii-caching" class="auto internal xref">Section 8</a> to reduce timing disclosure.<a href="#section-10-2" class="pilcrow">¶</a></p>
 <p id="section-10-3">Published policies can reveal identity providers, tenant identifiers,
 and contract end dates. Publish only the information needed for
 verification.<a href="#section-10-3" class="pilcrow">¶</a></p>
@@ -2460,35 +2527,40 @@ verification.<a href="#section-10-3" class="pilcrow">¶</a></p>
       </h2>
 <p id="section-11-1">Publish a separate policy for each registrable domain. Check
 coverage for regional issuers, shared tenants, and migrations
-before enabling enforcement (<a href="#observe-before-enforce" class="auto internal xref">Section 6.1</a>).
-Guest users depend on their own domain's authorization.<a href="#section-11-1" class="pilcrow">¶</a></p>
-<p id="section-11-2">Subject Authorities <span class="bcp14">SHOULD</span> lower DNS TTLs in advance of a host
+before enabling enforcement. Guest users depend on their own
+domain's authorization.<a href="#section-11-1" class="pilcrow">¶</a></p>
+<p id="section-11-2">Before adding DAI to its Trust Policy, a Resource Authorization
+Server can record lookup outcomes and match results without
+affecting acceptance (<a href="#privacy" class="auto internal xref">Section 10</a>). Once listed, the method is
+mandatory (Section 3.2.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), and publishers
+cannot waive enforcement.<a href="#section-11-2" class="pilcrow">¶</a></p>
+<p id="section-11-3">Subject Authorities <span class="bcp14">SHOULD</span> lower DNS TTLs in advance of a host
 change. Allow time for old records and documents to expire
-(<a href="#withdrawal-latency" class="auto internal xref">Section 7.4</a>). Verify that the host serves
-<code>application/json</code> even for a path without a file extension.<a href="#section-11-2" class="pilcrow">¶</a></p>
-<p id="section-11-3">To change issuers, publish both entries during the transition.
+(<a href="#withdrawal-latency" class="auto internal xref">Section 8.5</a>). Verify that the host serves
+<code>application/json</code> even for a path without a file extension.<a href="#section-11-3" class="pilcrow">¶</a></p>
+<p id="section-11-4">To change issuers, publish both entries during the transition.
 Changing even a trailing slash in an issuer identifier requires
-an updated policy (<a href="#dii-verification" class="auto internal xref">Section 6</a>).<a href="#section-11-3" class="pilcrow">¶</a></p>
-<p id="section-11-4">To rotate a pinned policy signing key without interrupting service,
-follow these steps.<a href="#section-11-4" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-11-5">
-<li id="section-11-5.1">
-          <p id="section-11-5.1.1">Publish the new thumbprint alongside the old one.<a href="#section-11-5.1.1" class="pilcrow">¶</a></p>
+an updated policy (<a href="#dii-verification" class="auto internal xref">Section 7</a>).<a href="#section-11-4" class="pilcrow">¶</a></p>
+<p id="section-11-5">To rotate a pinned policy signing key without interrupting service,
+follow these steps.<a href="#section-11-5" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-11-6">
+<li id="section-11-6.1">
+          <p id="section-11-6.1.1">Publish the new thumbprint alongside the old one.<a href="#section-11-6.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-11-5.2">
-          <p id="section-11-5.2.1">Keep signing with the old key until all authoritative servers
+        <li id="section-11-6.2">
+          <p id="section-11-6.2.1">Keep signing with the old key until all authoritative servers
 publish both pins. Then wait the full previous TTL plus any
-minimum freshness lifetime consumers apply.<a href="#section-11-5.2.1" class="pilcrow">¶</a></p>
+minimum freshness lifetime consumers apply.<a href="#section-11-6.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="section-11-5.3">
-          <p id="section-11-5.3.1">Sign with the new key and a later <code>iat</code>. Remove the old pin
-after cached copies signed with the old key expire.<a href="#section-11-5.3.1" class="pilcrow">¶</a></p>
+        <li id="section-11-6.3">
+          <p id="section-11-6.3.1">Sign with the new key and a later <code>iat</code>. Remove the old pin
+after cached copies signed with the old key expire.<a href="#section-11-6.3.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="section-11-6">To withdraw all authorizations, remove the TXT records (Negative)
+<p id="section-11-7">To withdraw all authorizations, remove the TXT records (Negative)
 or publish an empty <code>authorized_issuers</code> array (explicit denial).
 Deleting the HTTPS document produces an Indeterminate result and
-can leave a cached policy usable under <a href="#cache-replacement" class="auto internal xref">Section 7.2</a>.<a href="#section-11-6" class="pilcrow">¶</a></p>
+can leave a cached policy usable under <a href="#cache-replacement" class="auto internal xref">Section 8.3</a>.<a href="#section-11-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -2552,7 +2624,7 @@ Globally Scoped DNS Node Names" registry <span>[<a href="#RFC8552" class="cite x
           <dd class="break"></dd>
 <dt id="section-12.2-2.5">Reference:</dt>
           <dd style="margin-left: 1.5em" id="section-12.2-2.6">
-            <p id="section-12.2-2.6.1">This document, <a href="#dii-dns-record" class="auto internal xref">Section 4.3</a><a href="#section-12.2-2.6.1" class="pilcrow">¶</a></p>
+            <p id="section-12.2-2.6.1">This document, <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a><a href="#section-12.2-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -2579,7 +2651,7 @@ Trust Methods registry (Section 10.3 of <span>[<a href="#TRUST-FRAMEWORK" class=
 <dt id="section-12.3-2.5">Parameters:</dt>
           <dd style="margin-left: 1.5em" id="section-12.3-2.6">
             <p id="section-12.3-2.6.1"><code>lookup</code> (<span class="bcp14">OPTIONAL</span> string). The only defined value, <code>https_only</code>,
-selects <a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 8.2</a>.<a href="#section-12.3-2.6.1" class="pilcrow">¶</a></p>
+selects <a href="#trust-method-https-authorized-issuer" class="auto internal xref">Section 3.2</a>.<a href="#section-12.3-2.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-12.3-2.7">Change Controller:</dt>
@@ -2606,14 +2678,14 @@ Specification Required <span>[<a href="#RFC8126" class="cite xref">RFC8126</a>]<
 Name using characters from <code>[a-z0-9_-]</code>, a Description, a Change
 Controller, and a Reference.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
 <p id="section-12.4-2">The designated expert checks name uniqueness, conformance to the
-<code>value</code> production in <a href="#dii-dns-record" class="auto internal xref">Section 4.3</a>, and rules for multiplicity
+<code>value</code> production in <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>, and rules for multiplicity
 and duplicates. A directive that narrows authorization <span class="bcp14">MUST NOT</span> be
 registered unless its specification defines a new version token,
 because older consumers would otherwise ignore the restriction.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 <p id="section-12.4-3">For the initial entries the Change Controller is the IETF and the
-Reference is <a href="#dii-dns-record" class="auto internal xref">Section 4.3</a> of this document.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+Reference is <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a> of this document.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Directive Name</th>
@@ -2675,10 +2747,10 @@ member defined alongside it, in <code>crit</code>. Section 4.3 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> limits <code>crit</code> to the
 enclosing object, so it cannot name members inside issuer entries.<a href="#section-12.5-3" class="pilcrow">¶</a></p>
 <p id="section-12.5-4">For the initial entries the Change Controller is the IETF and the
-Reference is <a href="#dii-document" class="auto internal xref">Section 3</a> of this document. The additional
+Reference is <a href="#dii-document" class="auto internal xref">Section 4</a> of this document. The additional
 reference for <code>crit</code> is Section 4.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-12.5-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<table class="center" id="table-5">
+          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Member Name</th>
@@ -2768,7 +2840,7 @@ reference for <code>crit</code> is Section 4.3 of <span>[<a href="#TRUST-FRAMEWO
         </h3>
 <p id="section-12.6-1">IANA is requested to register the following media type in the "Media
 Types" registry for the signed Issuer Authorization Policy
-(<a href="#signed-policy" class="auto internal xref">Section 3.1</a>).<a href="#section-12.6-1" class="pilcrow">¶</a></p>
+(<a href="#signed-policy" class="auto internal xref">Section 4.1</a>).<a href="#section-12.6-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-12.6-2">
           <dt id="section-12.6-2.1">Type name:</dt>
           <dd style="margin-left: 1.5em" id="section-12.6-2.2">
@@ -2798,7 +2870,7 @@ Types" registry for the signed Issuer Authorization Policy
           <dd class="break"></dd>
 <dt id="section-12.6-2.11">Security considerations:</dt>
           <dd style="margin-left: 1.5em" id="section-12.6-2.12">
-            <p id="section-12.6-2.12.1">See <a href="#signed-policy" class="auto internal xref">Section 3.1</a> and <a href="#dii-security" class="auto internal xref">Section 9</a> of this document.<a href="#section-12.6-2.12.1" class="pilcrow">¶</a></p>
+            <p id="section-12.6-2.12.1">See <a href="#signed-policy" class="auto internal xref">Section 4.1</a> and <a href="#dii-security" class="auto internal xref">Section 9</a> of this document.<a href="#section-12.6-2.12.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-12.6-2.13">Interoperability considerations:</dt>
@@ -2808,7 +2880,7 @@ Types" registry for the signed Issuer Authorization Policy
           <dd class="break"></dd>
 <dt id="section-12.6-2.15">Published specification:</dt>
           <dd style="margin-left: 1.5em" id="section-12.6-2.16">
-            <p id="section-12.6-2.16.1">This document (<a href="#signed-policy" class="auto internal xref">Section 3.1</a>)<a href="#section-12.6-2.16.1" class="pilcrow">¶</a></p>
+            <p id="section-12.6-2.16.1">This document (<a href="#signed-policy" class="auto internal xref">Section 4.1</a>)<a href="#section-12.6-2.16.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-12.6-2.17">Applications that use this media type:</dt>
@@ -3366,26 +3438,90 @@ and the top-level <code>tenant</code> claim equals <code>acme-corp</code>. A dif
 missing tenant fails (<a href="#dii-multi-tenant" class="auto internal xref">Section 9.9</a>).<a href="#appendix-C.6-3" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="failure-variants">
+<div id="signed-policy-variant">
 <section id="appendix-C.7">
-        <h3 id="name-failure-variants">
-<a href="#appendix-C.7" class="section-number selfRef">C.7. </a><a href="#name-failure-variants" class="section-name selfRef">Failure Variants</a>
+        <h3 id="name-signed-policy-variant">
+<a href="#appendix-C.7" class="section-number selfRef">C.7. </a><a href="#name-signed-policy-variant" class="section-name selfRef">Signed Policy Variant</a>
         </h3>
-<p id="appendix-C.7-1">Assuming no usable cached policy, DAI fails in each case, and the
-Resource Authorization Server returns <code>invalid_grant</code>.<a href="#appendix-C.7-1" class="pilcrow">¶</a></p>
+<p id="appendix-C.7-1">To keep its hosting provider from changing the policy, Acme signs
+it and pins the key with the second record in <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>.
+The JWS header carries the key, whose thumbprint equals the <code>key=</code>
+value.<a href="#appendix-C.7-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-C.7-2">
+<pre>
+{
+  "alg": "ES256",
+  "typ": "issuer-authorization-policy+jwt",
+  "kid": "acme-2026",
+  "jwk": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "7QWzqIkkFOOLfZ0lb2BtDcoe3ZW5QeEBNBiGQtpo3Ec",
+    "y": "kNIkXmN-FtnaF8nNu-LrSpG6tJzaDabkcgEACiarjkQ"
+  }
+}
+</pre><a href="#appendix-C.7-2" class="pilcrow">¶</a>
+</div>
+<p id="appendix-C.7-3">The payload carries every decision-affecting member the consumer
+uses, as <code>key=</code> requires (<a href="#policy-integrity" class="auto internal xref">Section 4.1.4</a>).<a href="#appendix-C.7-3" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-C.7-4">
+<pre>
+{
+  "iss": "example.com",
+  "subject_authority": "example.com",
+  "authorized_issuers": [
+    {
+      "issuer": "https://idp.example.net",
+      "subject_identifier_formats": ["email"]
+    }
+  ],
+  "iat": 1780160000,
+  "exp": 1780203200
+}
+</pre><a href="#appendix-C.7-4" class="pilcrow">¶</a>
+</div>
+<p id="appendix-C.7-5">The document at the default URL repeats the unsigned members, which
+match the signed values, and carries the JWT.<a href="#appendix-C.7-5" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-C.7-6">
+<pre>
+{
+  "subject_authority": "example.com",
+  "authorized_issuers": [
+    {
+      "issuer": "https://idp.example.net",
+      "subject_identifier_formats": ["email"]
+    }
+  ],
+  "signed_policy": "eyJhbGciOiJFUzI1NiIsInR5cCI6Imlzc3Vl..."
+}
+</pre><a href="#appendix-C.7-6" class="pilcrow">¶</a>
+</div>
+<p id="appendix-C.7-7">The consumer checks that the <code>jwk</code> thumbprint equals the <code>key=</code>
+value, verifies the signature, checks <code>iat</code> and <code>exp</code>
+(<a href="#policy-replay" class="auto internal xref">Section 4.1.3</a>), and evaluates the signed members
+(<a href="#dii-verification" class="auto internal xref">Section 7</a>).<a href="#appendix-C.7-7" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="failure-variants">
+<section id="appendix-C.8">
+        <h3 id="name-failure-variants">
+<a href="#appendix-C.8" class="section-number selfRef">C.8. </a><a href="#name-failure-variants" class="section-name selfRef">Failure Variants</a>
+        </h3>
+<p id="appendix-C.8-1">Assuming no usable cached policy, DAI fails in each case, and the
+Resource Authorization Server returns <code>invalid_grant</code>.<a href="#appendix-C.8-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-C.7-2.1">
-            <p id="appendix-C.7-2.1.1">No TXT record yields Negative, even with a document at the
-default URL.<a href="#appendix-C.7-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-C.8-2.1">
+            <p id="appendix-C.8-2.1.1">No TXT record yields Negative, even with a document at the
+default URL.<a href="#appendix-C.8-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-C.7-2.2">
-            <p id="appendix-C.7-2.2.1">DNS SERVFAIL yields Indeterminate, and the consumer tries no
-HTTPS location.<a href="#appendix-C.7-2.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="appendix-C.8-2.2">
+            <p id="appendix-C.8-2.2.1">DNS SERVFAIL yields Indeterminate, and the consumer tries no
+HTTPS location.<a href="#appendix-C.8-2.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="appendix-C.7-2.3">
-            <p id="appendix-C.7-2.3.1">A wildcard answer from <code>*.example.com</code> with a different
+          <li class="normal" id="appendix-C.8-2.3">
+            <p id="appendix-C.8-2.3.1">A wildcard answer from <code>*.example.com</code> with a different
 <code>authority=</code> is discarded. If no recognized record remains
-after filtering, the result is Indeterminate.<a href="#appendix-C.7-2.3.1" class="pilcrow">¶</a></p>
+after filtering, the result is Indeterminate.<a href="#appendix-C.8-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -3448,7 +3584,9 @@ mechanisms (#29) and outline federation binding (#20).<a href="#appendix-D-3.7.1
 </li>
         <li class="normal" id="appendix-D-3.8">
           <p id="appendix-D-3.8.1">Consolidate lookup, verification, and failure handling.
-Present future extensions as open questions.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+Present future extensions as open questions. Describe the
+Trust Method first, summarize lookup outcomes in a table, and
+add DNS record and signed-policy examples.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-00<a href="#appendix-D-4" class="pilcrow">¶</a></p>

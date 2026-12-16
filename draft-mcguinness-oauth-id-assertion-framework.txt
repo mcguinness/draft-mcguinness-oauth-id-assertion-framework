@@ -744,7 +744,7 @@ Table of Contents
       redirect hop separately.  A limit of at most 20 is RECOMMENDED.  A
       lookup that would exceed the limit is Indeterminate.
 
-   Methods can impose tighter limits, as Section 4.4 of [DAI] does by
+   Methods can impose tighter limits, as Section 5.4 of [DAI] does by
    prohibiting redirects.
 
 5.4.  Verification Key Binding
@@ -875,7 +875,7 @@ Table of Contents
    although the grant profile's audience, replay, and client-binding
    checks still apply.
 
-   Cached evidence can delay withdrawal (Section 7 of [DAI]), and
+   Cached evidence can delay withdrawal (Section 8 of [DAI]), and
    withdrawal does not revoke outstanding assertions or tokens
    ([RFC7009], [RFC7662]).
 
@@ -887,7 +887,7 @@ Table of Contents
    enforces its own copy.
 
    An Issuer Authorization Policy directly affects acceptance, and its
-   method defines integrity protection (for example, Section 3.1 of
+   method defines integrity protection (for example, Section 4.1 of
    [DAI]).
 
 7.6.  Downgrade Attacks

@@ -1002,34 +1002,35 @@ the same tracker as {{questions}}.
 
 -01
 
-  * Limit the binding to ID-JAG and bind verification keys to
-    `iss` (#38, #46). Rely on Section 6.1 of {{ID-JAG}} for
-    `tenant` (#26).
-  * Keep only authorization server metadata discovery. Remove
-    the Protected Resource Metadata parameter and well-known URI.
-  * Move OpenID Federation 1.1 methods and client recognition to
-    {{FEDERATION}} (#20, #32, #38). Policies with
-    `client_trust_methods` now list it in `crit`.
-  * Move signed-policy processing to {{DAI}}. Remove `signed_policy`
-    and the `trust-policy+jwt` media type from this framework (#21).
-  * Define categories, combination, and three lookup states.
-    Prohibit published waivers (#22). Allow at most one namespace
-    method (#49) and prohibit fallback only within it (#46).
+  * Bind the rules only to ID-JAG, removing the generic JWT bearer
+    binding (#38). Move the OpenID Federation 1.1 methods, client
+    recognition, and the federation walkthrough to {{FEDERATION}}
+    (#20, #32, #38); policies with `client_trust_methods` list it in
+    `crit`. Move `signed_policy`, the `trust-policy+jwt` media type,
+    and shared hosting guidance to {{DAI}} (#21).
+  * Discover the Trust Policy only through authorization server
+    metadata. Remove the Protected Resource Metadata parameter and
+    the well-known URI (#49).
+  * Define categories, their combination, and three lookup states.
+    A namespace method classifies an explicit denial as Affirmative
+    (#46). Prohibit published waivers (#22), allow at most one
+    namespace method (#49), and prohibit fallback within it (#46).
   * Define five processing steps with `invalid_grant` as the default
     error in steps 1 through 4. Recommend early client authentication
-    (#28). Move client recognition before assertion validation and
+    (#28), recognize the client before validating the assertion, and
     limit federation evidence reuse to 24 hours (#34).
-  * Limit use of subject claims (#34, #46) in {{subject-use}}.
-    Require the full A-label domain for linking and reject domains
-    matched only by the implicit PSL rule. With no namespace method,
-    discard an unusable identifier and continue.
-  * Add fetch limits and key binding (#27). Refer to {{ID-JAG}}
-    for grant validation and {{UTS46}} and {{PSL}} for domain
-    processing. Move shared hosting guidance to {{DAI}}.
-  * Recommend keeping full Subject Identifiers out of URLs, logs,
-    and telemetry.
-  * Revise examples (#29), move the FAQ and future extensions to
-    the tracker (#38), and add {{questions}}.
+  * Limit which subject claims can be used (#34, #46). Link accounts
+    by the full A-label domain, and reject domains matched only by
+    the implicit PSL rule. With no namespace method, discard an
+    unusable identifier and continue.
+  * Add outbound fetch limits and bind verification keys to `iss`
+    (#27, #46). Recommend keeping full Subject Identifiers out of
+    URLs, logs, and telemetry.
+  * Refer to {{ID-JAG}} for grant validation and `tenant` (#26), and
+    to {{UTS46}} and {{PSL}} for domain processing.
+  * Revise examples (#29), move the FAQ and future extensions to the
+    tracker (#38), remove the design rationale and observability
+    guidance, add {{questions}}, and shorten the text.
 
 -00
 

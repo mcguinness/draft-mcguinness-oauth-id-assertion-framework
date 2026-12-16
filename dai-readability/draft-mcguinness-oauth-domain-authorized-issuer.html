@@ -1628,8 +1628,8 @@ including one registered later, needs an explicit listing.<a href="#section-4-5.
 <dt id="section-4-5.9"><code>valid_until</code></dt>
         <dd style="margin-left: 1.5em" id="section-4-5.10">
           <p id="section-4-5.10.1"><span class="bcp14">OPTIONAL</span>. Exclusive end time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.
-If both bounds are present, <code>valid_from</code> is earlier than
-<code>valid_until</code>. Equal values make the entry malformed.<a href="#section-4-5.10.1" class="pilcrow">¶</a></p>
+If both bounds are present, a <code>valid_from</code> that is not earlier
+than <code>valid_until</code> makes the policy malformed.<a href="#section-4-5.10.1" class="pilcrow">¶</a></p>
 </dd>
       <dd class="break"></dd>
 </dl>
@@ -1935,47 +1935,27 @@ _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
     "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
 </pre><a href="#section-5.3-10" class="pilcrow">¶</a>
 </div>
-<p id="section-5.3-11">Each of the following recognized records makes the response
-malformed.<a href="#section-5.3-11" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Record</th>
-              <th class="text-left" rowspan="1" colspan="1">Reason</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>v=oauth-issuer-policy1 issuer=https://idp.example.net</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">No <code>authority=</code>; whitespace does not separate directives</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>v=oauth-issuer-policy1;authority=example.com;key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>key=</code> without <code>uri=</code>
-</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>v=oauth-issuer-policy1;authority=example.com;uri=http://p.example/</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>uri=</code> is not an HTTPS URL</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>v=oauth-issuer-policy1;authority=example.com</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">Neither <code>uri=</code> nor <code>issuer=</code>
-</td>
-            </tr>
-          </tbody>
-        </table>
+<p id="section-5.3-11">Each of the following recognized records, shown as its TXT
+strings, makes the response malformed for the reason in the comment
+before it.<a href="#section-5.3-11" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-5.3-12">
+<pre>
+; No authority=, and whitespace does not separate directives
+"v=oauth-issuer-policy1 issuer=https://idp.example.net"
+
+; key= in a record without uri=
+"v=oauth-issuer-policy1;authority=example.com;"
+"issuer=https://idp.example.net;"
+"key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E"
+
+; uri= is not an HTTPS URL
+"v=oauth-issuer-policy1;authority=example.com;"
+"uri=http://policy.example/"
+
+; Neither uri= nor issuer=
+"v=oauth-issuer-policy1;authority=example.com"
+</pre><a href="#section-5.3-12" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="dii-https-url">
@@ -2109,8 +2089,8 @@ policy validation and issuer checks apply (<a href="#dii-verification" class="au
 <p id="section-6.2-1">The lookup ends in one of the three states of Section 3.4 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Recognized DNS records alone do not make it
 Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Lookup outcome</th>
@@ -2136,7 +2116,7 @@ Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">No</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Withdrawn HTTPS-only opt-in, or changed <code>uri=</code> or <code>key=</code> values whose retrieval fails</td>
+              <td class="text-left" rowspan="1" colspan="1">Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or a pin that excludes the cached policy's key</td>
               <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
               <td class="text-left" rowspan="1" colspan="1">No; the cached policy is discarded (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
             </tr>
@@ -2200,8 +2180,9 @@ b. Require <code>tenant</code> to be absent from both the entry and the
    the top-level <code>tenant</code> claim. Consumers <span class="bcp14">MUST NOT</span> compare
    tenants across issuers.<a href="#section-7-2.4.3" class="pilcrow">¶</a></p>
 <p id="section-7-2.4.4">
-c. If <code>subject_identifier_formats</code> is present, require it to
-   list the assertion's Subject Identifier format.<a href="#section-7-2.4.4" class="pilcrow">¶</a></p>
+c. Require <code>subject_identifier_formats</code> to list the assertion's
+   Subject Identifier format or, if the member is absent, require
+   that format to be <code>email</code>.<a href="#section-7-2.4.4" class="pilcrow">¶</a></p>
 <p id="section-7-2.4.5">
 d. Apply each time bound that is present. Reject an entry before
    <code>valid_from</code>, except that consumers <span class="bcp14">MAY</span> allow up to five
@@ -2229,8 +2210,8 @@ time window of the other tenant's entry.<a href="#section-7-4" class="pilcrow">�
         </h3>
 <p id="section-8.1-1">Consumers <span class="bcp14">MUST</span> limit freshness to the following lifetimes, subject
 to the caps and minimum below.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Representation</th>
@@ -2279,7 +2260,7 @@ apply throughout.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
 (<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>). Store the <code>uri=</code> and <code>key=</code> values
 used to retrieve and verify it. A consumer <span class="bcp14">MUST NOT</span> renew a policy
 on a 304 unless the current record has the same values, the policy
-is within the absolute age limit (<a href="#dii-caching" class="auto internal xref">Section 8</a>), and any
+is within the absolute age limit (<a href="#freshness" class="auto internal xref">Section 8.1</a>), and any
 <code>signed_policy</code> has not expired. Otherwise fetch unconditionally.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">A valid 304 renews freshness while preserving the lookup state
 and the original age of the cache entry.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
@@ -2298,11 +2279,11 @@ discard any
 policy cached for that Subject Authority even though the lookup
 is Indeterminate (<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>).
 A malformed response does not establish withdrawal.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
-<p id="section-8.3-2">A valid DNS response with recognized records whose <code>uri=</code> or
-<code>key=</code> values differ from those stored with a cached policy
-(<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>) also ends that policy's use.
-The consumer <span class="bcp14">MUST</span> discard it, even if retrieval from the new
-location fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+<p id="section-8.3-2">A valid DNS response with recognized records also ends a cached
+policy's use if its <code>uri=</code> differs from the one used to retrieve
+that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), or if it carries <code>key=</code>
+values and the policy was not verified under one of them. The
+consumer <span class="bcp14">MUST</span> discard such a policy, even if retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 <p id="section-8.3-3">During a transient Indeterminate result, a consumer <span class="bcp14">MAY</span> use a
 cached Affirmative policy for up to one hour after freshness ends,
 within the absolute age limit. Repeated failures cannot extend
@@ -2703,8 +2684,8 @@ registered unless its specification defines a new version token,
 because older consumers would otherwise ignore the restriction.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 <p id="section-12.4-3">For the initial entries the Change Controller is the IETF and the
 Reference is <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a> of this document.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Directive Name</th>
@@ -2768,8 +2749,8 @@ enclosing object, so it cannot name members inside issuer entries.<a href="#sect
 <p id="section-12.5-4">For the initial entries the Change Controller is the IETF and the
 Reference is <a href="#dii-document" class="auto internal xref">Section 4</a> of this document. The additional
 reference for <code>crit</code> is Section 4.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-12.5-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-6">
-          <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
+<table class="center" id="table-5">
+          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Member Name</th>
@@ -3161,8 +3142,9 @@ use different providers for email and single sign-on.<a href="#appendix-A.1-3.4.
 <a href="#appendix-A.2" class="section-number selfRef">A.2. </a><a href="#name-generic-record-name" class="section-name selfRef">Generic Record Name</a>
         </h3>
 <p id="appendix-A.2-1">The DNS label, URI suffix, and version token name the Issuer
-Authorization Policy, so future identifier formats with DNS-based
-authorities can reuse the same policy. The framework separately
+Authorization Policy, so a policy can also authorize future
+identifier formats with DNS-based authorities by listing them. The
+framework separately
 defines <code>identity_assertion_trust_policy_uri</code> for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
@@ -3589,7 +3571,8 @@ whose <code>iat</code> is in the future or <code>exp</code> does not follow <cod
 policies to 24 hours and retain the highest accepted <code>iat</code>
 for the full replay window (#34, #46). Require increasing
 issuance times and discard cached policies on withdrawal of
-the HTTPS-only opt-in (#54) or a change of pointer or key pins.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
+the HTTPS-only opt-in (#54), a changed pointer, or a pin that no
+longer covers the policy's signing key.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.6">
           <p id="appendix-D-3.6.1">Authorize only <code>email</code> unless an entry lists other formats.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>

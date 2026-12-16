@@ -289,8 +289,8 @@ Table of Contents
       format.
 
    valid_until  OPTIONAL.  Exclusive end time in [RFC3339] date-time
-      format.  If both bounds are present, valid_from is earlier than
-      valid_until.  Equal values make the entry malformed.
+      format.  If both bounds are present, a valid_from that is not
+      earlier than valid_until makes the policy malformed.
 
    In this example the first issuer's authorization expires at the start
    of 2027, and the second issuer can act only for one tenant.
@@ -518,33 +518,23 @@ Table of Contents
        "/.well-known/oauth-issuer-policy;"
        "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
 
-   Each of the following recognized records makes the response
-   malformed.
+   Each of the following recognized records, shown as its TXT strings,
+   makes the response malformed for the reason in the comment before it.
 
-   +==============================================================+===========+
-   |Record                                                        |Reason     |
-   +==============================================================+===========+
-   |v=oauth-issuer-policy1 issuer=https://idp.example.net         |No         |
-   |                                                              |authority=;|
-   |                                                              |whitespace |
-   |                                                              |does not   |
-   |                                                              |separate   |
-   |                                                              |directives |
-   +--------------------------------------------------------------+-----------+
-   |v=oauth-issuer-                                               |key=       |
-   |policy1;authority=example.com;key=edTtaRn0U9IUV_8JHoog9xXMF4W-|without    |
-   |462Fytjp7VGod4E                                               |uri=       |
-   +--------------------------------------------------------------+-----------+
-   |v=oauth-issuer-                                               |uri= is not|
-   |policy1;authority=example.com;uri=http://p.example/           |an HTTPS   |
-   |                                                              |URL        |
-   +--------------------------------------------------------------+-----------+
-   |v=oauth-issuer-policy1;authority=example.com                  |Neither    |
-   |                                                              |uri= nor   |
-   |                                                              |issuer=    |
-   +--------------------------------------------------------------+-----------+
+   ; No authority=, and whitespace does not separate directives
+   "v=oauth-issuer-policy1 issuer=https://idp.example.net"
 
-                                  Table 2
+   ; key= in a record without uri=
+   "v=oauth-issuer-policy1;authority=example.com;"
+   "issuer=https://idp.example.net;"
+   "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E"
+
+   ; uri= is not an HTTPS URL
+   "v=oauth-issuer-policy1;authority=example.com;"
+   "uri=http://policy.example/"
+
+   ; Neither uri= nor issuer=
+   "v=oauth-issuer-policy1;authority=example.com"
 
 5.4.  HTTPS Document URL
 
@@ -641,33 +631,33 @@ Table of Contents
    [TRUST-FRAMEWORK].  Recognized DNS records alone do not make it
    Affirmative.
 
-   +==============================+===============+====================+
-   | Lookup outcome               | State         | Can it satisfy     |
-   |                              |               | DAI?               |
-   +==============================+===============+====================+
-   | Valid inline or HTTPS        | Affirmative   | Yes                |
-   | policy for A with a          |               |                    |
-   | matching entry               |               |                    |
-   +------------------------------+---------------+--------------------+
-   | Valid policy for A with no   | Affirmative   | No                 |
-   | matching entry, including    |               |                    |
-   | an empty authorized_issuers  |               |                    |
-   +------------------------------+---------------+--------------------+
-   | NXDOMAIN, or NOERROR with    | Negative      | No                 |
-   | no recognized records        |               |                    |
-   +------------------------------+---------------+--------------------+
-   | Withdrawn HTTPS-only opt-    | Indeterminate | No; the cached     |
-   | in, or changed uri= or key=  |               | policy is          |
-   | values whose retrieval       |               | discarded          |
-   | fails                        |               | (Section 8.3)      |
-   +------------------------------+---------------+--------------------+
-   | Any other failure            | Indeterminate | Only through       |
-   |                              |               | cached Affirmative |
-   |                              |               | evidence           |
-   |                              |               | (Section 8.3)      |
-   +------------------------------+---------------+--------------------+
+   +==================================+===============+===============+
+   | Lookup outcome                   | State         | Can it        |
+   |                                  |               | satisfy DAI?  |
+   +==================================+===============+===============+
+   | Valid inline or HTTPS policy for | Affirmative   | Yes           |
+   | A with a matching entry          |               |               |
+   +----------------------------------+---------------+---------------+
+   | Valid policy for A with no       | Affirmative   | No            |
+   | matching entry, including an     |               |               |
+   | empty authorized_issuers         |               |               |
+   +----------------------------------+---------------+---------------+
+   | NXDOMAIN, or NOERROR with no     | Negative      | No            |
+   | recognized records               |               |               |
+   +----------------------------------+---------------+---------------+
+   | Withdrawn HTTPS-only opt-in, or  | Indeterminate | No; the       |
+   | failed retrieval after a pointer |               | cached policy |
+   | change or a pin that excludes    |               | is discarded  |
+   | the cached policy's key          |               | (Section 8.3) |
+   +----------------------------------+---------------+---------------+
+   | Any other failure                | Indeterminate | Only through  |
+   |                                  |               | cached        |
+   |                                  |               | Affirmative   |
+   |                                  |               | evidence      |
+   |                                  |               | (Section 8.3) |
+   +----------------------------------+---------------+---------------+
 
-                                  Table 3
+                                 Table 2
 
    A valid 304 retains the cached policy's state (Section 8.2).
    Consumers MUST classify every outcome not listed as Affirmative or
@@ -713,8 +703,9 @@ Table of Contents
        the top-level tenant claim.  Consumers MUST NOT compare tenants
        across issuers.
 
-       c.  If subject_identifier_formats is present, require it to list
-       the assertion's Subject Identifier format.
+       c.  Require subject_identifier_formats to list the assertion's
+       Subject Identifier format or, if the member is absent, require
+       that format to be email.
 
        d.  Apply each time bound that is present.  Reject an entry
        before valid_from, except that consumers MAY allow up to five
@@ -745,7 +736,7 @@ Table of Contents
     | mode           | document's HTTP freshness lifetime            |
     +----------------+-----------------------------------------------+
 
-                                 Table 4
+                                 Table 3
 
    If Section 4.2.1 of [RFC9111] yields no explicit HTTP lifetime, the
    local default MUST NOT exceed one hour.  To reduce timing disclosure
@@ -776,7 +767,7 @@ Table of Contents
    (Section 4.3.4 of [RFC9111]).  Store the uri= and key= values used to
    retrieve and verify it.  A consumer MUST NOT renew a policy on a 304
    unless the current record has the same values, the policy is within
-   the absolute age limit (Section 8), and any signed_policy has not
+   the absolute age limit (Section 8.1), and any signed_policy has not
    expired.  Otherwise fetch unconditionally.
 
    A valid 304 renews freshness while preserving the lookup state and
@@ -792,10 +783,11 @@ Table of Contents
    Indeterminate (Section 6.1).  A malformed response does not establish
    withdrawal.
 
-   A valid DNS response with recognized records whose uri= or key=
-   values differ from those stored with a cached policy (Section 8.2)
-   also ends that policy's use.  The consumer MUST discard it, even if
-   retrieval from the new location fails.
+   A valid DNS response with recognized records also ends a cached
+   policy's use if its uri= differs from the one used to retrieve that
+   policy (Section 8.2), or if it carries key= values and the policy was
+   not verified under one of them.  The consumer MUST discard such a
+   policy, even if retrieval fails.
 
    During a transient Indeterminate result, a consumer MAY use a cached
    Affirmative policy for up to one hour after freshness ends, within
@@ -1099,7 +1091,7 @@ Table of Contents
         | issuer         | Authorized Assertion Issuer identifier |
         +----------------+----------------------------------------+
 
-                                  Table 5
+                                  Table 4
 
 12.5.  Issuer Authorization Policy Members Registry
 
@@ -1161,7 +1153,7 @@ Table of Contents
    |                            | processing     |                    |
    +----------------------------+----------------+--------------------+
 
-                                 Table 6
+                                 Table 5
 
 12.6.  Media Type Registration
 
@@ -1406,11 +1398,11 @@ A.1.  Following Existing DNS Authority Patterns
 A.2.  Generic Record Name
 
    The DNS label, URI suffix, and version token name the Issuer
-   Authorization Policy, so future identifier formats with DNS-based
-   authorities can reuse the same policy.  The framework separately
-   defines identity_assertion_trust_policy_uri for discovering the
-   Resource Authorization Server's Trust Policy (Section 4.1 of
-   [TRUST-FRAMEWORK]).
+   Authorization Policy, so a policy can also authorize future
+   identifier formats with DNS-based authorities by listing them.  The
+   framework separately defines identity_assertion_trust_policy_uri for
+   discovering the Resource Authorization Server's Trust Policy
+   (Section 4.1 of [TRUST-FRAMEWORK]).
 
 A.3.  First-Class Tenant Binding
 
@@ -1709,8 +1701,9 @@ Appendix D.  Document History
       store, no-cache, and must-revalidate.  Limit signed policies to 24
       hours and retain the highest accepted iat for the full replay
       window (#34, #46).  Require increasing issuance times and discard
-      cached policies on withdrawal of the HTTPS-only opt-in (#54) or a
-      change of pointer or key pins.
+      cached policies on withdrawal of the HTTPS-only opt-in (#54), a
+      changed pointer, or a pin that no longer covers the policy's
+      signing key.
 
    *  Authorize only email unless an entry lists other formats.
 

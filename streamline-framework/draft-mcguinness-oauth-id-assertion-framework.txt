@@ -303,13 +303,15 @@ Table of Contents
 
 3.2.  Cross-Category Combination Rule
 
-   Every listed category must pass.  A category passes if at least one
-   method listed in it succeeds (step 4 of Section 5.2).
+   The Resource Authorization Server requires every listed category to
+   pass.  A category passes if at least one method listed in it succeeds
+   (step 4 of Section 5.2).
 
-   The Resource Authorization Server MUST NOT count satisfaction of one
-   category toward another.  Federation membership alone cannot
-   establish authority over a domain.  A domain's authorization alone
-   cannot authenticate an issuer.
+   Satisfying one category MUST NOT be treated as satisfying another, in
+   the Resource Authorization Server's decision or in a Trust Method
+   specification.  Federation membership alone cannot establish
+   authority over a domain.  A domain's authorization alone cannot
+   authenticate an issuer.
 
 3.2.1.  Category Applicability
 
@@ -353,8 +355,9 @@ Table of Contents
       validity bounds on individual entries.
 
    Negative:  The channel authoritatively reports that evidence is
-      absent.  If a method consults several channels for one source,
-      every channel consulted must report authoritative absence.
+      absent.  If a method consults several channels for one source, the
+      result is Negative only if every channel consulted reports
+      authoritative absence.
 
    Indeterminate:  The lookup established neither result.  Retrieval or
       validation of the evidence as a whole may have failed.  This
@@ -504,10 +507,11 @@ Table of Contents
    *  Evidence lifetimes and limits on stale use, or a statement that
       the method does not cache evidence.
 
-   *  For signed evidence, how an independent channel binds the signer
-      and key to the party whose authority the evidence represents.  The
-      binding prevents anyone controlling the evidence or its delivery
-      channel from substituting either the signer or the key.
+   *  For signed evidence, how the signer and verification key are bound
+      to the party whose authority the evidence represents, through a
+      channel independent of the signed evidence and such that a party
+      that controls the evidence or its delivery channel cannot
+      substitute either the signer or the key.
 
    Evidence about an Assertion Issuer MUST identify the party whose
    authority it represents, the Assertion Issuer, the claim type or
@@ -599,8 +603,9 @@ Table of Contents
 
 5.2.  Resource Authorization Server Processing
 
-   At the token endpoint, the Resource Authorization Server MUST perform
-   the following steps.  All lookups follow Section 5.3.
+   When a client presents an identity assertion at the token endpoint,
+   the Resource Authorization Server MUST perform the following steps.
+   All lookups follow Section 5.3.
 
    1.  Select the Trust Policy independently of the assertion
        (Section 4.1).  Validate the policy and group Trust Method
@@ -754,8 +759,9 @@ Table of Contents
    tenant_context set to attacker.example.  Selecting the policy by
    tenant_context would let the issuer choose who authorizes it for
    example.com.  The email procedure uses only the email domain.  New
-   extraction procedures MUST preserve deterministic selection without
-   fallback (Section 3.3).
+   extraction procedures MUST derive the Subject Authority
+   deterministically from the one claim that carries the Subject
+   Identifier, without fallback (Section 3.3).
 
 7.2.  Applicability Bypass
 
@@ -805,8 +811,10 @@ Table of Contents
       requirement.
 
    For example, aud_sub could name an unrelated account even when email
-   passes the namespace check (Section 5.2.1).  The grant profile's
-   audience, replay, and client-binding checks still apply.
+   passes the namespace check (Section 5.2.1).  A compromised authorized
+   issuer can target any Resource Authorization Server that trusts it.
+   The grant profile's audience, replay, and client-binding checks still
+   apply.
 
    Cached evidence can delay withdrawal (Section 7 of [DAI]).
    Withdrawal does not revoke outstanding assertions or tokens
@@ -845,14 +853,16 @@ Table of Contents
    decide whether to request an assertion.
 
    DNS resolvers and policy hosts learn the domain being checked
-   (Section 10 of [DAI]).  Treat issuer relationships as sensitive.
-   Avoid including full Subject Identifiers in URLs, logs, and
-   telemetry.
+   (Section 10 of [DAI]).  Resource Authorization Servers SHOULD treat
+   the relationship between a Subject Authority and an Assertion Issuer
+   as sensitive and avoid including full Subject Identifiers in URLs,
+   logs, or telemetry.
 
 9.  Internationalization Considerations
 
    Section 4.5.1 supports internationalized domains.  Local parts
-   requiring SMTPUTF8 [RFC6530] are outside its scope.  Visually similar
+   requiring SMTPUTF8 [RFC6530] are outside its scope, but the domain of
+   such an address undergoes the same processing.  Visually similar
    domains can have different A-labels.  Applications that display
    addresses for account linking need to account for this risk even when
    domain comparison is exact.
@@ -936,7 +946,8 @@ Table of Contents
    The designated expert checks name uniqueness, semantics, JSON type,
    and the Decision-Affecting flag.  For a decision-affecting member,
    the specification describes how consumers that do not recognize it
-   behave.  If they must reject the policy, use Section 4.3.
+   behave.  If such consumers need to reject the policy, the
+   specification requires crit to name the member (Section 4.3).
 
    For all initial entries, Decision-Affecting is Yes, the Change
    Controller is the IETF, and the Specification Document is Section 4.2
@@ -1207,6 +1218,9 @@ Appendix C.  Document History
    *  Add fetch limits and key binding (#27).  Refer to [ID-JAG] for
       grant validation and [UTS46] and [PSL] for domain processing.
       Move shared hosting guidance to [DAI].
+
+   *  Recommend keeping full Subject Identifiers out of URLs, logs, and
+      telemetry.
 
    *  Revise examples (#29), move the FAQ and future extensions to the
       tracker (#38), and add Appendix B.

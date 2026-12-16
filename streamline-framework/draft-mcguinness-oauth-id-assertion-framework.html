@@ -1617,10 +1617,12 @@ presenting the assertion.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
         <h3 id="name-cross-category-combination-">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-cross-category-combination-" class="section-name selfRef">Cross-Category Combination Rule</a>
         </h3>
-<p id="section-3.2-1">Every listed category must pass. A category passes if at least one
-method listed in it succeeds (step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-3.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.2-2">The Resource Authorization Server <span class="bcp14">MUST NOT</span> count satisfaction of one
-category toward another. Federation membership alone cannot establish
+<p id="section-3.2-1">The Resource Authorization Server requires every listed category to
+pass. A category passes if at least one method listed in it
+succeeds (step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">Satisfying one category <span class="bcp14">MUST NOT</span> be treated as satisfying another,
+in the Resource Authorization Server's decision or in a Trust Method
+specification. Federation membership alone cannot establish
 authority over a domain. A domain's authorization alone cannot
 authenticate an issuer.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 <div id="category-applicability">
@@ -1683,8 +1685,9 @@ individual entries.<a href="#section-3.4.1-2.2.1" class="pilcrow">¶</a></p>
 <dt id="section-3.4.1-2.3">Negative:</dt>
             <dd style="margin-left: 1.5em" id="section-3.4.1-2.4">
               <p id="section-3.4.1-2.4.1">The channel authoritatively reports that evidence is absent.
-If a method consults several channels for one source, every
-channel consulted must report authoritative absence.<a href="#section-3.4.1-2.4.1" class="pilcrow">¶</a></p>
+If a method consults several channels for one source, the result
+is Negative only if every channel consulted reports authoritative
+absence.<a href="#section-3.4.1-2.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-3.4.1-2.5">Indeterminate:</dt>
@@ -1909,11 +1912,11 @@ Identifier to Subject Authority (<a href="#multiple-sources" class="auto interna
 that the method does not cache evidence.<a href="#section-4.4.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.2-2.6">
-              <p id="section-4.4.2-2.6.1">For signed evidence, how an independent channel binds the
-signer and key to the party whose authority the evidence
-represents. The binding prevents anyone controlling the evidence
-or its delivery channel from substituting either the signer or
-the key.<a href="#section-4.4.2-2.6.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.2-2.6.1">For signed evidence, how the signer and verification key are
+bound to the party whose authority the evidence represents,
+through a channel independent of the signed evidence and such
+that a party that controls the evidence or its delivery channel
+cannot substitute either the signer or the key.<a href="#section-4.4.2-2.6.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.4.2-3">Evidence about an Assertion Issuer <span class="bcp14">MUST</span> identify the party whose
@@ -2050,8 +2053,9 @@ in a format the policy accepts.<a href="#section-5.1-2.5.1" class="pilcrow">¶</
         <h3 id="name-resource-authorization-serv">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-resource-authorization-serv" class="section-name selfRef">Resource Authorization Server Processing</a>
         </h3>
-<p id="section-5.2-1">At the token endpoint, the Resource Authorization Server <span class="bcp14">MUST</span>
-perform the following steps. All lookups follow <a href="#outbound-fetches" class="auto internal xref">Section 5.3</a>.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-1">When a client presents an identity assertion at the token endpoint,
+the Resource Authorization Server <span class="bcp14">MUST</span> perform the following steps.
+All lookups follow <a href="#outbound-fetches" class="auto internal xref">Section 5.3</a>.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.2-2">
 <li id="section-5.2-2.1">
             <p id="section-5.2-2.1.1">Select the Trust Policy independently of the assertion
@@ -2247,8 +2251,9 @@ and client authentication.<a href="#section-7-1" class="pilcrow">¶</a></p>
 and <code>tenant_context</code> set to <code>attacker.example</code>. Selecting the policy
 by <code>tenant_context</code> would let the issuer choose who authorizes it
 for <code>example.com</code>. The <code>email</code> procedure uses only the email domain.
-New extraction procedures <span class="bcp14">MUST</span> preserve deterministic selection
-without fallback (<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-7.1-1" class="pilcrow">¶</a></p>
+New extraction procedures <span class="bcp14">MUST</span> derive the Subject Authority
+deterministically from the one claim that carries the Subject
+Identifier, without fallback (<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="applicability-bypass">
@@ -2320,8 +2325,10 @@ requirement.<a href="#section-7.4-4.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 <p id="section-7.4-5">For example, <code>aud_sub</code> could name an unrelated account even when
-<code>email</code> passes the namespace check (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>). The grant
-profile's audience, replay, and client-binding checks still apply.<a href="#section-7.4-5" class="pilcrow">¶</a></p>
+<code>email</code> passes the namespace check (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>). A compromised
+authorized issuer can target any Resource Authorization Server that
+trusts it. The grant profile's audience, replay, and client-binding
+checks still apply.<a href="#section-7.4-5" class="pilcrow">¶</a></p>
 <p id="section-7.4-6">Cached evidence can delay withdrawal (Section 7 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).
 Withdrawal does not revoke outstanding assertions or tokens
 (<span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>).<a href="#section-7.4-6" class="pilcrow">¶</a></p>
@@ -2375,9 +2382,10 @@ its HTTP cache lifetime. Methods set separate limits for evidence
 between deployments. Operators <span class="bcp14">SHOULD</span> publish only what clients
 need to decide whether to request an assertion.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <p id="section-8-2">DNS resolvers and policy hosts learn the domain being checked
-(Section 10 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>). Treat issuer relationships as sensitive.
-Avoid including full Subject Identifiers in URLs, logs, and
-telemetry.<a href="#section-8-2" class="pilcrow">¶</a></p>
+(Section 10 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>). Resource Authorization Servers <span class="bcp14">SHOULD</span>
+treat the relationship between a Subject Authority and an Assertion
+Issuer as sensitive and avoid including full Subject Identifiers in
+URLs, logs, or telemetry.<a href="#section-8-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="internationalization-considerations">
@@ -2386,7 +2394,8 @@ telemetry.<a href="#section-8-2" class="pilcrow">¶</a></p>
 <a href="#section-9" class="section-number selfRef">9. </a><a href="#name-internationalization-consid" class="section-name selfRef">Internationalization Considerations</a>
       </h2>
 <p id="section-9-1"><a href="#email-extraction" class="auto internal xref">Section 4.5.1</a> supports internationalized domains. Local
-parts requiring SMTPUTF8 <span>[<a href="#RFC6530" class="cite xref">RFC6530</a>]</span> are outside its scope.
+parts requiring SMTPUTF8 <span>[<a href="#RFC6530" class="cite xref">RFC6530</a>]</span> are outside its scope, but the
+domain of such an address undergoes the same processing.
 Visually similar domains can have different A-labels. Applications
 that display addresses for account linking need to account for
 this risk even when domain comparison is exact.<a href="#section-9-1" class="pilcrow">¶</a></p>
@@ -2506,7 +2515,9 @@ Change Controller, and Specification Document.<a href="#section-10.4-1" class="p
 <p id="section-10.4-2">The designated expert checks name uniqueness, semantics, JSON type,
 and the Decision-Affecting flag. For a decision-affecting member,
 the specification describes how consumers that do not recognize it
-behave. If they must reject the policy, use <a href="#critical-members" class="auto internal xref">Section 4.3</a>.<a href="#section-10.4-2" class="pilcrow">¶</a></p>
+behave. If such consumers need to reject the policy, the
+specification requires <code>crit</code> to name the member
+(<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-10.4-2" class="pilcrow">¶</a></p>
 <p id="section-10.4-3">For all initial entries, Decision-Affecting is Yes, the Change
 Controller is the IETF, and the Specification Document is
 <a href="#trust-policy-document" class="auto internal xref">Section 4.2</a> of this document.<a href="#section-10.4-3" class="pilcrow">¶</a></p>
@@ -2847,8 +2858,12 @@ for grant validation and <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</s
 processing. Move shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.9">
-          <p id="appendix-C-3.9.1">Revise examples (#29), move the FAQ and future extensions to
-the tracker (#38), and add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.9.1">Recommend keeping full Subject Identifiers out of URLs, logs,
+and telemetry.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.10">
+          <p id="appendix-C-3.10.1">Revise examples (#29), move the FAQ and future extensions to
+the tracker (#38), and add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

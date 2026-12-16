@@ -426,9 +426,9 @@ conform to the grammar. A repeated `v=` is malformed.
 
 `key=THUMBPRINT`
 : OPTIONAL. SHA-256 JWK thumbprint {{RFC7638}} of the policy
-  signing key, base64url-encoded without padding. It can appear
-  only in a record containing `uri=`. Two distinct thumbprints
-  allow key rollover ({{operational}}).
+  signing key, base64url-encoded without padding. In a record
+  without `uri=`, it makes the response malformed. Two distinct
+  thumbprints allow key rollover ({{operational}}).
 
 Each record MUST contain at least one `uri=` or `issuer=`.
 Across the records retained by {{dii-lookup}}, more than one
@@ -451,9 +451,9 @@ The default URL uses the dedicated host and a well-known URI
 https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
 ~~~
 
-This document defines a DNS representation for the `email` format.
-The dedicated host requires a Subject Authority with such a
-representation.
+Only a Subject Authority with a DNS-name representation can use the
+dedicated host. This document defines one only for the domain
+derived from `email`.
 
 For both the default URL and a pointer, consumers MUST use HTTPS
 GET with TLS server authentication and MUST NOT follow redirects.

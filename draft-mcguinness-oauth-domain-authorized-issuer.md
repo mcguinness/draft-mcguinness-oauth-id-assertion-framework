@@ -581,8 +581,8 @@ and 4, and HTTPS-only lookup uses
      unresolved truncation, or an unavailable or untrusted
      resolution path: the result is Indeterminate.
 
-   Only the second case continues. In the other cases, consumers
-   MUST NOT fetch over HTTPS. Stop and apply {{dii-failures}}.
+   In the Negative and Indeterminate cases, consumers MUST NOT fetch
+   over HTTPS. Stop and apply {{dii-failures}}.
 
 2. Split each recognized record at `;` and check `authority=`
    before validating other directives. A missing or repeated
@@ -753,9 +753,8 @@ An Affirmative or Negative live result, including an explicit
 denial, replaces the cached entry. Under HTTPS-only lookup, a
 valid DNS response with recognized records but no remaining
 pointer to the default URL withdraws the opt-in. The consumer MUST
-discard any
-policy cached for that Subject Authority even though the lookup
-is Indeterminate ({{https-only-lookup}}).
+discard any policy cached for that Subject Authority even though
+the lookup is Indeterminate ({{https-only-lookup}}).
 A malformed response does not establish withdrawal.
 
 A valid DNS response with recognized records also ends a cached

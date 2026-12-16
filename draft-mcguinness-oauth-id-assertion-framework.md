@@ -434,8 +434,9 @@ policy they cannot retrieve and validate.
 ## Trust Policy Document {#trust-policy-document}
 
 The Trust Policy is an unsigned JSON object ({{integrity}}).
-Consumers MUST reject a policy with a missing or mistyped required
-member or duplicate member names at any level. They MUST ignore
+Consumers MUST reject a policy if a required member is missing, a
+recognized member has the wrong type or violates its definition, or
+a member name occurs twice in any object. They MUST ignore
 unknown members unless `crit` names them ({{critical-members}}).
 
 ### Members
@@ -1052,7 +1053,8 @@ the same tracker as {{questions}}.
     and shared hosting guidance to {{DAI}} (#21).
   * Discover the Trust Policy only through authorization server
     metadata. Remove the Protected Resource Metadata parameter and
-    the well-known URI (#49).
+    the well-known URI (#49). Reject a policy with any invalid
+    recognized member.
   * Define categories, their combination, and three lookup states.
     A namespace method classifies an explicit denial as Affirmative
     (#46). Prohibit published waivers (#22), allow at most one

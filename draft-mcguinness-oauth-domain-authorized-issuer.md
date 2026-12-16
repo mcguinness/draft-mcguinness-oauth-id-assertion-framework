@@ -1107,27 +1107,27 @@ Domain owners already publish authorization decisions in DNS.
 DAI uses a TXT record for explicit opt-in, as in MTA-STS
 {{RFC8461}}, and lets the owner name authorized parties, as in
 CAA {{RFC8659}}. DAI uses the framework's registrable domain
-(Section 4.5 of {{TRUST-FRAMEWORK}}). DMARC uses a DNS tree
-walk {{RFC9989}}.
+(Section 4.5 of {{TRUST-FRAMEWORK}}), whereas DMARC uses a DNS
+tree walk {{RFC9989}}.
 
 Other mechanisms answer related questions.
 
 - WebFinger {{RFC7033}}, OpenID Connect Discovery {{OIDC-DISCOVERY}},
-  and {{I-D.sanz-openid-dns-discovery}} help clients find issuers.
-  DAI checks the issuer of an assertion already received.
+  and {{I-D.sanz-openid-dns-discovery}} help clients find issuers,
+  while DAI checks the issuer of an assertion already received.
 - A federation operator can attest to an issuer's scope using
-  {{SHIBMD}}, including across federations through {{EDUGAIN}}.
-  With DAI, the domain owner publishes that scope directly.
-- FastFed {{FASTFED}} automates bilateral configuration. A DAI
-  policy is available to any verifier.
+  {{SHIBMD}}, including across federations through {{EDUGAIN}},
+  whereas with DAI the domain owner publishes that scope directly.
+- FastFed {{FASTFED}} automates bilateral configuration, while a
+  DAI policy is available to any verifier.
 - The Email Verification Protocol {{I-D.hardt-email-verification}}
-  identifies who can verify control of a mailbox. A domain can
+  identifies who can verify control of a mailbox, and a domain can
   use different providers for email and single sign-on.
 
 ## Generic Record Name {#rationale-generic-name}
 
 The DNS label, URI suffix, and version token name the Issuer
-Authorization Policy. Future identifier formats with DNS-based
+Authorization Policy, so future identifier formats with DNS-based
 authorities can reuse the same policy. The framework separately
 defines `identity_assertion_trust_policy_uri` for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
@@ -1141,7 +1141,7 @@ shared provider without a general language for matching claims.
 
 ## Choosing Between DNS-Published and HTTPS-Only Authority {#rationale-https-only}
 
-Inline publication avoids dependence on a TLS certificate.
+Inline publication avoids dependence on a TLS certificate, and
 HTTPS-only lookup fixes the policy location independently of
 the TXT record. A general pointer gives the domain owner more
 hosting options but relies on both DNS and the selected host
@@ -1157,8 +1157,8 @@ operate its policy independently of its public website.
 
 # Future Extensions {#future-extensions}
 
-These questions are open. None of the extensions below is part of
-the lookup or verification procedure.
+These questions are open, and none of the extensions below is part
+of the lookup or verification procedure.
 
 ## Federation-Bound Issuer Authorization Policy
 
@@ -1190,8 +1190,9 @@ grant profiles interpret `aud` differently?
 
 Could a separate method use `_email-verification` records safely?
 {{I-D.hardt-email-verification}} uses the email domain directly
-and names one issuer origin. DAI uses the registrable domain and
-allows several issuers with paths and tenant restrictions.
+and names one issuer origin, whereas DAI uses the registrable
+domain and allows several issuers with paths and tenant
+restrictions.
 
 ## Assertion Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
 
@@ -1221,7 +1222,7 @@ _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
 ~~~
 
 The Resource Authorization Server publishes the following Trust
-Policy. Omitting `lookup` selects canonical lookup.
+Policy, in which omitting `lookup` selects canonical lookup.
 
 ~~~ json
 {
@@ -1281,9 +1282,9 @@ validates the ID-JAG under Section 5.2 of {{TRUST-FRAMEWORK}}.
 From the verified email address it derives `example.com` and
 queries `_oauth-issuer-policy.example.com`.
 
-The record's `authority=` matches. With no pointer, the single
+The record's `authority=` matches, and with no pointer the single
 inline entry supplies the policy. Its issuer matches `iss` and
-neither the entry nor the assertion carries `tenant`. If local
+neither the entry nor the assertion carries `tenant`, so if local
 access checks also pass, the Resource Authorization Server issues
 an access token.
 
@@ -1299,8 +1300,8 @@ _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
     "/.well-known/oauth-issuer-policy" )
 ~~~
 
-Acme serves the following document at the default URL. Both
-lookup modes now reach it.
+Acme serves the following document at the default URL, which both
+lookup modes now reach.
 
 ~~~ json
 {
@@ -1346,12 +1347,12 @@ missing tenant fails ({{dii-multi-tenant}}).
 
 ## Failure Variants
 
-Assume no usable cached policy. In each case DAI fails and the
+Assuming no usable cached policy, DAI fails in each case, and the
 Resource Authorization Server returns `invalid_grant`.
 
 - No TXT record yields Negative, even with a document at the
   default URL.
-- DNS SERVFAIL yields Indeterminate. The consumer tries no
+- DNS SERVFAIL yields Indeterminate, and the consumer tries no
   HTTPS location.
 - A wildcard answer from `*.example.com` with a different
   `authority=` is discarded. If no recognized record remains

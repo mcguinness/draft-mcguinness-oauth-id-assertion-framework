@@ -7,20 +7,13 @@
 <title>OAuth Identity Assertion Trust Framework</title>
 <meta content="Karl McGuinness" name="author">
 <meta content="
-       This document defines how an OAuth authorization server that
-accepts the Identity Assertion JWT Authorization Grant (ID-JAG)
-publishes and enforces the conditions under which it accepts the
-issuer of an identity assertion. The authorization server publishes
-a JSON Trust Policy, located through its authorization server
-metadata, that lists the Trust Methods it requires in each of
-several categories, such as authentication of the issuer and
-authorization of the issuer by the owner of the subject's
-namespace. At the token endpoint, the authorization server accepts
-an identity assertion only if every listed category is satisfied,
-and it fails closed when the required evidence cannot be obtained.
-Companion specifications define Trust Methods based on OpenID
-Federation and on issuer authorization published by the owner of a
-DNS domain. 
+       This document defines how an OAuth authorization server publishes
+and enforces its requirements for trusting the issuer of an
+Identity Assertion JWT Authorization Grant (ID-JAG). The server
+advertises a JSON Trust Policy in its metadata and checks the
+assertion at the token endpoint. Companion specifications define
+methods based on OpenID Federation and on authorization by the
+owner of a DNS domain. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="OAuth" name="keyword">
@@ -1094,20 +1087,13 @@ svg {
 <h1 id="title">OAuth Identity Assertion Trust Framework</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document defines how an OAuth authorization server that
-accepts the Identity Assertion JWT Authorization Grant (ID-JAG)
-publishes and enforces the conditions under which it accepts the
-issuer of an identity assertion. The authorization server publishes
-a JSON Trust Policy, located through its authorization server
-metadata, that lists the Trust Methods it requires in each of
-several categories, such as authentication of the issuer and
-authorization of the issuer by the owner of the subject's
-namespace. At the token endpoint, the authorization server accepts
-an identity assertion only if every listed category is satisfied,
-and it fails closed when the required evidence cannot be obtained.
-Companion specifications define Trust Methods based on OpenID
-Federation and on issuer authorization published by the owner of a
-DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document defines how an OAuth authorization server publishes
+and enforces its requirements for trusting the issuer of an
+Identity Assertion JWT Authorization Grant (ID-JAG). The server
+advertises a JSON Trust Policy in its metadata and checks the
+assertion at the token endpoint. Companion specifications define
+methods based on OpenID Federation and on authorization by the
+owner of a DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-discussion-venues">
@@ -1287,6 +1273,9 @@ DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
                 <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-outbound-fetches" class="internal xref">Outbound Fetches</a></p>
 </li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-verification-key-binding" class="internal xref">Verification Key Binding</a></p>
+</li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
@@ -1320,9 +1309,6 @@ DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.7">
                 <p id="section-toc.1-1.7.2.7.1"><a href="#section-7.7" class="auto internal xref">7.7</a>.  <a href="#name-trust-policy-caching" class="internal xref">Trust Policy Caching</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.8">
-                <p id="section-toc.1-1.7.2.8.1"><a href="#section-7.8" class="auto internal xref">7.8</a>.  <a href="#name-observability" class="internal xref">Observability</a></p>
 </li>
             </ul>
 </li>
@@ -1384,76 +1370,32 @@ DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">The Identity Assertion JWT Authorization Grant (ID-JAG) <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>,
-a profile of the JWT bearer authorization grant <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>, allows
-a client to present an identity assertion issued by one
-authorization server to another, the Resource Authorization Server.
-<span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span> describes the use of such
-assertions across trust domains. Both leave to local policy whether
-the Resource Authorization Server accepts the assertion's issuer
-for the subject that the assertion names.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">In current deployments, each customer of a Resource Authorization
-Server typically proves control of its domain and configures its
-identity provider separately at that server. The configuration is
-repeated at every Resource Authorization Server the customer uses
-and updated whenever the customer changes identity providers, and
-it does not extend to issuers, such as agent platforms, that have no
-prior relationship with the Resource Authorization Server. When an
-identity provider serves many tenants, the
-Resource Authorization Server also needs to know which tenant the
-customer has authorized.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<p id="section-1-3">Authenticating the issuer does not establish that the issuer is
-authorized for the subject's namespace: an issuer that is a
-recognized member of a federation can sign an identity assertion
-naming any email address. In the nOAuth account takeover
-<span>[<a href="#NOAUTH" class="cite xref">NOAUTH</a>]</span>, an attacker set an email address on a user in the
-attacker's own tenant, and an application linked accounts by that
-address.<a href="#section-1-3" class="pilcrow">¶</a></p>
-<p id="section-1-4">This document defines a Trust Policy in which a Resource
-Authorization Server states the conditions under which it accepts
-an Assertion Issuer, and the processing that enforces those
-conditions at the token endpoint. The conditions are expressed as
-Trust Methods in independent categories: issuer authentication
-establishes that the issuer is a recognized participant, and
-subject namespace authorization establishes that the owner of the
-subject's namespace has authorized the issuer. The owner of a
-domain can therefore state once which issuers and tenants may
-assert identities in its domain, and every Resource Authorization
-Server can check that statement. Namespace authorization
-complements, and does not replace, the Resource Authorization
-Server's own account-linking rules
-(<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a>).<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-1">The Identity Assertion JWT Authorization Grant (ID-JAG) <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>
+is a profile of the JWT bearer grant <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>. A client presents
+an identity assertion from one authorization server to another,
+the Resource Authorization Server. The Resource Authorization
+Server decides whether to trust the issuer for the named subject,
+including across trust domains <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">Verifying the issuer's signature does not establish its authority
+over an email domain. In the nOAuth account takeover
+<span>[<a href="#NOAUTH" class="cite xref">NOAUTH</a>]</span>, an application linked accounts by an email address
+that an attacker could set in another tenant.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3">Customers typically prove domain control and configure identity
+providers separately at each Resource Authorization Server. With
+this framework, the domain owner can publish its authorized issuers
+and tenants once. Each Resource Authorization Server defines the
+checks it requires in a Trust Policy and retains control of account
+linking and access.<a href="#section-1-3" class="pilcrow">¶</a></p>
 <div id="overview">
 <section id="section-1.1">
         <h3 id="name-overview">
 <a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-overview" class="section-name selfRef">Overview</a>
         </h3>
-<p id="section-1.1-1">In the following example, two identity providers are members of
-the same federation, and each can sign an identity assertion about
-the subject <code>alice@example.com</code>. The owner of <code>example.com</code> has
-authorized only one of them. A Resource Authorization Server that
-requires both categories evaluates two kinds of evidence:<a href="#section-1.1-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1.1-2.1">
-            <p id="section-1.1-2.1.1">Issuer authentication: the Assertion Issuer identified by the
-<code>iss</code> claim is a member of a federation that the Resource
-Authorization Server accepts, and the assertion's signature
-verifies under a key that the federation binds to that issuer
-(<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-1.1-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-1.1-2.2">
-            <p id="section-1.1-2.2.1">Namespace authorization: the owner of <code>example.com</code>, its Subject
-Authority, authorizes that issuer. Under <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>, the Subject
-Authority publishes an Issuer Authorization Policy in DNS,
-optionally referring to an HTTPS document.<a href="#section-1.1-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-1.1-3">The Resource Authorization Server publishes its own Trust Policy,
-which states the checks it requires rather than listing acceptable
-issuers, so it can accept issuers that it has not configured
-individually. The following is an example of a Trust Policy that
-requires both categories:<a href="#section-1.1-3" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-1.1-4">
+<p id="section-1.1-1">Two identity providers in the same federation can each sign an
+assertion for <code>alice@example.com</code>. Only one has permission from
+the owner of <code>example.com</code>. The following Trust Policy requires
+both federation membership and the domain owner's authorization.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="section-1.1-2">
 <pre>
 {
   "resource_authorization_server": "https://api.resource.example",
@@ -1471,13 +1413,13 @@ requires both categories:<a href="#section-1.1-3" class="pilcrow">¶</a></p>
     }
   ]
 }
-</pre><a href="#section-1.1-4" class="pilcrow">¶</a>
+</pre><a href="#section-1.1-2" class="pilcrow">¶</a>
 </div>
-<p id="section-1.1-5">Both identity providers satisfy the federation check, but only the
-one that <code>example.com</code> lists satisfies the namespace check. The
-Resource Authorization Server rejects an identity assertion from the
-other provider with the <code>invalid_grant</code> error code, even when the
-assertion contains the <code>email_verified</code> claim with the value <code>true</code>.<a href="#section-1.1-5" class="pilcrow">¶</a></p>
+<p id="section-1.1-3">Both signatures verify under keys bound to the issuers by the
+federation. The Resource Authorization Server also checks the
+Issuer Authorization Policy published by <code>example.com</code>. It rejects
+the unlisted provider's assertion with <code>invalid_grant</code>, even if
+<code>email_verified</code> is <code>true</code>.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="family">
@@ -1485,35 +1427,25 @@ assertion contains the <code>email_verified</code> claim with the value <code>tr
         <h3 id="name-documents-in-the-family-and">
 <a href="#section-1.2" class="section-number selfRef">1.2. </a><a href="#name-documents-in-the-family-and" class="section-name selfRef">Documents in the Family and Scope</a>
         </h3>
-<p id="section-1.2-1">This document defines the trust model (<a href="#delegation-model" class="auto internal xref">Section 3</a>), the
-Trust Policy format (<a href="#trust-policy-document" class="auto internal xref">Section 4.2</a>), and the processing
-at the token endpoint (<a href="#rasp" class="auto internal xref">Section 5.2</a>). Two companion specifications
-define the Trust Methods used in the example:<a href="#section-1.2-1" class="pilcrow">¶</a></p>
+<p id="section-1.2-1">This document defines the trust model (<a href="#delegation-model" class="auto internal xref">Section 3</a>),
+Trust Policy (<a href="#trust-policy-document" class="auto internal xref">Section 4.2</a>), and token endpoint
+processing (<a href="#rasp" class="auto internal xref">Section 5.2</a>). It binds these rules to ID-JAG
+(<a href="#id-jag-profile" class="auto internal xref">Section 6.1</a>). Other grant profiles need their own binding.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-1.2-2.1">
-            <p id="section-1.2-2.1.1"><span>[<a href="#DAI" class="cite xref">DAI</a>]</span> defines <code>domain_authorized_issuer</code> and the Issuer
-Authorization Policy that the owner of a domain publishes. The
-exchange in <a href="#example-agent-platform" class="auto internal xref">Appendix A</a> uses this method alone.<a href="#section-1.2-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-1.2-2.1.1"><span>[<a href="#DAI" class="cite xref">DAI</a>]</span> defines <code>domain_authorized_issuer</code> and how a domain owner
+publishes an Issuer Authorization Policy using DNS and optionally
+HTTPS. <a href="#example-agent-platform" class="auto internal xref">Appendix A</a> uses this method alone.<a href="#section-1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.2-2.2">
-            <p id="section-1.2-2.2.1"><span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> defines <code>openid_federation</code> for authenticating
-issuers and <code>openid_federation_client</code> for recognizing the client
-that presents the assertion.<a href="#section-1.2-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-1.2-2.2.1"><span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> defines <code>openid_federation</code> for issuers and
+<code>openid_federation_client</code> for clients presenting assertions.<a href="#section-1.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-1.2-3">This document binds the framework to ID-JAG (<a href="#id-jag-profile" class="auto internal xref">Section 6.1</a>).
-It requires a verification key bound to the <code>iss</code> value, restricts
-the claims used to identify the subject, and requires the
-<code>email_verified</code> claim to be <code>true</code> when the Resource Authorization
-Server uses the <code>email</code> claim. Another grant profile requires its
-own binding and an entry in the Trust Policy (step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-1.2-3" class="pilcrow">¶</a></p>
-<p id="section-1.2-4">The <code>email</code> extraction procedure covers users; other Subject
-Identifier formats can cover workloads and agents
-(<a href="#iana-authority-registry" class="auto internal xref">Section 10.5</a>). The framework does not establish
-authority to attest to attributes such as employment or
-professional qualifications. When an assertion carries such an
-attestation, the issuer checks still apply to its namespace-bound
-subject.<a href="#section-1.2-4" class="pilcrow">¶</a></p>
+<p id="section-1.2-3">The <code>email</code> format covers users. Other formats can cover workloads
+and agents (<a href="#iana-authority-registry" class="auto internal xref">Section 10.5</a>). Authorization to assert
+an identity conveys no authority to attest to attributes such as
+employment (<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a>).<a href="#section-1.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="relationship-to-existing-mechanisms">
@@ -1522,12 +1454,9 @@ subject.<a href="#section-1.2-4" class="pilcrow">¶</a></p>
 <a href="#section-1.3" class="section-number selfRef">1.3. </a><a href="#name-relationship-to-existing-me" class="section-name selfRef">Relationship to Existing Mechanisms</a>
         </h3>
 <p id="section-1.3-1">WebFinger <span>[<a href="#RFC7033" class="cite xref">RFC7033</a>]</span> and OpenID Connect Discovery
-<span>[<a href="#OIDC-DISCOVERY" class="cite xref">OIDC-DISCOVERY</a>]</span> help a client find an issuer before
-authentication. This framework instead helps a Resource
-Authorization Server evaluate the issuer of an identity assertion
-that it has received.
-Appendix A.1 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> compares the
-domain check with other uses of DNS.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
+<span>[<a href="#OIDC-DISCOVERY" class="cite xref">OIDC-DISCOVERY</a>]</span> help clients find issuers. This framework
+evaluates the issuer of an assertion already received. Appendix A.1
+of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> compares the domain check with other uses of DNS.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions">
@@ -1548,15 +1477,12 @@ appear in all capitals, as shown here.<a href="#section-1.4-1" class="pilcrow">�
       <h2 id="name-terminology">
 <a href="#section-2" class="section-number selfRef">2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
       </h2>
-<p id="section-2-1">This document uses OAuth 2.0 terminology <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>. The following
-terms distinguish the parties, their policies, and the evidence that a
-Resource Authorization Server evaluates.<a href="#section-2-1" class="pilcrow">¶</a></p>
+<p id="section-2-1">This document uses OAuth 2.0 terminology <span>[<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>.<a href="#section-2-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-2-2">
         <dt id="section-2-2.1">Resource Authorization Server:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.2">
-          <p id="section-2-2.2.1">The OAuth authorization server that receives an identity assertion as
-an authorization grant, evaluates its Trust Policy, and issues access
-tokens for a protected resource.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
+          <p id="section-2-2.2.1">The OAuth authorization server that evaluates the identity
+assertion and issues access tokens for a protected resource.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-2.3">Identity assertion:</dt>
@@ -1628,10 +1554,9 @@ format, publication channel, and integrity protection.<a href="#section-2-2.22.1
         <dd class="break"></dd>
 <dt id="section-2-2.23">Consumer:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.24">
-          <p id="section-2-2.24.1">A party that retrieves and processes either policy. This includes a
-client discovering the Resource Authorization Server's requirements
-and a Resource Authorization Server evaluating an assertion. Unless
-stated otherwise, requirements for consumers apply to both.<a href="#section-2-2.24.1" class="pilcrow">¶</a></p>
+          <p id="section-2-2.24.1">A party that processes either policy. Unless stated otherwise,
+consumer requirements apply both to clients discovering a policy
+and to Resource Authorization Servers evaluating assertions.<a href="#section-2-2.24.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-2.25">Decision-affecting member:</dt>
@@ -1650,17 +1575,10 @@ carry a signature over other members.<a href="#section-2-2.26.1" class="pilcrow"
       <h2 id="name-trust-model">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-trust-model" class="section-name selfRef">Trust Model</a>
       </h2>
-<p id="section-3-1">A Trust Method evaluates one condition about a party to the exchange.
-The information that a Trust Method evaluates, such as a federation
-trust chain or an Issuer Authorization Policy, is its "evidence".
-The "evidence source" is the trust anchor, registry, publication
-channel, or local configuration from which the Resource
-Authorization Server accepts that evidence.<a href="#section-3-1" class="pilcrow">¶</a></p>
-<p id="section-3-2">The Resource Authorization Server publishes or configures the
-evidence sources it accepts; for example, it can trust a federation
-trust anchor without knowing every member of the federation in
-advance. The rules in this section apply both to Trust Method
-specifications and to the decision in <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-3-2" class="pilcrow">¶</a></p>
+<p id="section-3-1">A Trust Method evaluates evidence, such as a federation trust chain
+or an Issuer Authorization Policy. An evidence source is the trust
+anchor, registry, publication channel, or local configuration from
+which the Resource Authorization Server accepts that evidence.<a href="#section-3-1" class="pilcrow">¶</a></p>
 <div id="trust-method-categories">
 <section id="section-3.1">
         <h3 id="name-trust-method-categories">
@@ -1684,16 +1602,14 @@ to assert identities in the subject's namespace.<a href="#section-3.1-2.4.1" cla
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-3.1-3">A Resource Authorization Server that accepts assertions about
-namespace-bound subjects <span class="bcp14">SHOULD</span> list a
-<code>subject_namespace_authorization</code> method in its Trust Policy. A Trust
-Policy <span class="bcp14">MUST NOT</span> list more than one object in that category, even if
-the objects name different methods; such a policy is malformed
-(step 1 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-3.1-3" class="pilcrow">¶</a></p>
-<p id="section-3.1-4">Other specifications <span class="bcp14">MAY</span> register additional categories
+<p id="section-3.1-3">A Resource Authorization Server accepting assertions about
+namespace-bound subjects <span class="bcp14">SHOULD</span> list a namespace method. A Trust
+Policy <span class="bcp14">MUST NOT</span> list more than one namespace method object.
+A second object makes the policy malformed (step 1 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-3.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.1-4">Other specifications can register categories
 (<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 10.2</a>). For example,
-<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> registers <code>client_recognition</code>, which evaluates the
-client that presents the assertion.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
+<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> registers <code>client_recognition</code> for the client
+presenting the assertion.<a href="#section-3.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="combination-rule">
@@ -1701,40 +1617,27 @@ client that presents the assertion.<a href="#section-3.1-4" class="pilcrow">¶</
         <h3 id="name-cross-category-combination-">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-cross-category-combination-" class="section-name selfRef">Cross-Category Combination Rule</a>
         </h3>
-<p id="section-3.2-1">In step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>, the Resource Authorization Server requires every
-category in the policy to be satisfied (AND across categories), and
-a category is satisfied when at least one method listed in it
-succeeds (OR within a category). When the policy lists a namespace
-method, that method alone determines whether its category is
-satisfied, because it is the only method in that category.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.2-2">Satisfying one category <span class="bcp14">MUST NOT</span> be treated as satisfying another.
-Federation membership alone does not establish authority over a
-domain, and listing an issuer in a domain's Issuer Authorization
-Policy does not by itself authenticate the issuer or establish its
-membership in a federation.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">The Resource Authorization Server requires every listed category to
+pass. A category passes if at least one method listed in it
+succeeds (step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">Satisfying one category <span class="bcp14">MUST NOT</span> be treated as satisfying another,
+in the Resource Authorization Server's decision or in a Trust Method
+specification. Federation membership alone cannot establish
+authority over a domain. A domain's authorization alone cannot
+authenticate an issuer.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 <div id="category-applicability">
 <section id="section-3.2.1">
           <h4 id="name-category-applicability">
 <a href="#section-3.2.1" class="section-number selfRef">3.2.1. </a><a href="#name-category-applicability" class="section-name selfRef">Category Applicability</a>
           </h4>
-<p id="section-3.2.1-1">Category applicability is a property of the Trust Policy, not of
-the assertion: only the categories and Trust Methods that the policy
-lists apply, and the Resource Authorization Server selects the
-policy independently of the assertion (step 1 of <a href="#rasp" class="auto internal xref">Section 5.2</a>). The
-Resource Authorization Server <span class="bcp14">MUST NOT</span> omit a category in that policy
-from evaluation because of anything the assertion contains or omits.
-For
-example, an assertion that omits the Subject Identifier when the
-policy requires namespace authorization is rejected in step 3
-of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-3.2.1-1" class="pilcrow">¶</a></p>
-<p id="section-3.2.1-2">Trust Method specifications <span class="bcp14">MUST NOT</span> make a category's
-applicability depend on properties of the assertion. Rules based
-on those properties can impose additional restrictions
-(<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>).<a href="#section-3.2.1-2" class="pilcrow">¶</a></p>
-<p id="section-3.2.1-3">A Trust Method specification <span class="bcp14">MUST NOT</span> define a published state
-that lets an unauthorized issuer satisfy the category. For
-example, a Subject Authority cannot waive the Resource Authorization
-Server's requirement by publishing a monitoring mode.<a href="#section-3.2.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.2.1-1">Only the categories and methods listed in the Trust Policy apply.
+The Resource Authorization Server <span class="bcp14">MUST NOT</span> skip a listed category
+based on what the assertion contains or omits. Local policy can
+require additional methods (<a href="#downgrade" class="auto internal xref">Section 7.6</a>).<a href="#section-3.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.2.1-2">Trust Method specifications <span class="bcp14">MUST NOT</span> make a category's applicability
+depend on the assertion or define a published state that lets an
+unauthorized issuer satisfy it. For example, a domain owner cannot
+waive a required check by publishing a monitoring policy.<a href="#section-3.2.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1744,33 +1647,15 @@ Server's requirement by publishing a monitoring mode.<a href="#section-3.2.1-3" 
         <h3 id="name-multiple-evidence-sources-w">
 <a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-multiple-evidence-sources-w" class="section-name selfRef">Multiple Evidence Sources Within a Category</a>
         </h3>
-<p id="section-3.3-1">A Resource Authorization Server <span class="bcp14">MAY</span> accept evidence from multiple
-evidence sources in one category; the category determines how a
-Trust Method can choose among them.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.3-2">For <code>subject_namespace_authorization</code>, the Trust Method
-specification <span class="bcp14">MUST</span> define a deterministic selection rule
-(<a href="#unverified-claim" class="auto internal xref">Section 7.1</a>).<a href="#section-3.3-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.3-3.1">
-            <p id="section-3.3-3.1.1">The rule names its inputs, which can be a claim, a header, a
-request parameter, or a fixed tuple of values.<a href="#section-3.3-3.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-3.3-3.2">
-            <p id="section-3.3-3.2.1">The same inputs always select exactly one evidence source or
-produce the same failure. The presence, absence, or value of
-any other input cannot affect the result.<a href="#section-3.3-3.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-3.3-3.3">
-            <p id="section-3.3-3.3.1">The rule admits no preference order or fallback among candidates.<a href="#section-3.3-3.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-3.3-4">Within a namespace method, if evaluation of the selected source
-fails or is Indeterminate, the Resource Authorization Server
-<span class="bcp14">MUST NOT</span> try a different source (<a href="#exception-handling" class="auto internal xref">Section 3.4</a>).<a href="#section-3.3-4" class="pilcrow">¶</a></p>
-<p id="section-3.3-5">For <code>issuer_authentication</code>, the policy trusts every listed source
-equally. A Trust Method specification <span class="bcp14">MAY</span> accept evidence from any
-of them. For example, <code>openid_federation</code> accepts a chain to any
-listed trust anchor (Section 3.2 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-3.3-5" class="pilcrow">¶</a></p>
+<p id="section-3.3-1">A namespace method specification <span class="bcp14">MUST</span> define which inputs select
+the evidence source. The same inputs always select exactly one
+source or produce the same failure, regardless of any other input
+(<a href="#unverified-claim" class="auto internal xref">Section 7.1</a>). There is no preference order or fallback.
+If evaluation fails or is Indeterminate, the Resource Authorization
+Server <span class="bcp14">MUST NOT</span> try another source within that method.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">For <code>issuer_authentication</code>, all listed sources are equally
+trusted. For example, <code>openid_federation</code> accepts a chain to any
+listed trust anchor (Section 3.2 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-3.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="exception-handling">
@@ -1778,10 +1663,7 @@ listed trust anchor (Section 3.2 of <span>[<a href="#FEDERATION" class="cite xre
         <h3 id="name-lookup-states-and-fail-clos">
 <a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-lookup-states-and-fail-clos" class="section-name selfRef">Lookup States and Fail-Closed</a>
         </h3>
-<p id="section-3.4-1">A lookup establishes what evidence is available; the Trust Method
-then decides what that evidence establishes about the party it
-evaluates. For example, a Resource Authorization Server can retrieve
-a valid policy that denies the issuer authority over a domain.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-1">A successful lookup can return evidence that denies authorization.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
 <div id="lookup-states">
 <section id="section-3.4.1">
           <h4 id="name-lookup-states">
@@ -1802,28 +1684,23 @@ individual entries.<a href="#section-3.4.1-2.2.1" class="pilcrow">¶</a></p>
             <dd class="break"></dd>
 <dt id="section-3.4.1-2.3">Negative:</dt>
             <dd style="margin-left: 1.5em" id="section-3.4.1-2.4">
-              <p id="section-3.4.1-2.4.1">The publication channel authoritatively reports that evidence is
-absent. For a Trust Method with multiple publication channels for
-the same evidence source, the result is Negative only if every
-channel that the lookup procedure consults authoritatively reports
-that no evidence is published.<a href="#section-3.4.1-2.4.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.1-2.4.1">The channel authoritatively reports that evidence is absent.
+If a method consults several channels for one source, the result
+is Negative only if every channel consulted reports authoritative
+absence.<a href="#section-3.4.1-2.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-3.4.1-2.5">Indeterminate:</dt>
             <dd style="margin-left: 1.5em" id="section-3.4.1-2.6">
-              <p id="section-3.4.1-2.6.1">The lookup established neither of the above, for example because
-the evidence could not be retrieved or could not be validated as a
-whole, including its signature and validity bounds. An
-Indeterminate result carries no information about the intent of
-the publishing party.<a href="#section-3.4.1-2.6.1" class="pilcrow">¶</a></p>
+              <p id="section-3.4.1-2.6.1">The lookup established neither result. Retrieval or validation
+of the evidence as a whole may have failed. This result says
+nothing about the publisher's intent.<a href="#section-3.4.1-2.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
-<p id="section-3.4.1-3">A Trust Method specification <span class="bcp14">MAY</span> define an explicit denial. For a
-<code>subject_namespace_authorization</code> method, a published denial <span class="bcp14">MUST</span>
-map to an Affirmative retrieval of evidence that does not authorize
-the issuer. Other methods specify whether a denial maps to Negative
-or to an Affirmative retrieval that denies authorization.<a href="#section-3.4.1-3" class="pilcrow">¶</a></p>
+<p id="section-3.4.1-3">A namespace method <span class="bcp14">MUST</span> classify an explicit denial as Affirmative
+evidence that does not authorize the issuer. Other methods specify
+whether a denial is Negative or an Affirmative retrieval of a denial.<a href="#section-3.4.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="fail-closed-requirements">
@@ -1831,20 +1708,15 @@ or to an Affirmative retrieval that denies authorization.<a href="#section-3.4.1
           <h4 id="name-fail-closed-requirements">
 <a href="#section-3.4.2" class="section-number selfRef">3.4.2. </a><a href="#name-fail-closed-requirements" class="section-name selfRef">Fail-Closed Requirements</a>
           </h4>
-<p id="section-3.4.2-1">Before deciding whether to accept the assertion, the Resource
-Authorization Server <span class="bcp14">MUST</span> assign each lookup exactly one state, and
-it <span class="bcp14">MUST</span> fail closed on Negative and Indeterminate results: neither
-satisfies the Trust Method, and the combination rule
-(<a href="#combination-rule" class="auto internal xref">Section 3.2</a>) determines the effect on the category.<a href="#section-3.4.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.4.2-2">Trust Method specifications <span class="bcp14">MUST NOT</span> allow a Resource Authorization
-Server to treat an Indeterminate result as Affirmative. During a
-transient Indeterminate result on the live publication channel, the
+<p id="section-3.4.2-1">The Resource Authorization Server <span class="bcp14">MUST</span> assign each lookup one
+state before deciding whether to accept an assertion. It <span class="bcp14">MUST</span>
+fail closed on Negative and Indeterminate results. Neither satisfies
+the method. A method specification <span class="bcp14">MUST NOT</span> permit treating
+Indeterminate as Affirmative.<a href="#section-3.4.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.4.2-2">During a transient Indeterminate result on the live channel, the
 Resource Authorization Server <span class="bcp14">MAY</span> rely on previously cached
-Affirmative evidence within the Trust Method's stale-serving bound,
-but it <span class="bcp14">MUST NOT</span> let repeated Indeterminate results extend the cache
-lifetime beyond the Trust Method's stated maximum. Once that evidence
-expires, a live lookup that remains Indeterminate cannot satisfy the
-Trust Method.<a href="#section-3.4.2-2" class="pilcrow">¶</a></p>
+Affirmative evidence within the method's stale-serving bound.
+Repeated failures <span class="bcp14">MUST NOT</span> extend that bound.<a href="#section-3.4.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1870,15 +1742,12 @@ Trust Policy in its authorization server metadata <span>[<a href="#RFC8414" clas
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-4.1-3">A Resource Authorization Server that applies different Trust
-Policies to different clients publishes the policy that applies to
-clients with which it has no prior relationship. Section 5.3 of
-<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> defines how a policy is selected based on client
-authentication;
-how a registered client learns its own policy is out of scope for
-this document.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
-<p id="section-4.1-4">The following is an example of the relevant authorization server
-metadata:<a href="#section-4.1-4" class="pilcrow">¶</a></p>
+<p id="section-4.1-3">If policies vary by client, the Resource Authorization Server
+publishes the policy for clients with no prior relationship.
+Selection is independent of authenticated request properties
+unless an extension specifies how to use them, as in Section 5.3
+of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.1-4">The metadata below points to the policy in <a href="#overview" class="auto internal xref">Section 1.1</a>.<a href="#section-4.1-4" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-4.1-5">
 <pre>
 {
@@ -1900,28 +1769,16 @@ metadata:<a href="#section-4.1-4" class="pilcrow">¶</a></p>
           <h4 id="name-retrieving-the-trust-policy">
 <a href="#section-4.1.1" class="section-number selfRef">4.1.1. </a><a href="#name-retrieving-the-trust-policy" class="section-name selfRef">Retrieving the Trust Policy</a>
           </h4>
-<p id="section-4.1.1-1">A consumer retrieves the document with an HTTP GET over HTTPS
-with TLS server authentication.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.1.1-2.1">
-              <p id="section-4.1.1-2.1.1">The final response <span class="bcp14">MUST</span> have status 200 and a media type of
-<code>application/json</code> or a type with the <code>+json</code> suffix.<a href="#section-4.1.1-2.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.1.1-2.2">
-              <p id="section-4.1.1-2.2.1">The consumer <span class="bcp14">MUST</span> follow redirects up to a limit of five hops.
-Each target <span class="bcp14">MUST</span> use HTTPS and <span class="bcp14">MUST</span> have the same origin as the
-advertised URI. A change of origin or a sixth redirect causes
-retrieval to fail.<a href="#section-4.1.1-2.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.1.1-2.3">
-              <p id="section-4.1.1-2.3.1">Retrieval also fails on any other status, TLS failure, an
-unparseable body, or a body larger than the consumer's size
-limit. That limit <span class="bcp14">MUST</span> allow at least 64 KiB.<a href="#section-4.1.1-2.3.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-<p id="section-4.1.1-3">The consumer <span class="bcp14">MUST NOT</span> act on a policy it could not retrieve and
-validate. A retrieval failure gives the consumer no information
-about whether the policy would allow an assertion.<a href="#section-4.1.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.1.1-1">A consumer retrieves the policy by HTTP GET over HTTPS with TLS
+server authentication. It <span class="bcp14">MUST</span> follow up to five redirects, all
+to HTTPS URIs with the same origin as the advertised URI.
+A different origin or scheme, a sixth redirect, or a TLS failure
+causes retrieval to fail.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.1-2">The consumer <span class="bcp14">MUST</span> reject a final response unless it has status
+200, a media type of <code>application/json</code> or a type with the <code>+json</code>
+suffix, and a parseable body within the consumer's size limit.
+That limit <span class="bcp14">MUST</span> allow at least 64 KiB. Consumers <span class="bcp14">MUST NOT</span> act on a
+policy they cannot retrieve and validate.<a href="#section-4.1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1932,24 +1789,9 @@ about whether the policy would allow an assertion.<a href="#section-4.1.1-3" cla
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-trust-policy-document" class="section-name selfRef">Trust Policy Document</a>
         </h3>
 <p id="section-4.2-1">The Trust Policy is an unsigned JSON object (<a href="#integrity" class="auto internal xref">Section 7.5</a>).
-The example in <a href="#overview" class="auto internal xref">Section 1.1</a> is the policy at the URI advertised
-in <a href="#metadata-publication" class="auto internal xref">Section 4.1</a>.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.2-2">Consumers apply the following rules to the document.<a href="#section-4.2-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.2-3.1">
-            <p id="section-4.2-3.1.1">They <span class="bcp14">MUST</span> reject a policy if a required member is missing or
-has the wrong JSON type.<a href="#section-4.2-3.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-4.2-3.2">
-            <p id="section-4.2-3.2.1">They <span class="bcp14">MUST</span> reject a policy that contains duplicate member names at
-any level.<a href="#section-4.2-3.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-4.2-3.3">
-            <p id="section-4.2-3.3.1">They <span class="bcp14">MUST</span> ignore unrecognized members unless the <code>crit</code> member names them
-(<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-4.2-3.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-4.2-4"><a href="#iana-trust-policy-members-registry" class="auto internal xref">Section 10.4</a> lists the registered members.<a href="#section-4.2-4" class="pilcrow">¶</a></p>
+Consumers <span class="bcp14">MUST</span> reject a policy with a missing or mistyped required
+member or duplicate member names at any level. They <span class="bcp14">MUST</span> ignore
+unknown members unless <code>crit</code> names them (<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 <div id="members">
 <section id="section-4.2.1">
           <h4 id="name-members">
@@ -1958,42 +1800,36 @@ any level.<a href="#section-4.2-3.2.1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.2.1-1">
             <dt id="section-4.2.1-1.1"><code>resource_authorization_server</code></dt>
             <dd style="margin-left: 1.5em" id="section-4.2.1-1.2">
-              <p id="section-4.2.1-1.2.1"><span class="bcp14">REQUIRED</span>. The Resource Authorization Server's issuer identifier. It
-<span class="bcp14">MUST</span> exactly match the <code>issuer</code> value in the Resource Authorization
-Server's metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-4.2.1-1.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.2.1-1.2.1"><span class="bcp14">REQUIRED</span>. The issuer identifier of the Resource Authorization
+Server. It <span class="bcp14">MUST</span> exactly match <code>issuer</code> in its metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-4.2.1-1.2.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.2.1-1.3"><code>authorization_grant_profiles_supported</code></dt>
             <dd style="margin-left: 1.5em" id="section-4.2.1-1.4">
-              <p id="section-4.2.1-1.4.1"><span class="bcp14">REQUIRED</span>. A JSON array of grant profile identifiers as defined in
-Section 7.2 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. If the Resource Authorization Server's
-metadata includes the parameter of the same name, every identifier in
-the policy <span class="bcp14">MUST</span> also appear in that parameter.<a href="#section-4.2.1-1.4.1" class="pilcrow">¶</a></p>
+              <p id="section-4.2.1-1.4.1"><span class="bcp14">REQUIRED</span>. Array of grant profile identifiers (Section 7.2 of
+<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). If the metadata includes the parameter of the same
+name, each identifier <span class="bcp14">MUST</span> also appear in that parameter.<a href="#section-4.2.1-1.4.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.2.1-1.5"><code>subject_identifier_formats_supported</code></dt>
             <dd style="margin-left: 1.5em" id="section-4.2.1-1.6">
-              <p id="section-4.2.1-1.6.1"><span class="bcp14">OPTIONAL</span>. A JSON array of accepted Subject Identifier format
-names from <span>[<a href="#RFC9493" class="cite xref">RFC9493</a>]</span> or other specifications. The list applies
-to all Trust Methods. A method <span class="bcp14">MAY</span> further restrict the formats
-it evaluates.<a href="#section-4.2.1-1.6.1" class="pilcrow">¶</a></p>
+              <p id="section-4.2.1-1.6.1"><span class="bcp14">OPTIONAL</span>. Array of accepted Subject Identifier format names
+from <span>[<a href="#RFC9493" class="cite xref">RFC9493</a>]</span> or other specifications. A method can further
+restrict the formats it accepts.<a href="#section-4.2.1-1.6.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.2.1-1.7"><code>issuer_trust_methods</code></dt>
             <dd style="margin-left: 1.5em" id="section-4.2.1-1.8">
-              <p id="section-4.2.1-1.8.1"><span class="bcp14">REQUIRED</span>. A non-empty JSON array of Trust Method objects
-(<a href="#trust-methods" class="auto internal xref">Section 4.4</a>). Only methods listed here count toward the
-combination rule for the issuer (<a href="#combination-rule" class="auto internal xref">Section 3.2</a>).
-Only <code>issuer_authentication</code> and
-<code>subject_namespace_authorization</code> methods belong in this array.
-A method from any other category is malformed here. Local policy
-can impose additional requirements (<a href="#downgrade" class="auto internal xref">Section 7.6</a>).<a href="#section-4.2.1-1.8.1" class="pilcrow">¶</a></p>
+              <p id="section-4.2.1-1.8.1"><span class="bcp14">REQUIRED</span>. Nonempty array of Trust Method objects (<a href="#trust-methods" class="auto internal xref">Section 4.4</a>)
+from the <code>issuer_authentication</code> or
+<code>subject_namespace_authorization</code> category. An object from any
+other category makes the policy malformed.<a href="#section-4.2.1-1.8.1" class="pilcrow">¶</a></p>
 </dd>
             <dd class="break"></dd>
 <dt id="section-4.2.1-1.9"><code>crit</code></dt>
             <dd style="margin-left: 1.5em" id="section-4.2.1-1.10">
-              <p id="section-4.2.1-1.10.1"><span class="bcp14">OPTIONAL</span>. A non-empty JSON array naming members that a consumer
-needs to understand to process the policy (<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-4.2.1-1.10.1" class="pilcrow">¶</a></p>
+              <p id="section-4.2.1-1.10.1"><span class="bcp14">OPTIONAL</span>. Array of member names that consumers need to
+understand (<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-4.2.1-1.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 </dl>
@@ -2006,31 +1842,25 @@ needs to understand to process the policy (<a href="#critical-members" class="au
         <h3 id="name-critical-members">
 <a href="#section-4.3" class="section-number selfRef">4.3. </a><a href="#name-critical-members" class="section-name selfRef">Critical Members</a>
         </h3>
-<p id="section-4.3-1">The <code>crit</code> member names members that a consumer needs to process to
-interpret the policy correctly. No member is critical by default. For
-example, Section 5.2 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> requires a policy that includes
-<code>client_trust_methods</code> to name it in <code>crit</code>.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
-<p id="section-4.3-2">When present, <code>crit</code> <span class="bcp14">MUST</span> be a non-empty array of strings. Each
-string <span class="bcp14">SHOULD</span> name a member present in the object that contains
-<code>crit</code>. Names do not refer to members of nested objects.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
-<p id="section-4.3-3">A consumer applies three checks.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
+<p id="section-4.3-1">No member is critical by default. If <code>crit</code> is present, a consumer
+<span class="bcp14">MUST</span> reject the document as malformed in any of these cases.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-4.3-4.1">
-            <p id="section-4.3-4.1.1">It <span class="bcp14">MUST</span> reject the document if <code>crit</code> is present but is not a
-non-empty array of strings.<a href="#section-4.3-4.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-4.3-2.1">
+            <p id="section-4.3-2.1.1">Its value is not a nonempty array of strings.<a href="#section-4.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.3-4.2">
-            <p id="section-4.3-4.2.1">It <span class="bcp14">MUST</span> reject the document if <code>crit</code> names itself.<a href="#section-4.3-4.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.3-2.2">
+            <p id="section-4.3-2.2.1">It names itself.<a href="#section-4.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-4.3-4.3">
-            <p id="section-4.3-4.3.1">For each name in <code>crit</code>, the consumer <span class="bcp14">MUST</span> reject the document
-as malformed if it does not recognize the named member or has
-not implemented its processing rules.<a href="#section-4.3-4.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-4.3-2.3">
+            <p id="section-4.3-2.3.1">It names a member the consumer does not recognize or cannot
+process.<a href="#section-4.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-4.3-5">A Trust Method specification <span class="bcp14">MAY</span> adopt these rules for its own policy
-documents, as <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> does. JSON Web Signature uses a similar mechanism
-for critical header parameters (<span><a href="https://rfc-editor.org/rfc/rfc7515#section-4.1.11" class="relref">Section 4.1.11</a> of [<a href="#RFC7515" class="cite xref">RFC7515</a>]</span>).<a href="#section-4.3-5" class="pilcrow">¶</a></p>
+<p id="section-4.3-3">Names refer only to the enclosing object. Each <span class="bcp14">SHOULD</span> name a
+member present in that object. For example, Section 5.2 of
+<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> requires <code>crit</code> to name <code>client_trust_methods</code>
+when present. Other policy documents can adopt these rules, as
+<span>[<a href="#DAI" class="cite xref">DAI</a>]</span> does.<a href="#section-4.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="trust-methods">
@@ -2049,19 +1879,9 @@ whose value is a registered identifier
 members. An object is malformed if a required member is missing,
 has the wrong type, or violates a constraint on its value.
 Consumers ignore unrecognized members of a recognized object.<a href="#section-4.4.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.4.1-2">An unknown method has different consequences for discovery and
-enforcement.<a href="#section-4.4.1-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.4.1-3.1">
-              <p id="section-4.4.1-3.1.1">A client discovering capabilities <span class="bcp14">MAY</span> skip objects it does
-not recognize.<a href="#section-4.4.1-3.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.4.1-3.2">
-              <p id="section-4.4.1-3.2.1">A Resource Authorization Server evaluating an identity assertion
-<span class="bcp14">MUST</span> reject the assertion if any object is unrecognized or
-malformed (step 1 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-4.4.1-3.2.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
+<p id="section-4.4.1-2">A client discovering capabilities <span class="bcp14">MAY</span> skip unknown methods.
+At the token endpoint, an unknown method causes rejection
+(step 1 of <a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-4.4.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="trust-method-spec-requirements">
@@ -2069,39 +1889,34 @@ malformed (step 1 of <a href="#rasp" class="auto internal xref">Section 5.2</a>)
           <h4 id="name-requirements-on-trust-metho">
 <a href="#section-4.4.2" class="section-number selfRef">4.4.2. </a><a href="#name-requirements-on-trust-metho" class="section-name selfRef">Requirements on Trust Method Specifications</a>
           </h4>
-<p id="section-4.4.2-1">A Trust Method specification <span class="bcp14">MUST</span> define the following:<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.2-1">A Trust Method specification <span class="bcp14">MUST</span> define the following.<a href="#section-4.4.2-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-4.4.2-2.1">
-              <p id="section-4.4.2-2.1.1">Registration: the method identifier, its category, and its
-parameters, with each parameter's JSON type and whether it is
-<span class="bcp14">REQUIRED</span> or <span class="bcp14">OPTIONAL</span>.<a href="#section-4.4.2-2.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.2-2.1.1">The registered identifier, category, and parameters, including
+each parameter's JSON type and whether it is required.<a href="#section-4.4.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.2-2.2">
-              <p id="section-4.4.2-2.2.1">Evaluation: the evidence, and a precise procedure for deciding
-whether the issuer satisfies the method for the subject or, if the
-category evaluates another party, whether that party does.<a href="#section-4.4.2-2.2.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.2-2.2.1">The evidence and the procedure for deciding whether the issuer
+satisfies the method for the subject, or whether another party
+evaluated by the category satisfies it.<a href="#section-4.4.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.2-2.3">
-              <p id="section-4.4.2-2.3.1">Source selection: for a namespace method, the deterministic
-mapping from Subject Identifier to Subject Authority
-(<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-4.4.2-2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.2-2.3.1">For namespace methods, the deterministic mapping from Subject
+Identifier to Subject Authority (<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-4.4.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.2-2.4">
-              <p id="section-4.4.2-2.4.1">Lookup outcomes: the mapping of retrieval and evaluation results
-to the states in <a href="#exception-handling" class="auto internal xref">Section 3.4</a>, and which conditions fail
-closed.<a href="#section-4.4.2-2.4.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.2-2.4.1">Lookup outcomes and failure handling (<a href="#exception-handling" class="auto internal xref">Section 3.4</a>).<a href="#section-4.4.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.2-2.5">
-              <p id="section-4.4.2-2.5.1">Caching: bounds on evidence lifetimes, including any stale use
-during an Indeterminate lookup, or a statement that the method
-caches nothing.<a href="#section-4.4.2-2.5.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.2-2.5.1">Evidence lifetimes and limits on stale use, or a statement
+that the method does not cache evidence.<a href="#section-4.4.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-4.4.2-2.6">
-              <p id="section-4.4.2-2.6.1">Signed evidence: how the signer and verification key are bound to
-the party whose authority the evidence represents, through a
-channel independent of the signed evidence and such that a party
-that controls the evidence or its delivery channel cannot
-substitute either the signer or the key.<a href="#section-4.4.2-2.6.1" class="pilcrow">¶</a></p>
+              <p id="section-4.4.2-2.6.1">For signed evidence, how the signer and verification key are
+bound to the party whose authority the evidence represents,
+through a channel independent of the signed evidence and such
+that a party that controls the evidence or its delivery channel
+cannot substitute either the signer or the key.<a href="#section-4.4.2-2.6.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.4.2-3">Evidence about an Assertion Issuer <span class="bcp14">MUST</span> identify the party whose
@@ -2114,12 +1929,10 @@ scope covered, and any applicable validity bounds.<a href="#section-4.4.2-3" cla
           <h4 id="name-subject-namespace-authoriza">
 <a href="#section-4.4.3" class="section-number selfRef">4.4.3. </a><a href="#name-subject-namespace-authoriza" class="section-name selfRef">Subject Namespace Authorization Methods</a>
           </h4>
-<p id="section-4.4.3-1">These Trust Methods use evidence published by the Subject Authority
-itself, typically under its domain through DNS or HTTPS. The Subject
-Authority lists each issuer directly, and an authorized issuer
-cannot delegate that authority to another issuer
-(<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a>). <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> defines one such
-method.<a href="#section-4.4.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.4.3-1">A namespace method uses evidence from the Subject Authority
+itself (for example, <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>). The Subject Authority lists each
+authorized issuer directly. An issuer cannot delegate this
+authority to another issuer (<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a>).<a href="#section-4.4.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2129,105 +1942,47 @@ method.<a href="#section-4.4.3-1" class="pilcrow">¶</a></p>
         <h3 id="name-subject-authority-determina">
 <a href="#section-4.5" class="section-number selfRef">4.5. </a><a href="#name-subject-authority-determina" class="section-name selfRef">Subject Authority Determination</a>
         </h3>
-<p id="section-4.5-1">The Resource Authorization Server determines the Subject Authority
-whenever it uses a namespace-bound Subject Identifier, including use
-under the local-policy exception in <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>:<a href="#section-4.5-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4.5-2">
-<li id="section-4.5-2.1">
-            <p id="section-4.5-2.1.1">Identify the claim and its format from the grant profile binding
-(<a href="#bindings" class="auto internal xref">Section 6</a>). An assertion uses a format when the designated
-claim is present.<a href="#section-4.5-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-4.5-2.2">
-            <p id="section-4.5-2.2.1">Apply the extraction procedure for that format
-(<a href="#iana-authority-registry" class="auto internal xref">Section 10.5</a>). If the claim maps to no registered
-format, the Resource Authorization Server cannot determine a Subject
-Authority.<a href="#section-4.5-2.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ol>
-<p id="section-4.5-3">If the policy requires namespace authorization, a failure to
-determine the Subject Authority causes the assertion to be rejected
-(step 3 of <a href="#rasp" class="auto internal xref">Section 5.2</a>); under the local-policy exception, the Resource
-Authorization Server instead discards the identifier and continues
-evaluating the assertion.<a href="#section-4.5-3" class="pilcrow">¶</a></p>
-<p id="section-4.5-4">Consumers <span class="bcp14">MUST</span> match the resulting Subject Authority exactly;
-wildcard, suffix, regular expression, and substring matches are not
-permitted unless the format's extraction procedure explicitly allows
-them.<a href="#section-4.5-4" class="pilcrow">¶</a></p>
+<p id="section-4.5-1">The grant profile binding (<a href="#bindings" class="auto internal xref">Section 6</a>) identifies the claim and
+its format. An assertion uses that format if the claim is present.
+For every use of a namespace-bound Subject Identifier, the Resource
+Authorization Server applies the registered extraction procedure
+for that format (<a href="#iana-authority-registry" class="auto internal xref">Section 10.5</a>).
+An unregistered format yields no Subject Authority.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
+<p id="section-4.5-2">Consumers <span class="bcp14">MUST</span> match the resulting Subject Authority exactly unless
+the extraction procedure explicitly permits another comparison.
+Step 3 of <a href="#rasp" class="auto internal xref">Section 5.2</a> and <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> specify the consequences of
+extraction failure.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
 <div id="email-extraction">
 <section id="section-4.5.1">
           <h4 id="name-email-extraction">
 <a href="#section-4.5.1" class="section-number selfRef">4.5.1. </a><a href="#name-email-extraction" class="section-name selfRef">Email Extraction</a>
           </h4>
-<p id="section-4.5.1-1">For the address <code>alice@sales.example.com</code>, the Resource
-Authorization Server consults the policy of <code>example.com</code> and
-retains <code>sales.example.com</code> for account linking. Consumers obtain
-both values from the top-level <code>email</code> claim as follows:<a href="#section-4.5.1-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4.5.1-2">
-<li id="section-4.5.1-2.1">
-              <p id="section-4.5.1-2.1.1">Check verification. The assertion <span class="bcp14">MUST</span> include the top-level
-<code>email_verified</code> claim with the JSON boolean value <code>true</code>. If
-the claim is missing or has any other value, consumers <span class="bcp14">MUST</span>
-treat the email identifier as invalid for Subject Authority
-determination. They <span class="bcp14">MUST</span> reject the assertion when evaluating
-<code>email</code> for a required namespace check. Consumers <span class="bcp14">MUST NOT</span> treat
-an unverified address as an absent Subject Identifier.<a href="#section-4.5.1-2.1.1" class="pilcrow">¶</a></p>
+<p id="section-4.5.1-1">For <code>alice@sales.example.com</code>, the Subject Authority is
+<code>example.com</code>. Account linking retains <code>sales.example.com</code>.<a href="#section-4.5.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.5.1-2">For the <code>email</code> format (<span><a href="https://rfc-editor.org/rfc/rfc9493#section-3.2.2" class="relref">Section 3.2.2</a> of [<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>), consumers
+<span class="bcp14">MUST</span> apply the following steps to the top-level <code>email</code> claim.
+If any step fails, the identifier is invalid. The claim still
+counts as present for the format check in step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-4.5.1-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-4.5.1-3">
+<li id="section-4.5.1-3.1">
+              <p id="section-4.5.1-3.1.1">Require the top-level <code>email_verified</code> claim to be the JSON
+boolean <code>true</code>. Require exactly one <code>@</code>, an unquoted local part,
+and a nonempty domain. Remove one trailing dot, if present.<a href="#section-4.5.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li id="section-4.5.1-2.2">
-              <p id="section-4.5.1-2.2.1">Isolate the domain. Consumers <span class="bcp14">MUST</span> reject an <code>email</code> value
-unless it contains exactly one <code>@</code> and a nonempty domain after
-it. Remove a trailing dot from the domain. The local part plays
-no role in extraction. This procedure supports a single unquoted
-<code>@</code> and excludes quoted local parts and other mailbox forms
-that require the full grammar in <span>[<a href="#RFC5321" class="cite xref">RFC5321</a>]</span>.<a href="#section-4.5.1-2.2.1" class="pilcrow">¶</a></p>
+            <li id="section-4.5.1-3.2">
+              <p id="section-4.5.1-3.2.1">Convert the domain to A-label form using <code>ToASCII</code>
+(Section 4.2 of <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span>). Set <code>Transitional_Processing</code> and
+<code>IgnoreInvalidPunycode</code> to false and all other flags to true.
+Fail on any error.<a href="#section-4.5.1-3.2.1" class="pilcrow">¶</a></p>
 </li>
-            <li id="section-4.5.1-2.3">
-              <p id="section-4.5.1-2.3.1">Convert the full domain to A-label form. Apply <code>ToASCII</code>
-from <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> with the following settings (<span>[<a href="#RFC5891" class="cite xref">RFC5891</a>]</span>).<a href="#section-4.5.1-2.3.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.5.1-2.3.2.1">
-                  <p id="section-4.5.1-2.3.2.1.1"><code>Transitional_Processing=false</code><a href="#section-4.5.1-2.3.2.1.1" class="pilcrow">¶</a></p>
-</li>
-                <li class="normal" id="section-4.5.1-2.3.2.2">
-                  <p id="section-4.5.1-2.3.2.2.1"><code>IgnoreInvalidPunycode=false</code><a href="#section-4.5.1-2.3.2.2.1" class="pilcrow">¶</a></p>
-</li>
-                <li class="normal" id="section-4.5.1-2.3.2.3">
-                  <p id="section-4.5.1-2.3.2.3.1"><code>UseSTD3ASCIIRules=true</code><a href="#section-4.5.1-2.3.2.3.1" class="pilcrow">¶</a></p>
-</li>
-                <li class="normal" id="section-4.5.1-2.3.2.4">
-                  <p id="section-4.5.1-2.3.2.4.1"><code>CheckHyphens=true</code><a href="#section-4.5.1-2.3.2.4.1" class="pilcrow">¶</a></p>
-</li>
-                <li class="normal" id="section-4.5.1-2.3.2.5">
-                  <p id="section-4.5.1-2.3.2.5.1"><code>CheckBidi=true</code><a href="#section-4.5.1-2.3.2.5.1" class="pilcrow">¶</a></p>
-</li>
-                <li class="normal" id="section-4.5.1-2.3.2.6">
-                  <p id="section-4.5.1-2.3.2.6.1"><code>CheckJoiners=true</code><a href="#section-4.5.1-2.3.2.6.1" class="pilcrow">¶</a></p>
-</li>
-                <li class="normal" id="section-4.5.1-2.3.2.7">
-                  <p id="section-4.5.1-2.3.2.7.1"><code>VerifyDnsLength=true</code><a href="#section-4.5.1-2.3.2.7.1" class="pilcrow">¶</a></p>
-</li>
-              </ul>
-<p id="section-4.5.1-2.3.3">
-Consumers <span class="bcp14">MUST</span> reject a domain if <code>ToASCII</code> reports an error.
-Different mappings can select different authorities; for
-example, transitional processing maps U+00DF (sharp s) to <code>ss</code>.<a href="#section-4.5.1-2.3.3" class="pilcrow">¶</a></p>
-</li>
-            <li id="section-4.5.1-2.4">
-              <p id="section-4.5.1-2.4.1">Find the registrable domain. Apply the Public Suffix List
-(PSL) matching algorithm <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> to the A-label domain, including
-wildcard (<code>*</code>) and exception (<code>!</code>) rules. Consumers <span class="bcp14">MUST</span> use
-both the ICANN and PRIVATE divisions. Omitting PRIVATE can
-direct the lookup to a hosting provider instead of its tenant.<a href="#section-4.5.1-2.4.1" class="pilcrow">¶</a></p>
-<p id="section-4.5.1-2.4.2">
-Consumers <span class="bcp14">MUST</span> reject an address whose domain is itself a public
-suffix. They <span class="bcp14">MUST</span> also reject an address if no explicit rule
-matches its domain and only the implicit default <code>*</code> applies.<a href="#section-4.5.1-2.4.2" class="pilcrow">¶</a></p>
-<p id="section-4.5.1-2.4.3">
-The Subject Authority is the public suffix together with the
-label immediately to its left. Compare A-labels using
-case-insensitive ASCII comparison.<a href="#section-4.5.1-2.4.3" class="pilcrow">¶</a></p>
+            <li id="section-4.5.1-3.3">
+              <p id="section-4.5.1-3.3.1">The Subject Authority is the registrable domain determined by
+the Public Suffix List (PSL) algorithm <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> using both the
+ICANN and PRIVATE divisions. Fail if the domain is itself a
+public suffix or only the implicit default rule matches.<a href="#section-4.5.1-3.3.1" class="pilcrow">¶</a></p>
 </li>
           </ol>
+<p id="section-4.5.1-4">Compare A-labels using case-insensitive ASCII comparison.<a href="#section-4.5.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="psl-versioning">
@@ -2235,17 +1990,9 @@ case-insensitive ASCII comparison.<a href="#section-4.5.1-2.4.3" class="pilcrow"
           <h4 id="name-public-suffix-list-versioni">
 <a href="#section-4.5.2" class="section-number selfRef">4.5.2. </a><a href="#name-public-suffix-list-versioni" class="section-name selfRef">Public Suffix List Versioning</a>
           </h4>
-<p id="section-4.5.2-1">A change to the PSL can change whose policy a Resource Authorization
-Server consults, so two Resource Authorization Servers using
-different snapshots can query different domains for the same address
-and reach different trust decisions. The source selection rule in
-<a href="#multiple-sources" class="auto internal xref">Section 3.3</a> is deterministic for a given Subject Authority.<a href="#section-4.5.2-1" class="pilcrow">¶</a></p>
-<p id="section-4.5.2-2">Consumers <span class="bcp14">SHOULD</span> use a PSL snapshot no older than 30 days. Parties
-that need identical results across verifiers <span class="bcp14">SHOULD</span> agree on or
-pin a snapshot. Subject Authorities <span class="bcp14">SHOULD</span> monitor changes to the
-list that affect their namespaces.<a href="#section-4.5.2-2" class="pilcrow">¶</a></p>
-<p id="section-4.5.2-3">DMARC uses a DNS tree walk instead (<span><a href="https://rfc-editor.org/rfc/rfc9989#section-4.10" class="relref">Section 4.10</a> of [<a href="#RFC9989" class="cite xref">RFC9989</a>]</span>);
-whether a tree walk suits this framework is an open question.<a href="#section-4.5.2-3" class="pilcrow">¶</a></p>
+<p id="section-4.5.2-1">Different PSL snapshots can select different authorities for the
+same address. Consumers <span class="bcp14">SHOULD</span> use a snapshot no older than 30 days.
+Verifiers that need identical results <span class="bcp14">SHOULD</span> agree on a snapshot.<a href="#section-4.5.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="subdomain-authority">
@@ -2253,10 +2000,9 @@ whether a tree walk suits this framework is an open question.<a href="#section-4
           <h4 id="name-subdomain-authority">
 <a href="#section-4.5.3" class="section-number selfRef">4.5.3. </a><a href="#name-subdomain-authority" class="section-name selfRef">Subdomain Authority</a>
           </h4>
-<p id="section-4.5.3-1">Control of <code>sales.example.com</code> alone does not let a party override
-the policy at <code>example.com</code>. A future procedure that assigns
-authority to a subdomain would need explicit delegation from the
-registrable domain's authority.<a href="#section-4.5.3-1" class="pilcrow">¶</a></p>
+<p id="section-4.5.3-1">Control of <code>sales.example.com</code> alone confers no authority to
+override the policy of <code>example.com</code>. The <code>email</code> procedure
+provides no subdomain delegation.<a href="#section-4.5.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2268,46 +2014,38 @@ registrable domain's authority.<a href="#section-4.5.3-1" class="pilcrow">¶</a>
       <h2 id="name-trust-policy-processing">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-trust-policy-processing" class="section-name selfRef">Trust Policy Processing</a>
       </h2>
-<p id="section-5-1">A client uses the published Trust Policy to choose an Assertion
-Issuer, while the Resource Authorization Server enforces the policy
-from its own configuration. Local policy governs access, scopes,
-roles, attributes, and account linking, subject to <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>.<a href="#section-5-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">The client uses the published Trust Policy to choose an issuer.
+The Resource Authorization Server enforces its own configuration.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <div id="client-processing">
 <section id="section-5.1">
         <h3 id="name-client-processing">
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-client-processing" class="section-name selfRef">Client Processing</a>
         </h3>
-<p id="section-5.1-1">To obtain an identity assertion for a Resource Authorization Server,
-the client takes the following steps.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">To select an Assertion Issuer, the client follows these steps.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.1-2">
 <li id="section-5.1-2.1">
-            <p id="section-5.1-2.1.1">Discover the Resource Authorization Server's metadata
-<span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.1.1">Discover the Resource Authorization Server's metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.2">
-            <p id="section-5.1-2.2.1">Confirm that the <code>authorization_grant_profiles_supported</code> metadata
-parameter lists the desired grant profile (Section 7.2 of
-<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.2.1">Check that <code>authorization_grant_profiles_supported</code> lists the
+desired profile (Section 7.2 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-5.1-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.3">
-            <p id="section-5.1-2.3.1">Retrieve the Trust Policy at <code>identity_assertion_trust_policy_uri</code>
-(<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>).<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.3.1">Retrieve the advertised Trust Policy (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>).<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.4">
-            <p id="section-5.1-2.4.1">Determine whether an available Assertion Issuer can satisfy
-the combination rule (<a href="#combination-rule" class="auto internal xref">Section 3.2</a>).<a href="#section-5.1-2.4.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.4.1">Determine whether an available issuer can satisfy the policy
+(<a href="#combination-rule" class="auto internal xref">Section 3.2</a>).<a href="#section-5.1-2.4.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.5">
-            <p id="section-5.1-2.5.1">Check that the issuer can supply any Subject Identifier required
-by the grant profile in a format the policy lists, if the policy
-includes <code>subject_identifier_formats_supported</code>.<a href="#section-5.1-2.5.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.5.1">Check that the issuer can supply any required Subject Identifier
+in a format the policy accepts.<a href="#section-5.1-2.5.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.6">
-            <p id="section-5.1-2.6.1">Request the identity assertion JWT from the selected issuer.<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.6.1">Request the identity assertion from that issuer.<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-5.1-3">The client <span class="bcp14">MUST NOT</span> treat the policy as a guarantee that the
-Resource Authorization Server will accept a particular assertion.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
+<p id="section-5.1-3">The policy does not guarantee acceptance of any particular assertion.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="rasp">
@@ -2315,214 +2053,96 @@ Resource Authorization Server will accept a particular assertion.<a href="#secti
         <h3 id="name-resource-authorization-serv">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-resource-authorization-serv" class="section-name selfRef">Resource Authorization Server Processing</a>
         </h3>
-<p id="section-5.2-1">The Resource Authorization Server <span class="bcp14">SHOULD</span> complete any client
-authentication that the grant profile requires before step 2, which
-limits the lookups that an unauthenticated request can cause. Every
-fetch in this procedure follows <a href="#outbound-fetches" class="auto internal xref">Section 5.3</a>.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
-<p id="section-5.2-2">A specification that registers a category states when its checks
-run, which errors take precedence, and how its Trust Methods select
-evidence sources (<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>). For example, <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>
-requires client authentication and recognition before step 2 when
-the selected policy lists client methods.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
-<p id="section-5.2-3">When an identity assertion JWT is presented at the token endpoint,
-the Resource Authorization Server <span class="bcp14">MUST</span> perform the following steps:<a href="#section-5.2-3" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-5.2-4">
-<li id="section-5.2-4.1">
-            <p id="section-5.2-4.1.1">Policy selection and validation. The Resource Authorization
-Server selects the Trust Policy that applies to the token request
-and parses it. The selection does not depend on any claim in the
-assertion (<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>). An extension can define
-selection based on authenticated properties of the request;
-otherwise, the Resource Authorization Server uses the policy that
-applies independently of those properties, such as the published
-policy (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>).<a href="#section-5.2-4.1.1" class="pilcrow">¶</a></p>
-<p id="section-5.2-4.1.2">
-If the policy is malformed, the Resource Authorization Server
-rejects the assertion. It groups all Trust Method objects by
-category, including objects in policy members other than
-<code>issuer_trust_methods</code>; a method listed in the wrong member is
-malformed. The Resource Authorization Server <span class="bcp14">MUST</span> reject the
-assertion if it does not recognize an object, if the object is
-malformed, or if it cannot assign the object to a known category.<a href="#section-5.2-4.1.2" class="pilcrow">¶</a></p>
+<p id="section-5.2-1">When a client presents an identity assertion at the token endpoint,
+the Resource Authorization Server <span class="bcp14">MUST</span> perform the following steps.
+All lookups follow <a href="#outbound-fetches" class="auto internal xref">Section 5.3</a>.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-5.2-2">
+<li id="section-5.2-2.1">
+            <p id="section-5.2-2.1.1">Select the Trust Policy independently of the assertion
+(<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>). Validate the policy and group Trust
+Method objects from every member by category. Reject the
+assertion if the policy is malformed or any such object is
+unrecognized, malformed, in the wrong member, or of unknown
+category.<a href="#section-5.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li id="section-5.2-4.2">
-            <p id="section-5.2-4.2.1">Assertion validation. The Resource Authorization Server validates
-the assertion as the grant profile specifies (<span>[<a href="#RFC7521" class="cite xref">RFC7521</a>]</span>,
-<span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>, <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). The verification key <span class="bcp14">MUST</span> be bound to
-the <code>iss</code> value independently of the assertion, through one of
-the following sources:<a href="#section-5.2-4.2.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.2-4.2.2.1">
-                <p id="section-5.2-4.2.2.1.1">the <code>jwks_uri</code> in the issuer's metadata, located as specified
-in Section 7.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, including its fallback to OpenID
-Connect Discovery;<a href="#section-5.2-4.2.2.1.1" class="pilcrow">¶</a></p>
+          <li id="section-5.2-2.2">
+            <p id="section-5.2-2.2.1">Reject the assertion if its grant profile lacks a binding
+(<a href="#bindings" class="auto internal xref">Section 6</a>) or is absent from the policy. Validate the
+assertion under the profile and <a href="#key-binding" class="auto internal xref">Section 5.4</a>. If the policy
+includes <code>subject_identifier_formats_supported</code>, reject any
+unlisted format the assertion uses unless the profile defines
+a different format selection rule.<a href="#section-5.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-5.2-4.2.2.2">
-                <p id="section-5.2-4.2.2.2.1">local configuration for that issuer; or<a href="#section-5.2-4.2.2.2.1" class="pilcrow">¶</a></p>
+          <li id="section-5.2-2.3">
+            <p id="section-5.2-2.3.1">If the policy lists a namespace method, determine the Subject
+Authority (<a href="#subject-authority-determination" class="auto internal xref">Section 4.5</a> or an equivalent
+registry). Reject the assertion if the Subject Identifier is
+missing or extraction fails.<a href="#section-5.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
-              <li class="normal" id="section-5.2-4.2.2.3">
-                <p id="section-5.2-4.2.2.3.1">a key source authenticated by a Trust Method satisfied in
-step 4.<a href="#section-5.2-4.2.2.3.1" class="pilcrow">¶</a></p>
+          <li id="section-5.2-2.4">
+            <p id="section-5.2-2.4.1">Check every listed category (<a href="#combination-rule" class="auto internal xref">Section 3.2</a>), including
+the results of any earlier category checks. Reject the assertion
+unless the party each category evaluates satisfies at least one
+method listed in that category.<a href="#section-5.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
-            </ul>
-<p id="section-5.2-4.2.3">
-A key or key location in a JOSE header parameter, such as <code>jwk</code>,
-<code>jku</code>, or <code>x5u</code>, is used only if one of these sources
-authenticates it. This strengthens Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>,
-which recommends <code>jwks_uri</code>.<a href="#section-5.2-4.2.3" class="pilcrow">¶</a></p>
-<p id="section-5.2-4.2.4">
-A Trust Method <span class="bcp14">MAY</span> restrict the source of the verification key.
-The Resource Authorization Server <span class="bcp14">MUST NOT</span> count such a method as
-satisfied unless the signature verifies under a key that the
-method permits, so verification can complete in step 4, once that
-key is resolved. For example, <code>openid_federation</code> requires a
-federation-bound key even when a key from the issuer's ordinary
-metadata verifies the signature (Section 4 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-5.2-4.2.4" class="pilcrow">¶</a></p>
-<p id="section-5.2-4.2.5">
-The Resource Authorization Server also verifies that the grant
-profile has a binding (<a href="#bindings" class="auto internal xref">Section 6</a>) and is listed in the policy's
-<code>authorization_grant_profiles_supported</code> member. If the assertion
-uses a Subject Identifier format and the policy includes
-<code>subject_identifier_formats_supported</code>, it verifies that the
-format is listed there, unless the grant profile defines a
-different selection rule.<a href="#section-5.2-4.2.5" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.2-4.3">
-            <p id="section-5.2-4.3.1">Subject Authority determination, when required. If the policy
-lists a <code>subject_namespace_authorization</code> method, the assertion
-<span class="bcp14">MUST</span> carry a Subject Identifier from which the Resource
-Authorization Server can determine a Subject Authority using
-<a href="#subject-authority-determination" class="auto internal xref">Section 4.5</a> or an equivalent registry.
-The Resource Authorization Server <span class="bcp14">MUST</span> reject the assertion if
-the identifier is absent or no Subject Authority can be
-determined, and it <span class="bcp14">MUST NOT</span> waive the category because the
-assertion omits the identifier.<a href="#section-5.2-4.3.1" class="pilcrow">¶</a></p>
-<p id="section-5.2-4.3.2">
-If the policy lists no namespace method, <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> governs
-any use or disclosure of a namespace-bound Subject Identifier.<a href="#section-5.2-4.3.2" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.2-4.4">
-            <p id="section-5.2-4.4.1">Trust Method evaluation. For each category in the policy, the
-Resource Authorization Server <span class="bcp14">MUST</span> reject the assertion unless the
-party that the category evaluates satisfies at least one method
-listed in that category (<a href="#combination-rule" class="auto internal xref">Section 3.2</a>). For both
-categories that this document defines, that party is the
-Assertion Issuer identified by the <code>iss</code> claim. Local policy <span class="bcp14">MAY</span>
-require additional Trust Methods for particular clients, subjects,
-or scopes.<a href="#section-5.2-4.4.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.2-4.5">
-            <p id="section-5.2-4.5.1">Subject resolution and access decision. The Resource
-Authorization Server applies <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>, its local rules for
-account linking, consent, authorization, and risk, and the grant
-profile's sender-constraining requirements.<a href="#section-5.2-4.5.1" class="pilcrow">¶</a></p>
+          <li id="section-5.2-2.5">
+            <p id="section-5.2-2.5.1">Resolve the subject under <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>. Apply local rules
+for account linking, consent, risk, and authorization, and the
+grant profile's sender-constraining requirements.<a href="#section-5.2-2.5.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
-<p id="section-5.2-5">If the assertion is rejected in any of steps 1 through 4, the
-Resource Authorization Server <span class="bcp14">MUST</span> respond with the <code>invalid_grant</code>
-error code (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>), unless the grant profile,
-the specification of a listed category, or the failed Trust Method
-defines another error. This applies to a malformed policy in step 1
-and to an unlisted grant profile in step 2. The Resource
-Authorization Server <span class="bcp14">MUST NOT</span> include details of the trust
-evaluation in an error response to a public client.<a href="#section-5.2-5" class="pilcrow">¶</a></p>
+<p id="section-5.2-3">To limit unauthenticated lookups, the Resource Authorization Server
+<span class="bcp14">SHOULD</span> complete any required client authentication before step 2.
+Category specifications define source selection, timing, and error
+precedence. When the policy lists client methods, Section 5.3 of
+<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> requires client authentication and recognition
+between steps 1 and 2.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+<p id="section-5.2-4">For rejection in steps 1 through 4, the Resource Authorization
+Server <span class="bcp14">MUST</span> return <code>invalid_grant</code> (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>)
+unless the grant profile, a listed category, or the failed method
+specifies another error. It <span class="bcp14">MUST NOT</span> disclose trust evaluation
+details to public clients in error responses.<a href="#section-5.2-4" class="pilcrow">¶</a></p>
 <div id="subject-use">
 <section id="section-5.2.1">
           <h4 id="name-use-of-subject-identifiers">
 <a href="#section-5.2.1" class="section-number selfRef">5.2.1. </a><a href="#name-use-of-subject-identifiers" class="section-name selfRef">Use of Subject Identifiers</a>
           </h4>
-<p id="section-5.2.1-1">For subject resolution, account linking, and authorization, the
-Resource Authorization Server <span class="bcp14">MUST</span> identify the subject using only
-the following identifiers, subject to the exceptions below:<a href="#section-5.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-1">If required namespace authorization cannot be evaluated, the
+Resource Authorization Server <span class="bcp14">MUST NOT</span> use any subject or identity
+claim from the assertion for subject resolution, account linking,
+or authorization.<a href="#section-5.2.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-2">For those purposes, the Resource Authorization Server <span class="bcp14">MUST</span> use
+only the following identifiers.<a href="#section-5.2.1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-5.2.1-2.1">
-              <p id="section-5.2.1-2.1.1">Issuer-scoped identifiers: the <code>iss</code> and <code>sub</code> claims together,
-with the <code>tenant</code> claim when present (Section 6.3 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-5.2.1-2.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-5.2.1-3.1">
+              <p id="section-5.2.1-3.1.1">The <code>iss</code> and <code>sub</code> claims together, including <code>tenant</code> when
+present (Section 6.3 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-5.2.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
-            <li class="normal" id="section-5.2.1-2.2">
-              <p id="section-5.2.1-2.2.1">The evaluated Subject Identifier: only the Subject Identifier that
-the namespace method evaluated in step 4.<a href="#section-5.2.1-2.2.1" class="pilcrow">¶</a></p>
+            <li class="normal" id="section-5.2.1-3.2">
+              <p id="section-5.2.1-3.2.1">The Subject Identifier evaluated by the namespace method in
+step 4, or one permitted under the local policy rule below.<a href="#section-5.2.1-3.2.1" class="pilcrow">¶</a></p>
+</li>
+            <li class="normal" id="section-5.2.1-3.3">
+              <p id="section-5.2.1-3.3.1">Another subject claim, such as <code>aud_sub</code> or <code>sub_id</code>, only if
+local configuration trusts the issuer for that claim. This
+permission cannot bypass the rules for namespace-bound identifiers.<a href="#section-5.2.1-3.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
-<p id="section-5.2.1-3">Whenever the Resource Authorization Server links an account by email
-address, it <span class="bcp14">MUST</span> use the address with its full domain in the A-label
-form computed in <a href="#email-extraction" class="auto internal xref">Section 4.5.1</a>; substituting the registrable
-domain or another Unicode mapping can link the wrong account.<a href="#section-5.2.1-3" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-4">If the policy requires namespace authorization and the Resource
-Authorization Server cannot evaluate it, the Resource Authorization
-Server <span class="bcp14">MUST NOT</span> use any subject or identity claim from the assertion
-for account linking, authorization, or subject resolution.<a href="#section-5.2.1-4" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-5">When the policy lists no namespace method, the Resource Authorization
-Server <span class="bcp14">MUST NOT</span> use a namespace-bound Subject Identifier for subject
-resolution, account linking, or authorization, or convey it as an
-attribute of the subject (for example, in an issued token or at
-consent), unless local policy independently establishes the
-issuer's authority over the namespace and the Subject Authority can
-be determined from the identifier (<a href="#subject-authority-determination" class="auto internal xref">Section 4.5</a>).
-Federation membership alone does not establish that authority. The
-rest of the assertion is evaluated as usual.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-6">The Resource Authorization Server can use another subject claim,
-such as <code>aud_sub</code> or <code>sub_id</code> (Section 3.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>), only if
-local configuration trusts the Assertion Issuer for that claim. This
-exception does not permit use of a namespace-bound Subject
-Identifier that no namespace method evaluated.<a href="#section-5.2.1-6" class="pilcrow">¶</a></p>
-<p id="section-5.2.1-7">The following non-normative table assumes that the assertion passes
-the other checks, including any format check in step 2.<a href="#section-5.2.1-7" class="pilcrow">¶</a></p>
-<table class="center" id="table-1">
-            <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
-<thead>
-              <tr>
-                <th class="text-left" rowspan="1" colspan="1">Namespace method in the policy</th>
-                <th class="text-left" rowspan="1" colspan="1">Condition</th>
-                <th class="text-left" rowspan="1" colspan="1">Result</th>
-                <th class="text-left" rowspan="1" colspan="1">Usable identifiers</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Yes</td>
-                <td class="text-left" rowspan="1" colspan="1">Subject Identifier absent or Subject Authority not determined</td>
-                <td class="text-left" rowspan="1" colspan="1">Rejected in step 3</td>
-                <td class="text-left" rowspan="1" colspan="1">None</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Yes</td>
-                <td class="text-left" rowspan="1" colspan="1">Subject Authority determined but the method fails</td>
-                <td class="text-left" rowspan="1" colspan="1">Rejected in step 4</td>
-                <td class="text-left" rowspan="1" colspan="1">None</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">Yes</td>
-                <td class="text-left" rowspan="1" colspan="1">Method succeeds</td>
-                <td class="text-left" rowspan="1" colspan="1">Continues to step 5</td>
-                <td class="text-left" rowspan="1" colspan="1">Issuer-scoped identifiers and the evaluated Subject Identifier</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">No</td>
-                <td class="text-left" rowspan="1" colspan="1">No namespace-bound Subject Identifier</td>
-                <td class="text-left" rowspan="1" colspan="1">Continues to step 5</td>
-                <td class="text-left" rowspan="1" colspan="1">Issuer-scoped identifiers</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">No</td>
-                <td class="text-left" rowspan="1" colspan="1">Local policy establishes authority and the Subject Authority is determined</td>
-                <td class="text-left" rowspan="1" colspan="1">Continues to step 5</td>
-                <td class="text-left" rowspan="1" colspan="1">Issuer-scoped identifiers and the full Subject Identifier</td>
-              </tr>
-              <tr>
-                <td class="text-left" rowspan="1" colspan="1">No</td>
-                <td class="text-left" rowspan="1" colspan="1">Local policy does not establish authority, or the Subject Authority is not determined</td>
-                <td class="text-left" rowspan="1" colspan="1">Continues to step 5</td>
-                <td class="text-left" rowspan="1" colspan="1">Issuer-scoped identifiers only; the namespace-bound Subject Identifier is not conveyed</td>
-              </tr>
-            </tbody>
-          </table>
-<p id="section-5.2.1-9">The rule for other subject claims applies to every row that
-continues to step 5. For example, an ID-JAG with an unverified email
-address fails step 3 if the policy requires namespace authorization;
-with no namespace method, the Resource Authorization Server discards
-the address and can still resolve the subject using issuer-scoped
-identifiers.<a href="#section-5.2.1-9" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-4">When the policy lists no namespace method, the Resource
+Authorization Server <span class="bcp14">MUST NOT</span> use a namespace-bound identifier
+for these purposes or convey it as a subject attribute unless
+extraction succeeds and local policy independently establishes
+the issuer's authority over that namespace. If either condition
+fails, the Resource Authorization Server discards the identifier
+and continues evaluating the assertion.<a href="#section-5.2.1-4" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-5">For example, an unverified <code>email</code> fails step 3 if the policy
+requires namespace authorization. With no namespace method, the
+Resource Authorization Server can still use <code>iss</code> and <code>sub</code> with
+<code>tenant</code> when present.<a href="#section-5.2.1-5" class="pilcrow">¶</a></p>
+<p id="section-5.2.1-6">Whenever it links an account by email, the Resource Authorization
+Server <span class="bcp14">MUST</span> use the address with its full A-label domain
+(<a href="#email-extraction" class="auto internal xref">Section 4.5.1</a>). Substituting the registrable domain can
+link the wrong account.<a href="#section-5.2.1-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2532,35 +2152,53 @@ identifiers.<a href="#section-5.2.1-9" class="pilcrow">¶</a></p>
         <h3 id="name-outbound-fetches">
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-outbound-fetches" class="section-name selfRef">Outbound Fetches</a>
         </h3>
-<p id="section-5.3-1">An assertion or a piece of evidence can direct the Resource
-Authorization Server to a location that an attacker controls. The
-following rules cover issuer metadata, key sets, and all evidence a
-method retrieves, including policy documents. Each redirect hop counts
-as a separate fetch.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-1">For issuer metadata, key sets, and Trust Method evidence, the
+Resource Authorization Server <span class="bcp14">MUST</span> enforce the following limits.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-5.3-2.1">
-            <p id="section-5.3-2.1.1">The Resource Authorization Server <span class="bcp14">MUST NOT</span> connect to private,
-loopback, link-local, unique-local, or other non-globally routable
-addresses unless local configuration explicitly permits the
-address range.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-2.1.1">Connect only to globally routable addresses unless local
+configuration explicitly permits another range. Use the address
+checked for the connection, without resolving the name again.<a href="#section-5.3-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-2.2">
-            <p id="section-5.3-2.2.1">It <span class="bcp14">MUST</span> connect to the address it checked. Resolving the
-name again could direct the connection to a different address.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-2.2.1">Set a timeout and a response size limit for each fetch.<a href="#section-5.3-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-2.3">
-            <p id="section-5.3-2.3.1">It <span class="bcp14">MUST</span> set a timeout for each fetch and <span class="bcp14">MUST</span> limit
-response sizes.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.3-2.4">
-            <p id="section-5.3-2.4.1">It <span class="bcp14">MUST</span> bound the number of fetches per token request.
-A limit of at most 20 is <span class="bcp14">RECOMMENDED</span>. A lookup that would exceed
-the limit is Indeterminate.<a href="#section-5.3-2.4.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-2.3.1">Bound the number of fetches per token request, counting each
+redirect hop separately. A limit of at most 20 is <span class="bcp14">RECOMMENDED</span>.
+A lookup that would exceed the limit is Indeterminate.<a href="#section-5.3-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-5.3-3">Trust Method specifications <span class="bcp14">MAY</span> impose additional requirements.
-For example, Section 4.4 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> prohibits redirects for policy
-fetches.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+<p id="section-5.3-3">Methods can impose tighter limits. Section 4.4 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>, for
+example, prohibits redirects.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="key-binding">
+<section id="section-5.4">
+        <h3 id="name-verification-key-binding">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-verification-key-binding" class="section-name selfRef">Verification Key Binding</a>
+        </h3>
+<p id="section-5.4-1">The Resource Authorization Server <span class="bcp14">MUST</span> bind the verification key
+to <code>iss</code> independently of the assertion using one of these sources.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-5.4-2.1">
+            <p id="section-5.4-2.1.1">The issuer's <code>jwks_uri</code>, located under Section 7.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.<a href="#section-5.4-2.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-2.2">
+            <p id="section-5.4-2.2.1">Local configuration for that issuer.<a href="#section-5.4-2.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-5.4-2.3">
+            <p id="section-5.4-2.3.1">A key source authenticated by a Trust Method satisfied in step 4
+of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-5.4-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-5.4-3">A key or location supplied in a JOSE header parameter such as
+<code>jwk</code>, <code>jku</code>, or <code>x5u</code> is usable only if one of these sources
+authenticates it.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">If a method restricts the key source, the Resource Authorization
+Server <span class="bcp14">MUST NOT</span> count that method as satisfied unless the signature
+verifies under a key it permits. Verification can complete in
+step 4 when the method resolves the key (Section 4 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2570,65 +2208,29 @@ fetches.<a href="#section-5.3-3" class="pilcrow">¶</a></p>
       <h2 id="name-grant-profile-bindings">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-grant-profile-bindings" class="section-name selfRef">Grant Profile Bindings</a>
       </h2>
-<p id="section-6-1">A binding identifies the grant profile, the claim carrying the Subject
-Identifier, and any other profile-specific JWT claims used to evaluate
-Trust Methods. If a namespace method can apply, the binding <span class="bcp14">MUST</span> name a
-claim from which the Resource Authorization Server can determine the
-Subject Authority.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<p id="section-6-2">This document defines only the ID-JAG binding. For another profile,
-step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a> requires both a binding defined by another
-specification and a policy that lists the profile.<a href="#section-6-2" class="pilcrow">¶</a></p>
+<p id="section-6-1">A binding identifies the grant profile and the claims that Trust
+Methods evaluate. If a namespace method can apply, the binding
+<span class="bcp14">MUST</span> identify the claim and format used to determine the Subject
+Authority. This document defines one binding.<a href="#section-6-1" class="pilcrow">¶</a></p>
 <div id="id-jag-profile">
 <section id="section-6.1">
         <h3 id="name-id-jag">
 <a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-id-jag" class="section-name selfRef">ID-JAG</a>
         </h3>
-<p id="section-6.1-1">For an ID-JAG, the Resource Authorization Server uses the following values:<a href="#section-6.1-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-6.1-2.1">
-            <p id="section-6.1-2.1.1">The profile identifier in <code>authorization_grant_profiles_supported</code>
-is <code>urn:ietf:params:oauth:grant-profile:id-jag</code>.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-6.1-2.2">
-            <p id="section-6.1-2.2.1">The token request uses a <code>grant_type</code> from Section 4.4 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>.
-The JWT <code>typ</code> header parameter is <code>oauth-id-jag+jwt</code>
-(Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-6.1-2.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-6.1-2.3">
-            <p id="section-6.1-2.3.1">The Subject Identifier is the top-level <code>email</code> claim. Step 2 of
-<a href="#rasp" class="auto internal xref">Section 5.2</a> checks the format. If the policy lists a namespace
-method, step 3 rejects a missing or unresolvable identifier.<a href="#section-6.1-2.3.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-6.1-3">Section 3.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> does not define the <code>email_verified</code> claim.
-This binding requires the issuer to include that claim with the
-boolean value <code>true</code> whenever
-the Resource Authorization Server uses the <code>email</code> claim
-(<a href="#email-extraction" class="auto internal xref">Section 4.5.1</a>). The Resource Authorization Server uses the
-address only to determine the Subject Authority and as permitted by
-<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>. It <span class="bcp14">MUST NOT</span> treat the presence or value of the
-<code>email</code> claim as proof of the issuer's authority.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
-<p id="section-6.1-4">Step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a> establishes trust in the issuer identified by the
-<code>iss</code> claim for Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. For a multi-tenant
-issuer, two
-decisions remain distinct.<a href="#section-6.1-4" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-6.1-5.1">
-            <p id="section-6.1-5.1.1">Namespace authorization: Section 6.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> requires the
-issuer to include the <code>tenant</code> claim, and a namespace method can
-check whether the Subject Authority authorized this particular
-(<code>iss</code>, <code>tenant</code>) pair (Appendix C.6 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#section-6.1-5.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-6.1-5.2">
-            <p id="section-6.1-5.2.1">Recipient tenant trust: the Resource Authorization Server uses its
-own configuration to decide whether it trusts that pair for the
-recipient tenant, as required by Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. The
-<code>aud</code> claim, the <code>aud_tenant</code> claim when present, or the Resource
-Authorization Server's trust relationship with the issuer
-identifies the recipient tenant. A successful namespace check does
-not make this decision.<a href="#section-6.1-5.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
+<p id="section-6.1-1">The profile identifier is <code>urn:ietf:params:oauth:grant-profile:id-jag</code>.
+Section 4.4 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> governs the token request and assertion
+validation. For the issuer trust check in Section 4.4.1 of
+<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, apply <a href="#key-binding" class="auto internal xref">Section 5.4</a> and the Trust Methods in step 4
+of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
+<p id="section-6.1-2">The Subject Identifier is the top-level <code>email</code> claim. Its use
+requires <code>email_verified</code> as specified in <a href="#email-extraction" class="auto internal xref">Section 4.5.1</a>.
+The Resource Authorization Server <span class="bcp14">MUST NOT</span> treat either claim as
+proof of the issuer's authority. It uses the address only for
+extraction and as <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> permits.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+<p id="section-6.1-3">For multi-tenant issuers, Sections 6.1 and 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>
+govern the <code>tenant</code> claim and trust in the (<code>iss</code>, <code>tenant</code>) pair
+for the recipient tenant. Namespace authorization of that pair
+(Appendix C.6 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>) does not establish recipient tenant trust.<a href="#section-6.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2645,18 +2247,13 @@ and client authentication.<a href="#section-7-1" class="pilcrow">¶</a></p>
         <h3 id="name-unverified-claim-exploitati">
 <a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-unverified-claim-exploitati" class="section-name selfRef">Unverified Claim Exploitation</a>
         </h3>
-<p id="section-7.1-1">Before checking an issuer's authority, a Resource Authorization
-Server chooses whose evidence to consult, and even a correctly
-signed assertion can contain claims that the issuer has no authority
-to make. For example, an assertion can contain the <code>email</code> claim
-<code>alice@example.com</code> and a <code>tenant_context</code> claim <code>attacker.example</code>.
-A Trust Method that prefers <code>tenant_context</code> when present lets the
-issuer direct the Resource Authorization Server to a policy that the
-issuer controls, for an address in someone else's domain.<a href="#section-7.1-1" class="pilcrow">¶</a></p>
-<p id="section-7.1-2">The <code>email</code> extraction derives the Subject Authority
-deterministically from a single claim, <code>email</code>, and does not fall
-back. Specifications registering additional extractions <span class="bcp14">MUST</span>
-preserve this property (<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+<p id="section-7.1-1">A signed assertion can contain <code>email</code> set to <code>alice@example.com</code>
+and <code>tenant_context</code> set to <code>attacker.example</code>. Selecting the policy
+by <code>tenant_context</code> would let the issuer choose who authorizes it
+for <code>example.com</code>. The <code>email</code> procedure uses only the email domain.
+New extraction procedures <span class="bcp14">MUST</span> derive the Subject Authority
+deterministically from the one claim that carries the Subject
+Identifier, without fallback (<a href="#multiple-sources" class="auto internal xref">Section 3.3</a>).<a href="#section-7.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="applicability-bypass">
@@ -2664,12 +2261,9 @@ preserve this property (<a href="#multiple-sources" class="auto internal xref">S
         <h3 id="name-applicability-bypass">
 <a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-applicability-bypass" class="section-name selfRef">Applicability Bypass</a>
         </h3>
-<p id="section-7.2-1">A Resource Authorization Server that skips namespace authorization
-for assertions carrying a legacy flag allows any issuer to bypass
-the check by setting the flag. During a migration, the Resource
-Authorization Server selects the policy independently of the
-assertion (<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>), and the same applies to
-exceptions for particular issuers.<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+<p id="section-7.2-1">If a legacy flag in the assertion exempted it from a category,
+any issuer could set that flag. Migration exceptions therefore
+belong in policy selection (<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authority-source-compromise">
@@ -2677,16 +2271,10 @@ exceptions for particular issuers.<a href="#section-7.2-1" class="pilcrow">¶</a
         <h3 id="name-evidence-source-compromise">
 <a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-evidence-source-compromise" class="section-name selfRef">Evidence Source Compromise</a>
         </h3>
-<p id="section-7.3-1">An attacker who takes over a domain registration, redirects DNS
-and obtains a fraudulent TLS certificate, or steals a federation
-operator's signing key may be able to publish evidence that
-verifiers accept as authentic. The framework provides no
-cryptographic recovery from such a compromise.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3-2">Trust Method specifications <span class="bcp14">SHOULD</span> recommend operational defenses
-appropriate to their publication channels. Examples include DNSSEC,
-registrar locks, certificate monitoring, and key rotation. See
-Section 9 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> for DNS and HTTPS and
-Section 7.1 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> for trust anchor key rollover.<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+<p id="section-7.3-1">Compromise of a domain registration, policy host, or federation
+signing key can make false evidence appear authentic. See Section 9
+of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> for DNS and HTTPS defenses and Section 7.1 of
+<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> for trust anchor key rollover.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="scope-of-namespace-authorization">
@@ -2694,64 +2282,56 @@ Section 7.1 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</s
         <h3 id="name-scope-of-namespace-authoriz">
 <a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-scope-of-namespace-authoriz" class="section-name selfRef">Scope of Namespace Authorization</a>
         </h3>
-<p id="section-7.4-1">A Subject Authority lists issuers directly. Membership in a
-federation does not extend that list to other members.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
-<p id="section-7.4-2">The Resource Authorization Server separately establishes which key
-represents a listed issuer (step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a>), and the combination
-rule does not protect against compromise of the parties that control
-the key or the list:<a href="#section-7.4-2" class="pilcrow">¶</a></p>
+<p id="section-7.4-1">Authorization covers only the issuers the Subject Authority lists
+and only for its namespace. It does not extend to other federation
+members. The Resource Authorization Server also relies on the
+parties that control the list and the issuer's keys (<a href="#key-binding" class="auto internal xref">Section 5.4</a>).<a href="#section-7.4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7.4-3.1">
-            <p id="section-7.4-3.1.1">A federation superior can supply the issuer's key source
-(Section 7.2 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-7.4-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-7.4-2.1">
+            <p id="section-7.4-2.1.1">A federation superior can supply the issuer's key source
+(Section 7.2 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-7.4-2.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.4-3.2">
-            <p id="section-7.4-3.2.1">Without federation, whoever controls the issuer's metadata
-controls its key, unless the Resource Authorization Server
-configures the key locally.<a href="#section-7.4-3.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.4-2.2">
+            <p id="section-7.4-2.2.1">An issuer's metadata operator controls keys obtained through
+its <code>jwks_uri</code>.<a href="#section-7.4-2.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.4-3.3">
-            <p id="section-7.4-3.3.1">A policy host named by a <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> <code>uri=</code> pointer can change the
-list, unless the Subject Authority pins the policy's signing key.<a href="#section-7.4-3.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.4-2.3">
+            <p id="section-7.4-2.3.1">A policy host named by a <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> <code>uri=</code> pointer can change the
+list unless the Subject Authority pins the policy's signing key.<a href="#section-7.4-2.3.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.4-4">The Resource Authorization Server trusts each of these parties for
-every namespace that lists the issuer.<a href="#section-7.4-4" class="pilcrow">¶</a></p>
-<p id="section-7.4-5">The grant profile's replay and client-binding checks still apply.
-Resource Authorization Servers <span class="bcp14">MUST NOT</span> infer any of the following
-from a successful Trust Policy evaluation:<a href="#section-7.4-5" class="pilcrow">¶</a></p>
+<p id="section-7.4-3">From successful Trust Policy evaluation alone, the Resource
+Authorization Server <span class="bcp14">MUST NOT</span> infer any of the following.<a href="#section-7.4-3" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7.4-6.1">
-            <p id="section-7.4-6.1.1">The subject exists at the issuer or controls the email local part
-(Section 9.8 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#section-7.4-6.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="section-7.4-4.1">
+            <p id="section-7.4-4.1.1">The subject exists at the issuer or controls the email local
+part (Section 9.8 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#section-7.4-4.1.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.4-6.2">
-            <p id="section-7.4-6.2.1">The subject has any particular employment, enrollment, or
-organizational status.<a href="#section-7.4-6.2.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.4-4.2">
+            <p id="section-7.4-4.2.1">The subject has a particular employment or enrollment status
+or organizational affiliation.<a href="#section-7.4-4.2.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.4-6.3">
-            <p id="section-7.4-6.3.1">The issuer used a particular authentication method or achieved
-a particular strength or freshness of authentication.<a href="#section-7.4-6.3.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.4-4.3">
+            <p id="section-7.4-4.3.1">The issuer used a particular authentication method or achieved
+a given strength or freshness of authentication.<a href="#section-7.4-4.3.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.4-6.4">
-            <p id="section-7.4-6.4.1">The issuer and the Resource Authorization Server apply compatible
-rules for case, aliases, or plus addressing when linking accounts.<a href="#section-7.4-6.4.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.4-4.4">
+            <p id="section-7.4-4.4.1">The parties agree on account matching, including case, aliases,
+or plus addressing.<a href="#section-7.4-4.4.1" class="pilcrow">¶</a></p>
 </li>
-          <li class="normal" id="section-7.4-6.5">
-            <p id="section-7.4-6.5.1">The assertion is suitable for a particular risk class, scope,
-or compliance regime.<a href="#section-7.4-6.5.1" class="pilcrow">¶</a></p>
+          <li class="normal" id="section-7.4-4.5">
+            <p id="section-7.4-4.5.1">The assertion meets a particular risk, scope, or compliance
+requirement.<a href="#section-7.4-4.5.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-7.4-7">An issuer authorized for one domain can include a verified address
-in that domain alongside an <code>aud_sub</code> or <code>sub_id</code> claim naming an
-unrelated account; the limits in <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> apply to such
-claims. A compromised authorized issuer can target any Resource
-Authorization Server that trusts it, and the grant profile and the
-<code>aud</code> claim restrict the audience of each assertion.<a href="#section-7.4-7" class="pilcrow">¶</a></p>
-<p id="section-7.4-8">Cached evidence can delay the effect of withdrawing an issuer's
-authority (Section 7 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>), and withdrawal does not revoke
-identity assertions or tokens already issued. See <span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span> and
-<span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span> for token revocation and introspection.<a href="#section-7.4-8" class="pilcrow">¶</a></p>
+<p id="section-7.4-5">For example, <code>aud_sub</code> could name an unrelated account even when
+<code>email</code> passes the namespace check (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>). A compromised
+authorized issuer can target any Resource Authorization Server that
+trusts it. The grant profile's audience, replay, and client-binding
+checks still apply.<a href="#section-7.4-5" class="pilcrow">¶</a></p>
+<p id="section-7.4-6">Cached evidence can delay withdrawal (Section 7 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).
+Withdrawal does not revoke outstanding assertions or tokens
+(<span>[<a href="#RFC7009" class="cite xref">RFC7009</a>]</span>, <span>[<a href="#RFC7662" class="cite xref">RFC7662</a>]</span>).<a href="#section-7.4-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="integrity">
@@ -2759,16 +2339,13 @@ identity assertions or tokens already issued. See <span>[<a href="#RFC7009" clas
         <h3 id="name-policy-document-integrity">
 <a href="#section-7.5" class="section-number selfRef">7.5. </a><a href="#name-policy-document-integrity" class="section-name selfRef">Policy Document Integrity</a>
         </h3>
-<p id="section-7.5-1">The Resource Authorization Server <span class="bcp14">MUST</span> serve its unsigned Trust
-Policy over HTTPS with TLS server authentication. A substituted copy
-can mislead a client that is choosing an issuer, but because the
-Resource Authorization Server enforces its own configuration,
-changing the published copy alone does not change which assertions
-it accepts.<a href="#section-7.5-1" class="pilcrow">¶</a></p>
-<p id="section-7.5-2">An Issuer Authorization Policy, by contrast, directly affects that
-decision. Its Trust Method defines its integrity protection and the
-limits on caching and stale use
-(<a href="#trust-method-spec-requirements" class="auto internal xref">Section 4.4.2</a>); see, for example, Section 3.1 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>.<a href="#section-7.5-2" class="pilcrow">¶</a></p>
+<p id="section-7.5-1">The Resource Authorization Server <span class="bcp14">MUST</span> serve its Trust Policy
+over HTTPS with TLS server authentication. Substitution can mislead
+a client choosing an issuer. The Resource Authorization Server
+enforces its own copy.<a href="#section-7.5-1" class="pilcrow">¶</a></p>
+<p id="section-7.5-2">An Issuer Authorization Policy directly affects acceptance. Its
+method defines integrity protection (for example, Section 3.1 of
+<span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#section-7.5-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="downgrade">
@@ -2776,15 +2353,11 @@ limits on caching and stale use
         <h3 id="name-downgrade-attacks">
 <a href="#section-7.6" class="section-number selfRef">7.6. </a><a href="#name-downgrade-attacks" class="section-name selfRef">Downgrade Attacks</a>
         </h3>
-<p id="section-7.6-1">When a policy offers several methods in one category, a client can
-choose an issuer that satisfies only the weakest of them, and it
-might have no way to discover stricter local rules for a particular
-subject. A Resource Authorization Server that supports multiple
-Trust Methods <span class="bcp14">SHOULD</span> define local precedence rules. Resource
-Authorization Servers <span class="bcp14">MUST</span> enforce requirements specific to a
-client, subject, or scope when processing the token request, in
-addition to requiring that every listed category is satisfied
-(<a href="#combination-rule" class="auto internal xref">Section 3.2</a>).<a href="#section-7.6-1" class="pilcrow">¶</a></p>
+<p id="section-7.6-1">A client can choose an issuer that satisfies only the weakest
+method in a category. The Resource Authorization Server <span class="bcp14">MUST</span>
+enforce any additional requirements for the client, subject,
+or scope at the token endpoint, even if the published Trust
+Policy omits them (<a href="#combination-rule" class="auto internal xref">Section 3.2</a>).<a href="#section-7.6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="caching">
@@ -2792,22 +2365,10 @@ addition to requiring that every listed category is satisfied
         <h3 id="name-trust-policy-caching">
 <a href="#section-7.7" class="section-number selfRef">7.7. </a><a href="#name-trust-policy-caching" class="section-name selfRef">Trust Policy Caching</a>
         </h3>
-<p id="section-7.7-1">Consumers cache the Trust Policy using HTTP caching <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>,
-subject to a local maximum lifetime, and <span class="bcp14">MUST NOT</span> rely on a mirrored
-or cached Trust Policy past its HTTP cache lifetime. Each Trust
-Method sets separate limits for the evidence it retrieves
+<p id="section-7.7-1">Consumers apply <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span> subject to a local maximum lifetime.
+They <span class="bcp14">MUST NOT</span> rely on a cached or mirrored Trust Policy beyond
+its HTTP cache lifetime. Methods set separate limits for evidence
 (<a href="#trust-method-spec-requirements" class="auto internal xref">Section 4.4.2</a>).<a href="#section-7.7-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="observability">
-<section id="section-7.8">
-        <h3 id="name-observability">
-<a href="#section-7.8" class="section-number selfRef">7.8. </a><a href="#name-observability" class="section-name selfRef">Observability</a>
-        </h3>
-<p id="section-7.8-1">To diagnose a decision, operators can record the policy version,
-issuer, methods evaluated, evidence sources, Subject Identifier
-format, and outcome. The privacy considerations below also apply
-to these records.<a href="#section-7.8-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2817,18 +2378,14 @@ to these records.<a href="#section-7.8-1" class="pilcrow">¶</a></p>
       <h2 id="name-privacy-considerations">
 <a href="#section-8" class="section-number selfRef">8. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
-<p id="section-8-1">Public Trust Policies can reveal which Resource Authorization Servers
-rely on the same
-trust anchors, which checks they require, and which Subject
-Identifier formats they accept. An attacker can use this information
-to identify widely trusted targets. Operators <span class="bcp14">SHOULD</span> publish only
-what clients need to decide whether to request an assertion.<a href="#section-8-1" class="pilcrow">¶</a></p>
-<p id="section-8-2">Looking up a domain's policy reveals the domain to DNS resolvers
-and policy hosts (Section 10 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>). Resource
-Authorization Servers should treat the relationship between a
-Subject Authority and an Assertion Issuer as sensitive and avoid
-including full Subject Identifiers in URLs, query parameters, logs,
-or telemetry.<a href="#section-8-2" class="pilcrow">¶</a></p>
+<p id="section-8-1">Published trust anchors and methods can reveal relationships
+between deployments. Operators <span class="bcp14">SHOULD</span> publish only what clients
+need to decide whether to request an assertion.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">DNS resolvers and policy hosts learn the domain being checked
+(Section 10 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>). Resource Authorization Servers <span class="bcp14">SHOULD</span>
+treat the relationship between a Subject Authority and an Assertion
+Issuer as sensitive and avoid including full Subject Identifiers in
+URLs, logs, or telemetry.<a href="#section-8-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="internationalization-considerations">
@@ -2836,20 +2393,12 @@ or telemetry.<a href="#section-8-2" class="pilcrow">¶</a></p>
       <h2 id="name-internationalization-consid">
 <a href="#section-9" class="section-number selfRef">9. </a><a href="#name-internationalization-consid" class="section-name selfRef">Internationalization Considerations</a>
       </h2>
-<p id="section-9-1">For an internationalized email domain, <a href="#email-extraction" class="auto internal xref">Section 4.5.1</a> applies
-nontransitional UTS #46 processing before Public Suffix List
-matching, and consumers compare A-labels using case-insensitive
-ASCII comparison. The Resource Authorization Server retains the full
-A-label domain for account linking (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>).<a href="#section-9-1" class="pilcrow">¶</a></p>
-<p id="section-9-2">Two domains that look alike can have different A-labels, so A-label
-comparison alone does not prevent visual confusion; applications
-that display addresses or ask users to link accounts need to
-consider it separately.<a href="#section-9-2" class="pilcrow">¶</a></p>
-<p id="section-9-3">The <code>email</code> procedure supports internationalized domains, but
-addresses whose local parts require UTF-8 (SMTPUTF8, <span>[<a href="#RFC6530" class="cite xref">RFC6530</a>]</span>)
-are outside its scope; once isolated, the domain of such an address
-undergoes the same processing. Other address formats can register
-their own procedures (<a href="#iana-authority-registry" class="auto internal xref">Section 10.5</a>).<a href="#section-9-3" class="pilcrow">¶</a></p>
+<p id="section-9-1"><a href="#email-extraction" class="auto internal xref">Section 4.5.1</a> supports internationalized domains. Local
+parts requiring SMTPUTF8 <span>[<a href="#RFC6530" class="cite xref">RFC6530</a>]</span> are outside its scope, but the
+domain of such an address undergoes the same processing.
+Visually similar domains can have different A-labels. Applications
+that display addresses for account linking need to account for
+this risk even when domain comparison is exact.<a href="#section-9-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -2860,9 +2409,7 @@ their own procedures (<a href="#iana-authority-registry" class="auto internal xr
 <p id="section-10-1">This document requests one registration in the OAuth Authorization
 Server Metadata registry and four new registries in the OAuth
 Parameters registry group. All four new registries use the
-Specification Required policy (<span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.6" class="relref">Section 4.6</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>).
-The following sections give the registration fields, review
-criteria, and initial entries.<a href="#section-10-1" class="pilcrow">¶</a></p>
+Specification Required policy (<span><a href="https://rfc-editor.org/rfc/rfc8126#section-4.6" class="relref">Section 4.6</a> of [<a href="#RFC8126" class="cite xref">RFC8126</a>]</span>).<a href="#section-10-1" class="pilcrow">¶</a></p>
 <div id="oauth-authorization-server-metadata-registry">
 <section id="section-10.1">
         <h3 id="name-oauth-authorization-server-">
@@ -2904,15 +2451,15 @@ Assertion Issuer Trust Policy.<a href="#section-10.1-2.4.1" class="pilcrow">¶</
 Categories" registry. Each entry contains a Category Name using
 characters from <code>[a-z0-9_]</code>, a Description of the trust question,
 a Change Controller, and a Specification Document.<a href="#section-10.2-1" class="pilcrow">¶</a></p>
-<p id="section-10.2-2">The designated expert checks that the category asks a distinct
-trust question and that the description identifies the evidence
-that answers it. Categories that merely rename or subdivide an
-existing category <span class="bcp14">SHOULD</span> be rejected (<a href="#combination-rule" class="auto internal xref">Section 3.2</a>).<a href="#section-10.2-2" class="pilcrow">¶</a></p>
+<p id="section-10.2-2">The designated expert checks that the category identifies a
+distinct trust question and the evidence that answers it.
+The expert <span class="bcp14">SHOULD</span> reject a category that merely renames or
+subdivides an existing one (<a href="#combination-rule" class="auto internal xref">Section 3.2</a>).<a href="#section-10.2-2" class="pilcrow">¶</a></p>
 <p id="section-10.2-3">For both initial entries, the Change Controller is the IETF and
 the Specification Document is <a href="#trust-method-categories" class="auto internal xref">Section 3.1</a> of this
 document.<a href="#section-10.2-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<table class="center" id="table-1">
+          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Category Name</th>
@@ -2942,43 +2489,18 @@ document.<a href="#section-10.2-3" class="pilcrow">¶</a></p>
 <a href="#section-10.3" class="section-number selfRef">10.3. </a><a href="#name-identity-assertion-trust-met" class="section-name selfRef">Identity Assertion Trust Methods Registry</a>
         </h3>
 <p id="section-10.3-1">IANA is requested to create the "Identity Assertion Trust Methods"
-registry with the following fields.<a href="#section-10.3-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-10.3-2">
-          <dt id="section-10.3-2.1">Identifier:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.3-2.2">
-            <p id="section-10.3-2.2.1">Short string used as the <code>method</code> value. Identifiers <span class="bcp14">MUST</span> use
-characters from <code>[a-z0-9_]</code> and <span class="bcp14">SHOULD</span> describe the procedure.<a href="#section-10.3-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.3-2.3">Category:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.3-2.4">
-            <p id="section-10.3-2.4.1">One registered category (<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 10.2</a>).<a href="#section-10.3-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.3-2.5">Parameters:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.3-2.6">
-            <p id="section-10.3-2.6.1">Additional JSON members, their types, and whether each is
-<span class="bcp14">REQUIRED</span> or <span class="bcp14">OPTIONAL</span>.<a href="#section-10.3-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.3-2.7">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.3-2.8">
-            <p id="section-10.3-2.8.1">The party responsible for change control.<a href="#section-10.3-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.3-2.9">Reference:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.3-2.10">
-            <p id="section-10.3-2.10.1">The specification defining the method.<a href="#section-10.3-2.10.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-</dl>
-<p id="section-10.3-3">The designated expert checks that the identifier is unique and
+registry. Each entry contains an Identifier (the <code>method</code> value),
+one registered Category (<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 10.2</a>),
+Parameters (JSON names, types, and whether each is required),
+a Change Controller, and a Reference to the defining specification.
+Identifiers <span class="bcp14">MUST</span> use only characters from <code>[a-z0-9_]</code>.<a href="#section-10.3-1" class="pilcrow">¶</a></p>
+<p id="section-10.3-2">The designated expert checks that the identifier is unique and
 descriptive, the category is registered, and parameter names are
 unambiguous when methods are combined. The specification needs
 sufficient detail for interoperable evaluation, including lookup
-states and cache limits (<a href="#trust-method-spec-requirements" class="auto internal xref">Section 4.4.2</a>).<a href="#section-10.3-3" class="pilcrow">¶</a></p>
-<p id="section-10.3-4">This document registers no methods. <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> and <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>
-register the first entries.<a href="#section-10.3-4" class="pilcrow">¶</a></p>
+states and cache limits (<a href="#trust-method-spec-requirements" class="auto internal xref">Section 4.4.2</a>).<a href="#section-10.3-2" class="pilcrow">¶</a></p>
+<p id="section-10.3-3">This document registers no methods. <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> and <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>
+register the first entries.<a href="#section-10.3-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-trust-policy-members-registry">
@@ -2987,46 +2509,20 @@ register the first entries.<a href="#section-10.3-4" class="pilcrow">¶</a></p>
 <a href="#section-10.4" class="section-number selfRef">10.4. </a><a href="#name-trust-policy-members-regist" class="section-name selfRef">Trust Policy Members Registry</a>
         </h3>
 <p id="section-10.4-1">IANA is requested to create the "Identity Assertion Issuer Trust
-Policy Members" registry with the following fields.<a href="#section-10.4-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-10.4-2">
-          <dt id="section-10.4-2.1">Member Name:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.4-2.2">
-            <p id="section-10.4-2.2.1">JSON member name in the Trust Policy.<a href="#section-10.4-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.4-2.3">Member Description:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.4-2.4">
-            <p id="section-10.4-2.4.1">Meaning of the member.<a href="#section-10.4-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.4-2.5">Decision-Affecting:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.4-2.6">
-            <p id="section-10.4-2.6.1">Whether the member can affect acceptance (<a href="#terminology" class="auto internal xref">Section 2</a>).<a href="#section-10.4-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.4-2.7">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.4-2.8">
-            <p id="section-10.4-2.8.1">The party responsible for change control.<a href="#section-10.4-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.4-2.9">Specification Document:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.4-2.10">
-            <p id="section-10.4-2.10.1">The specification defining the member.<a href="#section-10.4-2.10.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-</dl>
-<p id="section-10.4-3">The designated expert checks that the name is unique, the
-specification defines the semantics and JSON type, and the
-registration states whether the member is decision-affecting.
-For a decision-affecting member, the specification also describes
-how consumers that do not recognize the member behave. If such
-consumers have to reject the policy, the extension needs the
-<code>crit</code> mechanism (<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-10.4-3" class="pilcrow">¶</a></p>
-<p id="section-10.4-4">For all initial entries, Decision-Affecting is Yes, the Change
+Policy Members" registry. Each entry contains a Member Name,
+Member Description, Decision-Affecting flag (<a href="#terminology" class="auto internal xref">Section 2</a>),
+Change Controller, and Specification Document.<a href="#section-10.4-1" class="pilcrow">¶</a></p>
+<p id="section-10.4-2">The designated expert checks name uniqueness, semantics, JSON type,
+and the Decision-Affecting flag. For a decision-affecting member,
+the specification describes how consumers that do not recognize it
+behave. If such consumers need to reject the policy, the
+specification requires <code>crit</code> to name the member
+(<a href="#critical-members" class="auto internal xref">Section 4.3</a>).<a href="#section-10.4-2" class="pilcrow">¶</a></p>
+<p id="section-10.4-3">For all initial entries, Decision-Affecting is Yes, the Change
 Controller is the IETF, and the Specification Document is
-<a href="#trust-policy-document" class="auto internal xref">Section 4.2</a> of this document.<a href="#section-10.4-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<a href="#trust-policy-document" class="auto internal xref">Section 4.2</a> of this document.<a href="#section-10.4-3" class="pilcrow">¶</a></p>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Member Name</th>
@@ -3074,39 +2570,17 @@ Controller is the IETF, and the Specification Document is
 <a href="#section-10.5" class="section-number selfRef">10.5. </a><a href="#name-subject-authority-extractio" class="section-name selfRef">Subject Authority Extraction Procedures Registry</a>
         </h3>
 <p id="section-10.5-1">IANA is requested to create the "Subject Authority Extraction
-Procedures" registry with the following fields.<a href="#section-10.5-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-10.5-2">
-          <dt id="section-10.5-2.1">Subject Identifier Format:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.5-2.2">
-            <p id="section-10.5-2.2.1">Format identifier, typically from the Security Event Subject
-Identifier Formats registry <span>[<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>.<a href="#section-10.5-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.5-2.3">Subject Authority Form:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.5-2.4">
-            <p id="section-10.5-2.4.1">Form of the authority identifier, such as a DNS domain or URL host.<a href="#section-10.5-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.5-2.5">Extraction Procedure:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.5-2.6">
-            <p id="section-10.5-2.6.1">Reference to the procedure that derives the Subject Authority
-from a Subject Identifier.<a href="#section-10.5-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-10.5-2.7">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="section-10.5-2.8">
-            <p id="section-10.5-2.8.1">The party responsible for change control.<a href="#section-10.5-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-</dl>
-<p id="section-10.5-3">The designated expert checks that the format has a well-defined
+Procedures" registry with the fields shown below. The Subject
+Identifier Format typically comes from <span>[<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>. The Extraction
+Procedure references the specification defining the mapping.<a href="#section-10.5-1" class="pilcrow">¶</a></p>
+<p id="section-10.5-2">The designated expert checks that the format has a well-defined
 namespace authority and that the procedure specifies deterministic
 extraction and exact matching (<a href="#subject-authority-determination" class="auto internal xref">Section 4.5</a>).
 Specifications defining formats with a namespace authority are
-expected to register them here.<a href="#section-10.5-3" class="pilcrow">¶</a></p>
-<p id="section-10.5-4">The registry has one initial entry.<a href="#section-10.5-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a></p>
+<p id="section-10.5-3">The registry has one initial entry.<a href="#section-10.5-3" class="pilcrow">¶</a></p>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Subject Identifier Format</th>
@@ -3148,15 +2622,11 @@ expected to register them here.<a href="#section-10.5-3" class="pilcrow">¶</a><
 <dd class="break"></dd>
 <dt id="PSL">[PSL]</dt>
         <dd>
-<span class="refTitle">"Public Suffix List"</span>, <span>n.d.</span>, <span>&lt;<a href="https://publicsuffix.org/">https://publicsuffix.org/</a>&gt;</span>. </dd>
+<span class="refTitle">"Public Suffix List Format and Formal Algorithm"</span>, <span>n.d.</span>, <span>&lt;<a href="https://github.com/publicsuffix/list/wiki/Format">https://github.com/publicsuffix/list/wiki/Format</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC2119">[RFC2119]</dt>
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC5891">[RFC5891]</dt>
-        <dd>
-<span class="refAuthor">Klensin, J.</span>, <span class="refTitle">"Internationalized Domain Names in Applications (IDNA): Protocol"</span>, <span class="seriesInfo">RFC 5891</span>, <span class="seriesInfo">DOI 10.17487/RFC5891</span>, <time datetime="2010-08" class="refDate">August 2010</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5891">https://www.rfc-editor.org/rfc/rfc5891</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC6749">[RFC6749]</dt>
         <dd>
@@ -3165,10 +2635,6 @@ expected to register them here.<a href="#section-10.5-3" class="pilcrow">¶</a><
 <dt id="RFC7519">[RFC7519]</dt>
         <dd>
 <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Token (JWT)"</span>, <span class="seriesInfo">RFC 7519</span>, <span class="seriesInfo">DOI 10.17487/RFC7519</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7519">https://www.rfc-editor.org/rfc/rfc7519</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC7521">[RFC7521]</dt>
-        <dd>
-<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Mortimore, C.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">Y. Goland</span>, <span class="refTitle">"Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants"</span>, <span class="seriesInfo">RFC 7521</span>, <span class="seriesInfo">DOI 10.17487/RFC7521</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7521">https://www.rfc-editor.org/rfc/rfc7521</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC7523">[RFC7523]</dt>
         <dd>
@@ -3235,10 +2701,6 @@ expected to register them here.<a href="#section-10.5-3" class="pilcrow">¶</a><
         <dd>
 <span class="refTitle">"OpenID Federation 1.1"</span>, <time datetime="2026-05-05" class="refDate">5 May 2026</time>, <span>&lt;<a href="https://openid.net/specs/openid-federation-1_1.html">https://openid.net/specs/openid-federation-1_1.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC5321">[RFC5321]</dt>
-        <dd>
-<span class="refAuthor">Klensin, J.</span>, <span class="refTitle">"Simple Mail Transfer Protocol"</span>, <span class="seriesInfo">RFC 5321</span>, <span class="seriesInfo">DOI 10.17487/RFC5321</span>, <time datetime="2008-10" class="refDate">October 2008</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5321">https://www.rfc-editor.org/rfc/rfc5321</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC6530">[RFC6530]</dt>
         <dd>
 <span class="refAuthor">Klensin, J.</span> and <span class="refAuthor">Y. Ko</span>, <span class="refTitle">"Overview and Framework for Internationalized Email"</span>, <span class="seriesInfo">RFC 6530</span>, <span class="seriesInfo">DOI 10.17487/RFC6530</span>, <time datetime="2012-02" class="refDate">February 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6530">https://www.rfc-editor.org/rfc/rfc6530</a>&gt;</span>. </dd>
@@ -3251,17 +2713,9 @@ expected to register them here.<a href="#section-10.5-3" class="pilcrow">¶</a><
         <dd>
 <span class="refAuthor">Jones, P.</span>, <span class="refAuthor">Salgueiro, G.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">J. Smarr</span>, <span class="refTitle">"WebFinger"</span>, <span class="seriesInfo">RFC 7033</span>, <span class="seriesInfo">DOI 10.17487/RFC7033</span>, <time datetime="2013-09" class="refDate">September 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7033">https://www.rfc-editor.org/rfc/rfc7033</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC7515">[RFC7515]</dt>
-        <dd>
-<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Signature (JWS)"</span>, <span class="seriesInfo">RFC 7515</span>, <span class="seriesInfo">DOI 10.17487/RFC7515</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7515">https://www.rfc-editor.org/rfc/rfc7515</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC7662">[RFC7662]</dt>
-        <dd>
-<span class="refAuthor">Richer, J., Ed.</span>, <span class="refTitle">"OAuth 2.0 Token Introspection"</span>, <span class="seriesInfo">RFC 7662</span>, <span class="seriesInfo">DOI 10.17487/RFC7662</span>, <time datetime="2015-10" class="refDate">October 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7662">https://www.rfc-editor.org/rfc/rfc7662</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9989">[RFC9989]</dt>
       <dd>
-<span class="refAuthor">Herr, T., Ed.</span> and <span class="refAuthor">J. Levine, Ed.</span>, <span class="refTitle">"Domain-Based Message Authentication, Reporting, and Conformance (DMARC)"</span>, <span class="seriesInfo">RFC 9989</span>, <span class="seriesInfo">DOI 10.17487/RFC9989</span>, <time datetime="2026-05" class="refDate">May 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9989">https://www.rfc-editor.org/rfc/rfc9989</a>&gt;</span>. </dd>
+<span class="refAuthor">Richer, J., Ed.</span>, <span class="refTitle">"OAuth 2.0 Token Introspection"</span>, <span class="seriesInfo">RFC 7662</span>, <span class="seriesInfo">DOI 10.17487/RFC7662</span>, <time datetime="2015-10" class="refDate">October 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7662">https://www.rfc-editor.org/rfc/rfc7662</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -3273,26 +2727,22 @@ expected to register them here.<a href="#section-10.5-3" class="pilcrow">¶</a><
       <h2 id="name-agent-platform-walkthrough">
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-agent-platform-walkthrough" class="section-name selfRef">Agent Platform Walkthrough</a>
       </h2>
-<p id="appendix-A-1">This non-normative example uses <code>domain_authorized_issuer</code> alone.
-Alice signs in to an agent platform through her employer's identity
-provider. The platform issues an ID-JAG for <code>alice@example.com</code>
-to access a tool at <code>https://toolprovider.example</code>.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
-<p id="appendix-A-2"><strong>Publication.</strong> The platform assigns each customer a distinct
-issuer identifier. Alice's employer publishes the following DNS
-record authorizing its issuer.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
-<div class="alignLeft art-text artwork" id="appendix-A-3">
+<p id="appendix-A-1">In this example the tool provider requires only
+<code>domain_authorized_issuer</code>. An agent platform assigns Alice's
+employer a distinct issuer identifier. Her employer authorizes
+that issuer by publishing this DNS record.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="appendix-A-2">
 <pre>
 _oauth-issuer-policy.example.com. IN TXT (
     "v=oauth-issuer-policy1;"
     "authority=example.com;"
     "issuer=https://agentprovider.example/example-com" )
-</pre><a href="#appendix-A-3" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-4">For a shared issuer, the platform would include the <code>tenant</code> claim in
-each ID-JAG and the employer would use the DNS pointer form to authorize
-the issuer and tenant together (Section 9.9 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#appendix-A-4" class="pilcrow">¶</a></p>
-<p id="appendix-A-5"><strong>Issuance.</strong> The following example shows the ID-JAG payload.<a href="#appendix-A-5" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A-6">
+<p id="appendix-A-3">For a shared issuer, the employer would authorize the issuer and
+tenant together using the DNS pointer form (Section 9.9 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#appendix-A-3" class="pilcrow">¶</a></p>
+<p id="appendix-A-4">The platform issues an ID-JAG with the following payload.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A-5">
 <pre>
 {
   "iss": "https://agentprovider.example/example-com",
@@ -3301,20 +2751,16 @@ the issuer and tenant together (Section 9.9 of <span>[<a href="#DAI" class="cite
   "sub": "user-3f81a2", "client_id": "f53f191f9311af35",
   "email": "alice@example.com", "email_verified": true
 }
-</pre><a href="#appendix-A-6" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-5" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-7"><strong>Verification.</strong> The tool provider authenticates the client with
-<code>private_key_jwt</code> and validates the ID-JAG as specified in <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. It
-derives <code>example.com</code> from the verified address and queries
-<code>_oauth-issuer-policy.example.com</code>. The record lists the exact
-<code>iss</code> value. Assuming local access checks also pass, the tool
-provider issues an access token.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
-<p id="appendix-A-8"><strong>Rejection.</strong> Now suppose <code>https://attacker.example</code> signs an ID-JAG
-for the same address and audience using its own key. The signature
-verifies, and the ID-JAG contains the <code>email_verified</code> claim with the
-value <code>true</code>. The tool provider still queries the policy for
-<code>example.com</code>. The policy does not list that issuer, so the tool
-provider responds with the <code>invalid_grant</code> error code.<a href="#appendix-A-8" class="pilcrow">¶</a></p>
+<p id="appendix-A-6">The tool provider authenticates the client with <code>private_key_jwt</code>
+and validates the ID-JAG. It derives <code>example.com</code> from the verified
+address and queries <code>_oauth-issuer-policy.example.com</code>. The record
+lists the exact <code>iss</code> value. If local access checks pass, the tool
+provider issues an access token.<a href="#appendix-A-6" class="pilcrow">¶</a></p>
+<p id="appendix-A-7">An assertion from <code>https://attacker.example</code> for the same address
+and audience fails the namespace check even if its signature
+verifies. The tool provider returns <code>invalid_grant</code>.<a href="#appendix-A-7" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="questions">
@@ -3322,11 +2768,10 @@ provider responds with the <code>invalid_grant</code> error code.<a href="#appen
       <h2 id="name-open-questions">
 <a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-open-questions" class="section-name selfRef">Open Questions</a>
       </h2>
-<p id="appendix-B-1">These questions are for discussion. The procedures above apply
-while the questions remain open. Issue numbers refer to the
+<p id="appendix-B-1">Issue numbers refer to the
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-        <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-4">
+        <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Topic</th>
@@ -3336,7 +2781,7 @@ while the questions remain open. Issue numbers refer to the
         <tbody>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Mixed deployments (#14)</td>
-            <td class="text-left" rowspan="1" colspan="1">Could bilateral configuration cover domains with no policy? How could a server distinguish absence from a suppressed denial?</td>
+            <td class="text-left" rowspan="1" colspan="1">When could bilateral configuration cover a missing policy without overriding a suppressed denial?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Client recognition (#47)</td>
@@ -3344,11 +2789,11 @@ while the questions remain open. Issue numbers refer to the
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Transient failures</td>
-            <td class="text-left" rowspan="1" colspan="1">Can the Resource Authorization Server signal when to retry without revealing a trust decision?</td>
+            <td class="text-left" rowspan="1" colspan="1">Can a retry signal avoid revealing the trust decision?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Outbound fetches</td>
-            <td class="text-left" rowspan="1" colspan="1">Are 20 fetches enough when neither the client nor the issuer has a cached federation chain?</td>
+            <td class="text-left" rowspan="1" colspan="1">Do 20 fetches suffice with both federation chains uncached?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Domain boundaries</td>
@@ -3373,57 +2818,52 @@ the same tracker as <a href="#questions" class="auto internal xref">Appendix B</
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Limit the binding to ID-JAG. Require an independent binding between
-the verification key and <code>iss</code> (#38). Clarify how the server
-establishes issuer trust (#46) and rely on Section 6.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>
-for the multi-tenant <code>tenant</code> requirement (#26).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.1.1">Limit the binding to ID-JAG and bind verification keys to
+<code>iss</code> (#38, #46). Rely on Section 6.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for
+<code>tenant</code> (#26).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Use only authorization server metadata for Trust Policy
-discovery. Remove the Protected Resource Metadata parameter
-and the dedicated well-known URI.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Keep only authorization server metadata discovery. Remove
+the Protected Resource Metadata parameter and well-known URI.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Move <code>openid_federation</code>, its OpenID Federation 1.1 alignment
-(#20), and client recognition (#32) to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#38).
-Policies from earlier editor's copies that contain
-<code>client_trust_methods</code> need to list it in <code>crit</code> so that
-servers implementing only the framework reject them.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.3.1">Move OpenID Federation 1.1 methods and client recognition to
+<span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#20, #32, #38). Policies with
+<code>client_trust_methods</code> now list it in <code>crit</code>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Move signed-policy processing to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>. Remove
-<code>signed_policy</code> and the <code>trust-policy+jwt</code> media type from
-the Trust Policy (#21).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Move signed-policy processing to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>. Remove <code>signed_policy</code>
+and the <code>trust-policy+jwt</code> media type from this framework (#21).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Assign each method to one category and restrict the prohibition
-on fallback between sources to namespace methods (#46). Limit
-each policy to one namespace method (#49). Define how methods
-combine and prohibit published waivers such as monitoring mode
-(#22). Retain only the three defined lookup states.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.5.1">Define categories, combination, and three lookup states.
+Prohibit published waivers (#22). Allow at most one namespace
+method (#49) and prohibit fallback only within it (#46).<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Organize token processing into five steps. Return <code>invalid_grant</code>
-by default for failures in steps 1 through 4 and recommend
-client authentication before lookups (#28). Evaluate client
-recognition before the assertion and limit reuse of federation
-evidence to 24 hours (#34).<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Define five processing steps with <code>invalid_grant</code> as the default
+error in steps 1 through 4. Recommend early client authentication
+(#28). Move client recognition before assertion validation and
+limit federation evidence reuse to 24 hours (#34).<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Collect subject resolution rules in <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> (#34, #46).
-Require the full A-label email domain for linking. Reject
-domains matched only by the implicit PSL rule. When no namespace
-method applies, restrict use and disclosure of the identifier
-instead of rejecting the assertion solely on that account.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.7.1">Limit use of subject claims (#34, #46) in <a href="#subject-use" class="auto internal xref">Section 5.2.1</a>.
+Require the full A-label domain for linking and reject domains
+matched only by the implicit PSL rule. With no namespace method,
+discard an unusable identifier and continue.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.8">
-          <p id="appendix-C-3.8.1">Add outbound fetch limits, UTS #46 processing, and key binding
-guidance (#27). Consolidate namespace security guidance and
-move shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.8.1">Add fetch limits and key binding (#27). Refer to <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>
+for grant validation and <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domain
+processing. Move shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.9">
-          <p id="appendix-C-3.9.1">Revise the examples and explanatory tables (#29). Move future
-extensions and the FAQ to the tracker (#38). Add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.9.1">Recommend keeping full Subject Identifiers out of URLs, logs,
+and telemetry.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.10">
+          <p id="appendix-C-3.10.1">Revise examples (#29), move the FAQ and future extensions to
+the tracker (#38), and add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

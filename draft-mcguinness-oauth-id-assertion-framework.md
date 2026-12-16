@@ -294,9 +294,8 @@ authenticate an issuer.
 Only the listed categories and methods apply. Each category applies
 to every grant profile in the Trust Policy. A profile without a
 namespace-bound Subject Identifier cannot satisfy a required
-namespace method (step 3 of {{rasp}}).
-
-The Resource Authorization Server MUST NOT skip a listed category
+namespace method (step 3 of {{rasp}}). The Resource Authorization
+Server MUST NOT skip a listed category
 based on what the assertion contains or omits. Local policy can
 require additional methods ({{downgrade}}).
 
@@ -652,8 +651,8 @@ fails, the Resource Authorization Server discards the identifier
 and continues evaluating the assertion.
 
 For example, an unverified `email` in an ID-JAG fails step 3 if
-the policy requires namespace authorization. With no namespace
-method, the Resource Authorization Server can still use `iss` and
+the policy requires namespace authorization, but with no namespace
+method the Resource Authorization Server can still use `iss` and
 `sub` with `tenant` when present ({{id-jag-profile}}).
 
 Whenever it links an account by email, the Resource Authorization
@@ -704,9 +703,7 @@ Methods evaluate, how the Resource Authorization Server identifies
 the subject, and how it locates the issuer's `jwks_uri`.
 
 If a namespace method can apply, the binding MUST identify the
-claim and format used to determine the Subject Authority. Profiles
-that identify subjects solely within the issuer's scope need no
-namespace-bound Subject Identifier.
+claim and format used to determine the Subject Authority.
 
 Grant profiles whose assertions the same issuer can sign need
 mutually exclusive validation rules ({{Section 3.12 of RFC8725}}),

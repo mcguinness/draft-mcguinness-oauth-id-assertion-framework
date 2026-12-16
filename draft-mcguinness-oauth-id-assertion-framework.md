@@ -149,7 +149,7 @@ Issuer Authorization Policy published by `example.com` and rejects
 the unlisted provider's assertion with `invalid_grant`, even if
 `email_verified` is `true`.
 
-Accepting an assertion answers five separate questions.
+Evaluating an assertion can involve five separate questions.
 
 | Question | Answered by |
 |-|-|
@@ -159,10 +159,11 @@ Accepting an assertion answers five separate questions.
 | Which local account is the subject? | Subject resolution ({{subject-use}}) |
 | What access does the client receive? | Local authorization policy |
 
-This framework answers the first three questions and constrains the
-fourth. The Resource Authorization Server answers the last under its
-own policy, and {{scope-of-namespace-authorization}} lists what a
-successful evaluation does not establish.
+This framework defines how to answer the first three questions when
+applicable and constrains subject resolution. The Resource
+Authorization Server determines access under its own policy, and
+{{scope-of-namespace-authorization}} lists what a successful
+evaluation does not establish.
 
 ## Documents in the Family and Scope {#family}
 

@@ -648,6 +648,12 @@ policy cached for that Subject Authority even though the lookup
 is Indeterminate ({{trust-method-https-authorized-issuer}}).
 A malformed response does not establish withdrawal.
 
+A valid `affirmative` DNS response whose `uri=` or `key=` values
+differ from those stored with a cached policy
+({{https-policy-document-contract}}) also ends that policy's use.
+The consumer MUST discard it, even if retrieval from the new
+location fails.
+
 During a transient Indeterminate result, a consumer MAY use a
 cached Affirmative policy for up to one hour after freshness ends,
 within the absolute age limit. Repeated failures cannot extend
@@ -1386,7 +1392,7 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     policies to 24 hours and retain the highest accepted `iat`
     for the full replay window (#34, #46). Require increasing
     issuance times and discard cached policies on withdrawal of
-    the HTTPS-only opt-in (#54).
+    the HTTPS-only opt-in (#54) or a change of pointer or key pins.
   * Authorize only `email` unless an entry lists other formats.
   * Use example namespaces with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related

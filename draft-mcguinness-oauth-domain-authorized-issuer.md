@@ -1033,8 +1033,9 @@ For decision-affecting members, the specification describes how
 consumers that do not recognize the member behave.
 
 A member that narrows authorization MUST NOT be registered unless
-publishers can name it, or a top-level member defined alongside it,
-in `crit`. Section 4.3 of {{TRUST-FRAMEWORK}} limits `crit` to the
+its specification requires publishers to name it, or a top-level
+member defined alongside it, in `crit`. Section 4.3 of
+{{TRUST-FRAMEWORK}} limits `crit` to the
 enclosing object, so it cannot name members inside issuer entries.
 
 For the initial entries the Change Controller is the IETF and the
@@ -1386,7 +1387,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     monitor mode (#22).
   * Limit each Trust Policy to one namespace method. Limit a
     published document to 100 entries and protect consumers
-    against unknown restrictions (#27).
+    against unknown restrictions (#27), requiring a narrowing member
+    to be named in `crit`.
   * Require matching tenants under every grant profile (#26, #34)
     and a `valid_from` earlier than `valid_until`.
     Make the DNS ABNF normative. Forbid queries in OAuth issuer

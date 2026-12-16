@@ -661,14 +661,6 @@ For example, two entries for one issuer can authorize different
 tenants, but an assertion for one tenant cannot use the format or
 time window of the other tenant's entry.
 
-## Observing Before Enforcing {#observe-before-enforce}
-
-Before adding DAI to its Trust Policy, a Resource Authorization
-Server can record lookup outcomes and match results without
-affecting acceptance ({{privacy}}). Once listed, the method is
-mandatory (Section 3.2.1 of {{TRUST-FRAMEWORK}}), and publishers
-cannot waive enforcement.
-
 # Caching {#dii-caching}
 
 ## Freshness {#freshness}
@@ -927,8 +919,14 @@ verification.
 
 Publish a separate policy for each registrable domain. Check
 coverage for regional issuers, shared tenants, and migrations
-before enabling enforcement ({{observe-before-enforce}}).
-Guest users depend on their own domain's authorization.
+before enabling enforcement. Guest users depend on their own
+domain's authorization.
+
+Before adding DAI to its Trust Policy, a Resource Authorization
+Server can record lookup outcomes and match results without
+affecting acceptance ({{privacy}}). Once listed, the method is
+mandatory (Section 3.2.1 of {{TRUST-FRAMEWORK}}), and publishers
+cannot waive enforcement.
 
 Subject Authorities SHOULD lower DNS TTLs in advance of a host
 change. Allow time for old records and documents to expire

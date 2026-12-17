@@ -2802,6 +2802,10 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
         <dd>
 <span class="refTitle">"OAuth Identity and Authorization Chaining Across Domains"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/">https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="I-D.shankarlingam-oauth-agent-dns-link">[I-D.shankarlingam-oauth-agent-dns-link]</dt>
+        <dd>
+<span class="refTitle">"Linking an Agent's DNS Name to its OAuth Client"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/">https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="NOAUTH">[NOAUTH]</dt>
         <dd>
 <span class="refAuthor">Descope</span>, <span class="refTitle">"nOAuth: How Microsoft OAuth Misconfiguration Can Lead to Full Account Takeover"</span>, <time datetime="2023-06-20" class="refDate">20 June 2023</time>, <span>&lt;<a href="https://www.descope.com/blog/post/noauth">https://www.descope.com/blog/post/noauth</a>&gt;</span>. </dd>
@@ -2909,8 +2913,12 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
             <td class="text-left" rowspan="1" colspan="1">Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> assumes for SSO and subject resolution?</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Client recognition (#47)</td>
-            <td class="text-left" rowspan="1" colspan="1">What evidence identifies a client named by DNS or one whose registered <code>client_id</code> differs from its federation Entity Identifier?</td>
+            <td class="text-left" rowspan="1" colspan="1">Client recognition placement (#47)</td>
+            <td class="text-left" rowspan="1" colspan="1">Should this document define the <code>client_recognition</code> category and <code>client_trust_methods</code> member, so that a client method without federation does not depend on <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>?</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Client recognition methods (#47)</td>
+            <td class="text-left" rowspan="1" colspan="1">What evidence identifies a client named by DNS, as in <span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, or one whose registered <code>client_id</code> differs from its federation Entity Identifier?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Transient failures</td>

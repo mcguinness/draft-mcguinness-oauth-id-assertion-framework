@@ -1183,6 +1183,11 @@ Table of Contents
               Domains", <https://datatracker.ietf.org/doc/draft-ietf-
               oauth-identity-chaining/>.
 
+   [I-D.shankarlingam-oauth-agent-dns-link]
+              "Linking an Agent's DNS Name to its OAuth Client",
+              <https://datatracker.ietf.org/doc/draft-shankarlingam-
+              oauth-agent-dns-link/>.
+
    [NOAUTH]   Descope, "nOAuth: How Microsoft OAuth Misconfiguration Can
               Lead to Full Account Takeover", 20 June 2023,
               <https://www.descope.com/blog/post/noauth>.
@@ -1258,43 +1263,54 @@ Appendix B.  Open Questions
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
    framework/issues).
 
-    +================+===============================================+
-    | Topic          | Question                                      |
-    +================+===============================================+
-    | Mixed          | When could bilateral configuration cover a    |
-    | deployments    | missing policy without overriding a           |
-    | (#14)          | suppressed denial?                            |
-    +----------------+-----------------------------------------------+
-    | Multiple grant | How can a server advertise trust requirements |
-    | profiles       | per grant profile without letting an issuer   |
-    |                | bypass a required category?                   |
-    +----------------+-----------------------------------------------+
-    | Issuer trust   | Under what conditions can a satisfied Trust   |
-    | in ID-JAG      | Policy establish the issuer trust that        |
-    |                | Section 2.1 of [ID-JAG] assumes for SSO and   |
-    |                | subject resolution?                           |
-    +----------------+-----------------------------------------------+
-    | Client         | What evidence identifies a client named by    |
-    | recognition    | DNS or one whose registered client_id differs |
-    | (#47)          | from its federation Entity Identifier?        |
-    +----------------+-----------------------------------------------+
-    | Transient      | Can a retry signal avoid revealing the trust  |
-    | failures       | decision?                                     |
-    +----------------+-----------------------------------------------+
-    | Outbound       | Do 20 fetches suffice with both federation    |
-    | fetches        | chains uncached?                              |
-    +----------------+-----------------------------------------------+
-    | Domain         | How can publishers and servers agree on a PSL |
-    | boundaries     | snapshot when a domain changes status?        |
-    +----------------+-----------------------------------------------+
-    | Organizational | Should the Subject Authority come from the    |
-    | domain         | PSL or from a DNS tree walk, which DMARC now  |
-    |                | uses (Section 4.10 of [RFC9989])?             |
-    +----------------+-----------------------------------------------+
-    | Terminology    | Would a shorter name for the Identity         |
-    |                | Assertion Issuer Trust Policy clarify who     |
-    |                | publishes it?                                 |
-    +----------------+-----------------------------------------------+
+      +================+===========================================+
+      | Topic          | Question                                  |
+      +================+===========================================+
+      | Mixed          | When could bilateral configuration cover  |
+      | deployments    | a missing policy without overriding a     |
+      | (#14)          | suppressed denial?                        |
+      +----------------+-------------------------------------------+
+      | Multiple grant | How can a server advertise trust          |
+      | profiles       | requirements per grant profile without    |
+      |                | letting an issuer bypass a required       |
+      |                | category?                                 |
+      +----------------+-------------------------------------------+
+      | Issuer trust   | Under what conditions can a satisfied     |
+      | in ID-JAG      | Trust Policy establish the issuer trust   |
+      |                | that Section 2.1 of [ID-JAG] assumes for  |
+      |                | SSO and subject resolution?               |
+      +----------------+-------------------------------------------+
+      | Client         | Should this document define the           |
+      | recognition    | client_recognition category and           |
+      | placement      | client_trust_methods member, so that a    |
+      | (#47)          | client method without federation does not |
+      |                | depend on [FEDERATION]?                   |
+      +----------------+-------------------------------------------+
+      | Client         | What evidence identifies a client named   |
+      | recognition    | by DNS, as in                             |
+      | methods (#47)  | [I-D.shankarlingam-oauth-agent-dns-link], |
+      |                | or one whose registered client_id differs |
+      |                | from its federation Entity Identifier?    |
+      +----------------+-------------------------------------------+
+      | Transient      | Can a retry signal avoid revealing the    |
+      | failures       | trust decision?                           |
+      +----------------+-------------------------------------------+
+      | Outbound       | Do 20 fetches suffice with both           |
+      | fetches        | federation chains uncached?               |
+      +----------------+-------------------------------------------+
+      | Domain         | How can publishers and servers agree on a |
+      | boundaries     | PSL snapshot when a domain changes        |
+      |                | status?                                   |
+      +----------------+-------------------------------------------+
+      | Organizational | Should the Subject Authority come from    |
+      | domain         | the PSL or from a DNS tree walk, which    |
+      |                | DMARC now uses (Section 4.10 of           |
+      |                | [RFC9989])?                               |
+      +----------------+-------------------------------------------+
+      | Terminology    | Would a shorter name for the Identity     |
+      |                | Assertion Issuer Trust Policy clarify who |
+      |                | publishes it?                             |
+      +----------------+-------------------------------------------+
 
                                  Table 5
 

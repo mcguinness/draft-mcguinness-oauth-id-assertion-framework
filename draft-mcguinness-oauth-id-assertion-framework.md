@@ -1164,8 +1164,9 @@ the same tracker as {{questions}}.
     grant issuer to the receiving server's policy.
   * Retitle for JWT authorization grants, with ID-JAG as the only
     binding. Rename the Assertion Issuer to the Grant Issuer, the
-    metadata parameter to `grant_issuer_trust_policy_uri`, and the
-    registries, and list what a binding specifies.
+    metadata parameter `identity_assertion_trust_policy_uri` to
+    `grant_issuer_trust_policy_uri`, and the registries, and list
+    what a binding specifies.
 
 -00
 

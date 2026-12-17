@@ -911,7 +911,13 @@ its HTTP cache lifetime. Methods set separate limits for evidence
 
 Published trust anchors and methods can reveal relationships
 between deployments. Operators SHOULD publish only what clients
-need to decide whether to request an assertion.
+need to decide whether to request an assertion. Because any client
+can retrieve the Trust Policy, it suits ecosystem-level criteria,
+such as trust anchors and required methods, rather than issuer
+allow lists. Section 9.7 of {{ID-JAG}} likewise keeps issuer allow
+lists out of `authorization_grant_profiles_supported` and requires
+client authentication before disclosing issuer-specific acceptance
+information.
 
 DNS resolvers and policy hosts learn the domain being checked
 (Section 10 of {{DAI}}). Resource Authorization Servers SHOULD

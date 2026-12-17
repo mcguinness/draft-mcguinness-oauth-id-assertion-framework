@@ -1537,58 +1537,58 @@ Resource Authorization Server returns `invalid_grant`.
 
 # Document History
 
-Remove this non-normative appendix before publication. Numbers
-refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
+This non-normative appendix will be removed before publication.
+Numbers in parentheses refer to issues and pull requests in the
+[shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
 
 -01
 
-  * Require DNS opt-in for both modes. Use the dedicated host
-    for HTTPS-only lookup and prohibit redirects (#23). Remove
-    monitor mode (#22).
-  * Limit each Trust Policy to one namespace method. Limit a
-    published document to 100 entries and protect consumers
+  * Follow the split and renames in {{TRUST-FRAMEWORK}}. Move signed
+    policies, the `issuer-authorization-policy+jwt` registration,
+    and shared-host guidance here (#21). Adopt the Grant Issuer term
+    and the `grant_issuer_trust_policy_uri` metadata parameter, and
+    limit each Trust Policy to one namespace method.
+  * Require DNS opt-in for both modes, use the dedicated host for
+    HTTPS-only lookup, and prohibit redirects (#23). Remove monitor
+    mode (#22). Make the DNS ABNF normative. In HTTPS-only mode, a
+    valid record set without the default pointer is Negative (#34,
+    #46). Forbid queries in OAuth issuer identifiers and userinfo in
+    pointers (#34).
+  * Limit a published document to 100 entries and protect consumers
     against unknown restrictions (#27), requiring a narrowing member
-    to be named in `crit`.
-  * Require matching tenants under every grant profile (#26, #34)
-    and a `valid_from` earlier than `valid_until`.
-    Make the DNS ABNF normative. Forbid queries in OAuth issuer
-    identifiers and userinfo in pointers (#34). In HTTPS-only
-    mode, a valid record set without the default pointer is
-    Negative (#34, #46).
-  * Move signed policies and the `issuer-authorization-policy+jwt`
-    registration here (#21), recommending `Ed25519` over the
-    deprecated `EdDSA`. Add `key=` and rollover (#24).
-    Recommend pinning for critical signatures and DNSSEC for the
-    records (#46), and require consumers to validate DNSSEC. Add
-    shared-host guidance. Reject a policy whose
-    supplied signature a consumer processes and cannot verify, or
-    whose `iat` is in the future or `exp` does not follow `iat`.
-    Require a processed signature to cover every decision-affecting
-    member.
+    to be named in `crit`. Make member syntax strict. Require
+    matching tenants under every grant profile (#26, #34) and a
+    `valid_from` earlier than `valid_until`. Accept every registered
+    extraction procedure whose Subject Authority is a DNS domain,
+    and authorize only `email` unless an entry lists other formats.
+  * Recommend `Ed25519` over the deprecated `EdDSA`, and add `key=`
+    and rollover (#24). Recommend pinning for critical signatures
+    and DNSSEC for the records (#46), and require consumers to
+    validate DNSSEC. Reject a policy whose supplied signature a
+    consumer processes and cannot verify, or whose `iat` is in the
+    future or `exp` does not follow `iat`. Require a processed
+    signature to cover every decision-affecting member.
   * Bound caching and withdrawal latency (#25), honoring HTTP
-    `no-store`, `no-cache`, and `must-revalidate`. Limit signed
-    policies to 24 hours and retain the highest accepted `iat`
-    for the full replay window (#34, #46). Require increasing
-    issuance times and discard cached policies on withdrawal of
-    the HTTPS-only opt-in (#54), a changed pointer, or `key=`
-    requirements the policy does not meet.
-  * Use cached evidence only where it meets the current request,
-    and define which failures allow stale use. Discard an inline
-    cache when a pointer appears, and evict on a result that is not
-    stored. Cap signed-policy clock skew at five minutes and compare
-    `typ` as RFC 7515 specifies. Classify only complete DNS answers,
-    make member syntax strict, act as a private cache, and keep the
-    24-hour limit across 304 responses.
-  * Authorize only `email` unless an entry lists other formats.
-  * Use example namespaces with explicit public suffix rules
+    `no-store`, `no-cache`, and `must-revalidate`, acting as a
+    private cache, and keeping the 24-hour limit across 304
+    responses. Limit signed policies to 24 hours and retain the
+    highest accepted `iat` for the full replay window (#34, #46).
+    Require increasing issuance times. Discard cached policies on
+    withdrawal of the HTTPS-only opt-in (#54), a changed pointer, or
+    `key=` requirements the policy does not meet, and discard an
+    inline cache when a pointer appears.
+  * Use cached evidence only where it meets the current request, and
+    define which failures allow stale use. Evict on a result that is
+    not stored, and classify only complete DNS answers. Cap
+    signed-policy clock skew at five minutes and compare `typ` as
+    RFC 7515 specifies.
+  * Describe the Trust Method first. Consolidate lookup,
+    verification, and failure handling, summarize lookup outcomes in
+    a table, and add DNS record and signed-policy examples. Use
+    example namespaces with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
-    mechanisms (#29) and outline federation binding (#20).
-  * Consolidate lookup, verification, and failure handling.
-    Present future extensions as open questions. Describe the
-    Trust Method first, summarize lookup outcomes in a table, and
-    add DNS record and signed-policy examples.
-  * Follow the framework's new title, Grant Issuer term, and
-    `grant_issuer_trust_policy_uri` metadata parameter.
+    mechanisms (#29), outline federation binding (#20), and present
+    future extensions as open questions.
 
 -00
 

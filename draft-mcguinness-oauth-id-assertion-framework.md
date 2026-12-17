@@ -52,6 +52,7 @@ normative:
     date: 2026-08-31
 
 informative:
+  RFC9989:
   OIDF-FEDERATION:
     title: "OpenID Federation 1.1"
     target: https://openid.net/specs/openid-federation-1_1.html
@@ -412,7 +413,8 @@ publishes the policy for clients with no prior relationship. It
 applies its own configuration rather than retrieving the published
 copy ({{integrity}}).
 
-The metadata below points to the policy in {{overview}}.
+The following authorization server metadata excerpt points to the
+policy in {{overview}}.
 
 ~~~ json
 {
@@ -789,7 +791,8 @@ under {{subject-use}} (Section 6.3 of {{ID-JAG}}).
 For multi-tenant issuers, Sections 6.1 and 4.4.1 of {{ID-JAG}}
 govern the `tenant` claim and trust in the (`iss`, `tenant`) pair
 for the recipient tenant. Namespace authorization of that pair
-(Appendix C.6 of {{DAI}}) does not establish recipient tenant trust.
+(step 4b of Section 7 of {{DAI}}) does not establish recipient
+tenant trust.
 
 # Security Considerations
 
@@ -969,7 +972,10 @@ The designated expert checks that the identifier is unique and
 descriptive, the category is registered, and parameter names are
 unambiguous when methods are combined. The specification needs
 sufficient detail for interoperable evaluation, including lookup
-states and cache limits ({{trust-method-spec-requirements}}).
+states and cache limits ({{trust-method-spec-requirements}}). A
+parameter that narrows acceptance needs a new method identifier,
+because consumers ignore unrecognized members of a recognized
+method object ({{trust-method-structure}}).
 
 This document registers no methods, leaving the first entries to
 {{DAI}} and {{FEDERATION}}.
@@ -1075,6 +1081,7 @@ Issue numbers refer to the
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |
 | Domain boundaries | How can publishers and servers agree on a PSL snapshot when a domain changes status? |
+| Organizational domain | Should the Subject Authority come from the PSL or from a DNS tree walk, which DMARC now uses (Section 4.10 of {{RFC9989}})? |
 | Terminology | Would a shorter name for the Identity Assertion Issuer Trust Policy clarify who publishes it? |
 
 # Document History

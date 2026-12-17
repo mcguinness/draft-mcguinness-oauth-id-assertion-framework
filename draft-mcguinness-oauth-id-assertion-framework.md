@@ -404,11 +404,13 @@ Trust Policy in its authorization server metadata {{RFC8414}}.
 `identity_assertion_trust_policy_uri`
 : OPTIONAL. HTTPS URI of the Trust Policy document.
 
-If policies vary by client, the Resource Authorization Server
-publishes the policy for clients with no prior relationship.
-Selection is independent of authenticated request properties
-unless an extension specifies how to use them, as in Section 5.3
-of {{FEDERATION}}.
+Selection never depends on the assertion. It depends on
+authenticated request properties, such as the client, only as an
+extension specifies, for example Section 5.3 of {{FEDERATION}}.
+When policies vary by client, the Resource Authorization Server
+publishes the policy for clients with no prior relationship. It
+applies its own configuration rather than retrieving the published
+copy ({{integrity}}).
 
 The metadata below points to the policy in {{overview}}.
 

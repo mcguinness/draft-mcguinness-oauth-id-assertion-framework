@@ -1,5 +1,5 @@
 ---
-title: "OpenID Federation Trust Methods for Identity Assertion Grants"
+title: "OpenID Federation Trust Methods for JWT Authorization Grants"
 abbrev: "Federation Trust Methods"
 docname: draft-mcguinness-oauth-id-assertion-federation-latest
 date: 2026-11-16
@@ -47,7 +47,7 @@ normative:
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
     date: false
   TRUST-FRAMEWORK:
-    title: "OAuth Identity Assertion Trust Framework"
+    title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/
     date: false
 
@@ -72,11 +72,12 @@ informative:
 
 --- abstract
 
-This document defines two OpenID Federation Trust Methods for the
-OAuth Identity Assertion Trust Framework. A Resource Authorization
-Server uses `openid_federation` to authenticate an Assertion Issuer
-and `openid_federation_client` to recognize the client presenting
-the assertion, even on its first token request. This document also
+This document defines two OpenID Federation Trust Methods that
+extend the OAuth Trust Framework for JWT Authorization Grants. A
+Resource Authorization Server uses `openid_federation` to
+authenticate a Grant Issuer and `openid_federation_client` to
+recognize the client presenting the assertion, even on its first
+token request. This document also
 defines the `client_recognition` category and the
 `client_trust_methods` Trust Policy member.
 
@@ -89,11 +90,12 @@ A client presents an Identity Assertion JWT Authorization Grant
 a JWT. The Resource Authorization Server receives two signed JWTs.
 Which keys can it trust for each signature?
 
-This document defines two Trust Methods for the OAuth Identity
-Assertion Trust Framework {{TRUST-FRAMEWORK}}. Both use OpenID
-Federation {{OIDF-FEDERATION}} to establish trust in a signing key.
+This document defines two Trust Methods that extend the OAuth Trust
+Framework for JWT Authorization Grants {{TRUST-FRAMEWORK}}. Both
+use OpenID Federation {{OIDF-FEDERATION}} to establish trust in a
+signing key.
 
-- `openid_federation` authenticates the Assertion Issuer that
+- `openid_federation` authenticates the Grant Issuer that
   signed the ID-JAG ({{trust-method-openid-federation}}).
 - `openid_federation_client` recognizes the client that signed
   the client assertion ({{trust-method-openid-federation-client}}).
@@ -242,7 +244,7 @@ be used past its own `exp`.
 
 # The `openid_federation` Trust Method {#trust-method-openid-federation}
 
-For `openid_federation`, the leaf is the Assertion Issuer.
+For `openid_federation`, the leaf is the Grant Issuer.
 Its Entity Identifier is the assertion's `iss` value (Section 2
 of {{TRUST-FRAMEWORK}}). The method applies {{federation-checks}}
 with the parameters in {{federation-members}}.
@@ -404,8 +406,9 @@ errors, take precedence over assertion processing errors.
 ## The `openid_federation_client` Trust Method {#trust-method-openid-federation-client}
 
 The client is the leaf for {{federation-checks}}. When the policy
-lists this method, it applies to every token request presenting an
-identity assertion, including the client's first request.
+lists this method, it applies to every token request within the
+scope of Section 5.2 of {{TRUST-FRAMEWORK}}, including the client's
+first request.
 
 ~~~ json
 {
@@ -536,7 +539,7 @@ other type ({{trust-method-openid-federation}}).
 
 ## Client Recognition {#client-recognition-security}
 
-Using the authenticated client prevents an Assertion Issuer from
+Using the authenticated client prevents a Grant Issuer from
 selecting the client through an assertion claim. Using federation
 keys prevents a client registered under the same identifier with
 different keys from impersonating the federation Entity. The
@@ -556,10 +559,10 @@ The privacy considerations of {{TRUST-FRAMEWORK}} and
 
 # IANA Considerations
 
-## Identity Assertion Trust Method Categories Registration {#iana-category}
+## JWT Grant Trust Method Categories Registration {#iana-category}
 
-IANA is requested to register the following entry in the Identity
-Assertion Trust Method Categories registry (Section 10.2 of
+IANA is requested to register the following entry in the JWT Grant
+Trust Method Categories registry (Section 10.2 of
 {{TRUST-FRAMEWORK}}).
 
 Category Name:
@@ -575,10 +578,10 @@ Change Controller:
 Specification Document:
 : {{client-recognition-category}} of this document
 
-## Identity Assertion Trust Methods Registrations {#iana-methods}
+## JWT Grant Trust Methods Registrations {#iana-methods}
 
-IANA is requested to register two entries in the Identity Assertion
-Trust Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
+IANA is requested to register two entries in the JWT Grant Trust
+Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
 
 | Identifier | Category | Reference |
 |-|-|-|
@@ -596,15 +599,15 @@ Change Controller:
 
 ## Trust Policy Members Registration {#iana-member}
 
-IANA is requested to register the following entry in the Identity
-Assertion Issuer Trust Policy Members registry (Section 10.4 of
+IANA is requested to register the following entry in the Grant
+Issuer Trust Policy Members registry (Section 10.4 of
 {{TRUST-FRAMEWORK}}).
 
 Member Name:
 : `client_trust_methods`
 
 Member Description:
-: Trust Methods required of the client presenting an identity assertion
+: Trust Methods required of the client presenting an assertion
 
 Decision-Affecting:
 : Yes

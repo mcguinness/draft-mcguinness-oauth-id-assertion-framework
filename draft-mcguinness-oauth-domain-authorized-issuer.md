@@ -52,7 +52,7 @@ normative:
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
     date: false
   TRUST-FRAMEWORK:
-    title: "OAuth Identity Assertion Trust Framework"
+    title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/
     date: false
 
@@ -111,9 +111,10 @@ informative:
 --- abstract
 
 This document defines the Domain-Authorized Issuer (DAI) Trust
-Method for the OAuth Identity Assertion Trust Framework. A domain
-owner lists issuers in DNS or publishes a DNS pointer to an
-Issuer Authorization Policy served over HTTPS. A Resource
+Method, which extends the OAuth Trust Framework for JWT
+Authorization Grants. A domain owner lists issuers in DNS or
+publishes a DNS pointer to an Issuer Authorization Policy served
+over HTTPS. A Resource
 Authorization Server uses the policy to check whether an issuer
 is authorized to assert identities in that domain.
 
@@ -183,7 +184,7 @@ optional `lookup` member chooses between two lookup modes.
 
 ## domain_authorized_issuer {#trust-method-domain-authorized-issuer}
 
-The `domain_authorized_issuer` method authorizes the Assertion Issuer
+The `domain_authorized_issuer` method authorizes the Grant Issuer
 when the Subject Authority's policy contains a matching entry
 ({{dii-verification}}). Omitting `lookup` selects canonical lookup
 ({{dii-lookup}}).
@@ -221,7 +222,7 @@ both as alternatives for the same assertion.
 
 # Issuer Authorization Policy Document {#dii-document}
 
-An Issuer Authorization Policy lists the Assertion Issuers that
+An Issuer Authorization Policy lists the Grant Issuers that
 a Subject Authority authorizes for its namespace. The HTTPS
 representation is a JSON object, and {{dii-lookup}} maps inline
 DNS records to the same model.
@@ -1074,8 +1075,8 @@ Reference:
 
 ## Trust Method Registrations
 
-IANA is requested to register this entry in the Identity Assertion
-Trust Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
+IANA is requested to register this entry in the JWT Grant Trust
+Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
 
 Identifier:
 : `domain_authorized_issuer`
@@ -1116,7 +1117,7 @@ Reference is {{dii-dns-record}} of this document.
 | `authority` | Subject Authority in A-label form |
 | `uri` | HTTPS URL of the policy |
 | `key` | Signing key thumbprint for a pointer |
-| `issuer` | Authorized Assertion Issuer identifier |
+| `issuer` | Authorized Grant Issuer identifier |
 
 ## Issuer Authorization Policy Members Registry {#iana-dii-members}
 
@@ -1246,7 +1247,7 @@ The DNS label, URI suffix, and version token name the Issuer
 Authorization Policy, so a policy can also authorize future
 identifier formats with DNS-based authorities by listing them. The
 framework separately
-defines `identity_assertion_trust_policy_uri` for discovering
+defines `grant_issuer_trust_policy_uri` for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 {{TRUST-FRAMEWORK}}).
 
@@ -1311,7 +1312,7 @@ and names one issuer origin, whereas DAI uses the registrable
 domain and allows several issuers with paths and tenant
 restrictions.
 
-## Assertion Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
+## Grant Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
 
 How would a client choose among unordered entries? A discovery
 procedure would also need to address disclosure of the user's
@@ -1587,6 +1588,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     Present future extensions as open questions. Describe the
     Trust Method first, summarize lookup outcomes in a table, and
     add DNS record and signed-policy examples.
+  * Follow the framework's new title, Grant Issuer term, and
+    `grant_issuer_trust_policy_uri` metadata parameter.
 
 -00
 

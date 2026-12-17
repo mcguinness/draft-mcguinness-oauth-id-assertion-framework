@@ -20,8 +20,8 @@
   },
   "TRUST-FRAMEWORK": {
     "1.1": "Overview",
-    "10.2": "Identity Assertion Trust Method Categories Registry",
-    "10.3": "Identity Assertion Trust Methods Registry",
+    "10.2": "JWT Grant Trust Method Categories Registry",
+    "10.3": "JWT Grant Trust Methods Registry",
     "10.4": "Trust Policy Members Registry",
     "2": "Terminology",
     "3": "Trust Model",

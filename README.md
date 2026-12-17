@@ -1,24 +1,25 @@
 <!-- regenerate: off (set to off if you edit this file) -->
 
-# OAuth Identity Assertion Trust Framework
+# OAuth Trust Framework for JWT Authorization Grants
 
 This is the working area for three related individual Internet-Drafts
-about one question: when a Resource Authorization Server receives an
-Identity Assertion JWT Authorization Grant (ID-JAG) for
-`alice@example.com`, should it trust the issuer for that subject?
+about one question: when a Resource Authorization Server receives a
+JWT authorization grant for `alice@example.com`, should it trust the
+issuer for that subject? The framework binds its rules first to the
+Identity Assertion JWT Authorization Grant (ID-JAG).
 
 Two parties publish policy, and they are easy to confuse:
 
 - The **Resource Authorization Server** (the server that receives the
   grant) publishes a **Trust Policy**: the Trust Methods an issuer
   must satisfy, such as membership in a federation and authorization
-  by the subject's domain. Its full name is "Identity Assertion Issuer
-  Trust Policy", but no issuer publishes it.
+  by the subject's domain. Its full name is "Grant Issuer Trust
+  Policy", but no issuer publishes it.
 - The **Subject Authority** (the owner of `example.com`) publishes an
   **Issuer Authorization Policy**: the issuers it authorizes to assert
   identities in its domain. DAI defines it.
 
-1. **OAuth Identity Assertion Trust Framework**: the Trust Policy
+1. **OAuth Trust Framework for JWT Authorization Grants**: the Trust Policy
    document, Trust Method categories and registries, Subject
    Authority Determination, and the token-endpoint procedure, bound
    to ID-JAG.
@@ -34,7 +35,7 @@ Two parties publish policy, and they are easy to confuse:
    * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer)
    * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-domain-authorized-issuer)
 
-3. **OpenID Federation Trust Methods for Identity Assertion Grants
+3. **OpenID Federation Trust Methods for JWT Authorization Grants
    (FED)**: `openid_federation`, which authenticates the issuer
    through an OpenID Federation trust chain, and
    `openid_federation_client`, which recognizes the client presenting
@@ -47,7 +48,7 @@ Two parties publish policy, and they are easy to confuse:
 ## How the documents relate
 
 ```
-        OAuth Identity Assertion Trust Framework  (doc 1)
+   OAuth Trust Framework for JWT Authorization Grants  (doc 1)
               (Trust Policy, Trust Methods,
                token-endpoint procedure)
                  |                          |

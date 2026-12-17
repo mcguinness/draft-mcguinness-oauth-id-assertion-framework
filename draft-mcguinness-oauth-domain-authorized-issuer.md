@@ -581,8 +581,10 @@ and 4, and HTTPS-only lookup uses
 
 1. Query TXT records at `_oauth-issuer-policy.{A}` and identify the
    recognized records ({{dii-dns-record}}). Classify only a complete
-   answer; an answer that is still truncated or otherwise incomplete
-   after the resolver's retries is Indeterminate.
+   answer that has passed the DNSSEC validation in
+   {{dns-integrity-and-compromise}}; an answer that is still
+   truncated or otherwise incomplete after the resolver's retries,
+   or that fails that validation, is Indeterminate.
 
    - NXDOMAIN, or NOERROR with no recognized records, including an
      empty answer: the result is Negative.
@@ -874,7 +876,10 @@ a negative answer, with DNSSEC ({{RFC4033}}, {{RFC4035}}), either
 themselves or through a validating resolver reached over an
 authenticated channel, such as DNS over HTTPS or DNS over TLS
 ({{Section 4.9.3 of RFC4035}}). A Secure or Insecure answer is
-processed. Any other validation result, including Bogus, no trust
+processed. A consumer relying on a resolver treats an answer as
+Insecure only if that resolver validates every answer, because an
+unset AD bit alone does not distinguish an insecure zone from an
+unvalidated answer. Any other validation result, including Bogus, no trust
 anchor, or validation that is unavailable, is Indeterminate. This
 requirement does not cover address lookups for a policy host, which
 TLS authenticates.

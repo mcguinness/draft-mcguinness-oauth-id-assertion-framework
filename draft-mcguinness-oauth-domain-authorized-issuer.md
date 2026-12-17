@@ -732,8 +732,9 @@ the local default MUST NOT exceed one hour. To reduce timing
 disclosure ({{privacy}}), consumers MAY apply a minimum freshness
 lifetime of up to five minutes even when DNS or HTTP specifies less.
 
-Consumers compute the age and HTTP freshness of an HTTPS policy
-under {{RFC9111}}, including the `Age` header field, and honor its
+Consumers compute the age and HTTP freshness of an HTTPS policy as
+a private cache under {{RFC9111}}, including the `Age` header
+field, and honor its
 cache directives. Consumers MUST NOT store a response marked
 `no-store`. For a response marked `no-cache` or `must-revalidate`,
 they MUST NOT apply the minimum freshness lifetime above or the
@@ -746,8 +747,9 @@ Subject Authorities SHOULD publish DNS records and HTTPS policies
 with lifetimes of at most one hour, shorter during revocation.
 
 Consumers MUST cap the age of any cached policy at 24 hours or
-less, regardless of TTL, HTTP freshness, or revalidation. Beyond
-that limit consumers MUST discard the entry and fetch
+less, regardless of TTL, HTTP freshness, or revalidation. This age
+runs from the last full retrieval, and a 304 does not reset it.
+Beyond that limit consumers MUST discard the entry and fetch
 unconditionally. The expiry and replay rules in {{policy-replay}}
 apply throughout.
 

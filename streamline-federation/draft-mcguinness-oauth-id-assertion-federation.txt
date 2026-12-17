@@ -190,11 +190,11 @@ Table of Contents
 
       issuer  OPTIONAL.  String containing the Trust Mark Issuer's
          Entity Identifier.  If present, only a Trust Mark whose JWT has
-         that iss value qualifies.  If absent, iss MUST appear in the
-         terminal trust anchor's trust_mark_issuers array for this type.
-         A missing or empty array then fails the requirement.  This
-         narrows Section 3.1.2 of [OIDF-FEDERATION], which permits any
-         issuer for an empty array.
+         that iss value qualifies.  If absent, the Trust Mark JWT's iss
+         MUST appear in the terminal trust anchor's trust_mark_issuers
+         array for this type.  A missing or empty array then fails the
+         requirement.  This narrows Section 3.1.2 of [OIDF-FEDERATION],
+         which permits any issuer for an empty array.
 
    The Trust Policy governs enforcement.  A Resource Authorization
    Server that also advertises Trust Mark requirements in discovery
@@ -309,9 +309,11 @@ Table of Contents
 
    *Well-Known Binding.* An optional extension, [OIDF-WKB], binds a
    well-known document and its referenced JWK Set by digests in the
-   leaf's Entity Configuration.  If a consumer applies this binding to a
-   jwks_uri in the federation metadata, a failed binding invalidates
-   that key source.
+   leaf's Entity Configuration.  It can serve as the step 2 extension,
+   letting an [RFC8414] authorization server bind its existing JWK Set
+   when neither Entity Type supplies a key source.  If a consumer
+   applies this binding to a jwks_uri in the federation metadata, a
+   failed binding invalidates that key source.
 
    Federation metadata_policy does not constrain members carried only in
    a digest-bound document.  A Superior can require a member such as
@@ -466,7 +468,9 @@ Table of Contents
 
    *Client authentication.* The Resource Authorization Server MUST
    verify client authentication with a key from the selected metadata's
-   JWK Set (Section 3).  Only two methods qualify.
+   JWK Set (Section 3).  Only two methods qualify.  This narrows
+   Section 12.1.4 of [OIDF-FEDERATION-CONNECT], under which a server
+   should accept any mutually supported method.
 
    *  JWT client authentication (Sections 2.2 and 3 of [RFC7523],
       updated by Section 4 of [RFC10070]).  The signed JWT's sole

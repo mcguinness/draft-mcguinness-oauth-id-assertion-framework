@@ -1398,9 +1398,9 @@ Table of Contents
               <https://openid.net/specs/openid-connect-discovery-
               1_0.html>.
 
-   [OIDF-WKB] Hardt, D., "OpenID Federation Well-Known Binding 1.0", 11
-              November 2026, <https://dickhardt.github.io/well-known-
-              binding/main.html>.
+   [OIDF-WKB] Hardt, D., "OpenID Federation Well-Known Binding 1.0 -
+              Draft 00", 7 December 2026, <https://openid.net/specs/
+              openid-federation-well-known-binding-1_0.html>.
 
    [RFC7033]  Jones, P., Salgueiro, G., Jones, M., and J. Smarr,
               "WebFinger", RFC 7033, DOI 10.17487/RFC7033, September

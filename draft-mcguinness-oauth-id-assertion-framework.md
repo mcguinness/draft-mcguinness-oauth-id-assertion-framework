@@ -963,10 +963,10 @@ Change Controller:
 Specification Document:
 : {{metadata-publication}} of this document
 
-## Identity Assertion Trust Method Categories Registry {#iana-trust-method-categories-registry}
+## JWT Grant Trust Method Categories Registry {#iana-trust-method-categories-registry}
 
-IANA is requested to create the "Identity Assertion Trust Method
-Categories" registry. Each entry contains a Category Name using
+IANA is requested to create the "JWT Grant Trust Method Categories"
+registry. Each entry contains a Category Name using
 characters from `[a-z0-9_]`, a Description of the trust question,
 a Change Controller, and a Specification Document.
 
@@ -984,9 +984,9 @@ document.
 | `issuer_authentication` | Establishes that the Assertion Issuer is an authentic member of a recognized ecosystem |
 | `subject_namespace_authorization` | Establishes that the namespace owner authorizes the Assertion Issuer to assert identities in that namespace |
 
-## Identity Assertion Trust Methods Registry {#iana-trust-methods-registry}
+## JWT Grant Trust Methods Registry {#iana-trust-methods-registry}
 
-IANA is requested to create the "Identity Assertion Trust Methods"
+IANA is requested to create the "JWT Grant Trust Methods"
 registry. Each entry contains an Identifier (the `method` value),
 one registered Category ({{iana-trust-method-categories-registry}}),
 Parameters (JSON names, types, and whether each is required),
@@ -1008,8 +1008,8 @@ This document registers no methods, leaving the first entries to
 
 ## Trust Policy Members Registry {#iana-trust-policy-members-registry}
 
-IANA is requested to create the "Identity Assertion Issuer Trust
-Policy Members" registry. Each entry contains a Member Name,
+IANA is requested to create the "Grant Issuer Trust Policy
+Members" registry. Each entry contains a Member Name,
 Member Description, Decision-Affecting flag ({{terminology}}),
 Change Controller, and Specification Document.
 

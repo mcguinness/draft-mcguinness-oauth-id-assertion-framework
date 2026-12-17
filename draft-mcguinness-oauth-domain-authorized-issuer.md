@@ -1075,8 +1075,8 @@ Reference:
 
 ## Trust Method Registrations
 
-IANA is requested to register this entry in the Identity Assertion
-Trust Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
+IANA is requested to register this entry in the JWT Grant Trust
+Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
 
 Identifier:
 : `domain_authorized_issuer`

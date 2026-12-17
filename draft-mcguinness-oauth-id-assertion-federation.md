@@ -558,10 +558,10 @@ The privacy considerations of {{TRUST-FRAMEWORK}} and
 
 # IANA Considerations
 
-## Identity Assertion Trust Method Categories Registration {#iana-category}
+## JWT Grant Trust Method Categories Registration {#iana-category}
 
-IANA is requested to register the following entry in the Identity
-Assertion Trust Method Categories registry (Section 10.2 of
+IANA is requested to register the following entry in the JWT Grant
+Trust Method Categories registry (Section 10.2 of
 {{TRUST-FRAMEWORK}}).
 
 Category Name:
@@ -577,10 +577,10 @@ Change Controller:
 Specification Document:
 : {{client-recognition-category}} of this document
 
-## Identity Assertion Trust Methods Registrations {#iana-methods}
+## JWT Grant Trust Methods Registrations {#iana-methods}
 
-IANA is requested to register two entries in the Identity Assertion
-Trust Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
+IANA is requested to register two entries in the JWT Grant Trust
+Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
 
 | Identifier | Category | Reference |
 |-|-|-|
@@ -598,8 +598,8 @@ Change Controller:
 
 ## Trust Policy Members Registration {#iana-member}
 
-IANA is requested to register the following entry in the Identity
-Assertion Issuer Trust Policy Members registry (Section 10.4 of
+IANA is requested to register the following entry in the Grant
+Issuer Trust Policy Members registry (Section 10.4 of
 {{TRUST-FRAMEWORK}}).
 
 Member Name:

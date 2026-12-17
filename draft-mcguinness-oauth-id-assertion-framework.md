@@ -1021,7 +1021,7 @@ method object ({{trust-method-structure}}).
 This document registers no methods, leaving the first entries to
 {{DAI}} and {{FEDERATION}}.
 
-## Trust Policy Members Registry {#iana-trust-policy-members-registry}
+## Grant Issuer Trust Policy Members Registry {#iana-trust-policy-members-registry}
 
 IANA is requested to create the "Grant Issuer Trust Policy
 Members" registry. Each entry contains a Member Name,

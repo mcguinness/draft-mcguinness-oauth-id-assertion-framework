@@ -597,7 +597,7 @@ Parameters:
 Change Controller:
 : IETF
 
-## Trust Policy Members Registration {#iana-member}
+## Grant Issuer Trust Policy Members Registration {#iana-member}
 
 IANA is requested to register the following entry in the Grant
 Issuer Trust Policy Members registry (Section 10.4 of

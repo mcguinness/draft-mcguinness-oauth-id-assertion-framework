@@ -958,9 +958,7 @@ provider's tenant isolation before publishing it.
 An inline record cannot match an assertion carrying `tenant`,
 even with a per-tenant issuer identifier. An issuer that omits the
 claim can match a tenantless entry under the DAI comparison alone,
-although the grant profile's checks still apply. DAI therefore
-relies on Section 6.1 of {{ID-JAG}}, under which a multi-tenant
-issuer includes `tenant` in its assertions.
+although the grant profile's checks still apply.
 
 If a profile does not attest `tenant`, DAI cannot distinguish the
 tenants of a shared issuer, so Subject Authorities SHOULD NOT

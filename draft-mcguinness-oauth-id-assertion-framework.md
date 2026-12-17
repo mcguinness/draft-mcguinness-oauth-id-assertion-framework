@@ -1129,11 +1129,12 @@ the same tracker as {{questions}}.
 -01
 
   * Bind the rules only to ID-JAG, removing the generic JWT bearer
-    binding (#38). Move the OpenID Federation 1.1 methods, client
-    recognition, and the federation walkthrough to {{FEDERATION}}
-    (#20, #32, #38); policies with `client_trust_methods` list it in
-    `crit`. Move `signed_policy`, the `trust-policy+jwt` media type,
-    and shared hosting guidance to {{DAI}} (#21).
+    binding (#38). Move the OpenID Federation methods and the
+    federation walkthrough to {{FEDERATION}} (#20, #38), which also
+    defines client recognition (#32). Remove the signed Trust Policy
+    and the `trust-policy+jwt` media type. Move the signed Issuer
+    Authorization Policy, the `issuer-authorization-policy+jwt`
+    media type, and shared hosting guidance to {{DAI}} (#21).
   * Discover the Trust Policy only through authorization server
     metadata. Remove the Protected Resource Metadata parameter and
     the well-known URI (#49). Reject a policy with any invalid

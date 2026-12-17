@@ -435,7 +435,10 @@ policy in {{overview}}.
 ### Retrieving the Trust Policy
 
 A consumer retrieves the policy by HTTP GET over HTTPS with TLS
-server authentication. It MUST follow up to five redirects, all
+server authentication. These retrieval rules apply to clients; the
+Resource Authorization Server applies its own configuration
+({{metadata-publication}}). The consumer MUST follow up to five
+redirects, all
 to HTTPS URIs with the same origin as the advertised URI.
 A different origin or scheme, a sixth redirect, or a TLS failure
 causes retrieval to fail.

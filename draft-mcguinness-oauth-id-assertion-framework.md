@@ -976,10 +976,11 @@ The designated expert checks that the identifier is unique and
 descriptive, the category is registered, and parameter names are
 unambiguous when methods are combined. The specification needs
 sufficient detail for interoperable evaluation, including lookup
-states and cache limits ({{trust-method-spec-requirements}}). A
-parameter that narrows acceptance needs a new method identifier,
-because consumers ignore unrecognized members of a recognized
-method object ({{trust-method-structure}}).
+states and cache limits ({{trust-method-spec-requirements}}).
+Adding a parameter that narrows acceptance to a registered method
+needs a new method identifier, because consumers ignore
+unrecognized members of a recognized method object
+({{trust-method-structure}}).
 
 This document registers no methods, leaving the first entries to
 {{DAI}} and {{FEDERATION}}.

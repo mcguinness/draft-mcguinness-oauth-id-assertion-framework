@@ -1084,7 +1084,8 @@ Issue numbers refer to the
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
 | Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
 | Issuer trust in ID-JAG | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution? |
-| Client recognition (#47) | Should the `client_recognition` category and `client_trust_methods` member move into this document, so that a client method without federation, such as one built on {{I-D.shankarlingam-oauth-agent-dns-link}}, does not depend on {{FEDERATION}}? What evidence identifies a client named by DNS, or one whose registered `client_id` differs from its federation Entity Identifier? |
+| Client recognition placement (#47) | Should this document define the `client_recognition` category and `client_trust_methods` member, so that a client method without federation does not depend on {{FEDERATION}}? |
+| Client recognition methods (#47) | What evidence identifies a client named by DNS, as in {{I-D.shankarlingam-oauth-agent-dns-link}}, or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |
 | Domain boundaries | How can publishers and servers agree on a PSL snapshot when a domain changes status? |

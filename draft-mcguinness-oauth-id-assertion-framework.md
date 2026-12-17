@@ -779,7 +779,8 @@ A binding specifies the following.
   validation rules ({{Section 3.12 of RFC8725}}), such as distinct
   `typ` values.
 - How the Resource Authorization Server locates the issuer's
-  `jwks_uri` ({{key-binding}}).
+  `jwks_uri`, if the profile uses one, and any limit the profile
+  places on the key sources in {{key-binding}}.
 - How it identifies the subject, including any identifiers that
   distinguish subjects within an issuer, such as a tenant
   ({{subject-use}}).

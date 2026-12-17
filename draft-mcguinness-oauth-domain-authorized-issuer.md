@@ -767,7 +767,8 @@ For a cached policy, consumers SHOULD use conditional requests
 used to retrieve and verify it. A consumer MUST NOT renew a policy
 on a 304 unless the current record has the same values, the policy
 is within the absolute age limit ({{freshness}}), and any
-`signed_policy` has not expired. Otherwise fetch unconditionally.
+`signed_policy` the consumer processes has not expired. Otherwise
+fetch unconditionally.
 
 A valid 304 renews freshness ({{Section 4.3.4 of RFC9111}}) while
 preserving the lookup state and the original age of the cache entry.

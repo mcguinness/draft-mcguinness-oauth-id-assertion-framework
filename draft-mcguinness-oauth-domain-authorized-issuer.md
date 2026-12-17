@@ -1556,6 +1556,13 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     issuance times and discard cached policies on withdrawal of
     the HTTPS-only opt-in (#54), a changed pointer, or `key=`
     requirements the policy does not meet.
+  * Use cached evidence only where it meets the current request,
+    and define which failures allow stale use. Discard an inline
+    cache when a pointer appears, and evict on a result that is not
+    stored. Cap signed-policy clock skew at five minutes and compare
+    `typ` as RFC 7515 specifies. Classify only complete DNS answers,
+    make member syntax strict, act as a private cache, and keep the
+    24-hour limit across 304 responses.
   * Authorize only `email` unless an entry lists other formats.
   * Use example namespaces with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related

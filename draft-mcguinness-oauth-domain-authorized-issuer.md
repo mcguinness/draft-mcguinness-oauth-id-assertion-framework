@@ -876,7 +876,7 @@ consumer refreshes, beyond the consumer's own cache limits.
 Subject Authorities SHOULD sign `_oauth-issuer-policy.{A}` with
 DNSSEC. Consumers MUST validate the answer to that query, including
 a negative answer, with DNSSEC ({{RFC4033}}, {{RFC4035}}), either
-themselves or through a validating resolver reached over an
+themselves or through a trusted validating resolver reached over an
 authenticated channel, such as DNS over HTTPS or DNS over TLS
 ({{Section 4.9.3 of RFC4035}}). A Secure or Insecure answer is
 processed. A consumer relying on a resolver treats an answer as

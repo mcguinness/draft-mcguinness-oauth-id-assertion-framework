@@ -676,7 +676,8 @@ only the following identifiers.
   step 4, or one permitted under the local policy rule below.
 - Another subject claim, such as `aud_sub` or `sub_id`, only if
   local configuration trusts the issuer for that claim. This
-  permission cannot bypass the rules for namespace-bound identifiers.
+  permission cannot bypass the rules for namespace-bound identifiers,
+  and namespace authorization does not establish that trust.
 
 When the policy lists no namespace method, the Resource
 Authorization Server MUST NOT use a namespace-bound identifier
@@ -756,9 +757,13 @@ validation. For the issuer trust check in Section 4.4.1 of
 {{key-binding}}, locating `jwks_uri` under Section 7.1 of
 {{ID-JAG}}, and the Trust Methods in step 4 of {{rasp}}.
 
-The Subject Identifier is the top-level `email` claim, whose use
-requires `email_verified` as specified in {{email-extraction}}.
-The Resource Authorization Server MUST NOT treat either claim as
+The Subject Identifier is the top-level `email` claim (Section 3.1
+of {{ID-JAG}}), whose use requires `email_verified` as specified in
+{{email-extraction}}; ID-JAG does not require that claim.
+Namespace authorization covers only that address. It does not
+authorize an identifier in `sub_id`, in any format, or in another
+claim, and only `email` determines the format checked in step 2 of
+{{rasp}}. The Resource Authorization Server MUST NOT treat either claim as
 proof of the issuer's authority. It uses the address only for
 extraction and as {{subject-use}} permits.
 

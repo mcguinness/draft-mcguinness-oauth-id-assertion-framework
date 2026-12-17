@@ -620,7 +620,12 @@ The policy does not guarantee acceptance of any particular assertion.
 
 When a client presents an identity assertion at the token endpoint,
 the Resource Authorization Server MUST perform the following steps.
-All lookups follow {{outbound-fetches}}.
+All lookups follow {{outbound-fetches}}. The steps apply to an
+assertion that a grant profile listed in the Trust Policy, or one
+with a binding ({{bindings}}), identifies as its own, for ID-JAG by
+its `typ`. Such an assertion that fails them MUST NOT be processed
+under another assertion grant. Other assertion grants are outside
+the scope of this document.
 
 1. Select the Trust Policy independently of the assertion
    ({{metadata-publication}}). Validate the policy and group Trust
@@ -1089,7 +1094,8 @@ the same tracker as {{questions}}.
   * Define five processing steps with `invalid_grant` as the default
     error in steps 1 through 4. Recommend early client authentication
     (#28) and signature verification before namespace lookups,
-    recognize the client before validating the assertion, and
+    never retry a failed assertion under another grant, recognize
+    the client before validating the assertion, and
     limit federation evidence reuse to 24 hours (#34).
   * Limit which subject claims can be used (#34, #46). Link accounts
     by the full A-label domain, and reject domains matched only by

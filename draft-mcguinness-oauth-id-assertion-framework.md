@@ -1130,31 +1130,38 @@ Issue numbers refer to the
 # Document History
 
 This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to closed issues or pull requests in
-the same tracker as {{questions}}.
+Numbers in parentheses refer to issues and pull requests in the
+[shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
 
 -01
 
-  * Bind the rules only to ID-JAG, removing the generic JWT bearer
-    binding (#38). Move the OpenID Federation methods and the
+  * Retitle for JWT authorization grants, with ID-JAG as the only
+    binding, removing the generic JWT bearer binding (#38). Rename
+    the Assertion Issuer to the Grant Issuer, the metadata parameter
+    `identity_assertion_trust_policy_uri` to
+    `grant_issuer_trust_policy_uri`, and the registries. List what a
+    binding specifies, and state how the ID-JAG binding recognizes
+    an ID-JAG.
+  * Split the family. Move the OpenID Federation methods and the
     federation walkthrough to {{FEDERATION}} (#20, #38), which also
-    defines client recognition (#32). Remove the signed Trust Policy
-    and the `trust-policy+jwt` media type. Move the signed Issuer
+    defines client recognition (#32). Move the signed Issuer
     Authorization Policy, the `issuer-authorization-policy+jwt`
-    media type, and shared hosting guidance to {{DAI}} (#21).
+    media type, and shared hosting guidance to {{DAI}} (#21). Remove
+    the signed Trust Policy and the `trust-policy+jwt` media type.
   * Discover the Trust Policy only through authorization server
-    metadata. Remove the Protected Resource Metadata parameter and
+    metadata, removing the Protected Resource Metadata parameter and
     the well-known URI (#49). Reject a policy with any invalid
     recognized member.
-  * Define categories, their combination, and three lookup states.
-    A namespace method classifies an explicit denial as Affirmative
-    (#46). Prohibit published waivers (#22), allow at most one
-    namespace method (#49), and prohibit fallback within it (#46).
+  * Define Trust Method categories, their combination, and three
+    lookup states. A namespace method classifies an explicit denial
+    as Affirmative (#46). Prohibit published waivers (#22), allow at
+    most one namespace method (#49), and prohibit fallback within it
+    (#46).
   * Define five processing steps with `invalid_grant` as the default
-    error in steps 1 through 4. Recommend early client authentication
-    (#28) and signature verification before namespace lookups,
-    never retry a failed assertion under another grant, and withhold
-    trust evaluation details from every client (#34).
+    error in steps 1 through 4. Recommend early client
+    authentication (#28) and signature verification before namespace
+    lookups, never retry a failed assertion under another grant, and
+    withhold trust evaluation details from every client (#34).
   * Limit which subject claims can be used (#34, #46). Link accounts
     by the full A-label domain, and reject domains matched only by
     the implicit PSL rule. With no namespace method, discard an
@@ -1162,18 +1169,14 @@ the same tracker as {{questions}}.
   * Add outbound fetch limits and bind verification keys to `iss`
     (#27, #46). Recommend keeping full Subject Identifiers out of
     URLs, logs, and telemetry.
-  * Refer to {{ID-JAG}} for grant validation and `tenant` (#26), and
-    to {{UTS46}} and {{PSL}} for domain processing.
+  * Relate the framework to {{RFC10092}}, which leaves trust in the
+    grant issuer to the receiving server's policy. Refer to
+    {{ID-JAG}} for grant validation and `tenant` (#26), to {{UTS46}}
+    and {{PSL}} for domain processing, and to {{OIDC-CORE}} for
+    `email_verified`.
   * Revise examples (#29), move the FAQ and future extensions to the
     tracker (#38), remove the design rationale and observability
     guidance, add {{questions}}, and shorten the text.
-  * Relate the framework to {{RFC10092}}, which leaves trust in the
-    grant issuer to the receiving server's policy.
-  * Retitle for JWT authorization grants, with ID-JAG as the only
-    binding. Rename the Assertion Issuer to the Grant Issuer, the
-    metadata parameter `identity_assertion_trust_policy_uri` to
-    `grant_issuer_trust_policy_uri`, and the registries, and list
-    what a binding specifies.
 
 -00
 

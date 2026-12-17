@@ -434,19 +434,16 @@ policy in {{overview}}.
 
 ### Retrieving the Trust Policy
 
-A consumer retrieves the policy by HTTP GET over HTTPS with TLS
-server authentication. These retrieval rules apply to clients; the
-Resource Authorization Server applies its own configuration
-({{metadata-publication}}). The consumer MUST follow up to five
-redirects, all
-to HTTPS URIs with the same origin as the advertised URI.
-A different origin or scheme, a sixth redirect, or a TLS failure
-causes retrieval to fail.
+A client retrieves the policy by HTTP GET over HTTPS with TLS
+server authentication. The client MUST follow up to five
+redirects, all to HTTPS URIs with the same origin as the advertised
+URI. A different origin or scheme, a sixth redirect, or a TLS
+failure causes retrieval to fail.
 
-The consumer MUST reject a final response unless it has status
+The client MUST reject a final response unless it has status
 200, a media type of `application/json` or a type with the `+json`
-suffix, and a parseable body within the consumer's size limit.
-That limit MUST allow at least 64 KiB. Consumers MUST NOT act on a
+suffix, and a parseable body within the client's size limit.
+That limit MUST allow at least 64 KiB. Clients MUST NOT act on a
 policy they cannot retrieve and validate.
 
 ## Trust Policy Document {#trust-policy-document}

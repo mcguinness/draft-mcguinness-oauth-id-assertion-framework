@@ -50,6 +50,10 @@ normative:
     author:
       - org: Unicode Consortium
     date: 2026-08-31
+  OIDC-CORE:
+    title: "OpenID Connect Core 1.0 incorporating errata set 2"
+    target: https://openid.net/specs/openid-connect-core-1_0.html
+    date: 2023-12-15
 
 informative:
   RFC9989:
@@ -587,11 +591,12 @@ MUST apply the following steps to the top-level `email` claim.
 If any step fails, the identifier is invalid, but the claim still
 counts as present for the format check in step 2 of {{rasp}}.
 
-1. Require the top-level `email_verified` claim to be the JSON
-   boolean `true`. Require exactly one `@`, a nonempty local part
-   that is not a quoted string, and a nonempty domain; the claim's
-   definition governs the address syntax, and the local part is not
-   otherwise checked. Remove one trailing dot, if present.
+1. Require the top-level `email_verified` claim (Section 5.1 of
+   {{OIDC-CORE}}) to be the JSON boolean `true`. Require exactly one
+   `@`, a nonempty local part that is not a quoted string, and a
+   nonempty domain; the claim's definition governs the address
+   syntax, and the local part is not otherwise checked. Remove one
+   trailing dot, if present.
 2. Convert the domain to A-label form using `ToASCII`
    (Section 4.2 of {{UTS46}}). Set `Transitional_Processing` and
    `IgnoreInvalidPunycode` to false and all other flags to true.

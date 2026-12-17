@@ -758,7 +758,8 @@ and the original age of the cache entry.
 ## Replacing and Reusing a Policy {#cache-replacement}
 
 An Affirmative or Negative live result, including an explicit
-denial, replaces the cached entry. Under HTTPS-only lookup, a
+denial, replaces the cached entry, or removes it if the result is
+not stored ({{freshness}}). Under HTTPS-only lookup, a
 valid DNS response with recognized records but no remaining
 pointer to the default URL withdraws the opt-in. The consumer MUST
 discard any policy cached for that Subject Authority even though

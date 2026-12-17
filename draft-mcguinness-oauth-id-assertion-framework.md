@@ -845,6 +845,12 @@ Authorization Server MUST NOT infer any of the following.
 - The assertion meets a particular risk, scope, or compliance
   requirement.
 
+Equal `iss` and `sub` values also do not show that the subject still
+belongs to the namespace under which an account was established.
+When access depends on that namespace, the Resource Authorization
+Server checks that the current assertion's namespace authorization
+covers it.
+
 For example, `aud_sub` could name an unrelated account even when
 `email` passes the namespace check ({{subject-use}}). A compromised
 authorized issuer can target any Resource Authorization Server that

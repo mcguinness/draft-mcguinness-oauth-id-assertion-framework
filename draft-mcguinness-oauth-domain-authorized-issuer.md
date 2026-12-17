@@ -187,7 +187,9 @@ optional `lookup` member chooses between two lookup modes.
 The `domain_authorized_issuer` method authorizes the Grant Issuer
 when the Subject Authority's policy contains a matching entry
 ({{dii-verification}}). Omitting `lookup` selects canonical lookup
-({{dii-lookup}}).
+({{dii-lookup}}). The method accepts every registered extraction
+procedure whose Subject Authority Form is a DNS domain (Section 10.5
+of {{TRUST-FRAMEWORK}}), including the procedure for `email`.
 
 ~~~ json
 {

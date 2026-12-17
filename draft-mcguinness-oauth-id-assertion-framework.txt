@@ -139,12 +139,19 @@ Table of Contents
    application linked accounts by an email address that an attacker
    could set in another tenant.
 
-   Customers typically prove domain control and configure identity
-   providers separately at each Resource Authorization Server.  With
-   this framework, the domain owner can publish its authorized issuers
-   and tenants once.  Each Resource Authorization Server defines the
-   checks it requires in a Trust Policy and retains control of account
-   linking and access.
+   ID-JAG requires the Resource Authorization Server to trust the issuer
+   (Section 4.4.1 of [ID-JAG]) and recommends resolving subjects by
+   email only when it trusts the issuer tenant as authoritative for
+   those addresses (Section 9.8 of [ID-JAG]), but defines no way to
+   state or check either.  Customers typically prove domain control and
+   configure identity providers separately at each Resource
+   Authorization Server instead.  This document defines a Trust Policy
+   in which a Resource Authorization Server states the checks it
+   requires, a rule for combining them, and a mapping from an email
+   address to the domain that can authorize its issuers.  [DAI] lets a
+   domain owner publish the issuers it authorizes, and [FEDERATION]
+   defines checks based on OpenID Federation.  The Resource
+   Authorization Server retains control of account linking and access.
 
 1.1.  Overview
 
@@ -414,10 +421,11 @@ Table of Contents
    method.  A method specification MUST NOT permit treating
    Indeterminate as Affirmative.
 
-   During a transient Indeterminate result on the live channel, the
-   Resource Authorization Server MAY rely on previously cached
-   Affirmative evidence within the method's stale-serving bound.
-   Repeated failures MUST NOT extend that bound.
+   During an Indeterminate result on the live channel that the method's
+   specification permits for stale use (Section 4.4.2), the Resource
+   Authorization Server MAY rely on previously cached Affirmative
+   evidence within the method's stale-serving bound.  Repeated failures
+   MUST NOT extend that bound.
 
 4.  Trust Policy
 
@@ -429,13 +437,16 @@ Table of Contents
    identity_assertion_trust_policy_uri  OPTIONAL.  HTTPS URI of the
       Trust Policy document.
 
-   If policies vary by client, the Resource Authorization Server
-   publishes the policy for clients with no prior relationship.
-   Selection is independent of authenticated request properties unless
-   an extension specifies how to use them, as in Section 5.3 of
-   [FEDERATION].
+   Selection never depends on the assertion.  It depends on
+   authenticated request properties, such as the client, only as an
+   extension specifies, for example Section 5.3 of [FEDERATION].  When
+   policies vary by client, the Resource Authorization Server publishes
+   the policy for clients with no prior relationship.  It applies its
+   own configuration rather than retrieving the published copy
+   (Section 7.5).
 
-   The metadata below points to the policy in Section 1.1.
+   The following authorization server metadata excerpt points to the
+   policy in Section 1.1.
 
    {
      "issuer": "https://api.resource.example",
@@ -452,17 +463,17 @@ Table of Contents
 
 4.1.1.  Retrieving the Trust Policy
 
-   A consumer retrieves the policy by HTTP GET over HTTPS with TLS
-   server authentication.  It MUST follow up to five redirects, all to
+   A client retrieves the policy by HTTP GET over HTTPS with TLS server
+   authentication.  The client MUST follow up to five redirects, all to
    HTTPS URIs with the same origin as the advertised URI.  A different
    origin or scheme, a sixth redirect, or a TLS failure causes retrieval
    to fail.
 
-   The consumer MUST reject a final response unless it has status 200, a
+   The client MUST reject a final response unless it has status 200, a
    media type of application/json or a type with the +json suffix, and a
-   parseable body within the consumer's size limit.  That limit MUST
-   allow at least 64 KiB.  Consumers MUST NOT act on a policy they
-   cannot retrieve and validate.
+   parseable body within the client's size limit.  That limit MUST allow
+   at least 64 KiB.  Clients MUST NOT act on a policy they cannot
+   retrieve and validate.
 
 4.2.  Trust Policy Document
 
@@ -539,13 +550,15 @@ Table of Contents
       satisfies the method for the subject, or whether another party
       evaluated by the category satisfies it.
 
-   *  For namespace methods, the deterministic mapping from Subject
-      Identifier to Subject Authority (Section 3.3).
+   *  For namespace methods, the registered extraction procedures the
+      method accepts (Section 10.5) and how it selects the evidence
+      source (Section 3.3).
 
    *  Lookup outcomes and failure handling (Section 3.4).
 
-   *  Evidence lifetimes and limits on stale use, or a statement that
-      the method does not cache evidence.
+   *  Evidence lifetimes, which Indeterminate outcomes permit stale use
+      and for how long, or a statement that the method does not cache
+      evidence.
 
    *  For signed evidence, how the signer and verification key are bound
       to the party whose authority the evidence represents, through a
@@ -553,9 +566,10 @@ Table of Contents
       that controls the evidence or its delivery channel cannot
       substitute either the signer or the key.
 
-   Evidence about an Assertion Issuer MUST identify the party whose
-   authority it represents, the Assertion Issuer, the claim type or
-   scope covered, and any applicable validity bounds.
+   A Trust Method specification MUST define how its evidence identifies
+   the party whose authority it represents, the party being evaluated,
+   the scope of that authority, and any validity bounds, and what
+   applies when the evidence omits them.
 
 4.4.3.  Subject Namespace Authorization Methods
 
@@ -589,8 +603,10 @@ Table of Contents
    present for the format check in step 2 of Section 5.2.
 
    1.  Require the top-level email_verified claim to be the JSON boolean
-       true.  Require exactly one @, an unquoted local part, and a
-       nonempty domain.  Remove one trailing dot, if present.
+       true.  Require exactly one @, a nonempty local part that is not a
+       quoted string, and a nonempty domain; the claim's definition
+       governs the address syntax, and the local part is not otherwise
+       checked.  Remove one trailing dot, if present.
 
    2.  Convert the domain to A-label form using ToASCII (Section 4.2 of
        [UTS46]).  Set Transitional_Processing and IgnoreInvalidPunycode
@@ -645,9 +661,14 @@ Table of Contents
 
 5.2.  Resource Authorization Server Processing
 
-   When a client presents an identity assertion at the token endpoint,
-   the Resource Authorization Server MUST perform the following steps.
-   All lookups follow Section 5.3.
+   The following steps apply to an assertion that a grant profile
+   identifies as its own, where the profile has a binding (Section 6) or
+   is listed in the selected Trust Policy.  For example, the typ header
+   parameter identifies an ID-JAG.  When a client presents such an
+   assertion at the token endpoint, the Resource Authorization Server
+   MUST perform the steps and MUST NOT process a rejected assertion
+   under another assertion grant.  All lookups follow Section 5.3.
+   Other assertion grants are outside the scope of this document.
 
    1.  Select the Trust Policy independently of the assertion
        (Section 4.1).  Validate the policy and group Trust Method
@@ -664,9 +685,8 @@ Table of Contents
        different format selection rule.
 
    3.  If the policy lists a namespace method, determine the Subject
-       Authority (Section 4.5 or an equivalent registry).  Reject the
-       assertion if the Subject Identifier is missing or extraction
-       fails.
+       Authority (Section 4.5).  Reject the assertion if the Subject
+       Identifier is missing or extraction fails.
 
    4.  Check every listed category (Section 3.2), including the results
        of any earlier category checks.  Reject the assertion unless the
@@ -679,16 +699,18 @@ Table of Contents
 
    To limit unauthenticated lookups, the Resource Authorization Server
    SHOULD complete any required client authentication before step 2.
-   Category specifications define source selection, timing, and error
-   precedence: when the policy lists client methods, for example,
-   Section 5.3 of [FEDERATION] requires client authentication and
-   recognition between steps 1 and 2.
+   For the same reason, it SHOULD complete signature verification before
+   retrieving evidence for a namespace method whenever it can.  Category
+   specifications define source selection, timing, and error precedence:
+   when the policy lists client methods, for example, Section 5.3 of
+   [FEDERATION] requires client authentication and recognition between
+   steps 1 and 2.
 
    For rejection in steps 1 through 4, the Resource Authorization Server
    MUST return invalid_grant (Section 5.2 of [RFC6749]) unless the grant
    profile, a listed category, or the failed method specifies another
-   error.  It MUST NOT disclose trust evaluation details to public
-   clients in error responses.
+   error.  It MUST NOT disclose internal trust evaluation details to any
+   client in error responses.
 
 5.2.1.  Use of Subject Identifiers
 
@@ -709,7 +731,8 @@ Table of Contents
 
    *  Another subject claim, such as aud_sub or sub_id, only if local
       configuration trusts the issuer for that claim.  This permission
-      cannot bypass the rules for namespace-bound identifiers.
+      cannot bypass the rules for namespace-bound identifiers, and
+      namespace authorization does not establish that trust.
 
    When the policy lists no namespace method, the Resource Authorization
    Server MUST NOT use a namespace-bound identifier for these purposes
@@ -792,11 +815,15 @@ Table of Contents
    jwks_uri under Section 7.1 of [ID-JAG], and the Trust Methods in step
    4 of Section 5.2.
 
-   The Subject Identifier is the top-level email claim, whose use
-   requires email_verified as specified in Section 4.5.1.  The Resource
-   Authorization Server MUST NOT treat either claim as proof of the
-   issuer's authority.  It uses the address only for extraction and as
-   Section 5.2.1 permits.
+   The Subject Identifier is the top-level email claim (Section 3.1 of
+   [ID-JAG]), whose use requires email_verified as specified in
+   Section 4.5.1; ID-JAG does not require that claim.  Namespace
+   authorization covers only that address.  It does not authorize an
+   identifier in sub_id, in any format, or in another claim, and only
+   email determines the format checked in step 2 of Section 5.2.  The
+   Resource Authorization Server MUST NOT treat either claim as proof of
+   the issuer's authority.  It uses the address only for extraction and
+   as Section 5.2.1 permits.
 
    If the ID-JAG contains tenant, the Resource Authorization Server MUST
    use iss, tenant, and sub together whenever it uses sub under
@@ -804,8 +831,8 @@ Table of Contents
 
    For multi-tenant issuers, Sections 6.1 and 4.4.1 of [ID-JAG] govern
    the tenant claim and trust in the (iss, tenant) pair for the
-   recipient tenant.  Namespace authorization of that pair (Appendix C.6
-   of [DAI]) does not establish recipient tenant trust.
+   recipient tenant.  Namespace authorization of that pair (step 4b of
+   Section 7 of [DAI]) does not establish recipient tenant trust.
 
 7.  Security Considerations
 
@@ -868,6 +895,12 @@ Table of Contents
 
    *  The assertion meets a particular risk, scope, or compliance
       requirement.
+
+   Equal iss and sub values also do not show that the subject still
+   belongs to the namespace under which an account was established.
+   When access depends on that namespace, the Resource Authorization
+   Server checks that the current assertion's namespace authorization
+   covers it.
 
    For example, aud_sub could name an unrelated account even when email
    passes the namespace check (Section 5.2.1).  A compromised authorized
@@ -990,7 +1023,10 @@ Table of Contents
    descriptive, the category is registered, and parameter names are
    unambiguous when methods are combined.  The specification needs
    sufficient detail for interoperable evaluation, including lookup
-   states and cache limits (Section 4.4.2).
+   states and cache limits (Section 4.4.2).  If an extension adds to a
+   registered method a parameter that narrows acceptance, the extended
+   method needs a new identifier, because consumers ignore unrecognized
+   members of a recognized method object (Section 4.4.1).
 
    This document registers no methods, leaving the first entries to
    [DAI] and [FEDERATION].
@@ -1176,6 +1212,11 @@ Table of Contents
               RFC 7662, DOI 10.17487/RFC7662, October 2015,
               <https://www.rfc-editor.org/rfc/rfc7662>.
 
+   [RFC9989]  Herr, T., Ed. and J. Levine, Ed., "Domain-Based Message
+              Authentication, Reporting, and Conformance (DMARC)",
+              RFC 9989, DOI 10.17487/RFC9989, May 2026,
+              <https://www.rfc-editor.org/rfc/rfc9989>.
+
 Appendix A.  Agent Platform Walkthrough
 
    In this example the tool provider requires only
@@ -1217,37 +1258,43 @@ Appendix B.  Open Questions
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
    framework/issues).
 
-   +=============+====================================================+
-   | Topic       | Question                                           |
-   +=============+====================================================+
-   | Mixed       | When could bilateral configuration cover a missing |
-   | deployments | policy without overriding a suppressed denial?     |
-   | (#14)       |                                                    |
-   +-------------+----------------------------------------------------+
-   | Multiple    | How can a server advertise trust requirements per  |
-   | grant       | grant profile without letting an issuer bypass a   |
-   | profiles    | required category?                                 |
-   +-------------+----------------------------------------------------+
-   | Issuer      | Under what conditions can a satisfied Trust Policy |
-   | trust in    | establish the issuer trust that Section 2.1 of     |
-   | ID-JAG      | [ID-JAG] assumes for SSO and subject resolution?   |
-   +-------------+----------------------------------------------------+
-   | Client      | What evidence identifies a client named by DNS or  |
-   | recognition | one whose registered client_id differs from its    |
-   | (#47)       | federation Entity Identifier?                      |
-   +-------------+----------------------------------------------------+
-   | Transient   | Can a retry signal avoid revealing the trust       |
-   | failures    | decision?                                          |
-   +-------------+----------------------------------------------------+
-   | Outbound    | Do 20 fetches suffice with both federation chains  |
-   | fetches     | uncached?                                          |
-   +-------------+----------------------------------------------------+
-   | Domain      | How can publishers and servers agree on a PSL      |
-   | boundaries  | snapshot when a domain changes status?             |
-   +-------------+----------------------------------------------------+
-   | Terminology | Would a shorter name for the Identity Assertion    |
-   |             | Issuer Trust Policy clarify who publishes it?      |
-   +-------------+----------------------------------------------------+
+    +================+===============================================+
+    | Topic          | Question                                      |
+    +================+===============================================+
+    | Mixed          | When could bilateral configuration cover a    |
+    | deployments    | missing policy without overriding a           |
+    | (#14)          | suppressed denial?                            |
+    +----------------+-----------------------------------------------+
+    | Multiple grant | How can a server advertise trust requirements |
+    | profiles       | per grant profile without letting an issuer   |
+    |                | bypass a required category?                   |
+    +----------------+-----------------------------------------------+
+    | Issuer trust   | Under what conditions can a satisfied Trust   |
+    | in ID-JAG      | Policy establish the issuer trust that        |
+    |                | Section 2.1 of [ID-JAG] assumes for SSO and   |
+    |                | subject resolution?                           |
+    +----------------+-----------------------------------------------+
+    | Client         | What evidence identifies a client named by    |
+    | recognition    | DNS or one whose registered client_id differs |
+    | (#47)          | from its federation Entity Identifier?        |
+    +----------------+-----------------------------------------------+
+    | Transient      | Can a retry signal avoid revealing the trust  |
+    | failures       | decision?                                     |
+    +----------------+-----------------------------------------------+
+    | Outbound       | Do 20 fetches suffice with both federation    |
+    | fetches        | chains uncached?                              |
+    +----------------+-----------------------------------------------+
+    | Domain         | How can publishers and servers agree on a PSL |
+    | boundaries     | snapshot when a domain changes status?        |
+    +----------------+-----------------------------------------------+
+    | Organizational | Should the Subject Authority come from the    |
+    | domain         | PSL or from a DNS tree walk, which DMARC now  |
+    |                | uses (Section 4.10 of [RFC9989])?             |
+    +----------------+-----------------------------------------------+
+    | Terminology    | Would a shorter name for the Identity         |
+    |                | Assertion Issuer Trust Policy clarify who     |
+    |                | publishes it?                                 |
+    +----------------+-----------------------------------------------+
 
                                  Table 5
 
@@ -1278,8 +1325,11 @@ Appendix C.  Document History
 
    *  Define five processing steps with invalid_grant as the default
       error in steps 1 through 4.  Recommend early client authentication
-      (#28), recognize the client before validating the assertion, and
-      limit federation evidence reuse to 24 hours (#34).
+      (#28) and signature verification before namespace lookups, never
+      retry a failed assertion under another grant, withhold trust
+      evaluation details from every client, recognize the client before
+      validating the assertion, and limit federation evidence reuse to
+      24 hours (#34).
 
    *  Limit which subject claims can be used (#34, #46).  Link accounts
       by the full A-label domain, and reject domains matched only by the

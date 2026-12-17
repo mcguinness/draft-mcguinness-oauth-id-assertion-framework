@@ -161,10 +161,12 @@ Table of Contents
    the record to confirm the owner's opt-in (Section 6.1).
 
    Deploying DAI delegates the choice of issuers to the parties that
-   control the Subject Authority's DNS records and policy host.  Each
-   Resource Authorization Server decides whether that delegation is
-   acceptable for its deployment, for example by also requiring
-   federation membership (Section 9).
+   control the Subject Authority's DNS records and policy host and, for
+   a zone not signed with DNSSEC, to anyone who can alter the DNS
+   answers a Resource Authorization Server receives.  Each Resource
+   Authorization Server decides whether that delegation is acceptable
+   for its deployment, for example by also requiring federation
+   membership (Section 3.2 of [TRUST-FRAMEWORK]).
 
 1.1.  Relationships
 
@@ -251,10 +253,12 @@ Table of Contents
       is Affirmative even when no issuer can match (Section 6.2).
 
    last_updated  OPTIONAL.  Publication time in [RFC3339] date-time
-      format.  This member does not affect authorization.
+      format.  This member does not affect authorization, but a value
+      that is not a date-time still makes the policy malformed.
 
    signed_policy  OPTIONAL.  String containing a signed JWT
-      (Section 4.1).
+      (Section 4.1).  A consumer that does not process it checks only
+      that it is a string.
 
    crit  OPTIONAL.  Nonempty array of member names processed under
       Section 4.3 of [TRUST-FRAMEWORK].  Publishers using crit MUST
@@ -264,9 +268,12 @@ Table of Contents
 
    Consumers MUST reject the whole policy as malformed if a required
    member is missing, a recognized member has the wrong type or violates
-   a constraint, or a member name occurs twice in the policy object or
-   an issuer object.  Consumers MUST ignore unknown members unless named
-   in crit.  Section 4.1 specifies when to process the JWT.
+   a constraint, or a member name occurs twice in the policy object, an
+   issuer object, or a processed signed_policy payload.  Consumers MUST
+   ignore unknown members unless named in crit.  Section 4.1 specifies
+   when to process the JWT.  Date-time members use the date-time
+   production of Section 5.6 of [RFC3339], which permits a lowercase t
+   and z.
 
    Each object in authorized_issuers describes one authorization, and
    Section 7 applies all constraints within a single entry.
@@ -316,9 +323,10 @@ Table of Contents
 
    A signed_policy protects the members it carries as claims, but the
    outer document still contains subject_authority and
-   authorized_issuers.  A signature covers the full decision only when
-   the JWT includes every decision-affecting member the consumer uses
-   (Section 2 of [TRUST-FRAMEWORK]).
+   authorized_issuers.  A consumer that processes the JWT requires it to
+   carry every decision-affecting member the consumer uses (Section 2 of
+   [TRUST-FRAMEWORK]), so a processed signature always covers the full
+   decision.
 
 4.1.1.  When to Verify
 
@@ -327,17 +335,27 @@ Table of Contents
    (Section 5.3) or a key configured out of band for the Subject
    Authority.
 
-   *  With key= or a local requirement for object-level integrity, the
-      consumer verifies the JWT and checks that it covers the full
-      decision (Section 4.1.4).
+    +================================+===============================+
+    | Case                           | Consumer behavior             |
+    +================================+===============================+
+    | key= is published,             | Require a JWT and an          |
+    | signed_policy is listed in     | acceptable key, verify the    |
+    | crit, or local policy requires | JWT, and require full         |
+    | object-level integrity         | coverage (Section 4.1.4)      |
+    +--------------------------------+-------------------------------+
+    | Otherwise, a JWT is supplied   | Verify the JWT and require    |
+    | and the consumer has an        | full coverage                 |
+    | acceptable key                 |                               |
+    +--------------------------------+-------------------------------+
+    | Otherwise                      | Ignore any JWT and evaluate   |
+    |                                | the unsigned members, with no |
+    |                                | protection against tampering  |
+    |                                | or replay by the policy host  |
+    +--------------------------------+-------------------------------+
 
-   *  Listing signed_policy in crit requires signature processing.  A
-      publisher doing so SHOULD also publish key=.
+                                 Table 1
 
-   *  Otherwise, a consumer processes a supplied JWT if it has an
-      acceptable key.  Without one, it ignores the JWT and evaluates the
-      unsigned members, with no protection against tampering or replay
-      by the policy host.
+   A publisher listing signed_policy in crit SHOULD also publish key=.
 
    Consumers MUST reject the policy as malformed if required
    verification is unavailable or a required signature is missing.  When
@@ -351,12 +369,12 @@ Table of Contents
    Serialization [RFC7515] subject to [RFC8725].  The signer MUST use an
    asymmetric signature and set the typ header parameter to issuer-
    authorization-policy+jwt (Section 3.11 of [RFC8725]).  Consumers MUST
-   reject the policy as malformed if typ is not issuer-authorization-
-   policy+jwt or alg is not an asymmetric signature algorithm.
-   Implementations MUST support ES256 and SHOULD support Ed25519
-   [RFC9864] and ES384.  They MAY support RS256 with keys of at least
-   2048 bits.  The header SHOULD include kid.  The payload SHOULD NOT
-   contain a nested signed_policy.
+   reject the policy as malformed if typ, compared as specified in
+   Section 4.1.9 of [RFC7515], is not issuer-authorization-policy+jwt or
+   alg is not an asymmetric signature algorithm.  Implementations MUST
+   support ES256 and SHOULD support Ed25519 [RFC9864] and ES384.  They
+   MAY support RS256 with keys of at least 2048 bits.  The header SHOULD
+   include kid.  The payload SHOULD NOT contain a nested signed_policy.
 
    The JWT MUST contain subject_authority, iss, iat, and exp.  The iss
    claim identifies the party attesting to the policy.  Consumers MUST
@@ -367,8 +385,8 @@ Table of Contents
       binding, and no further constraint on iss applies.
 
    *  Otherwise, require iss to equal subject_authority or identify a
-      signer that local policy or an applicable Trust Method establishes
-      as controlled by the Subject Authority.
+      signer that local policy establishes as controlled by the Subject
+      Authority.
 
    Consumers MUST NOT infer signing authority from the signer's presence
    in authorized_issuers alone.
@@ -382,7 +400,8 @@ Table of Contents
    Consumers processing a signed policy, including a cached one during
    stale use, MUST reject it if it has expired, if iat is later than the
    current time plus their clock-skew allowance, if exp is not later
-   than iat, or if exp exceeds iat by more than 24 hours.
+   than iat, or if exp exceeds iat by more than 24 hours.  Any clock-
+   skew allowance for iat or exp is at most five minutes.
 
    For each Subject Authority, consumers MUST retain the highest
    accepted iat until 24 hours after that value plus any clock-skew
@@ -394,17 +413,17 @@ Table of Contents
 
    When processing a JWT, consumers MUST use the signed values and
    reject any conflict with the outer document.  Compare parsed JSON
-   values, ignoring object member order and insignificant whitespace
-   (see [RFC8785]).  Consumers can use additional unsigned members under
-   the normal rules for unknown members, subject to the following
-   restriction.
+   values, ignoring object member order and insignificant whitespace but
+   not array order (see [RFC8785]).
 
-   When key= or local policy requires object-level integrity, consumers
-   MUST verify the JWT before acting on the policy and MUST NOT use
-   unsigned decision-affecting members.  A missing recognized decision-
-   affecting member needed for evaluation, including an outer crit with
-   no signed counterpart, makes the policy malformed.  Consumers apply
-   the signed crit even if the outer copy was removed.
+   A processed JWT carries the whole decision.  Consumers MUST verify it
+   before acting on the policy and MUST NOT use unsigned decision-
+   affecting members.  A recognized decision-affecting member needed for
+   evaluation that the JWT omits, including an outer crit with no signed
+   counterpart, makes the policy malformed.  Consumers apply the signed
+   crit even if the outer copy was removed.  The JWT can omit members
+   that do not affect the decision, such as last_updated, and their
+   outer values are validated as Section 4 specifies.
 
 5.  Publication
 
@@ -429,7 +448,7 @@ Table of Contents
     |             | default URL |                                     |
     +-------------+-------------+-------------------------------------+
 
-                                  Table 1
+                                  Table 2
 
    To publish an issuer identifier containing a semicolon, use the HTTPS
    form because a semicolon terminates a DNS directive.
@@ -572,7 +591,8 @@ Table of Contents
    and HTTPS-only lookup uses Section 6.1 in their place.
 
    1.  Query TXT records at _oauth-issuer-policy.{A} and identify the
-       recognized records (Section 5.3).
+       recognized records (Section 5.3).  Classify only a complete
+       answer that has passed the DNSSEC validation in Section 9.4.
 
        *  NXDOMAIN, or NOERROR with no recognized records, including an
           empty answer: the result is Negative.
@@ -580,9 +600,11 @@ Table of Contents
        *  NOERROR with at least one recognized record: continue with
           step 2.
 
-       *  Any other outcome, including SERVFAIL, REFUSED, timeout,
-          unresolved truncation, or an unavailable or untrusted
-          resolution path: the result is Indeterminate.
+       *  Any other outcome, including SERVFAIL, REFUSED, timeout, an
+          answer still truncated or otherwise incomplete after the
+          resolver's retries, an unavailable resolution path, or an
+          answer that does not validate as Secure or Insecure: the
+          result is Indeterminate.
 
        In the Negative and Indeterminate cases, consumers MUST NOT fetch
        over HTTPS.  Stop and apply Section 6.2.
@@ -614,8 +636,9 @@ Table of Contents
    MUST apply these rules to the validated records.
 
    1.  Check for the exact opt-in in Section 5.2.  If no remaining
-       record contains the default uri=, stop with an Indeterminate
-       result and discard the cached policy as specified in Section 8.3.
+       record contains the default uri=, the result is Negative and the
+       lookup stops without an HTTPS fetch: the Subject Authority has
+       not opted in to this mode.
 
    2.  Fetch the policy at the independently constructed default URL
        (Section 5.4) and enforce any key= directives.  Failure to
@@ -631,35 +654,39 @@ Table of Contents
    [TRUST-FRAMEWORK].  Recognized DNS records alone do not make it
    Affirmative.
 
-   +==================================+===============+================+
-   | Lookup outcome                   | State         | Effect on      |
-   |                                  |               | evaluation     |
-   +==================================+===============+================+
-   | Valid inline or HTTPS policy for | Affirmative   | Method         |
-   | A with a matching entry          |               | satisfied      |
-   +----------------------------------+---------------+----------------+
-   | Valid policy for A with no       | Affirmative   | Reject         |
-   | matching entry, including an     |               |                |
-   | empty authorized_issuers         |               |                |
-   +----------------------------------+---------------+----------------+
-   | The TXT query at _oauth-issuer-  | Negative      | Reject         |
-   | policy.{A} returns NXDOMAIN, or  |               |                |
-   | NOERROR with no recognized       |               |                |
-   | records                          |               |                |
-   +----------------------------------+---------------+----------------+
-   | Withdrawn HTTPS-only opt-in, or  | Indeterminate | Discard the    |
-   | failed retrieval after a pointer |               | cached policy  |
-   | change or with key= requirements |               | and reject     |
-   | the cached policy does not meet  |               | (Section 8.3)  |
-   +----------------------------------+---------------+----------------+
-   | Any other failure, including     | Indeterminate | Reject unless  |
-   | failure to resolve or reach the  |               | Section 8      |
-   | policy host                      |               | permits        |
-   |                                  |               | cached         |
-   |                                  |               | evidence       |
-   +----------------------------------+---------------+----------------+
+   +=====================================+===============+============+
+   | Lookup outcome                      | State         | Effect on  |
+   |                                     |               | evaluation |
+   +=====================================+===============+============+
+   | Valid inline or HTTPS policy for A  | Affirmative   | Method     |
+   | with a matching entry               |               | satisfied  |
+   +-------------------------------------+---------------+------------+
+   | Valid policy for A with no matching | Affirmative   | Reject     |
+   | entry, including an empty           |               |            |
+   | authorized_issuers                  |               |            |
+   +-------------------------------------+---------------+------------+
+   | The TXT query at _oauth-issuer-     | Negative      | Reject     |
+   | policy.{A} returns NXDOMAIN, or     |               |            |
+   | NOERROR with no recognized records; |               |            |
+   | under HTTPS-only lookup, also valid |               |            |
+   | records without the default pointer |               |            |
+   +-------------------------------------+---------------+------------+
+   | Failed retrieval after a pointer    | Indeterminate | Discard    |
+   | change or with key= requirements    |               | the cached |
+   | the cached policy does not meet     |               | policy and |
+   |                                     |               | reject     |
+   |                                     |               | (Section   |
+   |                                     |               | 8.3)       |
+   +-------------------------------------+---------------+------------+
+   | Any other failure, including        | Indeterminate | Reject     |
+   | failure to resolve or reach the     |               | unless     |
+   | policy host                         |               | Section 8  |
+   |                                     |               | permits    |
+   |                                     |               | cached     |
+   |                                     |               | evidence   |
+   +-------------------------------------+---------------+------------+
 
-                                  Table 2
+                                 Table 3
 
    A valid 304 retains the cached policy's state (Section 8.2).
    Consumers MUST classify every outcome not listed as Affirmative or
@@ -724,6 +751,13 @@ Table of Contents
 
 8.  Caching
 
+   Consumers MUST use a cached policy or lookup result only when it
+   satisfies the lookup mode and verification requirements of the
+   current request.  For example, a policy cached under canonical lookup
+   does not satisfy HTTPS-only lookup, and an unsigned policy does not
+   satisfy a request whose local policy requires object-level integrity.
+   How a consumer partitions its cache is an implementation choice.
+
 8.1.  Freshness
 
    Consumers MUST limit freshness to the following lifetimes, subject to
@@ -738,63 +772,78 @@ Table of Contents
     | mode           | document's HTTP freshness lifetime            |
     +----------------+-----------------------------------------------+
 
-                                 Table 3
+                                 Table 4
 
    If Section 4.2.1 of [RFC9111] yields no explicit HTTP lifetime, the
    local default MUST NOT exceed one hour.  To reduce timing disclosure
    (Section 10), consumers MAY apply a minimum freshness lifetime of up
    to five minutes even when DNS or HTTP specifies less.
 
-   Consumers compute the age and HTTP freshness of an HTTPS policy under
-   [RFC9111], including the Age header field, and honor its cache
-   directives.  Consumers MUST NOT store a response marked no-store.
-   For a response marked no-cache or must-revalidate, they MUST NOT
-   apply the minimum freshness lifetime above or the stale use in
-   Section 8.3.
+   Consumers compute the age and HTTP freshness of an HTTPS policy as a
+   private cache under [RFC9111], including the Age header field, and
+   honor its cache directives.  Consumers MUST NOT store a response
+   marked no-store.  For a response marked no-cache or must-revalidate,
+   they MUST NOT apply the minimum freshness lifetime above or the stale
+   use in Section 8.3.
 
-   Consumers MUST NOT treat a DNS result as fresh for more than one hour
-   unless they validated it with DNSSEC or a validating resolver
-   reported successful validation over an authenticated channel.
-   Subject Authorities SHOULD publish DNS records and HTTPS policies
-   with lifetimes of at most one hour, shorter during revocation.
+   Consumers MUST NOT treat a DNS result that validated as Insecure as
+   fresh for more than one hour.  Subject Authorities SHOULD publish DNS
+   records and HTTPS policies with lifetimes of at most one hour,
+   shorter during revocation.
 
    Consumers MUST cap the age of any cached policy at 24 hours or less,
-   regardless of TTL, HTTP freshness, or revalidation.  Beyond that
-   limit consumers MUST discard the entry and fetch unconditionally.
-   The expiry and replay rules in Section 4.1.3 apply throughout.
+   regardless of TTL, HTTP freshness, or revalidation.  This age runs
+   from the last full retrieval, and a 304 does not reset it.  Beyond
+   that limit consumers MUST discard the entry and fetch
+   unconditionally.  The expiry and replay rules in Section 4.1.3 apply
+   throughout.
 
 8.2.  Conditional Revalidation
 
    For a cached policy, consumers SHOULD use conditional requests
-   (Section 4.3.4 of [RFC9111]).  Store the uri= and key= values used to
+   (Section 4.3.1 of [RFC9111]).  Store the uri= and key= values used to
    retrieve and verify it.  A consumer MUST NOT renew a policy on a 304
    unless the current record has the same values, the policy is within
    the absolute age limit (Section 8.1), and any signed_policy has not
    expired.  Otherwise fetch unconditionally.
 
-   A valid 304 renews freshness while preserving the lookup state and
-   the original age of the cache entry.
+   A valid 304 renews freshness (Section 4.3.4 of [RFC9111]) while
+   preserving the lookup state and the original age of the cache entry.
 
 8.3.  Replacing and Reusing a Policy
 
    An Affirmative or Negative live result, including an explicit denial,
-   replaces the cached entry.  Under HTTPS-only lookup, a valid DNS
-   response with recognized records but no remaining pointer to the
-   default URL withdraws the opt-in.  The consumer MUST discard any
-   policy cached for that Subject Authority even though the lookup is
-   Indeterminate (Section 6.1).  A malformed response does not establish
-   withdrawal.
+   replaces the cached entry, or removes it if the result is not stored
+   (Section 8.1).  Under HTTPS-only lookup, a valid DNS response without
+   the default pointer is Negative (Section 6.1) and so replaces the
+   cached entry.  A malformed response is Indeterminate and withdraws
+   nothing.
 
    A valid DNS response with recognized records also ends a cached
    policy's use if its uri= differs from the one used to retrieve that
-   policy (Section 8.2), or if it carries key= values and the policy
-   does not meet the key= requirements of Section 5.3.  The consumer
-   MUST discard such a policy, even if retrieval fails.
+   policy (Section 8.2), if it carries a uri= and the policy was built
+   from inline records, or if it carries key= values and the policy does
+   not meet the key= requirements of Section 5.3.  The consumer MUST
+   discard such a policy, even if retrieval fails.
 
-   During a transient Indeterminate result, a consumer MAY use a cached
-   Affirmative policy for up to one hour after freshness ends, within
-   the absolute age limit.  Repeated failures cannot extend this
-   interval (Section 3.4.2 of [TRUST-FRAMEWORK]).
+   When DNS or the policy host fails or returns an unusable response, a
+   consumer MAY use a cached Affirmative policy for up to one hour after
+   freshness ends, within the absolute age limit.  Stale use is not
+   available when the Indeterminate result comes from:
+
+   *  a local limit, such as the fetch budget (Section 5.3 of
+      [TRUST-FRAMEWORK]) or a rate limit (Section 9.10);
+
+   *  failed signature checks (Section 4.1.1) or failed DNSSEC
+      validation, including a SERVFAIL from a validating resolver, which
+      does not distinguish a validation failure from other failures
+      (Section 1 of [RFC8914]); or
+
+   *  a DNS response that, as described above, discards the cached
+      policy.
+
+   Repeated failures cannot extend this interval (Section 3.4.2 of
+   [TRUST-FRAMEWORK]).
 
 8.4.  Other Lookup Results
 
@@ -802,9 +851,10 @@ Table of Contents
    MUST NOT exceed the shorter of one hour and the DNS answer's
    lifetime.  Use the negative TTL from [RFC2308] for NXDOMAIN or NODATA
    and the remaining TXT record set TTL for an answer with no recognized
-   records.  Five minutes or the remaining lifetime, if shorter, is
-   RECOMMENDED.  The same cap SHOULD apply to an explicit denial so that
-   a new authorization takes effect promptly.
+   records or, under HTTPS-only lookup, no default pointer.  Five
+   minutes or the remaining lifetime, if shorter, is RECOMMENDED.  The
+   same cap SHOULD apply to an explicit denial so that a new
+   authorization takes effect promptly.
 
    Consumers MAY briefly cache Indeterminate results to limit retries.
    At most five minutes is RECOMMENDED.  A cached failure MUST NOT serve
@@ -863,10 +913,18 @@ Table of Contents
    consumer refreshes, beyond the consumer's own cache limits.
 
    Subject Authorities SHOULD sign _oauth-issuer-policy.{A} with DNSSEC.
-   Consumers performing DNSSEC validation MUST classify a validation
-   failure as Indeterminate.  Other consumers SHOULD use an
-   authenticated channel to a trusted resolver, such as DNS over HTTPS
-   or DNS over TLS.
+   Consumers MUST validate the answer to that query, including a
+   negative answer, with DNSSEC ([RFC4033], [RFC4035]), either
+   themselves or through a trusted validating resolver reached over an
+   authenticated channel, such as DNS over HTTPS or DNS over TLS
+   (Section 4.9.3 of [RFC4035]).  A Secure or Insecure answer is
+   processed.  A consumer relying on a resolver treats an answer as
+   Insecure only if that resolver validates every answer, because an
+   unset AD bit alone does not distinguish an insecure zone from an
+   unvalidated answer.  Any other validation result, including Bogus, no
+   trust anchor, or validation that is unavailable, is Indeterminate.
+   This requirement does not cover address lookups for a policy host,
+   which TLS authenticates.
 
    Consumers MUST discard records whose authority= differs from A
    (Section 6), which prevents a wildcard carrying another domain's
@@ -988,9 +1046,8 @@ Table of Contents
 
    Before adding DAI to its Trust Policy, a Resource Authorization
    Server can record lookup outcomes and match results without affecting
-   acceptance (Section 10).  Once listed, the method is mandatory
-   (Section 3.2.1 of [TRUST-FRAMEWORK]), and publishers cannot waive
-   enforcement.
+   acceptance.  Once listed, the method is mandatory (Section 3.2.1 of
+   [TRUST-FRAMEWORK]), and publishers cannot waive enforcement.
 
    Subject Authorities SHOULD lower DNS TTLs in advance of a host
    change.  Allow time for old records and documents to expire
@@ -1093,7 +1150,7 @@ Table of Contents
         | issuer         | Authorized Assertion Issuer identifier |
         +----------------+----------------------------------------+
 
-                                  Table 4
+                                  Table 5
 
 12.5.  Issuer Authorization Policy Members Registry
 
@@ -1155,7 +1212,7 @@ Table of Contents
    |                            | processing     |                    |
    +----------------------------+----------------+--------------------+
 
-                                 Table 5
+                                 Table 6
 
 12.6.  Media Type Registration
 
@@ -1226,6 +1283,16 @@ Table of Contents
    [RFC3339]  Klyne, G. and C. Newman, "Date and Time on the Internet:
               Timestamps", RFC 3339, DOI 10.17487/RFC3339, July 2002,
               <https://www.rfc-editor.org/rfc/rfc3339>.
+
+   [RFC4033]  Arends, R., Austein, R., Larson, M., Massey, D., and S.
+              Rose, "DNS Security Introduction and Requirements",
+              RFC 4033, DOI 10.17487/RFC4033, March 2005,
+              <https://www.rfc-editor.org/rfc/rfc4033>.
+
+   [RFC4035]  Arends, R., Austein, R., Larson, M., Massey, D., and S.
+              Rose, "Protocol Modifications for the DNS Security
+              Extensions", RFC 4035, DOI 10.17487/RFC4035, March 2005,
+              <https://www.rfc-editor.org/rfc/rfc4035>.
 
    [RFC5234]  Crocker, D., Ed. and P. Overell, "Augmented BNF for Syntax
               Specifications: ABNF", STD 68, RFC 5234,
@@ -1353,6 +1420,11 @@ Table of Contents
               Canonicalization Scheme (JCS)", RFC 8785,
               DOI 10.17487/RFC8785, June 2020,
               <https://www.rfc-editor.org/rfc/rfc8785>.
+
+   [RFC8914]  Kumari, W., Hunt, E., Arends, R., Hardaker, W., and D.
+              Lawrence, "Extended DNS Errors", RFC 8914,
+              DOI 10.17487/RFC8914, October 2020,
+              <https://www.rfc-editor.org/rfc/rfc8914>.
 
    [RFC9989]  Herr, T., Ed. and J. Levine, Ed., "Domain-Based Message
               Authentication, Reporting, and Conformance (DMARC)",
@@ -1689,15 +1761,17 @@ Appendix D.  Document History
       a valid_from earlier than valid_until.  Make the DNS ABNF
       normative.  Forbid queries in OAuth issuer identifiers and
       userinfo in pointers (#34).  In HTTPS-only mode, a valid record
-      set without the default pointer yields Indeterminate (#34, #46).
+      set without the default pointer is Negative (#34, #46).
 
    *  Move signed policies and the issuer-authorization-policy+jwt
       registration here (#21), recommending Ed25519 over the deprecated
       EdDSA.  Add key= and rollover (#24).  Recommend pinning for
-      critical signatures and DNSSEC for the records (#46).  Add shared-
-      host guidance.  Reject a policy whose supplied signature a
-      consumer processes and cannot verify, or whose iat is in the
-      future or exp does not follow iat.
+      critical signatures and DNSSEC for the records (#46), and require
+      consumers to validate DNSSEC.  Add shared-host guidance.  Reject a
+      policy whose supplied signature a consumer processes and cannot
+      verify, or whose iat is in the future or exp does not follow iat.
+      Require a processed signature to cover every decision-affecting
+      member.
 
    *  Bound caching and withdrawal latency (#25), honoring HTTP no-
       store, no-cache, and must-revalidate.  Limit signed policies to 24
@@ -1705,6 +1779,14 @@ Appendix D.  Document History
       window (#34, #46).  Require increasing issuance times and discard
       cached policies on withdrawal of the HTTPS-only opt-in (#54), a
       changed pointer, or key= requirements the policy does not meet.
+
+   *  Use cached evidence only where it meets the current request, and
+      define which failures allow stale use.  Discard an inline cache
+      when a pointer appears, and evict on a result that is not stored.
+      Cap signed-policy clock skew at five minutes and compare typ as
+      RFC 7515 specifies.  Classify only complete DNS answers, make
+      member syntax strict, act as a private cache, and keep the 24-hour
+      limit across 304 responses.
 
    *  Authorize only email unless an entry lists other formats.
 

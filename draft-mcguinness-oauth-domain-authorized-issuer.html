@@ -1432,10 +1432,12 @@ Authorization Server that accepts policies only from a dedicated
 HTTPS host uses the record to confirm the owner's opt-in
 (<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>).<a href="#section-1-3" class="pilcrow">¶</a></p>
 <p id="section-1-4">Deploying DAI delegates the choice of issuers to the parties that
-control the Subject Authority's DNS records and policy host. Each
+control the Subject Authority's DNS records and policy host and,
+for a zone not signed with DNSSEC, to anyone who can alter the DNS
+answers a Resource Authorization Server receives. Each
 Resource Authorization Server decides whether that delegation is
 acceptable for its deployment, for example by also requiring
-federation membership (<a href="#dii-security" class="auto internal xref">Section 9</a>).<a href="#section-1-4" class="pilcrow">¶</a></p>
+federation membership (Section 3.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-1-4" class="pilcrow">¶</a></p>
 <div id="relationships">
 <section id="section-1.1">
         <h3 id="name-relationships">
@@ -1570,12 +1572,14 @@ even when no issuer can match (<a href="#dii-failures" class="auto internal xref
 <dt id="section-4-2.5"><code>last_updated</code></dt>
         <dd style="margin-left: 1.5em" id="section-4-2.6">
           <p id="section-4-2.6.1"><span class="bcp14">OPTIONAL</span>. Publication time in <span>[<a href="#RFC3339" class="cite xref">RFC3339</a>]</span> date-time format.
-This member does not affect authorization.<a href="#section-4-2.6.1" class="pilcrow">¶</a></p>
+This member does not affect authorization, but a value that is not
+a date-time still makes the policy malformed.<a href="#section-4-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-4-2.7"><code>signed_policy</code></dt>
         <dd style="margin-left: 1.5em" id="section-4-2.8">
-          <p id="section-4-2.8.1"><span class="bcp14">OPTIONAL</span>. String containing a signed JWT (<a href="#signed-policy" class="auto internal xref">Section 4.1</a>).<a href="#section-4-2.8.1" class="pilcrow">¶</a></p>
+          <p id="section-4-2.8.1"><span class="bcp14">OPTIONAL</span>. String containing a signed JWT (<a href="#signed-policy" class="auto internal xref">Section 4.1</a>). A
+consumer that does not process it checks only that it is a string.<a href="#section-4-2.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-4-2.9"><code>crit</code></dt>
@@ -1591,9 +1595,11 @@ reaches consumers that do not process signatures.<a href="#section-4-2.10.1" cla
 <p id="section-4-3">Consumers <span class="bcp14">MUST</span> reject the whole policy as malformed if a required
 member is missing, a recognized member has the wrong type or
 violates a constraint, or a member name occurs twice in the policy
-object or an issuer object. Consumers <span class="bcp14">MUST</span> ignore unknown members
-unless named in <code>crit</code>. <a href="#signed-policy" class="auto internal xref">Section 4.1</a> specifies when to process
-the JWT.<a href="#section-4-3" class="pilcrow">¶</a></p>
+object, an issuer object, or a processed <code>signed_policy</code> payload.
+Consumers <span class="bcp14">MUST</span> ignore unknown members unless named in <code>crit</code>.
+<a href="#signed-policy" class="auto internal xref">Section 4.1</a> specifies when to process the JWT. Date-time
+members use the <code>date-time</code> production of
+<span><a href="https://rfc-editor.org/rfc/rfc3339#section-5.6" class="relref">Section 5.6</a> of [<a href="#RFC3339" class="cite xref">RFC3339</a>]</span>, which permits a lowercase <code>t</code> and <code>z</code>.<a href="#section-4-3" class="pilcrow">¶</a></p>
 <p id="section-4-4">Each object in <code>authorized_issuers</code> describes one authorization,
 and <a href="#dii-verification" class="auto internal xref">Section 7</a> applies all constraints within a single
 entry.<a href="#section-4-4" class="pilcrow">¶</a></p>
@@ -1662,9 +1668,10 @@ start of 2027, and the second issuer can act only for one tenant.<a href="#secti
         </h3>
 <p id="section-4.1-1">A <code>signed_policy</code> protects the members it carries as claims, but
 the outer document still contains <code>subject_authority</code> and
-<code>authorized_issuers</code>. A signature covers the full decision only
-when the JWT includes every decision-affecting member the consumer
-uses (Section 2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-4.1-1" class="pilcrow">¶</a></p>
+<code>authorized_issuers</code>. A consumer that processes the JWT requires it
+to carry every decision-affecting member the consumer uses
+(Section 2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), so a processed signature always
+covers the full decision.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <div id="when-to-verify">
 <section id="section-4.1.1">
           <h4 id="name-when-to-verify">
@@ -1674,28 +1681,37 @@ uses (Section 2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRA
 the channel that delivered the policy, using either a <code>key=</code> pin
 (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>) or a key configured out of band for the
 Subject Authority.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.1.1-2.1">
-              <p id="section-4.1.1-2.1.1">With <code>key=</code> or a local requirement for object-level integrity,
-the consumer verifies the JWT and checks that it covers the
-full decision (<a href="#policy-integrity" class="auto internal xref">Section 4.1.4</a>).<a href="#section-4.1.1-2.1.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.1.1-2.2">
-              <p id="section-4.1.1-2.2.1">Listing <code>signed_policy</code> in <code>crit</code> requires signature processing.
-A publisher doing so <span class="bcp14">SHOULD</span> also publish <code>key=</code>.<a href="#section-4.1.1-2.2.1" class="pilcrow">¶</a></p>
-</li>
-            <li class="normal" id="section-4.1.1-2.3">
-              <p id="section-4.1.1-2.3.1">Otherwise, a consumer processes a supplied JWT if it has an
-acceptable key. Without one, it ignores the JWT and evaluates
-the unsigned members, with no protection against tampering or
-replay by the policy host.<a href="#section-4.1.1-2.3.1" class="pilcrow">¶</a></p>
-</li>
-          </ul>
-<p id="section-4.1.1-3">Consumers <span class="bcp14">MUST</span> reject the policy as malformed if required
+<table class="center" id="table-1">
+            <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<thead>
+              <tr>
+                <th class="text-left" rowspan="1" colspan="1">Case</th>
+                <th class="text-left" rowspan="1" colspan="1">Consumer behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">
+                  <code>key=</code> is published, <code>signed_policy</code> is listed in <code>crit</code>, or local policy requires object-level integrity</td>
+                <td class="text-left" rowspan="1" colspan="1">Require a JWT and an acceptable key, verify the JWT, and require full coverage (<a href="#policy-integrity" class="auto internal xref">Section 4.1.4</a>)</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">Otherwise, a JWT is supplied and the consumer has an acceptable key</td>
+                <td class="text-left" rowspan="1" colspan="1">Verify the JWT and require full coverage</td>
+              </tr>
+              <tr>
+                <td class="text-left" rowspan="1" colspan="1">Otherwise</td>
+                <td class="text-left" rowspan="1" colspan="1">Ignore any JWT and evaluate the unsigned members, with no protection against tampering or replay by the policy host</td>
+              </tr>
+            </tbody>
+          </table>
+<p id="section-4.1.1-3">A publisher listing <code>signed_policy</code> in <code>crit</code> <span class="bcp14">SHOULD</span> also publish
+<code>key=</code>.<a href="#section-4.1.1-3" class="pilcrow">¶</a></p>
+<p id="section-4.1.1-4">Consumers <span class="bcp14">MUST</span> reject the policy as malformed if required
 verification is unavailable or a required signature is missing.
 When processing a JWT, consumers <span class="bcp14">MUST</span> reject the policy as
 malformed if the key is unacceptable, the signature is invalid,
-or any required check below fails (<a href="#dii-failures" class="auto internal xref">Section 6.2</a>).<a href="#section-4.1.1-3" class="pilcrow">¶</a></p>
+or any required check below fails (<a href="#dii-failures" class="auto internal xref">Section 6.2</a>).<a href="#section-4.1.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="policy-claims">
@@ -1708,8 +1724,9 @@ Serialization <span>[<a href="#RFC7515" class="cite xref">RFC7515</a>]</span> su
 <span class="bcp14">MUST</span> use an asymmetric signature and set the <code>typ</code> header
 parameter to <code>issuer-authorization-policy+jwt</code>
 (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.11" class="relref">Section 3.11</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>). Consumers <span class="bcp14">MUST</span> reject the policy as
-malformed if <code>typ</code> is not <code>issuer-authorization-policy+jwt</code> or
-<code>alg</code> is not an asymmetric signature algorithm. Implementations
+malformed if <code>typ</code>, compared as specified in
+<span><a href="https://rfc-editor.org/rfc/rfc7515#section-4.1.9" class="relref">Section 4.1.9</a> of [<a href="#RFC7515" class="cite xref">RFC7515</a>]</span>, is not <code>issuer-authorization-policy+jwt</code>
+or <code>alg</code> is not an asymmetric signature algorithm. Implementations
 <span class="bcp14">MUST</span> support ES256 and <span class="bcp14">SHOULD</span> support Ed25519 <span>[<a href="#RFC9864" class="cite xref">RFC9864</a>]</span> and
 ES384. They <span class="bcp14">MAY</span>
 support RS256 with keys of at least 2048 bits. The header <span class="bcp14">SHOULD</span>
@@ -1726,8 +1743,8 @@ binding, and no further constraint on <code>iss</code> applies.<a href="#section
 </li>
             <li class="normal" id="section-4.1.2-3.2">
               <p id="section-4.1.2-3.2.1">Otherwise, require <code>iss</code> to equal <code>subject_authority</code> or identify
-a signer that local policy or an applicable Trust Method establishes
-as controlled by the Subject Authority.<a href="#section-4.1.2-3.2.1" class="pilcrow">¶</a></p>
+a signer that local policy establishes as controlled by the
+Subject Authority.<a href="#section-4.1.2-3.2.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-4.1.2-4">Consumers <span class="bcp14">MUST NOT</span> infer signing authority from the signer's
@@ -1746,7 +1763,8 @@ including across signing key changes.<a href="#section-4.1.3-1" class="pilcrow">
 during stale use, <span class="bcp14">MUST</span> reject it if it has expired, if <code>iat</code> is
 later than the current time plus their clock-skew allowance, if
 <code>exp</code> is not later than <code>iat</code>, or if <code>exp</code> exceeds <code>iat</code> by more
-than 24 hours.<a href="#section-4.1.3-2" class="pilcrow">¶</a></p>
+than 24 hours. Any clock-skew allowance for <code>iat</code> or <code>exp</code> is at
+most five minutes.<a href="#section-4.1.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.1.3-3">For each Subject Authority, consumers <span class="bcp14">MUST</span> retain the highest
 accepted <code>iat</code> until 24 hours after that value plus any clock-skew
 allowance applied to <code>exp</code>. Until then, they <span class="bcp14">MUST</span> reject any
@@ -1763,16 +1781,16 @@ older, longer-lived policy.<a href="#section-4.1.3-3" class="pilcrow">¶</a></p>
 <p id="section-4.1.4-1">When processing a JWT, consumers <span class="bcp14">MUST</span> use the signed values and
 reject any conflict with the outer document. Compare parsed JSON
 values, ignoring object member order and insignificant whitespace
-(see <span>[<a href="#RFC8785" class="cite xref">RFC8785</a>]</span>). Consumers can use additional unsigned members
-under the normal rules for unknown members, subject to the
-following restriction.<a href="#section-4.1.4-1" class="pilcrow">¶</a></p>
-<p id="section-4.1.4-2">When <code>key=</code> or local policy requires object-level integrity,
-consumers <span class="bcp14">MUST</span> verify the JWT before acting on the policy and
-<span class="bcp14">MUST NOT</span> use unsigned decision-affecting members. A missing
-recognized decision-affecting member needed for evaluation,
-including an outer <code>crit</code> with no signed counterpart, makes the
-policy malformed. Consumers apply the signed <code>crit</code> even if the outer
-copy was removed.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
+but not array order (see <span>[<a href="#RFC8785" class="cite xref">RFC8785</a>]</span>).<a href="#section-4.1.4-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.4-2">A processed JWT carries the whole decision. Consumers <span class="bcp14">MUST</span> verify
+it before acting on the policy and <span class="bcp14">MUST NOT</span> use unsigned
+decision-affecting members. A recognized decision-affecting member
+needed for evaluation that the JWT omits, including an outer <code>crit</code>
+with no signed counterpart, makes the policy malformed. Consumers
+apply the signed <code>crit</code> even if the outer copy was removed. The JWT
+can omit members that do not affect the decision, such as
+<code>last_updated</code>, and their outer values are validated as
+<a href="#dii-document" class="auto internal xref">Section 4</a> specifies.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1792,8 +1810,8 @@ copy was removed.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
 <p id="section-5.1-1">The Subject Authority publishes one or more TXT records at
 <code>_oauth-issuer-policy.{A}</code>, and a pointer to the default URL also
 enables HTTPS-only lookup.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-1">
-          <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
+<table class="center" id="table-2">
+          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Publication</th>
@@ -2009,7 +2027,9 @@ and 4, and HTTPS-only lookup uses
 <ol start="1" type="1" class="normal type-1" id="section-6-2">
 <li id="section-6-2.1">
           <p id="section-6-2.1.1">Query TXT records at <code>_oauth-issuer-policy.{A}</code> and identify the
-recognized records (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>).<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
+recognized records (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>). Classify only a complete
+answer that has passed the DNSSEC validation in
+<a href="#dns-integrity-and-compromise" class="auto internal xref">Section 9.4</a>.<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6-2.1.2.1">
               <p id="section-6-2.1.2.1.1">NXDOMAIN, or NOERROR with no recognized records, including an
@@ -2020,9 +2040,11 @@ empty answer: the result is Negative.<a href="#section-6-2.1.2.1.1" class="pilcr
 step 2.<a href="#section-6-2.1.2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6-2.1.2.3">
-              <p id="section-6-2.1.2.3.1">Any other outcome, including SERVFAIL, REFUSED, timeout,
-unresolved truncation, or an unavailable or untrusted
-resolution path: the result is Indeterminate.<a href="#section-6-2.1.2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-6-2.1.2.3.1">Any other outcome, including SERVFAIL, REFUSED, timeout, an
+answer still truncated or otherwise incomplete after the
+resolver's retries, an unavailable resolution path, or an
+answer that does not validate as Secure or Insecure: the
+result is Indeterminate.<a href="#section-6-2.1.2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-6-2.1.3">
@@ -2066,9 +2088,9 @@ Server <span class="bcp14">MUST</span> apply these rules to the validated record
 <ol start="1" type="1" class="normal type-1" id="section-6.1-2">
 <li id="section-6.1-2.1">
             <p id="section-6.1-2.1.1">Check for the exact opt-in in <a href="#dedicated-policy-host" class="auto internal xref">Section 5.2</a>. If
-no remaining record contains the default <code>uri=</code>, stop with an
-Indeterminate result and discard the cached policy as specified
-in <a href="#cache-replacement" class="auto internal xref">Section 8.3</a>.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
+no remaining record contains the default <code>uri=</code>, the result is
+Negative and the lookup stops without an HTTPS fetch: the
+Subject Authority has not opted in to this mode.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.1-2.2">
             <p id="section-6.1-2.2.1">Fetch the policy at the independently constructed default URL
@@ -2089,8 +2111,8 @@ policy validation and issuer checks apply (<a href="#dii-verification" class="au
 <p id="section-6.2-1">The lookup ends in one of the three states of Section 3.4 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Recognized DNS records alone do not make it
 Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
+<table class="center" id="table-3">
+          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Lookup outcome</th>
@@ -2111,12 +2133,12 @@ Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">Reject</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">The TXT query at <code>_oauth-issuer-policy.{A}</code> returns NXDOMAIN, or NOERROR with no recognized records</td>
+              <td class="text-left" rowspan="1" colspan="1">The TXT query at <code>_oauth-issuer-policy.{A}</code> returns NXDOMAIN, or NOERROR with no recognized records; under HTTPS-only lookup, also valid records without the default pointer</td>
               <td class="text-left" rowspan="1" colspan="1">Negative</td>
               <td class="text-left" rowspan="1" colspan="1">Reject</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or with <code>key=</code> requirements the cached policy does not meet</td>
+              <td class="text-left" rowspan="1" colspan="1">Failed retrieval after a pointer change or with <code>key=</code> requirements the cached policy does not meet</td>
               <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
               <td class="text-left" rowspan="1" colspan="1">Discard the cached policy and reject (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
             </tr>
@@ -2203,6 +2225,13 @@ time window of the other tenant's entry.<a href="#section-7-4" class="pilcrow">�
       <h2 id="name-caching">
 <a href="#section-8" class="section-number selfRef">8. </a><a href="#name-caching" class="section-name selfRef">Caching</a>
       </h2>
+<p id="section-8-1">Consumers <span class="bcp14">MUST</span> use a cached policy or lookup result only when it
+satisfies the lookup mode and verification requirements of the
+current request. For example, a policy cached under canonical
+lookup does not satisfy HTTPS-only lookup, and an unsigned policy
+does not satisfy a request whose local policy requires object-level
+integrity. How a consumer partitions its cache is an implementation
+choice.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <div id="freshness">
 <section id="section-8.1">
         <h3 id="name-freshness">
@@ -2210,8 +2239,8 @@ time window of the other tenant's entry.<a href="#section-7-4" class="pilcrow">�
         </h3>
 <p id="section-8.1-1">Consumers <span class="bcp14">MUST</span> limit freshness to the following lifetimes, subject
 to the caps and minimum below.<a href="#section-8.1-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
+<table class="center" id="table-4">
+          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Representation</th>
@@ -2233,20 +2262,21 @@ to the caps and minimum below.<a href="#section-8.1-1" class="pilcrow">¶</a></p
 the local default <span class="bcp14">MUST NOT</span> exceed one hour. To reduce timing
 disclosure (<a href="#privacy" class="auto internal xref">Section 10</a>), consumers <span class="bcp14">MAY</span> apply a minimum freshness
 lifetime of up to five minutes even when DNS or HTTP specifies less.<a href="#section-8.1-3" class="pilcrow">¶</a></p>
-<p id="section-8.1-4">Consumers compute the age and HTTP freshness of an HTTPS policy
-under <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>, including the <code>Age</code> header field, and honor its
+<p id="section-8.1-4">Consumers compute the age and HTTP freshness of an HTTPS policy as
+a private cache under <span>[<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>, including the <code>Age</code> header
+field, and honor its
 cache directives. Consumers <span class="bcp14">MUST NOT</span> store a response marked
 <code>no-store</code>. For a response marked <code>no-cache</code> or <code>must-revalidate</code>,
 they <span class="bcp14">MUST NOT</span> apply the minimum freshness lifetime above or the
 stale use in <a href="#cache-replacement" class="auto internal xref">Section 8.3</a>.<a href="#section-8.1-4" class="pilcrow">¶</a></p>
-<p id="section-8.1-5">Consumers <span class="bcp14">MUST NOT</span> treat a DNS result as fresh for more than one
-hour unless they validated it with DNSSEC or a validating resolver
-reported successful validation over an authenticated channel.
+<p id="section-8.1-5">Consumers <span class="bcp14">MUST NOT</span> treat a DNS result that validated as Insecure
+as fresh for more than one hour.
 Subject Authorities <span class="bcp14">SHOULD</span> publish DNS records and HTTPS policies
 with lifetimes of at most one hour, shorter during revocation.<a href="#section-8.1-5" class="pilcrow">¶</a></p>
 <p id="section-8.1-6">Consumers <span class="bcp14">MUST</span> cap the age of any cached policy at 24 hours or
-less, regardless of TTL, HTTP freshness, or revalidation. Beyond
-that limit consumers <span class="bcp14">MUST</span> discard the entry and fetch
+less, regardless of TTL, HTTP freshness, or revalidation. This age
+runs from the last full retrieval, and a 304 does not reset it.
+Beyond that limit consumers <span class="bcp14">MUST</span> discard the entry and fetch
 unconditionally. The expiry and replay rules in <a href="#policy-replay" class="auto internal xref">Section 4.1.3</a>
 apply throughout.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
 </section>
@@ -2257,13 +2287,13 @@ apply throughout.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
 <a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-conditional-revalidation" class="section-name selfRef">Conditional Revalidation</a>
         </h3>
 <p id="section-8.2-1">For a cached policy, consumers <span class="bcp14">SHOULD</span> use conditional requests
-(<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>). Store the <code>uri=</code> and <code>key=</code> values
+(<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.3.1" class="relref">Section 4.3.1</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>). Store the <code>uri=</code> and <code>key=</code> values
 used to retrieve and verify it. A consumer <span class="bcp14">MUST NOT</span> renew a policy
 on a 304 unless the current record has the same values, the policy
 is within the absolute age limit (<a href="#freshness" class="auto internal xref">Section 8.1</a>), and any
 <code>signed_policy</code> has not expired. Otherwise fetch unconditionally.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
-<p id="section-8.2-2">A valid 304 renews freshness while preserving the lookup state
-and the original age of the cache entry.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
+<p id="section-8.2-2">A valid 304 renews freshness (<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>) while
+preserving the lookup state and the original age of the cache entry.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cache-replacement">
@@ -2272,22 +2302,40 @@ and the original age of the cache entry.<a href="#section-8.2-2" class="pilcrow"
 <a href="#section-8.3" class="section-number selfRef">8.3. </a><a href="#name-replacing-and-reusing-a-pol" class="section-name selfRef">Replacing and Reusing a Policy</a>
         </h3>
 <p id="section-8.3-1">An Affirmative or Negative live result, including an explicit
-denial, replaces the cached entry. Under HTTPS-only lookup, a
-valid DNS response with recognized records but no remaining
-pointer to the default URL withdraws the opt-in. The consumer <span class="bcp14">MUST</span>
-discard any policy cached for that Subject Authority even though
-the lookup is Indeterminate (<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>).
-A malformed response does not establish withdrawal.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+denial, replaces the cached entry, or removes it if the result is
+not stored (<a href="#freshness" class="auto internal xref">Section 8.1</a>). Under HTTPS-only lookup, a valid DNS
+response without the default pointer is Negative
+(<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>) and so replaces the cached entry. A
+malformed response is Indeterminate and withdraws nothing.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
 <p id="section-8.3-2">A valid DNS response with recognized records also ends a cached
 policy's use if its <code>uri=</code> differs from the one used to retrieve
-that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), or if it carries <code>key=</code>
+that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), if it carries a <code>uri=</code>
+and the policy was built from inline records, or if it carries <code>key=</code>
 values and the policy does not meet the <code>key=</code> requirements of
 <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>. The consumer <span class="bcp14">MUST</span> discard such a policy, even if
 retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
-<p id="section-8.3-3">During a transient Indeterminate result, a consumer <span class="bcp14">MAY</span> use a
-cached Affirmative policy for up to one hour after freshness ends,
-within the absolute age limit. Repeated failures cannot extend
-this interval (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-8.3-3" class="pilcrow">¶</a></p>
+<p id="section-8.3-3">When DNS or the policy host fails or returns an unusable response,
+a consumer <span class="bcp14">MAY</span> use a cached Affirmative policy for up to one hour
+after freshness ends, within the absolute age limit. Stale use is
+not available when the Indeterminate result comes from:<a href="#section-8.3-3" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-8.3-4.1">
+            <p id="section-8.3-4.1.1">a local limit, such as the fetch budget (Section 5.3 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>) or a rate limit (<a href="#dos-ssrf" class="auto internal xref">Section 9.10</a>);<a href="#section-8.3-4.1.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.3-4.2">
+            <p id="section-8.3-4.2.1">failed signature checks (<a href="#when-to-verify" class="auto internal xref">Section 4.1.1</a>) or failed DNSSEC
+validation, including a SERVFAIL from a validating resolver,
+which does not distinguish a validation failure from other
+failures (<span><a href="https://rfc-editor.org/rfc/rfc8914#section-1" class="relref">Section 1</a> of [<a href="#RFC8914" class="cite xref">RFC8914</a>]</span>); or<a href="#section-8.3-4.2.1" class="pilcrow">¶</a></p>
+</li>
+          <li class="normal" id="section-8.3-4.3">
+            <p id="section-8.3-4.3.1">a DNS response that, as described above, discards the cached
+policy.<a href="#section-8.3-4.3.1" class="pilcrow">¶</a></p>
+</li>
+        </ul>
+<p id="section-8.3-5">Repeated failures cannot extend this interval (Section 3.4.2 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-8.3-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="cache-results">
@@ -2299,7 +2347,8 @@ this interval (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xr
 <span class="bcp14">MUST NOT</span> exceed the shorter of one hour and the DNS answer's
 lifetime. Use the negative TTL from <span>[<a href="#RFC2308" class="cite xref">RFC2308</a>]</span> for NXDOMAIN or
 NODATA and the remaining TXT record set TTL for an answer with no
-recognized records. Five minutes or the remaining lifetime, if
+recognized records or, under HTTPS-only lookup, no default pointer.
+Five minutes or the remaining lifetime, if
 shorter, is <span class="bcp14">RECOMMENDED</span>. The same cap <span class="bcp14">SHOULD</span> apply to an explicit
 denial so that a new authorization takes effect promptly.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
 <p id="section-8.4-2">Consumers <span class="bcp14">MAY</span> briefly cache Indeterminate results to limit retries.
@@ -2382,10 +2431,18 @@ A forged Negative result can deny service, but cannot authorize an
 issuer. A poisoned resolver can repeat a false answer each time the
 consumer refreshes, beyond the consumer's own cache limits.<a href="#section-9.4-1" class="pilcrow">¶</a></p>
 <p id="section-9.4-2">Subject Authorities <span class="bcp14">SHOULD</span> sign <code>_oauth-issuer-policy.{A}</code> with
-DNSSEC. Consumers performing DNSSEC validation <span class="bcp14">MUST</span> classify a
-validation failure as Indeterminate. Other consumers <span class="bcp14">SHOULD</span> use
-an authenticated channel to a trusted resolver, such as DNS over
-HTTPS or DNS over TLS.<a href="#section-9.4-2" class="pilcrow">¶</a></p>
+DNSSEC. Consumers <span class="bcp14">MUST</span> validate the answer to that query, including
+a negative answer, with DNSSEC (<span>[<a href="#RFC4033" class="cite xref">RFC4033</a>]</span>, <span>[<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>), either
+themselves or through a trusted validating resolver reached over an
+authenticated channel, such as DNS over HTTPS or DNS over TLS
+(<span><a href="https://rfc-editor.org/rfc/rfc4035#section-4.9.3" class="relref">Section 4.9.3</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>). A Secure or Insecure answer is
+processed. A consumer relying on a resolver treats an answer as
+Insecure only if that resolver validates every answer, because an
+unset AD bit alone does not distinguish an insecure zone from an
+unvalidated answer. Any other validation result, including Bogus, no trust
+anchor, or validation that is unavailable, is Indeterminate. This
+requirement does not cover address lookups for a policy host, which
+TLS authenticates.<a href="#section-9.4-2" class="pilcrow">¶</a></p>
 <p id="section-9.4-3">Consumers <span class="bcp14">MUST</span> discard records whose <code>authority=</code> differs from <code>A</code>
 (<a href="#dii-lookup" class="auto internal xref">Section 6</a>), which prevents a wildcard carrying another
 domain's authorization from applying to the queried namespace.
@@ -2531,7 +2588,7 @@ before enabling enforcement. Guest users depend on their own
 domain's authorization.<a href="#section-11-1" class="pilcrow">¶</a></p>
 <p id="section-11-2">Before adding DAI to its Trust Policy, a Resource Authorization
 Server can record lookup outcomes and match results without
-affecting acceptance (<a href="#privacy" class="auto internal xref">Section 10</a>). Once listed, the method is
+affecting acceptance. Once listed, the method is
 mandatory (Section 3.2.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), and publishers
 cannot waive enforcement.<a href="#section-11-2" class="pilcrow">¶</a></p>
 <p id="section-11-3">Subject Authorities <span class="bcp14">SHOULD</span> lower DNS TTLs in advance of a host
@@ -2684,8 +2741,8 @@ registered unless its specification defines a new version token,
 because older consumers would otherwise ignore the restriction.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 <p id="section-12.4-3">For the initial entries the Change Controller is the IETF and the
 Reference is <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a> of this document.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
-<table class="center" id="table-4">
-          <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
+<table class="center" id="table-5">
+          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Directive Name</th>
@@ -2749,8 +2806,8 @@ enclosing object, so it cannot name members inside issuer entries.<a href="#sect
 <p id="section-12.5-4">For the initial entries the Change Controller is the IETF and the
 Reference is <a href="#dii-document" class="auto internal xref">Section 4</a> of this document. The additional
 reference for <code>crit</code> is Section 4.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-12.5-4" class="pilcrow">¶</a></p>
-<table class="center" id="table-5">
-          <caption><a href="#table-5" class="selfRef">Table 5</a></caption>
+<table class="center" id="table-6">
+          <caption><a href="#table-6" class="selfRef">Table 6</a></caption>
 <thead>
             <tr>
               <th class="text-left" rowspan="1" colspan="1">Member Name</th>
@@ -2961,6 +3018,14 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
         <dd>
 <span class="refAuthor">Klyne, G.</span> and <span class="refAuthor">C. Newman</span>, <span class="refTitle">"Date and Time on the Internet: Timestamps"</span>, <span class="seriesInfo">RFC 3339</span>, <span class="seriesInfo">DOI 10.17487/RFC3339</span>, <time datetime="2002-07" class="refDate">July 2002</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc3339">https://www.rfc-editor.org/rfc/rfc3339</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="RFC4033">[RFC4033]</dt>
+        <dd>
+<span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Austein, R.</span>, <span class="refAuthor">Larson, M.</span>, <span class="refAuthor">Massey, D.</span>, and <span class="refAuthor">S. Rose</span>, <span class="refTitle">"DNS Security Introduction and Requirements"</span>, <span class="seriesInfo">RFC 4033</span>, <span class="seriesInfo">DOI 10.17487/RFC4033</span>, <time datetime="2005-03" class="refDate">March 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4033">https://www.rfc-editor.org/rfc/rfc4033</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC4035">[RFC4035]</dt>
+        <dd>
+<span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Austein, R.</span>, <span class="refAuthor">Larson, M.</span>, <span class="refAuthor">Massey, D.</span>, and <span class="refAuthor">S. Rose</span>, <span class="refTitle">"Protocol Modifications for the DNS Security Extensions"</span>, <span class="seriesInfo">RFC 4035</span>, <span class="seriesInfo">DOI 10.17487/RFC4035</span>, <time datetime="2005-03" class="refDate">March 2005</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc4035">https://www.rfc-editor.org/rfc/rfc4035</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="RFC5234">[RFC5234]</dt>
         <dd>
 <span class="refAuthor">Crocker, D., Ed.</span> and <span class="refAuthor">P. Overell</span>, <span class="refTitle">"Augmented BNF for Syntax Specifications: ABNF"</span>, <span class="seriesInfo">STD 68</span>, <span class="seriesInfo">RFC 5234</span>, <span class="seriesInfo">DOI 10.17487/RFC5234</span>, <time datetime="2008-01" class="refDate">January 2008</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc5234">https://www.rfc-editor.org/rfc/rfc5234</a>&gt;</span>. </dd>
@@ -3077,6 +3142,10 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
 <dt id="RFC8785">[RFC8785]</dt>
         <dd>
 <span class="refAuthor">Rundgren, A.</span>, <span class="refAuthor">Jordan, B.</span>, and <span class="refAuthor">S. Erdtman</span>, <span class="refTitle">"JSON Canonicalization Scheme (JCS)"</span>, <span class="seriesInfo">RFC 8785</span>, <span class="seriesInfo">DOI 10.17487/RFC8785</span>, <time datetime="2020-06" class="refDate">June 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8785">https://www.rfc-editor.org/rfc/rfc8785</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8914">[RFC8914]</dt>
+        <dd>
+<span class="refAuthor">Kumari, W.</span>, <span class="refAuthor">Hunt, E.</span>, <span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Hardaker, W.</span>, and <span class="refAuthor">D. Lawrence</span>, <span class="refTitle">"Extended DNS Errors"</span>, <span class="seriesInfo">RFC 8914</span>, <span class="seriesInfo">DOI 10.17487/RFC8914</span>, <time datetime="2020-10" class="refDate">October 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8914">https://www.rfc-editor.org/rfc/rfc8914</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9989">[RFC9989]</dt>
         <dd>
@@ -3553,17 +3622,20 @@ to be named in <code>crit</code>.<a href="#appendix-D-3.2.1" class="pilcrow">¶<
 and a <code>valid_from</code> earlier than <code>valid_until</code>.
 Make the DNS ABNF normative. Forbid queries in OAuth issuer
 identifiers and userinfo in pointers (#34). In HTTPS-only
-mode, a valid record set without the default pointer yields
-Indeterminate (#34, #46).<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
+mode, a valid record set without the default pointer is
+Negative (#34, #46).<a href="#appendix-D-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.4">
           <p id="appendix-D-3.4.1">Move signed policies and the <code>issuer-authorization-policy+jwt</code>
 registration here (#21), recommending <code>Ed25519</code> over the
 deprecated <code>EdDSA</code>. Add <code>key=</code> and rollover (#24).
 Recommend pinning for critical signatures and DNSSEC for the
-records (#46). Add shared-host guidance. Reject a policy whose
+records (#46), and require consumers to validate DNSSEC. Add
+shared-host guidance. Reject a policy whose
 supplied signature a consumer processes and cannot verify, or
-whose <code>iat</code> is in the future or <code>exp</code> does not follow <code>iat</code>.<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
+whose <code>iat</code> is in the future or <code>exp</code> does not follow <code>iat</code>.
+Require a processed signature to cover every decision-affecting
+member.<a href="#appendix-D-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.5">
           <p id="appendix-D-3.5.1">Bound caching and withdrawal latency (#25), honoring HTTP
@@ -3575,18 +3647,27 @@ the HTTPS-only opt-in (#54), a changed pointer, or <code>key=</code>
 requirements the policy does not meet.<a href="#appendix-D-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.6">
-          <p id="appendix-D-3.6.1">Authorize only <code>email</code> unless an entry lists other formats.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.6.1">Use cached evidence only where it meets the current request,
+and define which failures allow stale use. Discard an inline
+cache when a pointer appears, and evict on a result that is not
+stored. Cap signed-policy clock skew at five minutes and compare
+<code>typ</code> as RFC 7515 specifies. Classify only complete DNS answers,
+make member syntax strict, act as a private cache, and keep the
+24-hour limit across 304 responses.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.7">
-          <p id="appendix-D-3.7.1">Use example namespaces with explicit public suffix rules
-(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Clarify related
-mechanisms (#29) and outline federation binding (#20).<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-D-3.7.1">Authorize only <code>email</code> unless an entry lists other formats.<a href="#appendix-D-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.8">
-          <p id="appendix-D-3.8.1">Consolidate lookup, verification, and failure handling.
+          <p id="appendix-D-3.8.1">Use example namespaces with explicit public suffix rules
+(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Clarify related
+mechanisms (#29) and outline federation binding (#20).<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.9">
+          <p id="appendix-D-3.9.1">Consolidate lookup, verification, and failure handling.
 Present future extensions as open questions. Describe the
 Trust Method first, summarize lookup outcomes in a table, and
-add DNS record and signed-policy examples.<a href="#appendix-D-3.8.1" class="pilcrow">¶</a></p>
+add DNS record and signed-policy examples.<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-00<a href="#appendix-D-4" class="pilcrow">¶</a></p>

@@ -232,10 +232,12 @@ DNS records to the same model.
 
 `last_updated`
 : OPTIONAL. Publication time in {{RFC3339}} date-time format.
-  This member does not affect authorization.
+  This member does not affect authorization, but a value that is not
+  a date-time still makes the policy malformed.
 
 `signed_policy`
-: OPTIONAL. String containing a signed JWT ({{signed-policy}}).
+: OPTIONAL. String containing a signed JWT ({{signed-policy}}). A
+  consumer that does not process it checks only that it is a string.
 
 `crit`
 : OPTIONAL. Nonempty array of member names processed under
@@ -247,9 +249,11 @@ DNS records to the same model.
 Consumers MUST reject the whole policy as malformed if a required
 member is missing, a recognized member has the wrong type or
 violates a constraint, or a member name occurs twice in the policy
-object or an issuer object. Consumers MUST ignore unknown members
-unless named in `crit`. {{signed-policy}} specifies when to process
-the JWT.
+object, an issuer object, or a processed `signed_policy` payload.
+Consumers MUST ignore unknown members unless named in `crit`.
+{{signed-policy}} specifies when to process the JWT. Date-time
+members use the `date-time` production of
+{{Section 5.6 of RFC3339}}, which permits a lowercase `t` and `z`.
 
 Each object in `authorized_issuers` describes one authorization,
 and {{dii-verification}} applies all constraints within a single
@@ -387,9 +391,9 @@ older, longer-lived policy.
 When processing a JWT, consumers MUST use the signed values and
 reject any conflict with the outer document. Compare parsed JSON
 values, ignoring object member order and insignificant whitespace
-(see {{RFC8785}}). Consumers can use additional unsigned members
-under the normal rules for unknown members, subject to the
-following restriction.
+but not array order (see {{RFC8785}}). Consumers can use additional
+unsigned members under the normal rules for unknown members,
+subject to the following restriction.
 
 When `key=` or local policy requires object-level integrity,
 consumers MUST verify the JWT before acting on the policy and

@@ -58,9 +58,9 @@ normative:
 
 informative:
   OIDF-WKB:
-    title: "OpenID Federation Well-Known Binding 1.0"
-    target: https://dickhardt.github.io/well-known-binding/main.html
-    date: 2026-11-11
+    title: "OpenID Federation Well-Known Binding 1.0 - Draft 00"
+    target: https://openid.net/specs/openid-federation-well-known-binding-1_0.html
+    date: 2026-12-07
     author:
       - name: Dick Hardt
         ins: D. Hardt

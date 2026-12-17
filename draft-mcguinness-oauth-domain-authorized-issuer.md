@@ -625,9 +625,8 @@ After steps 1 and 2 of {{dii-lookup}}, the Resource Authorization
 Server MUST apply these rules to the validated records.
 
 1. Check for the exact opt-in in {{dedicated-policy-host}}. If
-   no remaining record contains the default `uri=`, stop with an
-   Indeterminate result and discard the cached policy as specified
-   in {{cache-replacement}}.
+   no remaining record contains the default `uri=`, the result is
+   Negative: the Subject Authority has not opted in to this mode.
 2. Fetch the policy at the independently constructed default URL
    ({{dii-https-url}}) and enforce any `key=` directives. Failure
    to resolve the dedicated host is Indeterminate.
@@ -646,8 +645,8 @@ Affirmative.
 |-|-|-|
 | Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Method satisfied |
 | Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | Reject |
-| The TXT query at `_oauth-issuer-policy.{A}` returns NXDOMAIN, or NOERROR with no recognized records | Negative | Reject |
-| Withdrawn HTTPS-only opt-in, or failed retrieval after a pointer change or with `key=` requirements the cached policy does not meet | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
+| The TXT query at `_oauth-issuer-policy.{A}` returns NXDOMAIN, or NOERROR with no recognized records; under HTTPS-only lookup, also valid records without the default pointer | Negative | Reject |
+| Failed retrieval after a pointer change or with `key=` requirements the cached policy does not meet | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
 | Any other failure, including failure to resolve or reach the policy host | Indeterminate | Reject unless {{dii-caching}} permits cached evidence |
 
 A valid 304 retains the cached policy's state
@@ -772,12 +771,10 @@ preserving the lookup state and the original age of the cache entry.
 
 An Affirmative or Negative live result, including an explicit
 denial, replaces the cached entry, or removes it if the result is
-not stored ({{freshness}}). Under HTTPS-only lookup, a
-valid DNS response with recognized records but no remaining
-pointer to the default URL withdraws the opt-in. The consumer MUST
-discard any policy cached for that Subject Authority even though
-the lookup is Indeterminate ({{https-only-lookup}}).
-A malformed response does not establish withdrawal.
+not stored ({{freshness}}). Under HTTPS-only lookup, a valid DNS
+response without the default pointer is Negative
+({{https-only-lookup}}) and so replaces the cached entry. A
+malformed response is Indeterminate and withdraws nothing.
 
 A valid DNS response with recognized records also ends a cached
 policy's use if its `uri=` differs from the one used to retrieve
@@ -808,7 +805,8 @@ Consumers SHOULD cache Negative results to limit lookup work, but
 MUST NOT exceed the shorter of one hour and the DNS answer's
 lifetime. Use the negative TTL from {{RFC2308}} for NXDOMAIN or
 NODATA and the remaining TXT record set TTL for an answer with no
-recognized records. Five minutes or the remaining lifetime, if
+recognized records or, under HTTPS-only lookup, no default pointer.
+Five minutes or the remaining lifetime, if
 shorter, is RECOMMENDED. The same cap SHOULD apply to an explicit
 denial so that a new authorization takes effect promptly.
 
@@ -1548,8 +1546,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     and a `valid_from` earlier than `valid_until`.
     Make the DNS ABNF normative. Forbid queries in OAuth issuer
     identifiers and userinfo in pointers (#34). In HTTPS-only
-    mode, a valid record set without the default pointer yields
-    Indeterminate (#34, #46).
+    mode, a valid record set without the default pointer is
+    Negative (#34, #46).
   * Move signed policies and the `issuer-authorization-policy+jwt`
     registration here (#21), recommending `Ed25519` over the
     deprecated `EdDSA`. Add `key=` and rollover (#24).

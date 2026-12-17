@@ -72,6 +72,10 @@ informative:
     title: "OpenID Federation Trust Methods for Identity Assertion Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/
     date: false
+  I-D.carleton-workload-authz-grant:
+    title: "Workload Authorization Grant"
+    target: https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/
+    date: false
   I-D.shankarlingam-oauth-agent-dns-link:
     title: "Linking an Agent's DNS Name to its OAuth Client"
     target: https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/
@@ -1096,9 +1100,9 @@ Issue numbers refer to the
 
 | Topic | Question |
 |-|-|
+| Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? For example, Workload Authorization Grants {{I-D.carleton-workload-authz-grant}} carry no namespace-bound identifier and need no client authentication, so one policy cannot require namespace or client methods for ID-JAG and also cover them. A binding for that profile would also make step 2 of {{rasp}} reject its grants at any server whose policy omits the profile. |
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
-| Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
-| Issuer trust in ID-JAG | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution? |
+| Issuer trust and registration | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution, or a grant profile's issuer registration, such as in Section 6 of {{I-D.carleton-workload-authz-grant}}? |
 | Client recognition placement (#47) | Should this document define the `client_recognition` category and `client_trust_methods` member, so that a client method without federation does not depend on {{FEDERATION}}? |
 | Client recognition methods (#47) | What evidence identifies a client named by DNS, as in {{I-D.shankarlingam-oauth-agent-dns-link}}, or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |

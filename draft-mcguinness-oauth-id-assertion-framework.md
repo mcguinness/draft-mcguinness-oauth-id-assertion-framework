@@ -104,8 +104,10 @@ The Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}
 is a profile of the JWT bearer grant {{RFC7523}}. A client presents
 an identity assertion from one authorization server to another,
 the Resource Authorization Server. The Resource Authorization
-Server decides whether to trust the issuer for the named subject,
-including across trust domains {{RFC10092}}.
+Server decides whether to trust the issuer for the named subject.
+Identity and Authorization Chaining {{RFC10092}} defines how such a
+grant crosses trust domains, and this framework defines how the
+receiving server evaluates trust in its issuer.
 
 Verifying the issuer's signature does not establish its authority
 over an email domain. In the nOAuth account takeover
@@ -202,6 +204,14 @@ for example, requires a trust relationship with the audience
 trust is outside the scope of this document.
 
 ## Relationship to Existing Mechanisms
+
+{{RFC10092}} assumes a trust relationship between the issuing and
+receiving trust domains ({{Section 2.1 of RFC10092}}) and lets the
+receiving authorization server deny a grant by policy
+({{Section 2.4.2 of RFC10092}}). This framework defines how that
+server publishes the policy and checks it. Obtaining the grant and
+transcribing claims remain governed by {{RFC10092}} and the grant
+profile.
 
 WebFinger {{RFC7033}} and OpenID Connect Discovery
 {{OIDC-DISCOVERY}} help clients find issuers, whereas this framework
@@ -1130,6 +1140,8 @@ the same tracker as {{questions}}.
   * Revise examples (#29), move the FAQ and future extensions to the
     tracker (#38), remove the design rationale and observability
     guidance, add {{questions}}, and shorten the text.
+  * Relate the framework to {{RFC10092}}, which leaves trust in the
+    grant issuer to the receiving server's policy.
 
 -00
 

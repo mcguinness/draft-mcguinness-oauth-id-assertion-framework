@@ -72,14 +72,15 @@ informative:
     title: "OpenID Federation Trust Methods for Identity Assertion Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/
     date: false
+  I-D.carleton-workload-authz-grant:
+    title: "Workload Authorization Grant"
+    target: https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/
+    date: false
   I-D.shankarlingam-oauth-agent-dns-link:
     title: "Linking an Agent's DNS Name to its OAuth Client"
     target: https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/
     date: false
-  I-D.ietf-oauth-identity-chaining:
-    title: "OAuth Identity and Authorization Chaining Across Domains"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/
-    date: false
+  RFC10092:
   NOAUTH:
     title: "nOAuth: How Microsoft OAuth Misconfiguration Can Lead to Full Account Takeover"
     target: https://www.descope.com/blog/post/noauth
@@ -92,10 +93,12 @@ informative:
 --- abstract
 
 This document defines how an OAuth authorization server publishes
-and enforces its requirements for trusting the issuer of an
-Identity Assertion JWT Authorization Grant (ID-JAG). The server
-advertises a JSON Trust Policy in its metadata and checks the
-assertion at the token endpoint. Companion specifications define
+and enforces its requirements for trusting the issuer of a JWT
+authorization grant. The server advertises a JSON Trust Policy in
+its metadata and checks the assertion at the token endpoint. This
+document binds these rules to the Identity Assertion JWT
+Authorization Grant (ID-JAG), and other grant profiles can define
+their own bindings. Companion specifications define
 methods based on OpenID Federation and on authorization by the
 owner of a DNS domain.
 
@@ -107,8 +110,10 @@ The Identity Assertion JWT Authorization Grant (ID-JAG) {{ID-JAG}}
 is a profile of the JWT bearer grant {{RFC7523}}. A client presents
 an identity assertion from one authorization server to another,
 the Resource Authorization Server. The Resource Authorization
-Server decides whether to trust the issuer for the named subject,
-including across trust domains {{I-D.ietf-oauth-identity-chaining}}.
+Server decides whether to trust the issuer for the named subject.
+Identity and Authorization Chaining {{RFC10092}} defines how such a
+grant crosses trust domains, and this framework defines how the
+receiving server evaluates trust in its issuer.
 
 Verifying the issuer's signature does not establish its authority
 over an email domain. In the nOAuth account takeover
@@ -205,6 +210,14 @@ for example, requires a trust relationship with the audience
 trust is outside the scope of this document.
 
 ## Relationship to Existing Mechanisms
+
+{{RFC10092}} assumes a trust relationship between the issuing and
+receiving trust domains ({{Section 2.1 of RFC10092}}) and lets the
+receiving authorization server deny a grant by policy
+({{Section 2.4.2 of RFC10092}}). This framework defines how that
+server publishes the policy and checks it. Obtaining the grant and
+transcribing claims remain governed by {{RFC10092}} and the grant
+profile.
 
 WebFinger {{RFC7033}} and OpenID Connect Discovery
 {{OIDC-DISCOVERY}} help clients find issuers, whereas this framework
@@ -902,7 +915,13 @@ its HTTP cache lifetime. Methods set separate limits for evidence
 
 Published trust anchors and methods can reveal relationships
 between deployments. Operators SHOULD publish only what clients
-need to decide whether to request an assertion.
+need to decide whether to request an assertion. Because any client
+can retrieve the Trust Policy, it suits ecosystem-level criteria,
+such as trust anchors and required methods, rather than issuer
+allow lists. Section 9.7 of {{ID-JAG}} likewise keeps issuer allow
+lists out of `authorization_grant_profiles_supported` and requires
+client authentication before disclosing issuer-specific acceptance
+information.
 
 DNS resolvers and policy hosts learn the domain being checked
 (Section 10 of {{DAI}}). Resource Authorization Servers SHOULD
@@ -1081,9 +1100,9 @@ Issue numbers refer to the
 
 | Topic | Question |
 |-|-|
+| Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? For example, Workload Authorization Grants {{I-D.carleton-workload-authz-grant}} carry no namespace-bound identifier and need no client authentication, so one policy cannot require namespace or client methods for ID-JAG and also cover them. A binding for that profile would also make step 2 of {{rasp}} reject its grants at any server whose policy omits the profile. |
 | Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
-| Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? |
-| Issuer trust in ID-JAG | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution? |
+| Issuer trust and registration | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution, or a grant profile's issuer registration, such as in Section 6 of {{I-D.carleton-workload-authz-grant}}? |
 | Client recognition placement (#47) | Should this document define the `client_recognition` category and `client_trust_methods` member, so that a client method without federation does not depend on {{FEDERATION}}? |
 | Client recognition methods (#47) | What evidence identifies a client named by DNS, as in {{I-D.shankarlingam-oauth-agent-dns-link}}, or one whose registered `client_id` differs from its federation Entity Identifier? |
 | Transient failures | Can a retry signal avoid revealing the trust decision? |
@@ -1133,6 +1152,8 @@ the same tracker as {{questions}}.
   * Revise examples (#29), move the FAQ and future extensions to the
     tracker (#38), remove the design rationale and observability
     guidance, add {{questions}}, and shorten the text.
+  * Relate the framework to {{RFC10092}}, which leaves trust in the
+    grant issuer to the receiving server's policy.
 
 -00
 

@@ -323,8 +323,9 @@ client to act for a user. The grant profile binds the assertion to
 the client. For ID-JAG, Section 4.4.1 of {{ID-JAG}} requires the
 `client_id` claim to identify the authenticated client.
 
-All evidence sources listed for this category are equally trusted
-(Section 3.3 of {{TRUST-FRAMEWORK}}). A `client_recognition` method
+All evidence sources listed for this category are equally trusted,
+as Section 3.3 of {{TRUST-FRAMEWORK}} states for
+`issuer_authentication`. A `client_recognition` method
 specification MAY accept evidence from any of them.
 
 ## The `client_trust_methods` Member {#client-trust-methods}

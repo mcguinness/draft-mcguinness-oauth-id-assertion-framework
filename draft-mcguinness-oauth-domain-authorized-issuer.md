@@ -626,7 +626,8 @@ Server MUST apply these rules to the validated records.
 
 1. Check for the exact opt-in in {{dedicated-policy-host}}. If
    no remaining record contains the default `uri=`, the result is
-   Negative: the Subject Authority has not opted in to this mode.
+   Negative and the lookup stops without an HTTPS fetch: the
+   Subject Authority has not opted in to this mode.
 2. Fetch the policy at the independently constructed default URL
    ({{dii-https-url}}) and enforce any `key=` directives. Failure
    to resolve the dedicated host is Indeterminate.

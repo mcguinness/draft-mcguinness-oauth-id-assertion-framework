@@ -1,5 +1,5 @@
 ---
-title: "OpenID Federation Trust Methods for Identity Assertion Grants"
+title: "OpenID Federation Trust Methods for JWT Authorization Grants"
 abbrev: "Federation Trust Methods"
 docname: draft-mcguinness-oauth-id-assertion-federation-latest
 date: 2026-11-16

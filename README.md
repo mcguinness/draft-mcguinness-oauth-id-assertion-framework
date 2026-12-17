@@ -34,7 +34,7 @@ Two parties publish policy, and they are easy to confuse:
    * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer)
    * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-domain-authorized-issuer)
 
-3. **OpenID Federation Trust Methods for Identity Assertion Grants
+3. **OpenID Federation Trust Methods for JWT Authorization Grants
    (FED)**: `openid_federation`, which authenticates the issuer
    through an OpenID Federation trust chain, and
    `openid_federation_client`, which recognizes the client presenting

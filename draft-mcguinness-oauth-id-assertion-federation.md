@@ -407,7 +407,7 @@ errors, take precedence over assertion processing errors.
 
 The client is the leaf for {{federation-checks}}. When the policy
 lists this method, it applies to every token request presenting an
-identity assertion, including the client's first request.
+assertion, including the client's first request.
 
 ~~~ json
 {
@@ -606,7 +606,7 @@ Member Name:
 : `client_trust_methods`
 
 Member Description:
-: Trust Methods required of the client presenting an identity assertion
+: Trust Methods required of the client presenting an assertion
 
 Decision-Affecting:
 : Yes

@@ -233,15 +233,15 @@ of {{DAI}} compares the domain check with other uses of DNS.
 This document uses OAuth 2.0 terminology {{RFC6749}}.
 
 Resource Authorization Server:
-: The OAuth authorization server that evaluates the identity
-  assertion and issues access tokens for a protected resource.
+: The OAuth authorization server that evaluates the assertion and
+  issues access tokens for a protected resource.
 
-Identity assertion:
+Assertion:
 : A signed statement about a subject that a client presents as an
   authorization grant, typically a JSON Web Token (JWT) {{RFC7519}}.
 
 Grant Issuer:
-: The service that issues the identity assertion. The JWT `iss`
+: The service that issues the assertion. The JWT `iss`
   value is its `issuer` in {{RFC8414}} and {{OIDC-DISCOVERY}}
   metadata and its Entity Identifier in {{OIDF-FEDERATION}}.
   One party, such as an agent platform, can act as both Grant
@@ -634,7 +634,7 @@ To select a Grant Issuer, the client follows these steps.
    ({{combination-rule}}).
 5. Check that the issuer can supply any required Subject Identifier
    in a format the policy accepts.
-6. Request the identity assertion from that issuer.
+6. Request the assertion from that issuer.
 
 The policy does not guarantee acceptance of any particular assertion.
 

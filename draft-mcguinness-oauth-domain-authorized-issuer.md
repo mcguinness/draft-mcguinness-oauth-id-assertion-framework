@@ -313,9 +313,10 @@ start of 2027, and the second issuer can act only for one tenant.
 
 A `signed_policy` protects the members it carries as claims, but
 the outer document still contains `subject_authority` and
-`authorized_issuers`. A signature covers the full decision only
-when the JWT includes every decision-affecting member the consumer
-uses (Section 2 of {{TRUST-FRAMEWORK}}).
+`authorized_issuers`. A consumer that processes the JWT requires it
+to carry every decision-affecting member the consumer uses
+(Section 2 of {{TRUST-FRAMEWORK}}), so a processed signature always
+covers the full decision.
 
 ### When to Verify {#when-to-verify}
 
@@ -324,15 +325,14 @@ the channel that delivered the policy, using either a `key=` pin
 ({{dii-dns-record}}) or a key configured out of band for the
 Subject Authority.
 
-- With `key=` or a local requirement for object-level integrity,
-  the consumer verifies the JWT and checks that it covers the
-  full decision ({{policy-integrity}}).
-- Listing `signed_policy` in `crit` requires signature processing.
-  A publisher doing so SHOULD also publish `key=`.
-- Otherwise, a consumer processes a supplied JWT if it has an
-  acceptable key. Without one, it ignores the JWT and evaluates
-  the unsigned members, with no protection against tampering or
-  replay by the policy host.
+| Case | Consumer behavior |
+|-|-|
+| `key=` is published, `signed_policy` is listed in `crit`, or local policy requires object-level integrity | Verify the JWT and require full coverage ({{policy-integrity}}); a missing JWT or unavailable key makes the policy malformed |
+| A JWT is supplied and the consumer has an acceptable key | Verify the JWT and require full coverage |
+| No JWT is supplied, or the consumer has no acceptable key | Ignore any JWT and evaluate the unsigned members, with no protection against tampering or replay by the policy host |
+
+A publisher listing `signed_policy` in `crit` SHOULD also publish
+`key=`.
 
 Consumers MUST reject the policy as malformed if required
 verification is unavailable or a required signature is missing.
@@ -395,17 +395,16 @@ older, longer-lived policy.
 When processing a JWT, consumers MUST use the signed values and
 reject any conflict with the outer document. Compare parsed JSON
 values, ignoring object member order and insignificant whitespace
-but not array order (see {{RFC8785}}). Consumers can use additional
-unsigned members under the normal rules for unknown members,
-subject to the following restriction.
+but not array order (see {{RFC8785}}).
 
-When `key=` or local policy requires object-level integrity,
-consumers MUST verify the JWT before acting on the policy and
-MUST NOT use unsigned decision-affecting members. A missing
-recognized decision-affecting member needed for evaluation,
-including an outer `crit` with no signed counterpart, makes the
-policy malformed. Consumers apply the signed `crit` even if the outer
-copy was removed.
+A processed JWT carries the whole decision. Consumers MUST verify
+it before acting on the policy and MUST NOT use unsigned
+decision-affecting members. A recognized decision-affecting member
+needed for evaluation that the JWT omits, including an outer `crit`
+with no signed counterpart, makes the policy malformed. Consumers
+apply the signed `crit` even if the outer copy was removed. Unsigned
+members that do not affect the decision, such as `last_updated`,
+follow the normal rules for unknown members.
 
 # Publication
 
@@ -1559,6 +1558,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     shared-host guidance. Reject a policy whose
     supplied signature a consumer processes and cannot verify, or
     whose `iat` is in the future or `exp` does not follow `iat`.
+    Require a processed signature to cover every decision-affecting
+    member.
   * Bound caching and withdrawal latency (#25), honoring HTTP
     `no-store`, `no-cache`, and `must-revalidate`. Limit signed
     policies to 24 hours and retain the highest accepted `iat`

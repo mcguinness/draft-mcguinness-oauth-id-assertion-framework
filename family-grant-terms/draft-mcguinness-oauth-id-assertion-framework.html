@@ -2316,7 +2316,8 @@ validation rules (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12
 </li>
         <li class="normal" id="section-6-2.2">
           <p id="section-6-2.2.1">How the Resource Authorization Server locates the issuer's
-<code>jwks_uri</code> (<a href="#key-binding" class="auto internal xref">Section 5.4</a>).<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+<code>jwks_uri</code>, if the profile uses one, and any limit the profile
+places on the key sources in <a href="#key-binding" class="auto internal xref">Section 5.4</a>.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-6-2.3">
           <p id="section-6-2.3.1">How it identifies the subject, including any identifiers that
@@ -3049,8 +3050,9 @@ grant issuer to the receiving server's policy.<a href="#appendix-C-3.9.1" class=
         <li class="normal" id="appendix-C-3.10">
           <p id="appendix-C-3.10.1">Retitle for JWT authorization grants, with ID-JAG as the only
 binding. Rename the Assertion Issuer to the Grant Issuer, the
-metadata parameter to <code>grant_issuer_trust_policy_uri</code>, and the
-registries, and list what a binding specifies.<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
+metadata parameter <code>identity_assertion_trust_policy_uri</code> to
+<code>grant_issuer_trust_policy_uri</code>, and the registries, and list
+what a binding specifies.<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

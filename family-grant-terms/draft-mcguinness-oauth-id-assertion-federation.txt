@@ -429,8 +429,9 @@ Table of Contents
 5.4.  The openid_federation_client Trust Method
 
    The client is the leaf for Section 3.  When the policy lists this
-   method, it applies to every token request presenting an assertion,
-   including the client's first request.
+   method, it applies to every token request within the scope of
+   Section 5.2 of [TRUST-FRAMEWORK], including the client's first
+   request.
 
    {
      "method": "openid_federation_client",

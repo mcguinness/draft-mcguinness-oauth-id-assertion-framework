@@ -1709,8 +1709,9 @@ errors, take precedence over assertion processing errors.<a href="#section-5.3-4
 <a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-the-openid_federation_clien" class="section-name selfRef">The <code>openid_federation_client</code> Trust Method</a>
         </h3>
 <p id="section-5.4-1">The client is the leaf for <a href="#federation-checks" class="auto internal xref">Section 3</a>. When the policy
-lists this method, it applies to every token request presenting an
-assertion, including the client's first request.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+lists this method, it applies to every token request within the
+scope of Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>, including the client's
+first request.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-5.4-2">
 <pre>
 {

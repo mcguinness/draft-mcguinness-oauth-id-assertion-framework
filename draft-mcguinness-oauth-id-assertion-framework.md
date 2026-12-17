@@ -771,18 +771,25 @@ step 4 when the method resolves the key (Section 4 of {{FEDERATION}}).
 
 # Grant Profile Bindings {#bindings}
 
-A binding identifies the grant profile, the claims that Trust
-Methods evaluate, how the Resource Authorization Server identifies
-the subject, and how it locates the issuer's `jwks_uri`.
+A binding specifies the following.
+
+- The grant profile identifier and how the Resource Authorization
+  Server recognizes the profile's assertions. Grant profiles whose
+  assertions the same issuer can sign need mutually exclusive
+  validation rules ({{Section 3.12 of RFC8725}}), such as distinct
+  `typ` values.
+- How the Resource Authorization Server locates the issuer's
+  `jwks_uri` ({{key-binding}}).
+- How it identifies the subject, including any identifiers that
+  distinguish subjects within an issuer, such as a tenant
+  ({{subject-use}}).
+- The claims that Trust Methods evaluate.
 
 If a namespace method can apply, the binding MUST identify the
 claim and format used to determine the Subject Authority.
 
-Grant profiles whose assertions the same issuer can sign need
-mutually exclusive validation rules ({{Section 3.12 of RFC8725}}),
-such as distinct `typ` values. Equal `iss` and `sub` values alone
-do not establish that assertions under different grant profiles
-identify the same subject.
+Equal `iss` and `sub` values alone do not establish that assertions
+under different grant profiles identify the same subject.
 
 ## ID-JAG {#id-jag-profile}
 

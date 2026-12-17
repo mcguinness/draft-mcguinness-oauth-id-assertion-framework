@@ -14,10 +14,12 @@ Expires: 20 May 2027
 Abstract
 
    This document defines how an OAuth authorization server publishes and
-   enforces its requirements for trusting the issuer of an Identity
-   Assertion JWT Authorization Grant (ID-JAG).  The server advertises a
-   JSON Trust Policy in its metadata and checks the assertion at the
-   token endpoint.  Companion specifications define methods based on
+   enforces its requirements for trusting the issuer of a JWT
+   authorization grant.  The server advertises a JSON Trust Policy in
+   its metadata and checks the assertion at the token endpoint.  This
+   document binds these rules to the Identity Assertion JWT
+   Authorization Grant (ID-JAG), and other grant profiles can define
+   their own bindings.  Companion specifications define methods based on
    OpenID Federation and on authorization by the owner of a DNS domain.
 
 Discussion Venues
@@ -131,8 +133,10 @@ Table of Contents
    profile of the JWT bearer grant [RFC7523].  A client presents an
    identity assertion from one authorization server to another, the
    Resource Authorization Server.  The Resource Authorization Server
-   decides whether to trust the issuer for the named subject, including
-   across trust domains [I-D.ietf-oauth-identity-chaining].
+   decides whether to trust the issuer for the named subject.  Identity
+   and Authorization Chaining [RFC10092] defines how such a grant
+   crosses trust domains, and this framework defines how the receiving
+   server evaluates trust in its issuer.
 
    Verifying the issuer's signature does not establish its authority
    over an email domain.  In the nOAuth account takeover [NOAUTH], an
@@ -239,6 +243,13 @@ Table of Contents
    is outside the scope of this document.
 
 1.3.  Relationship to Existing Mechanisms
+
+   [RFC10092] assumes a trust relationship between the issuing and
+   receiving trust domains (Section 2.1 of [RFC10092]) and lets the
+   receiving authorization server deny a grant by policy (Section 2.4.2
+   of [RFC10092]).  This framework defines how that server publishes the
+   policy and checks it.  Obtaining the grant and transcribing claims
+   remain governed by [RFC10092] and the grant profile.
 
    WebFinger [RFC7033] and OpenID Connect Discovery [OIDC-DISCOVERY]
    help clients find issuers, whereas this framework evaluates the
@@ -942,7 +953,13 @@ Table of Contents
 
    Published trust anchors and methods can reveal relationships between
    deployments.  Operators SHOULD publish only what clients need to
-   decide whether to request an assertion.
+   decide whether to request an assertion.  Because any client can
+   retrieve the Trust Policy, it suits ecosystem-level criteria, such as
+   trust anchors and required methods, rather than issuer allow lists.
+   Section 9.7 of [ID-JAG] likewise keeps issuer allow lists out of
+   authorization_grant_profiles_supported and requires client
+   authentication before disclosing issuer-specific acceptance
+   information.
 
    DNS resolvers and policy hosts learn the domain being checked
    (Section 10 of [DAI]).  Resource Authorization Servers SHOULD treat
@@ -1178,10 +1195,10 @@ Table of Contents
               Grants", <https://datatracker.ietf.org/doc/draft-
               mcguinness-oauth-id-assertion-federation/>.
 
-   [I-D.ietf-oauth-identity-chaining]
-              "OAuth Identity and Authorization Chaining Across
-              Domains", <https://datatracker.ietf.org/doc/draft-ietf-
-              oauth-identity-chaining/>.
+   [I-D.carleton-workload-authz-grant]
+              "Workload Authorization Grant",
+              <https://datatracker.ietf.org/doc/draft-carleton-workload-
+              authz-grant/>.
 
    [I-D.shankarlingam-oauth-agent-dns-link]
               "Linking an Agent's DNS Name to its OAuth Client",
@@ -1221,6 +1238,12 @@ Table of Contents
               Authentication, Reporting, and Conformance (DMARC)",
               RFC 9989, DOI 10.17487/RFC9989, May 2026,
               <https://www.rfc-editor.org/rfc/rfc9989>.
+
+   [RFC10092] Schwenkschuster, A., Kasselman, P., Burgin, K., Jenkins,
+              M., Campbell, B., and A. Parecki, "OAuth Identity and
+              Authorization Chaining Across Domains", RFC 10092,
+              DOI 10.17487/RFC10092, December 2026,
+              <https://www.rfc-editor.org/rfc/rfc10092>.
 
 Appendix A.  Agent Platform Walkthrough
 
@@ -1263,54 +1286,62 @@ Appendix B.  Open Questions
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
    framework/issues).
 
-      +================+===========================================+
-      | Topic          | Question                                  |
-      +================+===========================================+
-      | Mixed          | When could bilateral configuration cover  |
-      | deployments    | a missing policy without overriding a     |
-      | (#14)          | suppressed denial?                        |
-      +----------------+-------------------------------------------+
-      | Multiple grant | How can a server advertise trust          |
-      | profiles       | requirements per grant profile without    |
-      |                | letting an issuer bypass a required       |
-      |                | category?                                 |
-      +----------------+-------------------------------------------+
-      | Issuer trust   | Under what conditions can a satisfied     |
-      | in ID-JAG      | Trust Policy establish the issuer trust   |
-      |                | that Section 2.1 of [ID-JAG] assumes for  |
-      |                | SSO and subject resolution?               |
-      +----------------+-------------------------------------------+
-      | Client         | Should this document define the           |
-      | recognition    | client_recognition category and           |
-      | placement      | client_trust_methods member, so that a    |
-      | (#47)          | client method without federation does not |
-      |                | depend on [FEDERATION]?                   |
-      +----------------+-------------------------------------------+
-      | Client         | What evidence identifies a client named   |
-      | recognition    | by DNS, as in                             |
-      | methods (#47)  | [I-D.shankarlingam-oauth-agent-dns-link], |
-      |                | or one whose registered client_id differs |
-      |                | from its federation Entity Identifier?    |
-      +----------------+-------------------------------------------+
-      | Transient      | Can a retry signal avoid revealing the    |
-      | failures       | trust decision?                           |
-      +----------------+-------------------------------------------+
-      | Outbound       | Do 20 fetches suffice with both           |
-      | fetches        | federation chains uncached?               |
-      +----------------+-------------------------------------------+
-      | Domain         | How can publishers and servers agree on a |
-      | boundaries     | PSL snapshot when a domain changes        |
-      |                | status?                                   |
-      +----------------+-------------------------------------------+
-      | Organizational | Should the Subject Authority come from    |
-      | domain         | the PSL or from a DNS tree walk, which    |
-      |                | DMARC now uses (Section 4.10 of           |
-      |                | [RFC9989])?                               |
-      +----------------+-------------------------------------------+
-      | Terminology    | Would a shorter name for the Identity     |
-      |                | Assertion Issuer Trust Policy clarify who |
-      |                | publishes it?                             |
-      +----------------+-------------------------------------------+
+    +================+===============================================+
+    | Topic          | Question                                      |
+    +================+===============================================+
+    | Multiple grant | How can a server advertise trust requirements |
+    | profiles       | per grant profile without letting an issuer   |
+    |                | bypass a required category?  For example,     |
+    |                | Workload Authorization Grants                 |
+    |                | [I-D.carleton-workload-authz-grant] carry no  |
+    |                | namespace-bound identifier and need no client |
+    |                | authentication, so one policy cannot require  |
+    |                | namespace or client methods for ID-JAG and    |
+    |                | also cover them.  A binding for that profile  |
+    |                | would also make step 2 of Section 5.2 reject  |
+    |                | its grants at any server whose policy omits   |
+    |                | the profile.                                  |
+    +----------------+-----------------------------------------------+
+    | Mixed          | When could bilateral configuration cover a    |
+    | deployments    | missing policy without overriding a           |
+    | (#14)          | suppressed denial?                            |
+    +----------------+-----------------------------------------------+
+    | Issuer trust   | Under what conditions can a satisfied Trust   |
+    | and            | Policy establish the issuer trust that        |
+    | registration   | Section 2.1 of [ID-JAG] assumes for SSO and   |
+    |                | subject resolution, or a grant profile's      |
+    |                | issuer registration, such as in Section 6 of  |
+    |                | [I-D.carleton-workload-authz-grant]?          |
+    +----------------+-----------------------------------------------+
+    | Client         | Should this document define the               |
+    | recognition    | client_recognition category and               |
+    | placement      | client_trust_methods member, so that a client |
+    | (#47)          | method without federation does not depend on  |
+    |                | [FEDERATION]?                                 |
+    +----------------+-----------------------------------------------+
+    | Client         | What evidence identifies a client named by    |
+    | recognition    | DNS, as in                                    |
+    | methods (#47)  | [I-D.shankarlingam-oauth-agent-dns-link], or  |
+    |                | one whose registered client_id differs from   |
+    |                | its federation Entity Identifier?             |
+    +----------------+-----------------------------------------------+
+    | Transient      | Can a retry signal avoid revealing the trust  |
+    | failures       | decision?                                     |
+    +----------------+-----------------------------------------------+
+    | Outbound       | Do 20 fetches suffice with both federation    |
+    | fetches        | chains uncached?                              |
+    +----------------+-----------------------------------------------+
+    | Domain         | How can publishers and servers agree on a PSL |
+    | boundaries     | snapshot when a domain changes status?        |
+    +----------------+-----------------------------------------------+
+    | Organizational | Should the Subject Authority come from the    |
+    | domain         | PSL or from a DNS tree walk, which DMARC now  |
+    |                | uses (Section 4.10 of [RFC9989])?             |
+    +----------------+-----------------------------------------------+
+    | Terminology    | Would a shorter name for the Identity         |
+    |                | Assertion Issuer Trust Policy clarify who     |
+    |                | publishes it?                                 |
+    +----------------+-----------------------------------------------+
 
                                  Table 5
 
@@ -1362,6 +1393,9 @@ Appendix C.  Document History
    *  Revise examples (#29), move the FAQ and future extensions to the
       tracker (#38), remove the design rationale and observability
       guidance, add Appendix B, and shorten the text.
+
+   *  Relate the framework to [RFC10092], which leaves trust in the
+      grant issuer to the receiving server's policy.
 
    -00
 

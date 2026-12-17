@@ -8,10 +8,12 @@
 <meta content="Karl McGuinness" name="author">
 <meta content="
        This document defines how an OAuth authorization server publishes
-and enforces its requirements for trusting the issuer of an
-Identity Assertion JWT Authorization Grant (ID-JAG). The server
-advertises a JSON Trust Policy in its metadata and checks the
-assertion at the token endpoint. Companion specifications define
+and enforces its requirements for trusting the issuer of a JWT
+authorization grant. The server advertises a JSON Trust Policy in
+its metadata and checks the assertion at the token endpoint. This
+document binds these rules to the Identity Assertion JWT
+Authorization Grant (ID-JAG), and other grant profiles can define
+their own bindings. Companion specifications define
 methods based on OpenID Federation and on authorization by the
 owner of a DNS domain. 
     " name="description">
@@ -1088,10 +1090,12 @@ svg {
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
 <p id="section-abstract-1">This document defines how an OAuth authorization server publishes
-and enforces its requirements for trusting the issuer of an
-Identity Assertion JWT Authorization Grant (ID-JAG). The server
-advertises a JSON Trust Policy in its metadata and checks the
-assertion at the token endpoint. Companion specifications define
+and enforces its requirements for trusting the issuer of a JWT
+authorization grant. The server advertises a JSON Trust Policy in
+its metadata and checks the assertion at the token endpoint. This
+document binds these rules to the Identity Assertion JWT
+Authorization Grant (ID-JAG), and other grant profiles can define
+their own bindings. Companion specifications define
 methods based on OpenID Federation and on authorization by the
 owner of a DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
@@ -1374,8 +1378,10 @@ owner of a DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 is a profile of the JWT bearer grant <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>. A client presents
 an identity assertion from one authorization server to another,
 the Resource Authorization Server. The Resource Authorization
-Server decides whether to trust the issuer for the named subject,
-including across trust domains <span>[<a href="#I-D.ietf-oauth-identity-chaining" class="cite xref">I-D.ietf-oauth-identity-chaining</a>]</span>.<a href="#section-1-1" class="pilcrow">¶</a></p>
+Server decides whether to trust the issuer for the named subject.
+Identity and Authorization Chaining <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span> defines how such a
+grant crosses trust domains, and this framework defines how the
+receiving server evaluates trust in its issuer.<a href="#section-1-1" class="pilcrow">¶</a></p>
 <p id="section-1-2">Verifying the issuer's signature does not establish its authority
 over an email domain. In the nOAuth account takeover
 <span>[<a href="#NOAUTH" class="cite xref">NOAUTH</a>]</span>, an application linked accounts by an email address
@@ -1507,10 +1513,17 @@ trust is outside the scope of this document.<a href="#section-1.2-4" class="pilc
         <h3 id="name-relationship-to-existing-me">
 <a href="#section-1.3" class="section-number selfRef">1.3. </a><a href="#name-relationship-to-existing-me" class="section-name selfRef">Relationship to Existing Mechanisms</a>
         </h3>
-<p id="section-1.3-1">WebFinger <span>[<a href="#RFC7033" class="cite xref">RFC7033</a>]</span> and OpenID Connect Discovery
+<p id="section-1.3-1"><span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span> assumes a trust relationship between the issuing and
+receiving trust domains (<span><a href="https://rfc-editor.org/rfc/rfc10092#section-2.1" class="relref">Section 2.1</a> of [<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>) and lets the
+receiving authorization server deny a grant by policy
+(<span><a href="https://rfc-editor.org/rfc/rfc10092#section-2.4.2" class="relref">Section 2.4.2</a> of [<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>). This framework defines how that
+server publishes the policy and checks it. Obtaining the grant and
+transcribing claims remain governed by <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span> and the grant
+profile.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
+<p id="section-1.3-2">WebFinger <span>[<a href="#RFC7033" class="cite xref">RFC7033</a>]</span> and OpenID Connect Discovery
 <span>[<a href="#OIDC-DISCOVERY" class="cite xref">OIDC-DISCOVERY</a>]</span> help clients find issuers, whereas this framework
 evaluates the issuer of an assertion already received. Appendix A.1
-of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> compares the domain check with other uses of DNS.<a href="#section-1.3-1" class="pilcrow">¶</a></p>
+of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> compares the domain check with other uses of DNS.<a href="#section-1.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions">
@@ -2484,7 +2497,13 @@ its HTTP cache lifetime. Methods set separate limits for evidence
       </h2>
 <p id="section-8-1">Published trust anchors and methods can reveal relationships
 between deployments. Operators <span class="bcp14">SHOULD</span> publish only what clients
-need to decide whether to request an assertion.<a href="#section-8-1" class="pilcrow">¶</a></p>
+need to decide whether to request an assertion. Because any client
+can retrieve the Trust Policy, it suits ecosystem-level criteria,
+such as trust anchors and required methods, rather than issuer
+allow lists. Section 9.7 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> likewise keeps issuer allow
+lists out of <code>authorization_grant_profiles_supported</code> and requires
+client authentication before disclosing issuer-specific acceptance
+information.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <p id="section-8-2">DNS resolvers and policy hosts learn the domain being checked
 (Section 10 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>). Resource Authorization Servers <span class="bcp14">SHOULD</span>
 treat the relationship between a Subject Authority and an Assertion
@@ -2798,9 +2817,9 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
         <dd>
 <span class="refTitle">"OpenID Federation Trust Methods for Identity Assertion Grants"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="I-D.ietf-oauth-identity-chaining">[I-D.ietf-oauth-identity-chaining]</dt>
+<dt id="I-D.carleton-workload-authz-grant">[I-D.carleton-workload-authz-grant]</dt>
         <dd>
-<span class="refTitle">"OAuth Identity and Authorization Chaining Across Domains"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/">https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/</a>&gt;</span>. </dd>
+<span class="refTitle">"Workload Authorization Grant"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/">https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.shankarlingam-oauth-agent-dns-link">[I-D.shankarlingam-oauth-agent-dns-link]</dt>
         <dd>
@@ -2835,8 +2854,12 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
 <span class="refAuthor">Richer, J., Ed.</span>, <span class="refTitle">"OAuth 2.0 Token Introspection"</span>, <span class="seriesInfo">RFC 7662</span>, <span class="seriesInfo">DOI 10.17487/RFC7662</span>, <time datetime="2015-10" class="refDate">October 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7662">https://www.rfc-editor.org/rfc/rfc7662</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9989">[RFC9989]</dt>
-      <dd>
+        <dd>
 <span class="refAuthor">Herr, T., Ed.</span> and <span class="refAuthor">J. Levine, Ed.</span>, <span class="refTitle">"Domain-Based Message Authentication, Reporting, and Conformance (DMARC)"</span>, <span class="seriesInfo">RFC 9989</span>, <span class="seriesInfo">DOI 10.17487/RFC9989</span>, <time datetime="2026-05" class="refDate">May 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9989">https://www.rfc-editor.org/rfc/rfc9989</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC10092">[RFC10092]</dt>
+      <dd>
+<span class="refAuthor">Schwenkschuster, A.</span>, <span class="refAuthor">Kasselman, P.</span>, <span class="refAuthor">Burgin, K.</span>, <span class="refAuthor">Jenkins, M.</span>, <span class="refAuthor">Campbell, B.</span>, and <span class="refAuthor">A. Parecki</span>, <span class="refTitle">"OAuth Identity and Authorization Chaining Across Domains"</span>, <span class="seriesInfo">RFC 10092</span>, <span class="seriesInfo">DOI 10.17487/RFC10092</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc10092">https://www.rfc-editor.org/rfc/rfc10092</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -2901,16 +2924,16 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
         </thead>
         <tbody>
           <tr>
+            <td class="text-left" rowspan="1" colspan="1">Multiple grant profiles</td>
+            <td class="text-left" rowspan="1" colspan="1">How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? For example, Workload Authorization Grants <span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span> carry no namespace-bound identifier and need no client authentication, so one policy cannot require namespace or client methods for ID-JAG and also cover them. A binding for that profile would also make step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a> reject its grants at any server whose policy omits the profile.</td>
+          </tr>
+          <tr>
             <td class="text-left" rowspan="1" colspan="1">Mixed deployments (#14)</td>
             <td class="text-left" rowspan="1" colspan="1">When could bilateral configuration cover a missing policy without overriding a suppressed denial?</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Multiple grant profiles</td>
-            <td class="text-left" rowspan="1" colspan="1">How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category?</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Issuer trust in ID-JAG</td>
-            <td class="text-left" rowspan="1" colspan="1">Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> assumes for SSO and subject resolution?</td>
+            <td class="text-left" rowspan="1" colspan="1">Issuer trust and registration</td>
+            <td class="text-left" rowspan="1" colspan="1">Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> assumes for SSO and subject resolution, or a grant profile's issuer registration, such as in Section 6 of <span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span>?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Client recognition placement (#47)</td>
@@ -3002,6 +3025,10 @@ to <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a hre
           <p id="appendix-C-3.8.1">Revise examples (#29), move the FAQ and future extensions to the
 tracker (#38), remove the design rationale and observability
 guidance, add <a href="#questions" class="auto internal xref">Appendix B</a>, and shorten the text.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.9">
+          <p id="appendix-C-3.9.1">Relate the framework to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, which leaves trust in the
+grant issuer to the receiving server's policy.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

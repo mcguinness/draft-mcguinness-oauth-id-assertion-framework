@@ -404,7 +404,7 @@ The following requirements also apply:
   return `trust_mark_required` for a missing Trust Mark, naming the
   missing types, a Resource Authorization Server applying the framework
   returns the error that Section 5.2 of {{TRUST-FRAMEWORK}} specifies,
-  which keeps trust-evaluation detail from public clients.
+  which keeps trust-evaluation detail from every client.
 
   A JWK Set obtained any other way, including from the `jwks_uri` of
   {{RFC8414}} metadata that no qualifying source binds, MUST NOT be

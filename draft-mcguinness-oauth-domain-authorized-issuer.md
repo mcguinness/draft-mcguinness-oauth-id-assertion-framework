@@ -573,7 +573,9 @@ and 4, and HTTPS-only lookup uses
 {{https-only-lookup}} in their place.
 
 1. Query TXT records at `_oauth-issuer-policy.{A}` and identify the
-   recognized records ({{dii-dns-record}}).
+   recognized records ({{dii-dns-record}}). Classify only a complete
+   answer; an answer that is still truncated or otherwise incomplete
+   after the resolver's retries is Indeterminate.
 
    - NXDOMAIN, or NOERROR with no recognized records, including an
      empty answer: the result is Negative.

@@ -1831,18 +1831,15 @@ policy in <a href="#overview" class="auto internal xref">Section 1.1</a>.<a href
           <h4 id="name-retrieving-the-trust-policy">
 <a href="#section-4.1.1" class="section-number selfRef">4.1.1. </a><a href="#name-retrieving-the-trust-policy" class="section-name selfRef">Retrieving the Trust Policy</a>
           </h4>
-<p id="section-4.1.1-1">A consumer retrieves the policy by HTTP GET over HTTPS with TLS
-server authentication. These retrieval rules apply to clients; the
-Resource Authorization Server applies its own configuration
-(<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>). The consumer <span class="bcp14">MUST</span> follow up to five
-redirects, all
-to HTTPS URIs with the same origin as the advertised URI.
-A different origin or scheme, a sixth redirect, or a TLS failure
-causes retrieval to fail.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.1.1-2">The consumer <span class="bcp14">MUST</span> reject a final response unless it has status
+<p id="section-4.1.1-1">A client retrieves the policy by HTTP GET over HTTPS with TLS
+server authentication. The client <span class="bcp14">MUST</span> follow up to five
+redirects, all to HTTPS URIs with the same origin as the advertised
+URI. A different origin or scheme, a sixth redirect, or a TLS
+failure causes retrieval to fail.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
+<p id="section-4.1.1-2">The client <span class="bcp14">MUST</span> reject a final response unless it has status
 200, a media type of <code>application/json</code> or a type with the <code>+json</code>
-suffix, and a parseable body within the consumer's size limit.
-That limit <span class="bcp14">MUST</span> allow at least 64 KiB. Consumers <span class="bcp14">MUST NOT</span> act on a
+suffix, and a parseable body within the client's size limit.
+That limit <span class="bcp14">MUST</span> allow at least 64 KiB. Clients <span class="bcp14">MUST NOT</span> act on a
 policy they cannot retrieve and validate.<a href="#section-4.1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1988,9 +1985,9 @@ cannot substitute either the signer or the key.<a href="#section-4.4.2-2.6.1" cl
 </li>
           </ul>
 <p id="section-4.4.2-3">A Trust Method specification <span class="bcp14">MUST</span> define how its evidence
-identifies the party whose authority it represents, the Assertion
-Issuer, the claim type or scope covered, and any validity bounds,
-and what applies when the evidence omits them.<a href="#section-4.4.2-3" class="pilcrow">¶</a></p>
+identifies the party whose authority it represents, the party
+being evaluated, the scope of that authority, and any validity
+bounds, and what applies when the evidence omits them.<a href="#section-4.4.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="subject-namespace-authorization-methods">
@@ -2127,14 +2124,15 @@ in a format the policy accepts.<a href="#section-5.1-2.5.1" class="pilcrow">¶</
         <h3 id="name-resource-authorization-serv">
 <a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-resource-authorization-serv" class="section-name selfRef">Resource Authorization Server Processing</a>
         </h3>
-<p id="section-5.2-1">When a client presents an identity assertion at the token endpoint,
-the Resource Authorization Server <span class="bcp14">MUST</span> perform the following steps.
-All lookups follow <a href="#outbound-fetches" class="auto internal xref">Section 5.3</a>. The steps apply to an
-assertion that a grant profile listed in the Trust Policy, or one
-with a binding (<a href="#bindings" class="auto internal xref">Section 6</a>), identifies as its own, for ID-JAG by
-its <code>typ</code>. Such an assertion that fails them <span class="bcp14">MUST NOT</span> be processed
-under another assertion grant. Other assertion grants are outside
-the scope of this document.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-1">The following steps apply to an assertion that a grant profile
+identifies as its own, where the profile has a binding
+(<a href="#bindings" class="auto internal xref">Section 6</a>) or is listed in the selected Trust Policy. For
+example, the <code>typ</code> header parameter identifies an ID-JAG. When a
+client presents such an assertion at the token endpoint, the
+Resource Authorization Server <span class="bcp14">MUST</span> perform the steps and <span class="bcp14">MUST NOT</span>
+process a rejected assertion under another assertion grant. All
+lookups follow <a href="#outbound-fetches" class="auto internal xref">Section 5.3</a>. Other assertion grants are
+outside the scope of this document.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.2-2">
 <li id="section-5.2-2.1">
             <p id="section-5.2-2.1.1">Select the Trust Policy independently of the assertion
@@ -2604,10 +2602,11 @@ Identifiers <span class="bcp14">MUST</span> use only characters from <code>[a-z0
 descriptive, the category is registered, and parameter names are
 unambiguous when methods are combined. The specification needs
 sufficient detail for interoperable evaluation, including lookup
-states and cache limits (<a href="#trust-method-spec-requirements" class="auto internal xref">Section 4.4.2</a>). A
-parameter that narrows acceptance needs a new method identifier,
-because consumers ignore unrecognized members of a recognized
-method object (<a href="#trust-method-structure" class="auto internal xref">Section 4.4.1</a>).<a href="#section-10.3-2" class="pilcrow">¶</a></p>
+states and cache limits (<a href="#trust-method-spec-requirements" class="auto internal xref">Section 4.4.2</a>).
+Adding a parameter that narrows acceptance to a registered method
+needs a new method identifier, because consumers ignore
+unrecognized members of a recognized method object
+(<a href="#trust-method-structure" class="auto internal xref">Section 4.4.1</a>).<a href="#section-10.3-2" class="pilcrow">¶</a></p>
 <p id="section-10.3-3">This document registers no methods, leaving the first entries to
 <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> and <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>.<a href="#section-10.3-3" class="pilcrow">¶</a></p>
 </section>

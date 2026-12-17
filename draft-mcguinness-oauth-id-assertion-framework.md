@@ -76,10 +76,7 @@ informative:
     title: "Linking an Agent's DNS Name to its OAuth Client"
     target: https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/
     date: false
-  I-D.ietf-oauth-identity-chaining:
-    title: "OAuth Identity and Authorization Chaining Across Domains"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-chaining/
-    date: false
+  RFC10092:
   NOAUTH:
     title: "nOAuth: How Microsoft OAuth Misconfiguration Can Lead to Full Account Takeover"
     target: https://www.descope.com/blog/post/noauth
@@ -108,7 +105,7 @@ is a profile of the JWT bearer grant {{RFC7523}}. A client presents
 an identity assertion from one authorization server to another,
 the Resource Authorization Server. The Resource Authorization
 Server decides whether to trust the issuer for the named subject,
-including across trust domains {{I-D.ietf-oauth-identity-chaining}}.
+including across trust domains {{RFC10092}}.
 
 Verifying the issuer's signature does not establish its authority
 over an email domain. In the nOAuth account takeover

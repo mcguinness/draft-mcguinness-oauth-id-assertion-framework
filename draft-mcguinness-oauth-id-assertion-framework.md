@@ -975,10 +975,10 @@ descriptive, the category is registered, and parameter names are
 unambiguous when methods are combined. The specification needs
 sufficient detail for interoperable evaluation, including lookup
 states and cache limits ({{trust-method-spec-requirements}}).
-Adding a parameter that narrows acceptance to a registered method
-needs a new method identifier, because consumers ignore
-unrecognized members of a recognized method object
-({{trust-method-structure}}).
+If an extension adds to a registered method a parameter that
+narrows acceptance, the extended method needs a new identifier,
+because consumers ignore unrecognized members of a recognized
+method object ({{trust-method-structure}}).
 
 This document registers no methods, leaving the first entries to
 {{DAI}} and {{FEDERATION}}.

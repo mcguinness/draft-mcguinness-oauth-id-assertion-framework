@@ -1146,10 +1146,8 @@ the same tracker as {{questions}}.
   * Define five processing steps with `invalid_grant` as the default
     error in steps 1 through 4. Recommend early client authentication
     (#28) and signature verification before namespace lookups,
-    never retry a failed assertion under another grant, withhold
-    trust evaluation details from every client, recognize
-    the client before validating the assertion, and
-    limit federation evidence reuse to 24 hours (#34).
+    never retry a failed assertion under another grant, and withhold
+    trust evaluation details from every client (#34).
   * Limit which subject claims can be used (#34, #46). Link accounts
     by the full A-label domain, and reject domains matched only by
     the implicit PSL rule. With no namespace method, discard an

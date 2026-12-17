@@ -203,7 +203,7 @@ an identity conveys no authority to attest to attributes such as
 employment ({{scope-of-namespace-authorization}}).
 
 This document defines how a Resource Authorization Server evaluates
-an Assertion Issuer for a subject. Whether the issuer will issue an
+a Grant Issuer for a subject. Whether the issuer will issue an
 assertion for that server is governed by the grant profile; ID-JAG,
 for example, requires a trust relationship with the audience
 (Section 4.3.3 of {{ID-JAG}}). How the issuer establishes that
@@ -240,11 +240,11 @@ Identity assertion:
 : A signed statement about a subject that a client presents as an
   authorization grant, typically a JSON Web Token (JWT) {{RFC7519}}.
 
-Assertion Issuer:
+Grant Issuer:
 : The service that issues the identity assertion. The JWT `iss`
   value is its `issuer` in {{RFC8414}} and {{OIDC-DISCOVERY}}
   metadata and its Entity Identifier in {{OIDF-FEDERATION}}.
-  One party, such as an agent platform, can act as both Assertion
+  One party, such as an agent platform, can act as both Grant
   Issuer and client.
 
 Grant profile:
@@ -305,7 +305,7 @@ which the Resource Authorization Server accepts that evidence.
 
 Each registered Trust Method belongs to exactly one category
 ({{iana-trust-methods-registry}}). This document defines two
-categories, both of which evaluate the Assertion Issuer:
+categories, both of which evaluate the Grant Issuer:
 
 `issuer_authentication`
 : Establishes that the issuer identified by the `iss` claim is an
@@ -622,7 +622,7 @@ the Resource Authorization Server enforces its own configuration.
 
 ## Client Processing {#client-processing}
 
-To select an Assertion Issuer, the client follows these steps.
+To select a Grant Issuer, the client follows these steps.
 
 1. Discover the Resource Authorization Server's metadata {{RFC8414}}.
 2. Check that `authorization_grant_profiles_supported` lists the
@@ -925,7 +925,7 @@ information.
 
 DNS resolvers and policy hosts learn the domain being checked
 (Section 10 of {{DAI}}). Resource Authorization Servers SHOULD
-treat the relationship between a Subject Authority and an Assertion
+treat the relationship between a Subject Authority and a Grant
 Issuer as sensitive and avoid including full Subject Identifiers in
 URLs, logs, or telemetry.
 
@@ -981,8 +981,8 @@ document.
 
 | Category Name | Description |
 |-|-|
-| `issuer_authentication` | Establishes that the Assertion Issuer is an authentic member of a recognized ecosystem |
-| `subject_namespace_authorization` | Establishes that the namespace owner authorizes the Assertion Issuer to assert identities in that namespace |
+| `issuer_authentication` | Establishes that the Grant Issuer is an authentic member of a recognized ecosystem |
+| `subject_namespace_authorization` | Establishes that the namespace owner authorizes the Grant Issuer to assert identities in that namespace |
 
 ## JWT Grant Trust Methods Registry {#iana-trust-methods-registry}
 
@@ -1029,7 +1029,7 @@ Controller is the IETF, and the Specification Document is
 | `resource_authorization_server` | Issuer identifier of the Resource Authorization Server |
 | `authorization_grant_profiles_supported` | Grant profiles covered by the policy |
 | `subject_identifier_formats_supported` | Accepted Subject Identifier formats |
-| `issuer_trust_methods` | Trust Methods applied to the Assertion Issuer |
+| `issuer_trust_methods` | Trust Methods applied to the Grant Issuer |
 | `crit` | Members a consumer needs to understand to process the policy safely |
 
 ## Subject Authority Extraction Procedures Registry {#iana-authority-registry}

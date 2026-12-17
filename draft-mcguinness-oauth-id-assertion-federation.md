@@ -75,7 +75,7 @@ informative:
 This document defines two OpenID Federation Trust Methods that
 extend the OAuth Trust Framework for JWT Authorization Grants. A
 Resource Authorization Server uses `openid_federation` to
-authenticate an Assertion Issuer and `openid_federation_client` to
+authenticate a Grant Issuer and `openid_federation_client` to
 recognize the client presenting the assertion, even on its first
 token request. This document also
 defines the `client_recognition` category and the
@@ -95,7 +95,7 @@ Framework for JWT Authorization Grants {{TRUST-FRAMEWORK}}. Both
 use OpenID Federation {{OIDF-FEDERATION}} to establish trust in a
 signing key.
 
-- `openid_federation` authenticates the Assertion Issuer that
+- `openid_federation` authenticates the Grant Issuer that
   signed the ID-JAG ({{trust-method-openid-federation}}).
 - `openid_federation_client` recognizes the client that signed
   the client assertion ({{trust-method-openid-federation-client}}).
@@ -244,7 +244,7 @@ be used past its own `exp`.
 
 # The `openid_federation` Trust Method {#trust-method-openid-federation}
 
-For `openid_federation`, the leaf is the Assertion Issuer.
+For `openid_federation`, the leaf is the Grant Issuer.
 Its Entity Identifier is the assertion's `iss` value (Section 2
 of {{TRUST-FRAMEWORK}}). The method applies {{federation-checks}}
 with the parameters in {{federation-members}}.
@@ -538,7 +538,7 @@ other type ({{trust-method-openid-federation}}).
 
 ## Client Recognition {#client-recognition-security}
 
-Using the authenticated client prevents an Assertion Issuer from
+Using the authenticated client prevents a Grant Issuer from
 selecting the client through an assertion claim. Using federation
 keys prevents a client registered under the same identifier with
 different keys from impersonating the federation Entity. The

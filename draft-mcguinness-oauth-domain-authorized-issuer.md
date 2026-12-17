@@ -184,7 +184,7 @@ optional `lookup` member chooses between two lookup modes.
 
 ## domain_authorized_issuer {#trust-method-domain-authorized-issuer}
 
-The `domain_authorized_issuer` method authorizes the Assertion Issuer
+The `domain_authorized_issuer` method authorizes the Grant Issuer
 when the Subject Authority's policy contains a matching entry
 ({{dii-verification}}). Omitting `lookup` selects canonical lookup
 ({{dii-lookup}}).
@@ -222,7 +222,7 @@ both as alternatives for the same assertion.
 
 # Issuer Authorization Policy Document {#dii-document}
 
-An Issuer Authorization Policy lists the Assertion Issuers that
+An Issuer Authorization Policy lists the Grant Issuers that
 a Subject Authority authorizes for its namespace. The HTTPS
 representation is a JSON object, and {{dii-lookup}} maps inline
 DNS records to the same model.
@@ -1117,7 +1117,7 @@ Reference is {{dii-dns-record}} of this document.
 | `authority` | Subject Authority in A-label form |
 | `uri` | HTTPS URL of the policy |
 | `key` | Signing key thumbprint for a pointer |
-| `issuer` | Authorized Assertion Issuer identifier |
+| `issuer` | Authorized Grant Issuer identifier |
 
 ## Issuer Authorization Policy Members Registry {#iana-dii-members}
 
@@ -1312,7 +1312,7 @@ and names one issuer origin, whereas DAI uses the registrable
 domain and allows several issuers with paths and tenant
 restrictions.
 
-## Assertion Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
+## Grant Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
 
 How would a client choose among unordered entries? A discovery
 procedure would also need to address disclosure of the user's

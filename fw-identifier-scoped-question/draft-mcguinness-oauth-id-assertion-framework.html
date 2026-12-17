@@ -2946,7 +2946,7 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Identifier-scoped requirements</td>
-            <td class="text-left" rowspan="1" colspan="1">Should a Trust Policy be able to require a namespace method only before a namespace-bound identifier is used, such as to link or create an account by email, while accepting assertions that omit it through <code>iss</code> and <code>sub</code>? <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> already allows this when the policy lists no namespace method, but the policy cannot advertise it.</td>
+            <td class="text-left" rowspan="1" colspan="1">Should a Trust Policy be able to require namespace authorization for use of an identifier without requiring it for acceptance of the assertion? For example, a server might require domain authorization to link accounts by email while recognizing existing accounts by <code>iss</code> and <code>sub</code>. <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> permits this when the policy lists no namespace method, but the policy cannot advertise it.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Mixed deployments (#14)</td>

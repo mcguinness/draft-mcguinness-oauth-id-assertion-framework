@@ -1313,15 +1313,16 @@ Appendix B.  Open Questions
    |                   | Section 5.2 reject its grants at any          |
    |                   | server whose policy omits the profile.        |
    +-------------------+-----------------------------------------------+
-   | Identifier-scoped | Should a Trust Policy be able to require a    |
-   | requirements      | namespace method only before a namespace-     |
-   |                   | bound identifier is used, such as to link     |
-   |                   | or create an account by email, while          |
-   |                   | accepting assertions that omit it through     |
-   |                   | iss and sub?  Section 5.2.1 already allows    |
-   |                   | this when the policy lists no namespace       |
-   |                   | method, but the policy cannot advertise       |
-   |                   | it.                                           |
+   | Identifier-scoped | Should a Trust Policy be able to require      |
+   | requirements      | namespace authorization for use of an         |
+   |                   | identifier without requiring it for           |
+   |                   | acceptance of the assertion?  For example,    |
+   |                   | a server might require domain                 |
+   |                   | authorization to link accounts by email       |
+   |                   | while recognizing existing accounts by iss    |
+   |                   | and sub.  Section 5.2.1 permits this when     |
+   |                   | the policy lists no namespace method, but     |
+   |                   | the policy cannot advertise it.               |
    +-------------------+-----------------------------------------------+
    | Mixed deployments | When could bilateral configuration cover a    |
    | (#14)             | missing policy without overriding a           |

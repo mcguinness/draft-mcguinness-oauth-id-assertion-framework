@@ -2913,8 +2913,12 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
             <td class="text-left" rowspan="1" colspan="1">Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> assumes for SSO and subject resolution?</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Client recognition (#47)</td>
-            <td class="text-left" rowspan="1" colspan="1">Should the <code>client_recognition</code> category and <code>client_trust_methods</code> member move into this document, so that a client method without federation, such as one built on <span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, does not depend on <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>? What evidence identifies a client named by DNS, or one whose registered <code>client_id</code> differs from its federation Entity Identifier?</td>
+            <td class="text-left" rowspan="1" colspan="1">Client recognition placement (#47)</td>
+            <td class="text-left" rowspan="1" colspan="1">Should this document define the <code>client_recognition</code> category and <code>client_trust_methods</code> member, so that a client method without federation does not depend on <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>?</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Client recognition methods (#47)</td>
+            <td class="text-left" rowspan="1" colspan="1">What evidence identifies a client named by DNS, as in <span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, or one whose registered <code>client_id</code> differs from its federation Entity Identifier?</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Transient failures</td>

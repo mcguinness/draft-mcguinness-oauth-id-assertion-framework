@@ -339,8 +339,9 @@ Serialization {{RFC7515}} subject to {{RFC8725}}. The signer
 MUST use an asymmetric signature and set the `typ` header
 parameter to `issuer-authorization-policy+jwt`
 ({{Section 3.11 of RFC8725}}). Consumers MUST reject the policy as
-malformed if `typ` is not `issuer-authorization-policy+jwt` or
-`alg` is not an asymmetric signature algorithm. Implementations
+malformed if `typ`, compared as specified in
+{{Section 4.1.9 of RFC7515}}, is not `issuer-authorization-policy+jwt`
+or `alg` is not an asymmetric signature algorithm. Implementations
 MUST support ES256 and SHOULD support Ed25519 {{RFC9864}} and
 ES384. They MAY
 support RS256 with keys of at least 2048 bits. The header SHOULD
@@ -371,7 +372,8 @@ Consumers processing a signed policy, including a cached one
 during stale use, MUST reject it if it has expired, if `iat` is
 later than the current time plus their clock-skew allowance, if
 `exp` is not later than `iat`, or if `exp` exceeds `iat` by more
-than 24 hours.
+than 24 hours. Any clock-skew allowance for `iat` or `exp` is at
+most five minutes.
 
 For each Subject Authority, consumers MUST retain the highest
 accepted `iat` until 24 hours after that value plus any clock-skew

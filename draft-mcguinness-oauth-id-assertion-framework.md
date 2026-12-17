@@ -626,14 +626,15 @@ The policy does not guarantee acceptance of any particular assertion.
 
 ## Resource Authorization Server Processing {#rasp}
 
-When a client presents an identity assertion at the token endpoint,
-the Resource Authorization Server MUST perform the following steps.
-All lookups follow {{outbound-fetches}}. The steps apply to an
-assertion that a grant profile listed in the Trust Policy, or one
-with a binding ({{bindings}}), identifies as its own, for ID-JAG by
-its `typ`. Such an assertion that fails them MUST NOT be processed
-under another assertion grant. Other assertion grants are outside
-the scope of this document.
+The following steps apply to an assertion that a grant profile
+identifies as its own, where the profile has a binding
+({{bindings}}) or is listed in the selected Trust Policy. For
+example, the `typ` header parameter identifies an ID-JAG. When a
+client presents such an assertion at the token endpoint, the
+Resource Authorization Server MUST perform the steps and MUST NOT
+process a rejected assertion under another assertion grant. All
+lookups follow {{outbound-fetches}}. Other assertion grants are
+outside the scope of this document.
 
 1. Select the Trust Policy independently of the assertion
    ({{metadata-publication}}). Validate the policy and group Trust

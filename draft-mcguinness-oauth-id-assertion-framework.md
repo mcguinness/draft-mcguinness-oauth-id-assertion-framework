@@ -388,7 +388,8 @@ fail closed on Negative and Indeterminate results, neither of which
 satisfies the method. A method specification MUST NOT permit treating
 Indeterminate as Affirmative.
 
-During a transient Indeterminate result on the live channel, the
+During an Indeterminate result that the method's specification
+permits for stale use ({{trust-method-spec-requirements}}), the
 Resource Authorization Server MAY rely on previously cached
 Affirmative evidence within the method's stale-serving bound.
 Repeated failures MUST NOT extend that bound.
@@ -517,8 +518,9 @@ A Trust Method specification MUST define the following.
 - For namespace methods, the deterministic mapping from Subject
   Identifier to Subject Authority ({{multiple-sources}}).
 - Lookup outcomes and failure handling ({{exception-handling}}).
-- Evidence lifetimes and limits on stale use, or a statement
-  that the method does not cache evidence.
+- Evidence lifetimes, which Indeterminate outcomes permit stale use
+  and for how long, or a statement that the method does not cache
+  evidence.
 - For signed evidence, how the signer and verification key are
   bound to the party whose authority the evidence represents,
   through a channel independent of the signed evidence and such

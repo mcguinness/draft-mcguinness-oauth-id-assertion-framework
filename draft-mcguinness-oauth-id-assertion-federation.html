@@ -1225,7 +1225,7 @@ defines the <code>client_recognition</code> category and the
                 <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref">9.2</a>.  <a href="#name-jwt-grant-trust-methods-reg" class="internal xref">JWT Grant Trust Methods Registrations</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.3">
-                <p id="section-toc.1-1.9.2.3.1"><a href="#section-9.3" class="auto internal xref">9.3</a>.  <a href="#name-trust-policy-members-regist" class="internal xref">Trust Policy Members Registration</a></p>
+                <p id="section-toc.1-1.9.2.3.1"><a href="#section-9.3" class="auto internal xref">9.3</a>.  <a href="#name-grant-issuer-trust-policy-m" class="internal xref">Grant Issuer Trust Policy Members Registration</a></p>
 </li>
             </ul>
 </li>
@@ -1599,8 +1599,9 @@ client through token endpoint authentication
 client to act for a user. The grant profile binds the assertion to
 the client. For ID-JAG, Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> requires the
 <code>client_id</code> claim to identify the authenticated client.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
-<p id="section-5.1-3">All evidence sources listed for this category are equally trusted
-(Section 3.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). A <code>client_recognition</code> method
+<p id="section-5.1-3">All evidence sources listed for this category are equally trusted,
+as Section 3.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> states for
+<code>issuer_authentication</code>. A <code>client_recognition</code> method
 specification <span class="bcp14">MAY</span> accept evidence from any of them.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1672,8 +1673,8 @@ registered clients outside the federation with <code>https</code> identifiers
 cannot satisfy the default policy.<a href="#section-5.3-3.1.3" class="pilcrow">¶</a></p>
 <p id="section-5.3-3.1.4">
 Validate the selected policy and every Trust Method object,
-including those in <code>client_trust_methods</code>, before looking up
-any client key.<a href="#section-5.3-3.1.4" class="pilcrow">¶</a></p>
+including those in <code>client_trust_methods</code>, before retrieving
+keys through a client recognition method.<a href="#section-5.3-3.1.4" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.3-3.2">
             <p id="section-5.3-3.2.1"><strong>Authenticate the client.</strong> Before authentication, the server
@@ -2009,8 +2010,8 @@ Methods registry (Section 10.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite 
 </div>
 <div id="iana-member">
 <section id="section-9.3">
-        <h3 id="name-trust-policy-members-regist">
-<a href="#section-9.3" class="section-number selfRef">9.3. </a><a href="#name-trust-policy-members-regist" class="section-name selfRef">Trust Policy Members Registration</a>
+        <h3 id="name-grant-issuer-trust-policy-m">
+<a href="#section-9.3" class="section-number selfRef">9.3. </a><a href="#name-grant-issuer-trust-policy-m" class="section-name selfRef">Grant Issuer Trust Policy Members Registration</a>
         </h3>
 <p id="section-9.3-1">IANA is requested to register the following entry in the Grant
 Issuer Trust Policy Members registry (Section 10.4 of

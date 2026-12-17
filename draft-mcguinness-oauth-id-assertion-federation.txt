@@ -87,7 +87,7 @@ Table of Contents
    9.  IANA Considerations
      9.1.  JWT Grant Trust Method Categories Registration
      9.2.  JWT Grant Trust Methods Registrations
-     9.3.  Trust Policy Members Registration
+     9.3.  Grant Issuer Trust Policy Members Registration
    10. References
      10.1.  Normative References
      10.2.  Informative References
@@ -345,9 +345,10 @@ Table of Contents
    the client.  For ID-JAG, Section 4.4.1 of [ID-JAG] requires the
    client_id claim to identify the authenticated client.
 
-   All evidence sources listed for this category are equally trusted
-   (Section 3.3 of [TRUST-FRAMEWORK]).  A client_recognition method
-   specification MAY accept evidence from any of them.
+   All evidence sources listed for this category are equally trusted, as
+   Section 3.3 of [TRUST-FRAMEWORK] states for issuer_authentication.  A
+   client_recognition method specification MAY accept evidence from any
+   of them.
 
 5.2.  The client_trust_methods Member
 
@@ -400,8 +401,8 @@ Table of Contents
        cannot satisfy the default policy.
 
        Validate the selected policy and every Trust Method object,
-       including those in client_trust_methods, before looking up any
-       client key.
+       including those in client_trust_methods, before retrieving keys
+       through a client recognition method.
 
    2.  *Authenticate the client.* Before authentication, the server MUST
        NOT perform any lookup except those a client recognition method
@@ -635,7 +636,7 @@ Table of Contents
 
    Change Controller:  IETF
 
-9.3.  Trust Policy Members Registration
+9.3.  Grant Issuer Trust Policy Members Registration
 
    IANA is requested to register the following entry in the Grant Issuer
    Trust Policy Members registry (Section 10.4 of [TRUST-FRAMEWORK]).

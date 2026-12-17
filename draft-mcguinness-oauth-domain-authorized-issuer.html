@@ -1504,7 +1504,9 @@ optional <code>lookup</code> member chooses between two lookup modes.<a href="#s
 <p id="section-3.1-1">The <code>domain_authorized_issuer</code> method authorizes the Grant Issuer
 when the Subject Authority's policy contains a matching entry
 (<a href="#dii-verification" class="auto internal xref">Section 7</a>). Omitting <code>lookup</code> selects canonical lookup
-(<a href="#dii-lookup" class="auto internal xref">Section 6</a>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+(<a href="#dii-lookup" class="auto internal xref">Section 6</a>). The method accepts every registered extraction
+procedure whose Subject Authority Form is a DNS domain (Section 10.5
+of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), including the procedure for <code>email</code>.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="section-3.1-2">
 <pre>
 {
@@ -2293,7 +2295,8 @@ apply throughout.<a href="#section-8.1-6" class="pilcrow">¶</a></p>
 used to retrieve and verify it. A consumer <span class="bcp14">MUST NOT</span> renew a policy
 on a 304 unless the current record has the same values, the policy
 is within the absolute age limit (<a href="#freshness" class="auto internal xref">Section 8.1</a>), and any
-<code>signed_policy</code> has not expired. Otherwise fetch unconditionally.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
+<code>signed_policy</code> the consumer processes has not expired. Otherwise
+fetch unconditionally.<a href="#section-8.2-1" class="pilcrow">¶</a></p>
 <p id="section-8.2-2">A valid 304 renews freshness (<span><a href="https://rfc-editor.org/rfc/rfc9111#section-4.3.4" class="relref">Section 4.3.4</a> of [<a href="#RFC9111" class="cite xref">RFC9111</a>]</span>) while
 preserving the lookup state and the original age of the cache entry.<a href="#section-8.2-2" class="pilcrow">¶</a></p>
 </section>

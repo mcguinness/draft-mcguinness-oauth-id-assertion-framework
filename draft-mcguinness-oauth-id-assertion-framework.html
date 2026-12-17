@@ -1335,7 +1335,7 @@ owner of a DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
                 <p id="section-toc.1-1.10.2.3.1"><a href="#section-10.3" class="auto internal xref">10.3</a>.  <a href="#name-jwt-grant-trust-methods-reg" class="internal xref">JWT Grant Trust Methods Registry</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.4">
-                <p id="section-toc.1-1.10.2.4.1"><a href="#section-10.4" class="auto internal xref">10.4</a>.  <a href="#name-trust-policy-members-regist" class="internal xref">Trust Policy Members Registry</a></p>
+                <p id="section-toc.1-1.10.2.4.1"><a href="#section-10.4" class="auto internal xref">10.4</a>.  <a href="#name-grant-issuer-trust-policy-m" class="internal xref">Grant Issuer Trust Policy Members Registry</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.5">
                 <p id="section-toc.1-1.10.2.5.1"><a href="#section-10.5" class="auto internal xref">10.5</a>.  <a href="#name-subject-authority-extractio" class="internal xref">Subject Authority Extraction Procedures Registry</a></p>
@@ -2045,11 +2045,12 @@ If any step fails, the identifier is invalid, but the claim still
 counts as present for the format check in step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-4.5.1-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.5.1-3">
 <li id="section-4.5.1-3.1">
-              <p id="section-4.5.1-3.1.1">Require the top-level <code>email_verified</code> claim to be the JSON
-boolean <code>true</code>. Require exactly one <code>@</code>, a nonempty local part
-that is not a quoted string, and a nonempty domain; the claim's
-definition governs the address syntax, and the local part is not
-otherwise checked. Remove one trailing dot, if present.<a href="#section-4.5.1-3.1.1" class="pilcrow">¶</a></p>
+              <p id="section-4.5.1-3.1.1">Require the top-level <code>email_verified</code> claim (Section 5.1 of
+<span>[<a href="#OIDC-CORE" class="cite xref">OIDC-CORE</a>]</span>) to be the JSON boolean <code>true</code>. Require exactly one
+<code>@</code>, a nonempty local part that is not a quoted string, and a
+nonempty domain; the claim's definition governs the address
+syntax, and the local part is not otherwise checked. Remove one
+trailing dot, if present.<a href="#section-4.5.1-3.1.1" class="pilcrow">¶</a></p>
 </li>
             <li id="section-4.5.1-3.2">
               <p id="section-4.5.1-3.2.1">Convert the domain to A-label form using <code>ToASCII</code>
@@ -2338,8 +2339,10 @@ under different grant profiles identify the same subject.<a href="#section-6-4" 
 <a href="#section-6.1" class="section-number selfRef">6.1. </a><a href="#name-id-jag" class="section-name selfRef">ID-JAG</a>
         </h3>
 <p id="section-6.1-1">The profile identifier is <code>urn:ietf:params:oauth:grant-profile:id-jag</code>.
-Section 4.4 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> governs the token request and assertion
-validation. For the issuer trust check in Section 4.4.1 of
+The Resource Authorization Server recognizes an ID-JAG by its <code>typ</code>
+header parameter value, <code>oauth-id-jag+jwt</code> (Section 3.1 of
+<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). Section 4.4 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> governs the token request and
+assertion validation. For the issuer trust check in Section 4.4.1 of
 <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, the Resource Authorization Server applies
 <a href="#key-binding" class="auto internal xref">Section 5.4</a>, locating <code>jwks_uri</code> under Section 7.1 of
 <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, and the Trust Methods in step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
@@ -2349,9 +2352,9 @@ of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>), whose use req
 Namespace authorization covers only that address. It does not
 authorize an identifier in <code>sub_id</code>, in any format, or in another
 claim, and only <code>email</code> determines the format checked in step 2 of
-<a href="#rasp" class="auto internal xref">Section 5.2</a>. The Resource Authorization Server <span class="bcp14">MUST NOT</span> treat either claim as
-proof of the issuer's authority. It uses the address only for
-extraction and as <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> permits.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
+<a href="#rasp" class="auto internal xref">Section 5.2</a>. The Resource Authorization Server <span class="bcp14">MUST NOT</span> treat <code>email</code> or
+<code>email_verified</code> as proof of the issuer's authority. It uses the
+address only for extraction and as <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> permits.<a href="#section-6.1-2" class="pilcrow">¶</a></p>
 <p id="section-6.1-3">If the ID-JAG contains <code>tenant</code>, the Resource Authorization Server
 <span class="bcp14">MUST</span> use <code>iss</code>, <code>tenant</code>, and <code>sub</code> together whenever it uses <code>sub</code>
 under <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> (Section 6.3 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>).<a href="#section-6.1-3" class="pilcrow">¶</a></p>
@@ -2649,8 +2652,8 @@ method object (<a href="#trust-method-structure" class="auto internal xref">Sect
 </div>
 <div id="iana-trust-policy-members-registry">
 <section id="section-10.4">
-        <h3 id="name-trust-policy-members-regist">
-<a href="#section-10.4" class="section-number selfRef">10.4. </a><a href="#name-trust-policy-members-regist" class="section-name selfRef">Trust Policy Members Registry</a>
+        <h3 id="name-grant-issuer-trust-policy-m">
+<a href="#section-10.4" class="section-number selfRef">10.4. </a><a href="#name-grant-issuer-trust-policy-m" class="section-name selfRef">Grant Issuer Trust Policy Members Registry</a>
         </h3>
 <p id="section-10.4-1">IANA is requested to create the "Grant Issuer Trust Policy
 Members" registry. Each entry contains a Member Name,
@@ -2764,6 +2767,10 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
 <dt id="ID-JAG">[ID-JAG]</dt>
         <dd>
 <span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/">https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="OIDC-CORE">[OIDC-CORE]</dt>
+        <dd>
+<span class="refTitle">"OpenID Connect Core 1.0 incorporating errata set 2"</span>, <time datetime="2023-12-15" class="refDate">15 December 2023</time>, <span>&lt;<a href="https://openid.net/specs/openid-connect-core-1_0.html">https://openid.net/specs/openid-connect-core-1_0.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="PSL">[PSL]</dt>
         <dd>
@@ -3000,11 +3007,12 @@ the same tracker as <a href="#questions" class="auto internal xref">Appendix B</
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
           <p id="appendix-C-3.1.1">Bind the rules only to ID-JAG, removing the generic JWT bearer
-binding (#38). Move the OpenID Federation 1.1 methods, client
-recognition, and the federation walkthrough to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>
-(#20, #32, #38); policies with <code>client_trust_methods</code> list it in
-<code>crit</code>. Move <code>signed_policy</code>, the <code>trust-policy+jwt</code> media type,
-and shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+binding (#38). Move the OpenID Federation methods and the
+federation walkthrough to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#20, #38), which also
+defines client recognition (#32). Remove the signed Trust Policy
+and the <code>trust-policy+jwt</code> media type. Move the signed Issuer
+Authorization Policy, the <code>issuer-authorization-policy+jwt</code>
+media type, and shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
           <p id="appendix-C-3.2.1">Discover the Trust Policy only through authorization server
@@ -3022,10 +3030,8 @@ namespace method (#49), and prohibit fallback within it (#46).<a href="#appendix
           <p id="appendix-C-3.4.1">Define five processing steps with <code>invalid_grant</code> as the default
 error in steps 1 through 4. Recommend early client authentication
 (#28) and signature verification before namespace lookups,
-never retry a failed assertion under another grant, withhold
-trust evaluation details from every client, recognize
-the client before validating the assertion, and
-limit federation evidence reuse to 24 hours (#34).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+never retry a failed assertion under another grant, and withhold
+trust evaluation details from every client (#34).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
           <p id="appendix-C-3.5.1">Limit which subject claims can be used (#34, #46). Link accounts

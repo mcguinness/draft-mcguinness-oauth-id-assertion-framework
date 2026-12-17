@@ -117,7 +117,7 @@ Table of Contents
      10.1.  OAuth Authorization Server Metadata Registry
      10.2.  JWT Grant Trust Method Categories Registry
      10.3.  JWT Grant Trust Methods Registry
-     10.4.  Trust Policy Members Registry
+     10.4.  Grant Issuer Trust Policy Members Registry
      10.5.  Subject Authority Extraction Procedures Registry
    11. References
      11.1.  Normative References
@@ -612,11 +612,12 @@ Table of Contents
    fails, the identifier is invalid, but the claim still counts as
    present for the format check in step 2 of Section 5.2.
 
-   1.  Require the top-level email_verified claim to be the JSON boolean
-       true.  Require exactly one @, a nonempty local part that is not a
-       quoted string, and a nonempty domain; the claim's definition
-       governs the address syntax, and the local part is not otherwise
-       checked.  Remove one trailing dot, if present.
+   1.  Require the top-level email_verified claim (Section 5.1 of
+       [OIDC-CORE]) to be the JSON boolean true.  Require exactly one @,
+       a nonempty local part that is not a quoted string, and a nonempty
+       domain; the claim's definition governs the address syntax, and
+       the local part is not otherwise checked.  Remove one trailing
+       dot, if present.
 
    2.  Convert the domain to A-label form using ToASCII (Section 4.2 of
        [UTS46]).  Set Transitional_Processing and IgnoreInvalidPunycode
@@ -830,6 +831,8 @@ Table of Contents
 6.1.  ID-JAG
 
    The profile identifier is urn:ietf:params:oauth:grant-profile:id-jag.
+   The Resource Authorization Server recognizes an ID-JAG by its typ
+   header parameter value, oauth-id-jag+jwt (Section 3.1 of [ID-JAG]).
    Section 4.4 of [ID-JAG] governs the token request and assertion
    validation.  For the issuer trust check in Section 4.4.1 of [ID-JAG],
    the Resource Authorization Server applies Section 5.4, locating
@@ -842,9 +845,9 @@ Table of Contents
    authorization covers only that address.  It does not authorize an
    identifier in sub_id, in any format, or in another claim, and only
    email determines the format checked in step 2 of Section 5.2.  The
-   Resource Authorization Server MUST NOT treat either claim as proof of
-   the issuer's authority.  It uses the address only for extraction and
-   as Section 5.2.1 permits.
+   Resource Authorization Server MUST NOT treat email or email_verified
+   as proof of the issuer's authority.  It uses the address only for
+   extraction and as Section 5.2.1 permits.
 
    If the ID-JAG contains tenant, the Resource Authorization Server MUST
    use iss, tenant, and sub together whenever it uses sub under
@@ -1058,7 +1061,7 @@ Table of Contents
    This document registers no methods, leaving the first entries to
    [DAI] and [FEDERATION].
 
-10.4.  Trust Policy Members Registry
+10.4.  Grant Issuer Trust Policy Members Registry
 
    IANA is requested to create the "Grant Issuer Trust Policy Members"
    registry.  Each entry contains a Member Name, Member Description,
@@ -1134,6 +1137,11 @@ Table of Contents
    [ID-JAG]   "Identity Assertion JWT Authorization Grant",
               <https://datatracker.ietf.org/doc/draft-ietf-oauth-
               identity-assertion-authz-grant/>.
+
+   [OIDC-CORE]
+              "OpenID Connect Core 1.0 incorporating errata set 2", 15
+              December 2023,
+              <https://openid.net/specs/openid-connect-core-1_0.html>.
 
    [PSL]      "Public Suffix List Format and Formal Algorithm", n.d.,
               <https://github.com/publicsuffix/list/wiki/Format>.
@@ -1376,11 +1384,12 @@ Appendix C.  Document History
    -01
 
    *  Bind the rules only to ID-JAG, removing the generic JWT bearer
-      binding (#38).  Move the OpenID Federation 1.1 methods, client
-      recognition, and the federation walkthrough to [FEDERATION] (#20,
-      #32, #38); policies with client_trust_methods list it in crit.
-      Move signed_policy, the trust-policy+jwt media type, and shared
-      hosting guidance to [DAI] (#21).
+      binding (#38).  Move the OpenID Federation methods and the
+      federation walkthrough to [FEDERATION] (#20, #38), which also
+      defines client recognition (#32).  Remove the signed Trust Policy
+      and the trust-policy+jwt media type.  Move the signed Issuer
+      Authorization Policy, the issuer-authorization-policy+jwt media
+      type, and shared hosting guidance to [DAI] (#21).
 
    *  Discover the Trust Policy only through authorization server
       metadata.  Remove the Protected Resource Metadata parameter and
@@ -1395,10 +1404,8 @@ Appendix C.  Document History
    *  Define five processing steps with invalid_grant as the default
       error in steps 1 through 4.  Recommend early client authentication
       (#28) and signature verification before namespace lookups, never
-      retry a failed assertion under another grant, withhold trust
-      evaluation details from every client, recognize the client before
-      validating the assertion, and limit federation evidence reuse to
-      24 hours (#34).
+      retry a failed assertion under another grant, and withhold trust
+      evaluation details from every client (#34).
 
    *  Limit which subject claims can be used (#34, #46).  Link accounts
       by the full A-label domain, and reject domains matched only by the

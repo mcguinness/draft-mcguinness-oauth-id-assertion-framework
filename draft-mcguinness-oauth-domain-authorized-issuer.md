@@ -1588,6 +1588,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     Present future extensions as open questions. Describe the
     Trust Method first, summarize lookup outcomes in a table, and
     add DNS record and signed-policy examples.
+  * Follow the framework's new title, Grant Issuer term, and
+    `grant_issuer_trust_policy_uri` metadata parameter.
 
 -00
 

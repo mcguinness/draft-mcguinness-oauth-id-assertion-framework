@@ -403,9 +403,10 @@ it before acting on the policy and MUST NOT use unsigned
 decision-affecting members. A recognized decision-affecting member
 needed for evaluation that the JWT omits, including an outer `crit`
 with no signed counterpart, makes the policy malformed. Consumers
-apply the signed `crit` even if the outer copy was removed. Unsigned
-members that do not affect the decision, such as `last_updated`,
-follow the normal rules for unknown members.
+apply the signed `crit` even if the outer copy was removed. The JWT
+can omit members that do not affect the decision, such as
+`last_updated`, and their outer values are validated as
+{{dii-document}} specifies.
 
 # Publication
 

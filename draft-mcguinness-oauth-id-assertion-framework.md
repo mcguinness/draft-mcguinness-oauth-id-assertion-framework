@@ -389,8 +389,9 @@ fail closed on Negative and Indeterminate results, neither of which
 satisfies the method. A method specification MUST NOT permit treating
 Indeterminate as Affirmative.
 
-During an Indeterminate result that the method's specification
-permits for stale use ({{trust-method-spec-requirements}}), the
+During an Indeterminate result on the live channel that the method's
+specification permits for stale use
+({{trust-method-spec-requirements}}), the
 Resource Authorization Server MAY rely on previously cached
 Affirmative evidence within the method's stale-serving bound.
 Repeated failures MUST NOT extend that bound.

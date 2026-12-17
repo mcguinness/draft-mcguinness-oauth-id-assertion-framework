@@ -767,7 +767,8 @@ A malformed response does not establish withdrawal.
 
 A valid DNS response with recognized records also ends a cached
 policy's use if its `uri=` differs from the one used to retrieve
-that policy ({{conditional-revalidation}}), or if it carries `key=`
+that policy ({{conditional-revalidation}}), if it carries a `uri=`
+and the policy was built from inline records, or if it carries `key=`
 values and the policy does not meet the `key=` requirements of
 {{dii-dns-record}}. The consumer MUST discard such a policy, even if
 retrieval fails.

@@ -53,9 +53,9 @@ normative:
 
 informative:
   OIDF-WKB:
-    title: "OpenID Federation Well-Known Binding 1.0"
-    target: https://dickhardt.github.io/well-known-binding/main.html
-    date: 2026-11-11
+    title: "OpenID Federation Well-Known Binding 1.0 - Draft 00"
+    target: https://openid.net/specs/openid-federation-well-known-binding-1_0.html
+    date: 2026-12-07
     author:
       - name: Dick Hardt
         ins: D. Hardt
@@ -63,7 +63,6 @@ informative:
     title: "OAuth Domain-Authorized Issuer Trust Method"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer/
     date: false
-
   I-D.ietf-oauth-client-id-metadata-document:
     title: "OAuth Client ID Metadata Document"
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/
@@ -73,262 +72,180 @@ informative:
 
 --- abstract
 
-This document defines two Trust Methods, based on OpenID Federation,
-for the OAuth Identity Assertion Trust Framework. Under
-`openid_federation`, a Resource Authorization Server authenticates an
-Assertion Issuer through a federation trust chain, any Trust Marks
-its Trust Policy requires, and a federation-bound signing key. Under
-`openid_federation_client`, it recognizes the OAuth client that
-presents an identity assertion, including a client whose first
-request is a token request. This document also extends the framework
-with the `client_recognition` Trust Method category and the
+This document defines two OpenID Federation Trust Methods for the
+OAuth Identity Assertion Trust Framework. A Resource Authorization
+Server uses `openid_federation` to authenticate an Assertion Issuer
+and `openid_federation_client` to recognize the client presenting
+the assertion, even on its first token request. This document also
+defines the `client_recognition` category and the
 `client_trust_methods` Trust Policy member.
 
 --- middle
 
 # Introduction
 
-A client presents an ID-JAG {{ID-JAG}} that an identity provider, the
-Assertion Issuer, issued for `alice@example.com`. The token
-request carries two JWTs: the client signed one to authenticate
-itself, and the identity provider signed the ID-JAG to make a claim
-about Alice. The Resource Authorization Server has to know whose key
-verifies each signature and what each successful check establishes.
+A client presents an Identity Assertion JWT Authorization Grant
+(ID-JAG) {{ID-JAG}} for `alice@example.com` and authenticates with
+a JWT. The Resource Authorization Server receives two signed JWTs.
+Which keys can it trust for each signature?
 
-With OpenID Federation {{OIDF-FEDERATION}}, the Resource Authorization
-Server can verify the identity provider's signing key and check that the
-provider belongs to a federation it accepts. It can also require the
-client to authenticate with a key from the client's own federation
-metadata, even on the client's first token request. Neither check says
-whether the identity provider may assert identities for `example.com`.
-Federation answers "is this issuer an authentic member of the
-ecosystem?", not "is it authorized for this namespace?". A separate
-namespace check, such as {{DAI}}, answers that.
+This document defines two Trust Methods for the OAuth Identity
+Assertion Trust Framework {{TRUST-FRAMEWORK}}. Both use OpenID
+Federation {{OIDF-FEDERATION}} to establish trust in a signing key.
 
-This document defines a Trust Method of the OAuth Identity Assertion
-Trust Framework {{TRUST-FRAMEWORK}} for each federation check:
+- `openid_federation` authenticates the Assertion Issuer that
+  signed the ID-JAG ({{trust-method-openid-federation}}).
+- `openid_federation_client` recognizes the client that signed
+  the client assertion ({{trust-method-openid-federation-client}}).
+  The client can also authenticate with mutual TLS.
 
-- `openid_federation`, in the `issuer_authentication` category,
-  checks the identity provider: its trust chain validates to a listed
-  trust anchor, it holds any required Trust Marks, and the ID-JAG's
-  signature verifies under a federation-bound key
-  ({{trust-method-openid-federation}}).
-- `openid_federation_client`, in the `client_recognition` category,
-  checks the client: it is a federation Entity, and it authenticates
-  with a key that its federation metadata publishes
-  ({{trust-method-openid-federation-client}}).
+Each method checks a trust chain to a listed trust anchor and any
+Trust Marks the policy requires ({{federation-checks}}). Neither
+establishes the issuer's authority over `example.com`. A namespace
+method such as {{DAI}} can establish that authority.
 
-{{federation-checks}} defines what the two methods share. The
-framework lets a Resource Authorization Server publish a Trust Policy
-that names the Trust Methods an identity assertion must satisfy, and
-it defines the categories, the combination rule, and the
-token-endpoint procedure. This document extends the framework with
-the `client_recognition` category, the `client_trust_methods` Trust
-Policy member, and the processing they add ({{client-recognition}}).
-The framework composes with federation rather than replacing it.
-{{example-client-recognition}} follows the full exchange.
+{{example-federation-walkthrough}} illustrates issuer authentication.
+{{example-client-recognition}} adds client recognition on a first
+token request.
 
 # Conventions and Terminology
 
 {::boilerplate bcp14-tagged}
 
-This document uses the terms Resource Authorization Server, Assertion
-Issuer, identity assertion, Trust Policy, Trust Method, Subject
-Authority, and Consumer as defined in {{TRUST-FRAMEWORK}}. OpenID
-Federation terms, such as Entity, Entity Identifier, Entity
-Configuration, Subordinate Statement, trust anchor, and Trust Mark,
-are used as defined in {{OIDF-FEDERATION}}.
+This document uses the terminology of Section 2 of
+{{TRUST-FRAMEWORK}} and of {{OIDF-FEDERATION}}.
 
-The `client_id` of a token request is its `client_id` parameter or,
-when the request omits that parameter, the `sub` claim of its client
-assertion, which identifies the client ({{Section 4.2 of RFC7521}};
-{{Section 3 of RFC7523}}).
+The token request's `client_id` is the value of its `client_id`
+parameter. If the parameter is absent, use the client assertion's
+`sub` claim ({{Section 4.2 of RFC7521}} and {{Section 3 of RFC7523}}).
 
 # Federation Checks {#federation-checks}
 
-The two Trust Methods in this document evaluate an OpenID Federation
-{{OIDF-FEDERATION}} Entity, called the leaf, through the checks in
-this section. Each method names its leaf and adds its own
-requirements:
+Each method evaluates a federation Entity called the leaf.
 
 | | `openid_federation` | `openid_federation_client` |
 |-|-|-|
 | Category | `issuer_authentication` | `client_recognition` |
-| Leaf | The Assertion Issuer that `iss` names | The client that the token request authenticates |
-| Entity types | `openid_provider` or `oauth_authorization_server` | `oauth_client`, or `openid_relying_party` when the leaf declares no `oauth_client` |
-| Key source | The metadata of either entity type; an extension-defined source only when the metadata carries none | The metadata of the selected entity type only |
-| The key verifies | The ID-JAG signature | Client authentication |
-| Own requirements | {{trust-method-openid-federation}} | {{trust-method-openid-federation-client}} |
+| Leaf | Issuer named by `iss` | Authenticated client |
+| Entity types | `openid_provider` or `oauth_authorization_server` | `oauth_client` if declared, otherwise `openid_relying_party` |
+| Key source | Either type's metadata, or an extension if neither designates a source | Selected type's metadata only |
+| Key use | Assertion signature | Client authentication |
+| Details | {{trust-method-openid-federation}} | {{trust-method-openid-federation-client}} |
 
-The entity-type difference is deliberate. An Assertion Issuer can be
-both an OpenID Provider and an OAuth authorization server and publish
-keys as either. Section 12 of {{OIDF-FEDERATION-CONNECT}} uses `oauth_client`
-for OAuth clients other than OpenID Connect Relying Parties, so the
-client method prefers that type and never combines the two.
-{{superior-key-substitution}} gives the consequence of accepting
-either type for an issuer.
+For both methods, process `jwks`, `jwks_uri`, and `signed_jwks_uri`
+in the leaf's policy-applied metadata under Section 5.2.1 of
+{{OIDF-FEDERATION}}. For `jwks_uri`, the chain authenticates the
+URI. The JWK Set itself relies on HTTPS unless separately bound
+({{trust-method-openid-federation}}).
 
 ## Members {#federation-members}
 
-A Trust Method object for either method has the following members:
+Both methods take these parameters in addition to `method`.
 
 `trust_anchors`
-: REQUIRED. Non-empty JSON array of OpenID Federation trust anchor
-entity identifiers. An identifier does not authenticate the trust
-anchor: the Resource Authorization Server holds each listed trust
-anchor's public keys, initially obtained in a secure out-of-band way
-(Section 4 of {{OIDF-FEDERATION}}), not from the trust anchor's Entity
-Configuration alone. A chain to a listed trust anchor whose keys it
-does not hold is Indeterminate. {{trust-anchor-rollover}} covers
-later key changes.
+: REQUIRED. Nonempty array of strings, each a trust anchor Entity
+  Identifier.
+  The Resource Authorization Server obtains each anchor's initial
+  public keys securely out of band (Section 4 of {{OIDF-FEDERATION}}).
+  The anchor's Entity Configuration alone cannot establish trust.
+  A chain to an anchor whose keys the server lacks is Indeterminate.
+  See {{trust-anchor-rollover}} for key changes.
 
 `trust_marks`
-: OPTIONAL. Non-empty JSON array of Trust Mark requirement objects. When
-present, each requirement object listed MUST be satisfied by at least
-one Trust Mark in the leaf's Entity Configuration. Each
-requirement object has:
+: OPTIONAL. Nonempty array of requirement objects with these
+  members.
 
   `trust_mark_type`
-  : REQUIRED. String. The Trust Mark type identifier.
+  : REQUIRED. String identifying the Trust Mark type.
 
   `issuer`
-  : OPTIONAL. String. The Entity Identifier of the Trust Mark
-  Issuer expected to have signed the Trust Mark. When absent, the
-  Trust Mark's `iss` claim MUST appear in the non-empty array that
-  the terminal trust anchor's `trust_mark_issuers` claim gives for
-  that Trust Mark type. If the trust anchor gives no such array,
-  or an empty one, the requirement is not satisfied. This
-  deliberately narrows OpenID Federation, which allows any issuer
-  when no issuer restriction is published.
+  : OPTIONAL. String containing the Trust Mark Issuer's Entity
+    Identifier. If present, only a Trust Mark whose JWT has that
+    `iss` value qualifies. If absent, `iss` MUST appear in the
+    terminal trust anchor's `trust_mark_issuers` array for this
+    type. A missing or empty array then fails the requirement.
+    This narrows Section 3.1.2 of {{OIDF-FEDERATION}}, which
+    permits any issuer for an empty array.
 
-The Trust Policy governs Trust Mark requirements for identity
-assertions. A Resource Authorization Server that also advertises
-Trust Mark requirements through discovery metadata SHOULD keep those
-advertisements consistent with this policy. Discovery advertisements
-do not replace enforcement of its Trust Method requirements.
+The Trust Policy governs enforcement. A Resource Authorization
+Server that also advertises Trust Mark requirements in discovery
+metadata SHOULD keep them consistent with the policy.
 
 ## Chain Requirements {#federation-chain-requirements}
 
-Trust chain validation, metadata policy resolution, and validation
-of the Trust Marks that the Trust Mark satisfaction requirement
-relies on follow Sections 10.2 and 7.3 of {{OIDF-FEDERATION}}. If any fails,
-the method fails.
+Follow {{OIDF-FEDERATION}} for chain validation (Section 10.2),
+metadata policy resolution (Section 6.1), and Trust Mark validation
+(Section 7.3). The Resource Authorization Server MUST verify that
+a single chain satisfies all the checks below and the method's own
+requirements. It cannot combine metadata, keys, or Trust Marks from
+different leaf chains.
 
-In addition to the procedures in {{OIDF-FEDERATION}}, the Resource
-Authorization Server MUST apply the following requirements, and those
-of the method being evaluated:
+- **Trust anchor.** The terminal trust anchor's Entity Identifier
+  MUST exactly match a `trust_anchors` entry. Failure to build
+  a chain to one listed anchor does not preclude trying another
+  (Section 3.3 of {{TRUST-FRAMEWORK}}).
+- **Trust Marks.** For each `trust_marks` requirement, at least one
+  Trust Mark in the leaf's Entity Configuration MUST validate and
+  meet the issuer rule in {{federation-members}}.
+  The JWT's `trust_mark_type` MUST match both the enclosing entry
+  and the requirement. Before validating the Trust Mark, the server
+  MUST establish trust in its issuer through a chain to the same
+  trust anchor as the leaf.
 
-- **Trust anchor match.** The terminal trust anchor of the validated
-  chain MUST exactly match one of the listed `trust_anchors` values. A
-  chain to any listed trust anchor satisfies this requirement; failure
-  to build a chain to one listed trust anchor does not prevent
-  evaluating chains to the others (Section 3.3 of {{TRUST-FRAMEWORK}}).
-
-- **Trust Mark satisfaction.** If the Trust Method object contains
-  `trust_marks`, each requirement object MUST be satisfied by at
-  least one Trust Mark that appears in the `trust_marks` claim of
-  the leaf's Entity Configuration and meets all of the following:
-
-  - It validates per Section 7.3 of {{OIDF-FEDERATION}}.
-  - Its `trust_mark_type` equals the requirement's `trust_mark_type`.
-  - Its `iss` claim equals the requirement's `issuer`, or, when
-    `issuer` is absent, satisfies the rule in the `issuer` member
-    definition ({{federation-members}}).
-
-  The type in the Entity Configuration entry MUST match the type in the
-  validated Trust Mark JWT. The issuer is taken from the JWT's `iss`
-  claim, not from the enclosing entry. Section 7.3 of
-  {{OIDF-FEDERATION}} requires trust in the Trust Mark Issuer before
-  validation. That trust MUST be established through a trust chain
-  terminating at the same trust anchor as the leaf's chain. That is the
-  trust anchor whose `trust_mark_issuers` claim applies when `issuer` is
-  absent.
-
-Every requirement, here and in the method's own section, MUST hold
-on one chain: the metadata, key source, and Trust Marks used are
-those of the chain that satisfies the trust anchor match.
-
-For each method's entity-type requirement, a present Entity Type
-member whose value is an object declares that type, even when the
-object is empty. This does not waive metadata validation required by
-the applicable federation specifications.
+An object in the leaf's policy-applied metadata declares the
+corresponding Entity Type, even if empty. The applicable federation
+metadata validation rules still apply.
 
 ## Lookup States and Caching {#federation-lookup-states}
 
-Lookup states (Section 3.4 of {{TRUST-FRAMEWORK}}):
+Classify the chain lookup under Section 3.4 of {{TRUST-FRAMEWORK}}.
 
-- **Affirmative**: a fully validated chain from the leaf to a listed
-  trust anchor.
-- **Negative**: any of these:
+Affirmative:
+: A validated chain reaches a listed trust anchor.
 
-  - the fetch of the leaf's Entity Configuration returns HTTP 404 or
-    410 (the leaf does not participate in federation);
-  - the leaf's chains validate, but none reaches a listed trust
-    anchor; or
-  - every Superior in the leaf's `authority_hints` answers the fetch
-    endpoint request for the leaf with the `not_found` error
-    (Sections 8.1.2 and 8.9 of {{OIDF-FEDERATION}}).
+Negative:
+: Fetching the leaf's Entity Configuration returns HTTP 404 or
+  410, the leaf's chains validate but none reaches a listed anchor,
+  or every Superior in the leaf's `authority_hints` returns
+  `not_found` for the leaf at its fetch endpoint (Sections 8.1.2
+  and 8.9 of {{OIDF-FEDERATION}}).
 
-- **Indeterminate**: any other failure to obtain or validate the
-  chain, such as:
+Indeterminate:
+: Any other failure to obtain or validate the chain, including a
+  timeout, unavailable verification key, or expired statement that
+  cannot be refreshed.
 
-  - an Entity Statement fetch that fails or times out;
-  - a signature that cannot be verified because key material is
-    unavailable; or
-  - an expired statement that cannot be refreshed.
+Only an Affirmative chain can satisfy the method. A chain can
+remain Affirmative while the method fails, for example if the leaf
+lacks a permitted Entity Type, no key verifies the signature, or
+no valid Trust Mark meets a requirement.
 
-The requirements of {{federation-chain-requirements}} and of the
-method are evaluated against an Affirmative chain. A chain that fails
-the trust anchor match is Negative, as above. A leaf that fails any
-other requirement, such as one that declares no permitted entity
-type, whose key does not verify under the permitted key source, or
-that holds no valid Trust Mark meeting a requirement, does not
-satisfy the method, and the lookup state is unchanged, except as the
-next paragraph says.
+The lookup is Indeterminate if no qualifying key source is available,
+the key binding cannot be verified, or a required retrieval fails.
+Such retrievals include keys, a Trust Mark Issuer's chain, and any
+Trust Mark Status response the server relies on. Section 5.3 of
+{{TRUST-FRAMEWORK}} limits all fetches, including those for Entity
+Configurations and statements reached through `authority_hints`.
 
-A Trust Mark that fails validation per Section 7.3 of {{OIDF-FEDERATION}} does
-not meet a requirement. Only a retrieval the method needs and cannot
-complete, or the absence of any qualifying key source, is
-Indeterminate. The retrievals are those of:
+Cache Entity Statements only until their own `exp`, subject to the
+consumer's local cache limit. A consumer MUST NOT use a cached chain
+past its earliest `exp` (Section 10.4 of {{OIDF-FEDERATION}}) or
+more than 24 hours after retrieval. The 24-hour limit also applies
+to key sets. An Indeterminate lookup never extends these limits
+(Section 3.4.2 of {{TRUST-FRAMEWORK}}).
 
-- the permitted key source;
-- a Trust Mark Issuer's chain; or
-- a Trust Mark Status endpoint the Resource Authorization Server
-  relies on.
-
-Neither Negative nor Indeterminate satisfies the method (Section 3.4.2
-of {{TRUST-FRAMEWORK}}). Entity Statement caching follows the
-statements' own `exp` values per {{OIDF-FEDERATION}}, bounded by the
-consumer's local cache ceiling. A cached chain MUST NOT be used past the
-earliest `exp` in the chain, or more than 24 hours after it was
-obtained. The same 24-hour limit applies to a key set obtained through
-the method's key source. These limits hold while a fresh lookup is
-Indeterminate: neither method allows stale use beyond them (Section
-3.4.2 of {{TRUST-FRAMEWORK}}). A Trust Mark that the Trust Mark
-satisfaction requirement relies on MUST be re-validated whenever the
-chain is. For a Trust Mark without `exp`, that includes its Trust Mark
-Status endpoint (Section 8.4 of {{OIDF-FEDERATION}}) when the Trust Mark
-Issuer publishes one. A Trust Mark is not used past its own `exp`.
-
-The fetches that Section 5.3 of {{TRUST-FRAMEWORK}} governs
-include the leaf's Entity Configuration, the Entity Statements
-reached through its `authority_hints`, its key sets, and the chain of
-a Trust Mark Issuer.
+Whenever the consumer revalidates a chain, it MUST revalidate
+each Trust Mark it relies on. For a Trust Mark without `exp`, this
+includes checking the issuer's Trust Mark Status endpoint if
+published (Section 8.4 of {{OIDF-FEDERATION}}). A Trust Mark cannot
+be used past its own `exp`.
 
 # The `openid_federation` Trust Method {#trust-method-openid-federation}
 
-`issuer_authentication`-category methods are satisfied by evidence
-that the Assertion Issuer belongs to a recognized ecosystem.
-Membership alone does not establish authority over any particular
-subject namespace.
-
-Under the `openid_federation` method, the Assertion Issuer is
-acceptable if its OpenID Federation {{OIDF-FEDERATION}} trust chain
-validates to a listed trust anchor and the leaf holds any Trust Marks
-the policy requires. The Assertion Issuer, whose `iss` value is its
-Entity Identifier (Section 2 of {{TRUST-FRAMEWORK}}), is the leaf of
-{{federation-checks}}, and the method's members are those of
-{{federation-members}}.
+For `openid_federation`, the leaf is the Assertion Issuer.
+Its Entity Identifier is the assertion's `iss` value (Section 2
+of {{TRUST-FRAMEWORK}}). The method applies {{federation-checks}}
+with the parameters in {{federation-members}}.
 
 ~~~ json
 {
@@ -343,250 +260,150 @@ Entity Identifier (Section 2 of {{TRUST-FRAMEWORK}}), is the leaf of
 }
 ~~~
 
-The following requirements also apply:
+The leaf's policy-applied metadata MUST declare `openid_provider`
+or `oauth_authorization_server` (Sections 5.1.2 and 5.1.3 of
+{{OIDF-FEDERATION-CONNECT}}).
 
-- **Entity type constraint.** The leaf's policy-applied federation
-  metadata MUST declare one of the entity types `openid_provider` or
-  `oauth_authorization_server` (Sections 5.1.2 and 5.1.3 of
-  {{OIDF-FEDERATION-CONNECT}}), under the type-declaration rule of
-  {{federation-chain-requirements}}. The presence of other entity types
-  alone does not satisfy this requirement.
+The Resource Authorization Server MUST verify the assertion's
+signature with a key bound to the leaf through the validated
+chain. Select the key source as follows.
 
-- **Federation-bound key resolution.** The signing key for the
-  identity assertion JWT MUST be taken from a key set that the
-  leaf's policy-applied metadata designates, or that is otherwise
-  bound to the leaf's Entity Identifier through the validated trust
-  chain.
+1. If either Entity Type supplies a key source in the policy-applied
+   metadata, use only sources from that metadata
+   ({{federation-checks}}). When both types supply sources, either
+   is eligible ({{superior-key-substitution}}). Failure to retrieve or
+   validate a source MUST NOT trigger fallback to an extension.
+2. If neither type supplies a source, the server can use an
+   extension of this method. Extensions MAY define additional
+   sources bound to the leaf through the validated chain.
 
-  Key sources are permitted in this order: those in the leaf's
-  policy-applied metadata; when the metadata carries none, a source
-  that an extension of this method defines; never any other. The
-  paragraphs below give each in turn.
+The server MUST NOT use any other JWK Set. An attacker who controls
+the issuer's {{RFC8414}} metadata could otherwise substitute an
+unbound `jwks_uri`. If no qualifying source is available or its
+binding cannot be verified, the outcome is Indeterminate
+({{federation-lookup-states}}).
 
-  The key sources defined in Section 5.2.1 of {{OIDF-FEDERATION}} satisfy this
-  requirement. Each is the `jwks`, `jwks_uri`, or `signed_jwks_uri`
-  value in the leaf's policy-applied `openid_provider` or
-  `oauth_authorization_server` metadata, processed per that
-  specification. If both `openid_provider` and
-  `oauth_authorization_server` metadata carry a key source, a key from
-  either satisfies this requirement.
+**Well-Known Binding.** An optional extension, {{OIDF-WKB}}, binds
+a well-known document and its referenced JWK Set by digests in the
+leaf's Entity Configuration. If a consumer applies this binding to
+a `jwks_uri` in the federation metadata, a failed binding invalidates
+that key source.
 
-  For `jwks_uri`, the trust chain authenticates the URI, not the key
-  set it returns. The returned key set relies on HTTPS to that
-  endpoint unless an extension, such as {{OIDF-WKB}}, also binds the
-  key set. When the metadata's `jwks_uri` names the URL whose key set
-  an extension binds, a consumer that applies the binding treats a
-  failed binding as failure to validate that key source.
+Federation `metadata_policy` does not constrain members carried
+only in a digest-bound document. A Superior can require a member
+such as `jwks_uri` in the Entity Type metadata by marking it
+`essential` (Section 6.1.3.1.7 of {{OIDF-FEDERATION}}). Step 1
+then governs key selection.
 
-  Specifications that extend this Trust Method MAY define additional
-  key sources that satisfy it. If the policy-applied metadata carries
-  a key source, that source is the only one permitted. An
-  extension-defined source is used only when the metadata carries
-  none. Failure to retrieve or validate the metadata's key source
-  MUST NOT trigger fallback to an extension-defined source.
-
-  Federation `metadata_policy` constrains Entity Type metadata in
-  Entity Statements, not members carried only in documents that an
-  extension binds by digest. A Superior that needs to constrain such
-  a member, such as `jwks_uri`, marks it `essential`
-  (Section 6.1.3.1.7 of {{OIDF-FEDERATION}}), so that the leaf's policy-applied
-  Entity Type metadata must carry it. This requirement then selects
-  that value.
-
-  The proposed Well-Known Binding mechanism {{OIDF-WKB}} is one such
-  extension. It reads no Entity Type metadata. It lets an {{RFC8414}}
-  authorization server bind its existing JWK Set to its Entity
-  Identifier by listing the set's digest in its Entity Configuration. It
-  changes how issuer-authentication evidence is bound, not who holds
-  authority over a subject namespace. This document does not require
-  support for it. A consumer without a supported qualifying key source
-  returns Indeterminate. Where Section 8.4 of {{OIDF-WKB}} has an Entity
-  return `trust_mark_required` for a missing Trust Mark, naming the
-  missing types, a Resource Authorization Server applying the framework
-  returns the error that Section 5.2 of {{TRUST-FRAMEWORK}} specifies,
-  which keeps trust-evaluation detail from every client.
-
-  A JWK Set obtained any other way, including from the `jwks_uri` of
-  {{RFC8414}} metadata that no qualifying source binds, MUST NOT be
-  used. This prevents a downgrade in which an attacker who can alter
-  the Assertion Issuer's {{RFC8414}} metadata, but not its federation
-  metadata, substitutes the key source. If no qualifying key source
-  is available, or its binding cannot be verified, the outcome is
-  Indeterminate (Section 3.4 of {{TRUST-FRAMEWORK}}).
+For a missing Trust Mark, the server returns the error specified
+in Section 5.2 of {{TRUST-FRAMEWORK}}. The `trust_mark_required`
+response in Section 8.4 of {{OIDF-WKB}} would disclose the missing
+types to the client.
 
 # Client Recognition {#client-recognition}
 
-This section extends {{TRUST-FRAMEWORK}} with a Trust Method category
-for the OAuth client that presents an identity assertion, a Trust
-Policy member that lists methods in that category, the processing
-they add, and one method in that category.
+A Trust Policy can require client recognition in addition to issuer
+checks. {{example-client-recognition}} shows how the server handles
+a first token request.
 
 ## The `client_recognition` Category {#client-recognition-category}
 
-This document registers the following Trust Method category
-({{iana-category}}), in addition to those of Section 3.1 of {{TRUST-FRAMEWORK}}:
+The `client_recognition` category ({{iana-category}}) asks whether
+an authority trusted by the Resource Authorization Server recognizes
+the client presenting the assertion. The server identifies the
+client through token endpoint authentication
+({{client-recognition-processing}}).
 
-`client_recognition`
-: Establishes that the OAuth client presenting the assertion, as
-  authenticated at the token endpoint, is recognized by an authority
-  that the Resource Authorization Server accepts. Methods in this
-  category are listed in
-  `client_trust_methods`. They evaluate the authenticated client, never
-  a claim in the assertion ({{client-recognition-processing}}).
-  Recognition does not authorize the client to act for a particular
-  user. The grant profile's client binding does that (for ID-JAG,
-  Section 4.4.1 of {{ID-JAG}}).
+Recognition neither establishes issuer trust nor authorizes the
+client to act for a user. The grant profile binds the assertion to
+the client. For ID-JAG, Section 4.4.1 of {{ID-JAG}} requires the
+`client_id` claim to identify the authenticated client.
 
-For a `client_recognition` method, the party whose evaluation its
-specification defines (Section 4.4.2 of {{TRUST-FRAMEWORK}}) is the
-authenticated client.
-
-As for `issuer_authentication` (Section 3.3 of {{TRUST-FRAMEWORK}}),
-every evidence source the Trust Policy lists for this category is
-equally trusted, so a `client_recognition` Trust Method specification
-MAY accept evidence from any of them. For `openid_federation_client`,
-this means a chain to any listed trust anchor.
-
-`client_recognition`-category methods are satisfied by evidence about
-the OAuth client that presents an identity assertion at the token
-endpoint. These methods evaluate the client that the grant profile's
-client authentication identifies ({{client-recognition-processing}}).
-For ID-JAG, the assertion's `client_id` claim, set by the Assertion
-Issuer, identifies the same client (Section 4.4.1 of {{ID-JAG}}).
-Recognizing a client does not authorize any Assertion Issuer, and
-authorizing an Assertion Issuer does not recognize any client.
-
-A client whose keys are published only in an OAuth Client ID
-Metadata Document {{I-D.ietf-oauth-client-id-metadata-document}}
-does not satisfy `openid_federation_client`
-({{trust-method-openid-federation-client}}).
+All evidence sources listed for this category are equally trusted
+(Section 3.3 of {{TRUST-FRAMEWORK}}). A `client_recognition` method
+specification MAY accept evidence from any of them.
 
 ## The `client_trust_methods` Member {#client-trust-methods}
 
-This document registers the following Trust Policy member
-({{iana-member}}):
-
 `client_trust_methods`
-: OPTIONAL. Non-empty JSON array of Trust Method objects (Section 4.4 of
-  {{TRUST-FRAMEWORK}}) whose methods belong to the `client_recognition`
-  category ({{client-recognition-category}}). When present, it states
-  the trust requirements the Resource Authorization Server enforces
-  against the client presenting an identity assertion. An assertion is
-  rejected unless the authenticated client satisfies the Trust Method
-  combination rule in Section 3.2 of {{TRUST-FRAMEWORK}} against the
-  methods listed here. An object in this member counts only toward the
-  `client_recognition` category. A method outside that category is
-  malformed here.
+: OPTIONAL. Nonempty array of Trust Method objects in the
+  `client_recognition` category ({{iana-member}}). A method from
+  another category makes the policy malformed. When present, the
+  member requires the authenticated client to satisfy at least
+  one listed method (Section 3.2 of {{TRUST-FRAMEWORK}}).
 
-A Trust Policy that contains `client_trust_methods` MUST list
-`client_trust_methods` in `crit` (Section 4.3 of {{TRUST-FRAMEWORK}}). A
-Resource Authorization Server that implements this document processes
-`client_trust_methods` whether or not `crit` lists it. A Resource
-Authorization Server that implements only {{TRUST-FRAMEWORK}} rejects a
-policy that lists the member in `crit` instead of ignoring its
-requirements on clients, and a client that does not implement the member
-cannot read that policy as placing no requirement on clients. A policy
-that omits the member from `crit` gets neither protection: a Resource
-Authorization Server that implements only {{TRUST-FRAMEWORK}} ignores
-the member (Section 4.2 of
-{{TRUST-FRAMEWORK}}) and can accept assertions presented by clients that
-the member would reject.
+A Trust Policy containing `client_trust_methods` MUST name it in
+`crit`. Consumers that do not implement the member then reject the
+policy under Section 4.3 of {{TRUST-FRAMEWORK}}. Without that entry,
+they ignore the client requirements. A Resource Authorization
+Server implementing this specification processes the member even
+if the publisher omits it from `crit`.
 
 ## Processing {#client-recognition-processing}
 
-This section adds a client recognition stage to the procedure of
-Section 5.2 of {{TRUST-FRAMEWORK}}, which
-lets a specification that registers a category state where in that
-procedure its checks run and how its errors rank. Step numbers below
-are those of that procedure.
+**Client.** When choosing an issuer in step 4 of Section 5.1 of
+{{TRUST-FRAMEWORK}}, the client also checks whether it can satisfy
+`client_trust_methods`, if present.
 
-**Client processing.** In step 4 of Section 5.1 of {{TRUST-FRAMEWORK}},
-if the Trust Policy contains `client_trust_methods`, the client also
-determines whether it satisfies them, for example whether its
-`client_id` is an Entity Identifier in a listed federation.
+**Resource Authorization Server.** The following stages extend
+Section 5.2 of {{TRUST-FRAMEWORK}}. Stages 2 and 3 apply only if
+the selected policy lists `client_trust_methods`. In that case,
+the server MUST authenticate the client and evaluate client
+recognition before framework step 2.
 
-**Resource Authorization Server processing.** For a token request
-that presents an identity assertion, the Resource Authorization
-Server proceeds in the order below. Stages 2 and 3 apply only when
-the Trust Policy selected in stage 1 contains `client_trust_methods`.
+1. **Select and validate the policy.** The default policy applies
+   independently of the client (Section 4.1 of {{TRUST-FRAMEWORK}}).
+   A server with multiple policies selects the first applicable
+   case below.
 
-1. **Select and validate the Trust Policy (step 1).** Call the policy
-   that applies without regard to the client, such as the one the
-   Resource Authorization Server publishes (Section 4.1 of
-   {{TRUST-FRAMEWORK}}), the default policy. A Resource Authorization
-   Server that holds more than one Trust Policy selects in this order:
+   - If the default policy lists `openid_federation_client` and
+     the request's `client_id` is an `https` URL, use the default
+     policy. The server MUST NOT select a policy without
+     `client_trust_methods`, even for a registered URL.
+   - Otherwise, if the request authenticates against a registration
+     the server holds, use that client's policy.
+   - Otherwise use the default policy. Naming a registered client
+     does not authenticate it. Public clients cannot authenticate
+     against their registration ({{Section 2.3 of RFC6749}}).
 
-   - When the default policy lists `openid_federation_client` and the
-     request's `client_id` is an `https` URL, the default policy. The
-     Resource Authorization Server MUST NOT select a policy without
-     `client_trust_methods` for such a request, even when it holds a
-     registration for that `client_id`. One example is an Explicit
-     Registration that kept the Entity Identifier
-     (Section 12.2.2 of {{OIDF-FEDERATION-CONNECT}}).
-   - Otherwise, when the request's client authentication verifies
-     against a registration the Resource Authorization Server holds, the
-     policy for that client. A public client does not authenticate
-     against its registration ({{Section 2.3 of RFC6749}}).
-   - Otherwise, including for a request that names a registered
-     `client_id` without authenticating as that client, the default
-     policy.
+   The URL rule includes Explicit Registration that preserves the
+   Entity Identifier (Section 12.2.2 of {{OIDF-FEDERATION-CONNECT}}).
+   If `openid_federation_client` is the only listed client method,
+   registered clients outside the federation with `https` identifiers
+   cannot satisfy the default policy.
 
-   A Resource Authorization Server that already uses `https` URLs as
-   `client_id` values for clients outside a federation therefore
-   cannot list `openid_federation_client` in its default policy
-   without rejecting those clients. This document defines no other
-   way to combine registered and federation clients.
+   Validate the selected policy and every Trust Method object,
+   including those in `client_trust_methods`, before looking up
+   any client key.
 
-   Framework step 1 then validates the selected policy and every
-   Trust Method object in it, including those in
-   `client_trust_methods`, before any client key is looked up.
+2. **Authenticate the client.** Before authentication, the server
+   MUST NOT perform any lookup except those a client recognition
+   method needs to obtain the client's authentication keys.
+   If the server cannot authenticate the client, it MUST return
+   `invalid_client` ({{Section 5.2 of RFC6749}}). This narrows
+   Section 4.4.1 of {{ID-JAG}}. Proof of possession of the key in
+   the ID-JAG's `cnf` claim alone does not suffice.
 
-2. **Authenticate the client (before step 2).** The Resource
-   Authorization Server MUST then authenticate the client, and evaluate
-   the `client_recognition` category (stage 3), before step 2. If the
-   request carries no client authentication that the Resource
-   Authorization Server accepts, it MUST reject the request with an
-   `invalid_client` error ({{Section 5.2 of RFC6749}}). Section 4.4.1 of
-   {{ID-JAG}} lets a client that does not authenticate prove possession
-   of the key in the ID-JAG's `cnf` claim instead; such a request is
-   rejected with `invalid_client`, which narrows Section 4.4.1 of
-   {{ID-JAG}}.
+3. **Recognize the client.** The server MUST evaluate
+   `client_recognition` against the authenticated client, never
+   against a claim in the assertion. This completes framework
+   step 4 for this category.
 
-   Before authenticating the client, the Resource Authorization
-   Server MUST NOT perform any lookup except those a
-   `client_recognition` method needs to obtain the client's
-   authentication keys. An example is the trust chain and key set
-   that `openid_federation_client` resolves.
+4. **Process the assertion.** Continue with framework steps 2
+   through 5, evaluating the remaining categories in step 4.
 
-3. **Recognize the client (before step 2).** The Resource
-   Authorization Server MUST evaluate the `client_recognition`
-   category against the client that the request's client
-   authentication ({{Section 2.3 of RFC6749}}) identifies, never against
-   a claim in the assertion. This is step 4 of the framework for
-   that category, and the party that step 4 evaluates is the
-   authenticated client.
-
-4. **Process the assertion (steps 2 through 5).** The Resource
-   Authorization Server then validates the assertion and evaluates
-   the other categories that the policy lists, as the framework
-   specifies.
-
-**Errors.** A malformed policy, or an unrecognized or malformed Trust
-Method object in it, fails framework step 1 with the error that
-Section 5.2 of {{TRUST-FRAMEWORK}}
-specifies, even when client authentication is absent. Otherwise an
-error from stage 2 or 3, or from a `client_recognition` method, takes
-precedence over any other error.
-
-{{example-client-recognition}} walks through first contact,
-rejection, cached trust, and coexistence with registered clients.
+**Error precedence.** A policy error in stage 1 takes precedence
+even if client authentication is missing. This includes any
+unrecognized or malformed Trust Method object. Return the error
+specified in Section 5.2 of {{TRUST-FRAMEWORK}}. Otherwise, errors
+in client authentication or recognition, including client method
+errors, take precedence over assertion processing errors.
 
 ## The `openid_federation_client` Trust Method {#trust-method-openid-federation-client}
 
-Under the `openid_federation_client` method, the client is acceptable
-if it is an OpenID Federation {{OIDF-FEDERATION}} Entity whose trust
-chain validates to a listed trust anchor and that holds any Trust
-Marks the policy requires.
+The client is the leaf for {{federation-checks}}. When the policy
+lists this method, it applies to every token request presenting an
+identity assertion, including the client's first request.
 
 ~~~ json
 {
@@ -595,155 +412,92 @@ Marks the policy requires.
 }
 ~~~
 
-The client's Entity Identifier is the leaf of {{federation-checks}},
-and the method's members are those of {{federation-members}}.
+**Client identifier.** The `client_id` MUST equal the `sub` of
+the client's Entity Configuration by simple string comparison.
+A `client_id` that is not an Entity Identifier (Section 1.2 of
+{{OIDF-FEDERATION}}) yields Negative. An explicitly registered
+client qualifies only if its `client_id` is its Entity Identifier.
+This method uses the identifier convention of Automatic Registration
+without imposing its client obligations (Section 12 of
+{{OIDF-FEDERATION-CONNECT}}).
 
-As in Automatic Registration (Section 12.1 of {{OIDF-FEDERATION-CONNECT}}),
-the client's `client_id` is its Entity Identifier. Unlike it, this
-method covers a client whose first request is a token request,
-places none of the obligations of that section on the client, and is
-evaluated for each token request that presents an identity
-assertion. The `client_id` MUST equal the `sub` of the client's
-Entity Configuration by simple string comparison. A client whose
-`client_id` is not an Entity Identifier (Section 1.2 of {{OIDF-FEDERATION}})
-does not satisfy this method, and the lookup state is Negative.
+**Trust chain.** Resolve the client's chain and key set before
+verifying client authentication. A client can supply a chain in
+the `trust_chain` header parameter of its client assertion even
+if it does not publish an Entity Configuration (Sections 4.3
+and 9 of {{OIDF-FEDERATION}}). The Resource Authorization Server
+MAY use the supplied chain after validating it under Section 10.2
+of {{OIDF-FEDERATION}}. If any Entity Statement in it was issued
+more than 24 hours ago, the server resolves the chain itself.
+Without a published Entity Configuration or a valid supplied chain,
+the method fails.
 
-The following requirements also apply:
+**Client metadata.** The leaf's policy-applied metadata MUST
+declare `oauth_client` or `openid_relying_party` (Sections 5.1.4
+and 5.1.1 of {{OIDF-FEDERATION-CONNECT}}). Use `oauth_client` when
+declared, otherwise use `openid_relying_party`. Never combine them.
 
-- **Entity type constraint.** The leaf's policy-applied federation
-  metadata MUST declare the entity type `oauth_client` or
-  `openid_relying_party` (Sections 5.1.4 and 5.1.1 of
-  {{OIDF-FEDERATION-CONNECT}}), under the type-declaration rule of
-  {{federation-chain-requirements}}. The client metadata is the
-  policy-applied `oauth_client` metadata, or, if the leaf declares no
-  `oauth_client` type, the `openid_relying_party` metadata. Section 12
-  of {{OIDF-FEDERATION-CONNECT}} uses `oauth_client` for OAuth 2.0
-  profiles other than OpenID Connect. Metadata from the two types is
-  never combined.
-- **Federation-bound client authentication key.** Client
-  authentication MUST verify under a key in a key set that the client
-  metadata designates through `jwks`, `jwks_uri`, or `signed_jwks_uri`
-  (Section 5.2.1 of {{OIDF-FEDERATION}}), processed as that section specifies.
-  For `jwks_uri`, the trust chain authenticates the URI, not the key
-  set it returns. That key set relies on HTTPS to that endpoint. The
-  permitted client authentication methods are:
+The selected metadata MUST declare the authentication method used
+in `token_endpoint_auth_method` or
+`token_endpoint_auth_methods_supported` (Section 12.1.4 of
+{{OIDF-FEDERATION-CONNECT}}) and MUST list the request's grant type
+in `grant_types` ({{Section 2 of RFC7591}}). Both declarations are
+required even when a default exists.
 
-  - JWT client authentication ({{Sections 2.2 and 3 of RFC7523}}, as
-    updated by {{RFC10070}}) with a JWT signed by such a key, whose
-    `aud` claim is the Resource Authorization Server's issuer
-    identifier as its sole value, as a string or as an array with only
-    that element ({{Section 4 of RFC10070}}); and
-  - self-signed certificate mutual TLS ({{Section 2.2 of RFC8705}}) with
-    a certificate equal to the first certificate in the `x5c` value
-    of such a key, without certificate chain validation.
+**Client authentication.** The Resource Authorization Server MUST
+verify client authentication with a key from the selected metadata's
+JWK Set ({{federation-checks}}). Only two methods qualify.
 
-  These are the two methods that Section 12.1.1.2 of
-  {{OIDF-FEDERATION-CONNECT}} names for a Pushed Authorization Request,
-  where, as on a first token request, the client authenticates before
-  any registration exists. They are narrower than Section 12.1.4 of
-  {{OIDF-FEDERATION-CONNECT}}, under which a server should accept any
-  mutually supported method. The `aud` value is the issuer identifier,
-  not an Entity Identifier, because the Resource Authorization Server
-  need not be a federation Entity.
+- JWT client authentication ({{Sections 2.2 and 3 of RFC7523}},
+  updated by {{Section 4 of RFC10070}}). The signed JWT's sole
+  audience is the Resource Authorization Server's issuer identifier,
+  as a string or a single-element array.
+- Self-signed certificate mutual TLS ({{Section 2.2 of RFC8705}}).
+  Match the presented certificate to the first certificate in the
+  key's `x5c` array without certificate chain validation.
 
-  A client that authenticates any other way does not satisfy this
-  method. Keys the Resource Authorization Server knows only through
-  another source, such as out-of-band registration or a client
-  metadata document, do not count. If no such key set is available,
-  or it cannot be retrieved or validated, the outcome is
-  Indeterminate.
+These are the methods used for Pushed Authorization Requests in
+Section 12.1.1.2 of {{OIDF-FEDERATION-CONNECT}}. Here, the Resource
+Authorization Server need not be a federation Entity. A missing,
+unreachable, or unverifiable key set yields Indeterminate. Cache the
+client's key set no longer than the chain ({{federation-lookup-states}}).
 
-- **Declared client metadata.** The client metadata MUST declare the
-  method the client authenticates with, in
-  `token_endpoint_auth_method` or
-  `token_endpoint_auth_methods_supported`
-  (Section 12.1.4 of {{OIDF-FEDERATION-CONNECT}}), and MUST list the token
-  request's grant type in `grant_types` ({{Section 2 of RFC7591}}). A
-  client that omits them does not satisfy this method. The
-  {{RFC7591}} defaults, `client_secret_basic` and
-  `authorization_code`, would not permit the request either. A
-  Superior can constrain both through metadata policy
-  (Section 6.1 of {{OIDF-FEDERATION}}).
+The server MUST NOT rely on this method to accept an assertion
+unless client authentication verifies under a permitted key. A key
+known only through local registration or a Client ID Metadata
+Document {{I-D.ietf-oauth-client-id-metadata-document}} cannot
+satisfy this method.
 
-When the Resource Authorization Server relies on this method to
-satisfy the `client_recognition` category, it MUST NOT accept the
-assertion unless client authentication verified under a key this
-method permits.
+**Errors.** After policy validation ({{client-recognition-processing}}),
+use the first applicable row, regardless of detection order.
+Authentication here requires a key permitted by this method.
+{{Section 5.2 of RFC6749}} defines the client errors.
 
-The keys come from the trust chain, so the Resource Authorization
-Server resolves the client's trust chain and key set before it
-verifies client authentication. The error for a failure depends on
-the condition, not on when it is detected. When more than one
-condition applies, the first row of this table that applies
-determines the error ({{Section 5.2 of RFC6749}} defines
-`invalid_client` and `unauthorized_client`). The rejection of a
-malformed policy or Trust Method object
-({{client-recognition-processing}}, stage 1) precedes every row.
-"Authenticated" means authenticated under a key that this method
-permits:
+| Failure | Error |
+|-|-|
+| Client authentication is missing, the identifier or Entity Type check fails, or the client's chain lookup is Negative or Indeterminate | `invalid_client` |
+| The authentication method is prohibited or undeclared, the key set is unavailable or invalid, or authentication fails under the permitted keys | `invalid_client` |
+| For an authenticated client, a Trust Mark requirement is unmet, Trust Mark evaluation is Indeterminate, or the metadata omits the requested grant type | `unauthorized_client` |
+| The ID-JAG's `client_id` names a different client (Section 4.4.1 of {{ID-JAG}}) | `invalid_grant` |
+| The assertion or an issuer method otherwise fails | As specified in Section 5.2 of {{TRUST-FRAMEWORK}} |
 
-| What the Resource Authorization Server observes | What it has established | Error |
-|-|-|-|
-| The request carries no client authentication that the Resource Authorization Server accepts ({{client-recognition-processing}}) | The client is not authenticated | `invalid_client` |
-| The `client_id` is not an Entity Identifier | The client is not authenticated | `invalid_client` |
-| No trust chain reaches a listed trust anchor | The client is not authenticated | `invalid_client` |
-| The chain or the key set is Indeterminate | The client is not authenticated | `invalid_client` |
-| The metadata declares neither entity type | The client is not authenticated | `invalid_client` |
-| The client authenticates by a method that this method does not permit, such as with a client secret | The client is not authenticated | `invalid_client` |
-| The client authenticates with a method its metadata does not declare | The client is not authenticated | `invalid_client` |
-| Client authentication does not verify under a key in the federation key set | The client is not authenticated | `invalid_client` |
-| The client holds no Trust Mark that meets a requirement ({{federation-chain-requirements}}) | The client is authenticated but not recognized | `unauthorized_client` |
-| The Trust Mark evaluation is Indeterminate | The client is authenticated but not recognized | `unauthorized_client` |
-| The client's metadata does not list the request's grant type | The client is authenticated but not recognized | `unauthorized_client` |
-| The ID-JAG's `client_id` claim names a different client (Section 4.4.1 of {{ID-JAG}}) | The client is recognized; the grant fails | `invalid_grant` |
-| The assertion or an issuer method fails otherwise | The client is recognized; the grant fails | The error that Section 5.2 of {{TRUST-FRAMEWORK}} specifies |
-
-Any token request can name an `https` `client_id`, and so cause these
-fetches before the client is authenticated. They include a fetch for
-every Entity in the client's `authority_hints` (Section 18.1 of
-{{OIDF-FEDERATION}}). Before the client is authenticated, the Resource
-Authorization Server:
-
-- MUST limit the number of `authority_hints` it follows; and
-- MUST apply a global rate limit to trust chain resolution for
-  unauthenticated requests.
-
-{{operational}} adds per-`client_id` measures.
-
-A client that does not publish its Entity Configuration (Section 9 of
-{{OIDF-FEDERATION}}) can send its trust chain in a `trust_chain` header
-parameter of its client assertion (Section 4.3 of {{OIDF-FEDERATION}}).
-The Resource Authorization Server MAY use that chain in place of
-resolving one, after validating it per Section 10.2 of
-{{OIDF-FEDERATION}}. It resolves the chain itself instead if any Entity
-Statement in the supplied chain was issued more than 24 hours earlier.
-Without a published Entity Configuration or a valid supplied chain, the
-client does not satisfy this method.
-
-The Resource Authorization Server caches the client's key set no
-longer than the trust chain ({{federation-lookup-states}}).
-{{operational}} covers a key the cached key set lacks.
-
-Clients registered through Explicit Registration
-(Section 12.2 of {{OIDF-FEDERATION-CONNECT}}) receive a `client_id` that need
-not be their Entity Identifier. This method covers such a client only
-when its `client_id` is its Entity Identifier. Policy selection for a
-request whose `client_id` is an `https` URL is limited in
-{{client-recognition-processing}}.
+**Lookup limits.** An unauthenticated request can trigger chain
+resolution by naming an `https` client identifier. Before client
+authentication, the server MUST limit the number of `authority_hints`
+it follows and MUST apply a global rate limit to chain resolution
+for unauthenticated requests (Section 18.1 of {{OIDF-FEDERATION}}).
+{{operational}} covers per-client limits and key rotation.
 
 # Operational Considerations {#operational}
 
-These measures bound the work that token requests cause under
-`openid_federation_client` ({{trust-method-openid-federation-client}})
-and let clients rotate keys:
+Before authenticating a client under `openid_federation_client`,
+the Resource Authorization Server SHOULD cache Negative and
+Indeterminate results per `client_id` for a bounded period and
+SHOULD rate-limit chain resolution per `client_id`.
 
-- Before the client is authenticated, the Resource Authorization
-  Server SHOULD cache a Negative or Indeterminate outcome per
-  `client_id` for a bounded period, and SHOULD also rate-limit trust
-  chain resolution per `client_id`.
-- A client assertion signed with a key whose `kid` the cached key
-  set lacks MAY prompt one fresh fetch of the key set, rate-limited
-  per client, before the request is rejected.
+To accommodate key rotation, if a client assertion names a `kid`
+missing from the cached key set, the server MAY fetch the set once
+more before rejecting the request. Rate-limit this fetch per client.
 
 # Security Considerations
 
@@ -752,148 +506,101 @@ The security considerations of {{TRUST-FRAMEWORK}} and
 
 ## Trust Anchor Key Rollover {#trust-anchor-rollover}
 
-Section 7.3 of {{TRUST-FRAMEWORK}} covers compromise of
-the federation operator's signing key.
+A compromised trust anchor key can introduce a replacement
+immediately. The rollover procedure in Section 11.2 of
+{{OIDF-FEDERATION}} has no mandatory hold-down period. Routine
+rollover alone cannot recover from such a compromise (Section 7.3
+of {{TRUST-FRAMEWORK}}).
 
-Trust anchor key rollover in Section 11.2 of {{OIDF-FEDERATION}} has no
-mandatory hold-down period: a compromised current key can introduce
-a replacement immediately. Resource Authorization Servers SHOULD
-obtain trust anchor keys through an independent channel where the
-Federation Operator provides one, as Section 11.3 of {{OIDF-FEDERATION}}
-recommends. Routine rollover alone does not provide recovery from
-trust anchor compromise.
+Resource Authorization Servers SHOULD obtain trust anchor keys
+through an independent channel when the Federation Operator
+provides one (Section 11.3 of {{OIDF-FEDERATION}}).
 
 ## Key Substitution by a Superior {#superior-key-substitution}
 
-Section 7.4 of {{TRUST-FRAMEWORK}}
-lists the parties that decide which key speaks for an authorized
-issuer identifier.
+An Immediate Superior can supply a leaf's metadata (Section 3.1.1
+of {{OIDF-FEDERATION}}). A compromised intermediate or trust anchor
+can therefore substitute keys and impersonate an issuer or client
+beneath it. If a domain already authorizes the issuer, both issuer
+authentication and namespace authorization can succeed despite the
+substitution (Section 7.4 of {{TRUST-FRAMEWORK}}).
 
-Under `openid_federation`, the leaf's policy-applied metadata supplies
-the key source ({{trust-method-openid-federation}}). An Immediate
-Superior can supply that metadata (Section 3.1.1 of {{OIDF-FEDERATION}}). A
-compromised intermediate or trust anchor can therefore substitute the
-key of a listed issuer beneath it, and both categories then pass.
-
-The key-source requirement of `openid_federation`
-({{trust-method-openid-federation}}) accepts a key source from either
-`openid_provider` or `oauth_authorization_server` metadata. A Superior
-that constrains a leaf's key source through metadata policy therefore
-constrains it for both types; otherwise the leaf can supply an
-unconstrained key source under the other type.
+A Superior restricting an issuer's key source needs to constrain
+both `openid_provider` and `oauth_authorization_server` metadata.
+Otherwise the leaf can supply an unconstrained source through the
+other type ({{trust-method-openid-federation}}).
 
 ## Client Recognition {#client-recognition-security}
 
-The `client_recognition` category evaluates the client identified by the
-token request's client authentication
-({{client-recognition-processing}}), not by the assertion. An attacker
-who controls an assertion's claims therefore cannot choose which client
-is evaluated. Recognition admits a
-client to the exchange. It does not authorize the client to act for a
-particular user, says nothing about the subject or the Assertion Issuer,
-and leaves the other categories in force.
+Using the authenticated client prevents an Assertion Issuer from
+selecting the client through an assertion claim. Using federation
+keys prevents a client registered under the same identifier with
+different keys from impersonating the federation Entity. The
+policy selection rules in {{client-recognition-processing}} keep
+such a registration from bypassing the federation check.
 
-`openid_federation_client` requires the client to authenticate with
-a key its federation metadata publishes. Without that rule, a client
-could authenticate with a key the Resource Authorization Server holds
-from another source, such as a client metadata document, and be
-recognized as the federation Entity its `client_id` names. A Resource
-Authorization Server that also registers clients selects their policy
-only after they authenticate against their registration. Naming a
-registered `client_id` without authenticating as that client
-therefore does not avoid the client method. A request whose
-`client_id` is an `https` URL gets the client method even when a
-registration exists for that URL. A party holding such a
-registration therefore cannot redeem an assertion issued to the
-federation Entity of that name ({{client-recognition-processing}}).
-
-A compromised intermediate or trust anchor can substitute a client's
-keys through the metadata in its Subordinate Statement
-(Section 3.1.1 of {{OIDF-FEDERATION}}), as it can an Assertion Issuer's
-({{superior-key-substitution}}). It can therefore authenticate as any
-client beneath it.
-
-Under a client method that lets a client opt in by publishing
-evidence, such as a DNS record, a client that has published nothing
-is Negative, as under a namespace method. Under the combination
-rule, that client is rejected wherever the category is listed unless
-another listed client method is satisfied. This document defines no
-mechanism for accepting such clients through local policy instead.
+For client methods that let a client opt in by publishing evidence,
+such as a DNS record, absence of published evidence is Negative.
+When the policy requires client recognition, the client then needs
+to satisfy another listed client method. Local policy cannot waive
+the category (Section 3.2.1 of {{TRUST-FRAMEWORK}}).
 
 # Privacy Considerations
 
-This document adds no privacy considerations beyond those of
-{{TRUST-FRAMEWORK}} and {{OIDF-FEDERATION}}.
+The privacy considerations of {{TRUST-FRAMEWORK}} and
+{{OIDF-FEDERATION}} apply.
 
 # IANA Considerations
 
 ## Identity Assertion Trust Method Categories Registration {#iana-category}
 
-This document registers the following entry in the Identity Assertion
-Trust Method Categories registry (Section 10.2 of {{TRUST-FRAMEWORK}}):
+IANA is requested to register the following entry in the Identity
+Assertion Trust Method Categories registry (Section 10.2 of
+{{TRUST-FRAMEWORK}}).
 
 Category Name:
 : `client_recognition`
 
 Description:
-: Establishes that the client presenting the assertion is recognized
-by an authority the Resource Authorization Server accepts
+: Establishes that a trusted authority recognizes the client
+  presenting the assertion.
 
 Change Controller:
 : IETF
 
 Specification Document:
-: This document, {{client-recognition-category}}
+: {{client-recognition-category}} of this document
 
 ## Identity Assertion Trust Methods Registrations {#iana-methods}
 
-This document registers the following entries in the Identity
-Assertion Trust Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}):
+IANA is requested to register two entries in the Identity Assertion
+Trust Methods registry (Section 10.3 of {{TRUST-FRAMEWORK}}).
 
-Identifier:
-: `openid_federation`
+| Identifier | Category | Reference |
+|-|-|-|
+| `openid_federation` | `issuer_authentication` | {{trust-method-openid-federation}} |
+| `openid_federation_client` | `client_recognition` | {{trust-method-openid-federation-client}} |
 
-Category:
-: `issuer_authentication`
+Both entries have the following fields.
 
 Parameters:
-: `trust_anchors` (array of string, REQUIRED); `trust_marks` (array
-  of object, OPTIONAL; see {{federation-members}})
+: `trust_anchors` (REQUIRED array of strings) and `trust_marks`
+  (OPTIONAL array of objects), defined in {{federation-members}}
 
 Change Controller:
 : IETF
-
-Reference:
-: This document
-
-Identifier:
-: `openid_federation_client`
-
-Category:
-: `client_recognition`
-
-Parameters:
-: `trust_anchors` (array of string, REQUIRED); `trust_marks` (array
-  of object, OPTIONAL; see {{federation-members}})
-
-Change Controller:
-: IETF
-
-Reference:
-: This document
 
 ## Trust Policy Members Registration {#iana-member}
 
-This document registers the following entry in the Identity Assertion
-Issuer Trust Policy Members registry (Section 10.4 of
-{{TRUST-FRAMEWORK}}):
+IANA is requested to register the following entry in the Identity
+Assertion Issuer Trust Policy Members registry (Section 10.4 of
+{{TRUST-FRAMEWORK}}).
 
 Member Name:
 : `client_trust_methods`
 
 Member Description:
-: Trust Method requirements enforced for the client presenting an
-identity assertion
+: Trust Methods required of the client presenting an identity assertion
 
 Decision-Affecting:
 : Yes
@@ -902,26 +609,16 @@ Change Controller:
 : IETF
 
 Specification Document:
-: This document, {{client-trust-methods}}
+: {{client-trust-methods}} of this document
 
 --- back
 
 # OpenID Federation Walkthrough {#example-federation-walkthrough}
 
-This appendix is non-normative. Like the example in
-Section 1.1 of {{TRUST-FRAMEWORK}}, it combines `openid_federation` with
-`domain_authorized_issuer`, and it adds trust-chain validation, Trust
-Mark satisfaction, and federation-bound JWKS resolution.
-
-**Cast:** Resource Authorization Server
-`https://api.resource.example`; Federation Trust Anchor
-`https://federation.example.org`; Federation Intermediate
-`https://sector.example.org` (chained under the Trust Anchor);
-Assertion Issuer `https://idp.example.com` (federation leaf
-holding a Level-of-Assurance-3 Trust Mark); end user
-`alice@example.com`; Subject Authority `example.com`.
-
-**Publication.** The Resource Authorization Server's Trust Policy:
+This non-normative example adds a Trust Mark requirement to the
+policy in Section 1.1 of {{TRUST-FRAMEWORK}}. The Resource
+Authorization Server requires both federation membership and
+domain authorization for `alice@example.com`.
 
 ~~~ json
 {
@@ -944,8 +641,9 @@ holding a Level-of-Assurance-3 Trust Mark); end user
 }
 ~~~
 
-The Assertion Issuer's federation Entity Configuration (decoded,
-illustrative) declares its authority hint and its Trust Mark:
+The issuer's Entity Configuration names its Immediate Superior,
+key source, and Trust Mark. These excerpts omit unrelated claims
+and abbreviate signed values.
 
 ~~~ json
 {
@@ -967,8 +665,8 @@ illustrative) declares its authority hint and its Trust Mark:
 }
 ~~~
 
-The `trust_mark` value is a JWT with JOSE header `typ`
-`trust-mark+jwt`. Its decoded payload (illustrative):
+The `trust_mark` JWT has `typ` set to `trust-mark+jwt` and this
+payload.
 
 ~~~ json
 {
@@ -980,16 +678,12 @@ The `trust_mark` value is a JWT with JOSE header `typ`
 }
 ~~~
 
-The Trust Mark satisfaction requirement
-({{federation-chain-requirements}}) matches against this payload: its
-`trust_mark_type` equals both the enclosing entry's type and the
-requirement's, and its `iss` equals the requirement's `issuer`. The
-enclosing entry carries no issuer. Section 7.3 of {{OIDF-FEDERATION}}
-separately requires `sub` to equal the leaf's Entity Identifier.
+The JWT names the leaf in `sub`, the required issuer in `iss`, and
+the same Trust Mark type as the policy and the enclosing entry
+({{federation-chain-requirements}}).
 
-The Federation Intermediate's Subordinate Statement about the leaf
-constrains `issuer` and requires `jwks_uri` via `metadata_policy`
-(Section 6.1 of {{OIDF-FEDERATION}}):
+The intermediate's Subordinate Statement constrains `issuer` and
+requires `jwks_uri` (Section 6.1 of {{OIDF-FEDERATION}}).
 
 ~~~ json
 {
@@ -1004,52 +698,32 @@ constrains `issuer` and requires `jwks_uri` via `metadata_policy`
 }
 ~~~
 
+**Verification.** An ID-JAG from `https://idp.example.com` contains
+`email` set to `alice@example.com` and `email_verified` set to
+`true`. The Resource Authorization Server performs these checks.
 
+1. Validate the issuer's chain through `https://sector.example.org`
+   to `https://federation.example.org`. Apply the metadata policy
+   and validate the required Trust Mark.
+2. Verify the ID-JAG signature using the JWK Set at the `jwks_uri`
+   in the resulting `openid_provider` metadata
+   ({{trust-method-openid-federation}}).
+3. Check that the policy published by `example.com` authorizes
+   `https://idp.example.com` under {{DAI}}.
 
-**Verification.** When an ID-JAG arrives with
-`iss: https://idp.example.com`, `email: alice@example.com`,
-and `email_verified: true`, the Resource Authorization Server:
+Both categories pass. If the remaining grant and local access
+checks succeed, the server issues an access token.
 
-1. **`issuer_authentication` (openid_federation).** Walks the
-   federation chain per {{OIDF-FEDERATION}}: fetches the leaf
-   Entity Configuration, the Intermediate's Subordinate Statement
-   about the leaf, and the Trust Anchor's Subordinate Statement
-   about the Intermediate. Validates all signatures, applies
-   `metadata_policy`, and verifies the Trust Mark signature.
-
-2. **Framework-specific checks ({{federation-checks}} and
-   {{trust-method-openid-federation}}).**
-   The terminal trust anchor matches `trust_anchors`; the policy-applied
-   metadata declares entity type `openid_provider`; the `loa3` Trust
-   Mark satisfies the requirement; the ID-JAG signing key is taken only
-   from the federation-resolved JWKS, not from the assertion `iss` URL's
-   `.well-known/oauth-authorization-server`.
-
-3. **`subject_namespace_authorization` (domain_authorized_issuer).**
-   Finds `https://idp.example.com` in the Issuer Authorization
-   Policy that `example.com` publishes ({{DAI}}).
-
-4. **Cross-category combination rule.** Both categories succeed;
-   the Resource Authorization Server issues an access token.
-
-**Selected failure variants:**
-
-- The chain does not terminate at the listed trust anchor:
-  `invalid_grant`.
-- The leaf lacks the required Trust Mark: `invalid_grant`.
-- The federation-resolved JWKS does not match the ID-JAG signing key:
-  `invalid_grant`. The metadata key source takes precedence, so there
-  is no fallback to a separate JWKS referenced by
-  `.well-known/oauth-authorization-server`. An extension-defined key
-  source is eligible only when the metadata carries none
-  ({{trust-method-openid-federation}}).
-- `example.com` does not list the Assertion Issuer in DAI:
-  `invalid_grant`, even though federation membership is valid.
+The server returns `invalid_grant` if no chain reaches the listed
+anchor, the required Trust Mark is missing, the federation keys
+fail to verify the signature, or the domain policy omits the issuer.
+A separate key set from OAuth discovery cannot override a signature
+failure.
 
 ## Trust Mark Requirement Without an Issuer
 
-With the same cast, the Trust Policy could omit `issuer` from the
-requirement object:
+Suppose the same policy omits `issuer` from its Trust Mark
+requirement.
 
 ~~~ json
 {
@@ -1061,49 +735,34 @@ requirement object:
 }
 ~~~
 
-The acceptable issuers then come from the trust anchor's Entity
-Configuration, which includes (excerpt):
+The trust anchor publishes this claim in its Entity Configuration.
 
 ~~~ json
-"trust_mark_issuers": {
-  "https://federation.example.org/tm/loa3": [
-    "https://federation.example.org",
-    "https://assurance.example.net"
-  ]
+{
+  "trust_mark_issuers": {
+    "https://federation.example.org/tm/loa3": [
+      "https://federation.example.org",
+      "https://assurance.example.net"
+    ]
+  }
 }
 ~~~
 
-The leaf's Trust Mark satisfies the requirement because its `iss`
-appears in that array. So would a Trust Mark of the same type issued
-by `https://assurance.example.net`, provided that issuer's own trust
-chain terminates at the same trust anchor (Trust Mark satisfaction,
-{{federation-chain-requirements}}). The requirement would not be
-satisfied if the array for this type were empty, which
-Section 3.1.2 of {{OIDF-FEDERATION}} reads as allowing any issuer, or if the
-type were absent from `trust_mark_issuers`.
-
-
+The leaf's Trust Mark qualifies because its `iss` appears in the
+array. A valid mark of that type from `https://assurance.example.net`
+also qualifies if its issuer's chain reaches the same anchor. A
+missing or empty array for this type would fail the requirement
+({{federation-members}}).
 
 # Client Recognition Walkthrough {#example-client-recognition}
 
-This appendix is non-normative. It follows `openid_federation_client`
-({{trust-method-openid-federation-client}}) from a client's first
-token request to later requests, and shows federation clients beside
-clients the Resource Authorization Server registered itself.
+In this non-normative example, the agent platform
+`https://agent.example` presents an ID-JAG for `alice@example.com`
+from `https://idp.example.com`. The ID-JAG's `client_id` is
+`https://agent.example`. The platform has never contacted the
+Resource Authorization Server.
 
-**Cast:**
-
-- Resource Authorization Server `https://api.saas.example`, with
-  token endpoint `https://api.saas.example/token`.
-- Trust anchor `https://federation.example.org`.
-- Client `https://agent.example`, an agent platform that is a
-  federation Entity of type `oauth_client`. It has never contacted
-  the Resource Authorization Server.
-- Assertion Issuer `https://idp.example.com`, which issues the
-  client an ID-JAG for `alice@example.com` whose `client_id`
-  claim is `https://agent.example`.
-
-**Trust Policy.** The Resource Authorization Server publishes:
+**Trust Policy.** The server requires all three categories.
 
 ~~~ json
 {
@@ -1128,8 +787,8 @@ clients the Resource Authorization Server registered itself.
 }
 ~~~
 
-**Client metadata.** The client's Entity Configuration, at
-`https://agent.example/.well-known/openid-federation`, includes:
+**Client metadata.** The following excerpt comes from
+`https://agent.example/.well-known/openid-federation`.
 
 ~~~ json
 {
@@ -1146,8 +805,8 @@ clients the Resource Authorization Server registered itself.
 }
 ~~~
 
-**First contact.** The client's first request to the Resource
-Authorization Server is a token request:
+**First contact.** The platform sends a token request. The JWTs
+are abbreviated and line breaks in the body are for display only.
 
 ~~~ http
 POST /token HTTP/1.1
@@ -1162,9 +821,8 @@ urn:ietf:params:oauth:client-assertion-type:jwt-bearer
 &client_assertion=eyJhbGciOiJFUzI1NiIsImtpZCI6...
 ~~~
 
-Line breaks in the request body are for display only. The client
-assertion's JOSE header carries `typ` `client-authentication+jwt`
-({{Section 4 of RFC10070}}), and its claims are:
+The client assertion has `typ` set to `client-authentication+jwt`
+({{Section 4 of RFC10070}}) and the following claims.
 
 ~~~ json
 {
@@ -1176,64 +834,47 @@ assertion's JOSE header carries `typ` `client-authentication+jwt`
 }
 ~~~
 
-**Processing.** The Resource Authorization Server:
+**Processing.** The Resource Authorization Server follows
+{{client-recognition-processing}}.
 
-1. Applies the policy above, because the `client_id` is an `https`
-   URL ({{client-recognition-processing}}).
-2. Resolves the client's Entity Configuration and a trust chain to
-   `https://federation.example.org`.
-3. Checks that the policy-applied metadata declares `oauth_client`.
-4. Fetches the key set at `jwks_uri`, verifies the client assertion's
-   signature with a key in it, and checks that its `aud` is
-   `https://api.saas.example` and that `private_key_jwt` is the
-   declared method. The client is now authenticated, and because
-   `grant_types` lists the request's grant type, it is recognized.
-   Steps 2 through 4 are the only lookups before the client is
-   authenticated.
-5. Validates the ID-JAG, including that its `client_id` claim is
-   `https://agent.example` (Section 4.4.1 of {{ID-JAG}}).
-6. Evaluates `openid_federation` for `https://idp.example.com`
-   and `domain_authorized_issuer` for `example.com`. With the
-   client recognized in step 4, every category is satisfied, so it
-   issues an access token.
+1. Select and validate the default policy because it lists
+   `openid_federation_client` and the `client_id` is an `https` URL.
+2. Validate the client's chain to `https://federation.example.org`.
+   Use the `oauth_client` metadata to confirm `private_key_jwt`
+   and obtain the JWK Set. Verify the client assertion, including
+   its signature and sole audience `https://api.saas.example`.
+3. Recognize the authenticated client. Its metadata lists the
+   JWT bearer grant and the policy requires no client Trust Marks.
+4. Validate the ID-JAG, including its binding to the authenticated
+   client. Authenticate `https://idp.example.com` through federation
+   and check its authority for `example.com` under {{DAI}}. If
+   the remaining access checks pass, issue an access token.
 
-**Rejections.** The table in
-{{trust-method-openid-federation-client}} gives the error for each
-failure, and its first applicable row decides when several apply.
-For example, a client that lacks a required Trust Mark and presents
-an expired ID-JAG gets `unauthorized_client`, not `invalid_grant`,
-because client recognition is evaluated before the ID-JAG.
+**Error precedence.** Suppose the policy also requires a client
+Trust Mark. If the authenticated client lacks it and the ID-JAG
+has expired, the server returns `unauthorized_client`. Recognition
+fails before the server evaluates the ID-JAG
+({{trust-method-openid-federation-client}}).
 
-**Later requests.** The Resource Authorization Server caches the
-trust chain no longer than its earliest `exp`
-({{federation-lookup-states}}), and the key set no longer than
-the chain. Later requests use the cached chain, and each is still
-evaluated against the policy. After the client rotates its keys, a
-signature with a key the cached key set lacks can prompt one fresh
-fetch of the key set, rate-limited per client, before rejection. If
-the federation stops recognizing the client, the change takes effect
-when the cached chain expires.
+**Later requests.** The server evaluates each request even when
+it reuses the chain and keys ({{federation-lookup-states}}).
+A cached chain can delay detection of lost membership. A new
+`kid` can trigger a rate-limited key refresh ({{operational}}).
 
-**Coexistence with registered clients.** The Resource Authorization
-Server also has confidential clients it registered itself, with opaque
-`client_id` values and credentials it holds. A request that
-authenticates as one of those clients gets a policy without
-`client_trust_methods` ({{client-recognition-processing}}). Any other
-request, including one that names a registered `client_id` without
-authenticating as that client and any request whose `client_id` is an
-`https` URL, gets the published policy above and is admitted only
-through the client method.
+**Registered clients.** In this deployment, confidential clients
+with opaque identifiers receive a policy without
+`client_trust_methods` when they authenticate against a local
+registration. All other requests use the default policy above,
+including those that merely name a registered client or use an
+`https` identifier.
 
 # Document History
 
-This appendix is non-normative and will be removed before publication.
-A number in parentheses is a closed issue in the
-[issue tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues)
-that this document shares with {{TRUST-FRAMEWORK}}, which holds the
-details of that change.
+Remove this non-normative appendix before publication.
+Issue numbers refer to the
+[shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
 
 -00
 
-  * Initial version, split from {{TRUST-FRAMEWORK}} (#38); includes
-    client recognition (#32) and the OpenID Federation 1.1 alignment
-    (#20).
+  * Initial version, split from {{TRUST-FRAMEWORK}} (#38), with
+    client recognition (#32) and OpenID Federation 1.1 support (#20).

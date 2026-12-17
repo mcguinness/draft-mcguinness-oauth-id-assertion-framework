@@ -772,10 +772,20 @@ values and the policy does not meet the `key=` requirements of
 {{dii-dns-record}}. The consumer MUST discard such a policy, even if
 retrieval fails.
 
-During a transient Indeterminate result, a consumer MAY use a
-cached Affirmative policy for up to one hour after freshness ends,
-within the absolute age limit. Repeated failures cannot extend
-this interval (Section 3.4.2 of {{TRUST-FRAMEWORK}}).
+When DNS or the policy host fails or returns an unusable response,
+a consumer MAY use a cached Affirmative policy for up to one hour
+after freshness ends, within the absolute age limit. Stale use is
+not available when the Indeterminate result comes from:
+
+- a local limit, such as the fetch budget (Section 5.3 of
+  {{TRUST-FRAMEWORK}}) or a rate limit ({{dos-ssrf}});
+- failed signature checks ({{when-to-verify}}) or failed DNSSEC
+  validation; or
+- a DNS response that, as described above, discards the cached
+  policy.
+
+Repeated failures cannot extend this interval (Section 3.4.2 of
+{{TRUST-FRAMEWORK}}).
 
 ## Other Lookup Results {#cache-results}
 

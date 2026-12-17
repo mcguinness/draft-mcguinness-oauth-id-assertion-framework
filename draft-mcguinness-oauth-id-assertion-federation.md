@@ -47,7 +47,7 @@ normative:
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
     date: false
   TRUST-FRAMEWORK:
-    title: "OAuth Identity Assertion Trust Framework"
+    title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/
     date: false
 
@@ -72,11 +72,12 @@ informative:
 
 --- abstract
 
-This document defines two OpenID Federation Trust Methods for the
-OAuth Identity Assertion Trust Framework. A Resource Authorization
-Server uses `openid_federation` to authenticate an Assertion Issuer
-and `openid_federation_client` to recognize the client presenting
-the assertion, even on its first token request. This document also
+This document defines two OpenID Federation Trust Methods that
+extend the OAuth Trust Framework for JWT Authorization Grants. A
+Resource Authorization Server uses `openid_federation` to
+authenticate an Assertion Issuer and `openid_federation_client` to
+recognize the client presenting the assertion, even on its first
+token request. This document also
 defines the `client_recognition` category and the
 `client_trust_methods` Trust Policy member.
 
@@ -89,9 +90,10 @@ A client presents an Identity Assertion JWT Authorization Grant
 a JWT. The Resource Authorization Server receives two signed JWTs.
 Which keys can it trust for each signature?
 
-This document defines two Trust Methods for the OAuth Identity
-Assertion Trust Framework {{TRUST-FRAMEWORK}}. Both use OpenID
-Federation {{OIDF-FEDERATION}} to establish trust in a signing key.
+This document defines two Trust Methods that extend the OAuth Trust
+Framework for JWT Authorization Grants {{TRUST-FRAMEWORK}}. Both
+use OpenID Federation {{OIDF-FEDERATION}} to establish trust in a
+signing key.
 
 - `openid_federation` authenticates the Assertion Issuer that
   signed the ID-JAG ({{trust-method-openid-federation}}).

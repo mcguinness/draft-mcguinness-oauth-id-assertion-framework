@@ -1,6 +1,6 @@
 <!-- regenerate: off (set to off if you edit this file) -->
 
-# OAuth Identity Assertion Trust Framework
+# OAuth Trust Framework for JWT Authorization Grants
 
 This is the working area for three related individual Internet-Drafts
 about one question: when a Resource Authorization Server receives an
@@ -18,7 +18,7 @@ Two parties publish policy, and they are easy to confuse:
   **Issuer Authorization Policy**: the issuers it authorizes to assert
   identities in its domain. DAI defines it.
 
-1. **OAuth Identity Assertion Trust Framework**: the Trust Policy
+1. **OAuth Trust Framework for JWT Authorization Grants**: the Trust Policy
    document, Trust Method categories and registries, Subject
    Authority Determination, and the token-endpoint procedure, bound
    to ID-JAG.
@@ -47,7 +47,7 @@ Two parties publish policy, and they are easy to confuse:
 ## How the documents relate
 
 ```
-        OAuth Identity Assertion Trust Framework  (doc 1)
+   OAuth Trust Framework for JWT Authorization Grants  (doc 1)
               (Trust Policy, Trust Methods,
                token-endpoint procedure)
                  |                          |

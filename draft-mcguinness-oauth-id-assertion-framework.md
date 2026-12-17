@@ -1,6 +1,6 @@
 ---
-title: "OAuth Identity Assertion Trust Framework"
-abbrev: "Identity Assertion Trust Framework"
+title: "OAuth Trust Framework for JWT Authorization Grants"
+abbrev: "JWT Grant Trust Framework"
 docname: draft-mcguinness-oauth-id-assertion-framework-latest
 date: 2026-11-16
 category: std

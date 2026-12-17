@@ -52,7 +52,7 @@ normative:
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
     date: false
   TRUST-FRAMEWORK:
-    title: "OAuth Identity Assertion Trust Framework"
+    title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/
     date: false
 
@@ -111,9 +111,10 @@ informative:
 --- abstract
 
 This document defines the Domain-Authorized Issuer (DAI) Trust
-Method for the OAuth Identity Assertion Trust Framework. A domain
-owner lists issuers in DNS or publishes a DNS pointer to an
-Issuer Authorization Policy served over HTTPS. A Resource
+Method, which extends the OAuth Trust Framework for JWT
+Authorization Grants. A domain owner lists issuers in DNS or
+publishes a DNS pointer to an Issuer Authorization Policy served
+over HTTPS. A Resource
 Authorization Server uses the policy to check whether an issuer
 is authorized to assert identities in that domain.
 

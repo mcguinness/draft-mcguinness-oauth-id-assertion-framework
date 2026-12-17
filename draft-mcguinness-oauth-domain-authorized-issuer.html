@@ -1992,16 +1992,13 @@ before it.<a href="#section-5.3-11" class="pilcrow">¶</a></p>
 https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
 </pre><a href="#section-5.4-2" class="pilcrow">¶</a>
 </div>
-<p id="section-5.4-3">Only a Subject Authority with a DNS-name representation can use the
-dedicated host. This document defines one only for the domain
-derived from <code>email</code>.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4">For both the default URL and a pointer, consumers <span class="bcp14">MUST</span> use HTTPS
+<p id="section-5.4-3">For both the default URL and a pointer, consumers <span class="bcp14">MUST</span> use HTTPS
 GET with TLS server authentication and <span class="bcp14">MUST NOT</span> follow redirects.
-All fetches follow Section 5.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5">Publishers <span class="bcp14">MUST</span> serve the policy as <code>application/json</code>. Consumers
+All fetches follow Section 5.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>.<a href="#section-5.4-3" class="pilcrow">¶</a></p>
+<p id="section-5.4-4">Publishers <span class="bcp14">MUST</span> serve the policy as <code>application/json</code>. Consumers
 <span class="bcp14">MUST</span> require status 200 and that media type or a type with the
 <code>+json</code> suffix, ignoring media type parameters. The sole exception
-is a 304 meeting <a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
+is a 304 meeting <a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="https-policy-document-contract">

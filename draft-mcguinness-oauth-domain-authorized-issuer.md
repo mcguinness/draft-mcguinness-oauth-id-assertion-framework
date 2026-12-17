@@ -1247,7 +1247,7 @@ The DNS label, URI suffix, and version token name the Issuer
 Authorization Policy, so a policy can also authorize future
 identifier formats with DNS-based authorities by listing them. The
 framework separately
-defines `identity_assertion_trust_policy_uri` for discovering
+defines `grant_issuer_trust_policy_uri` for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 {{TRUST-FRAMEWORK}}).
 

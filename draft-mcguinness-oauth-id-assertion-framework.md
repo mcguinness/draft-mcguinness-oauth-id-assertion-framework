@@ -420,7 +420,7 @@ Repeated failures MUST NOT extend that bound.
 The Resource Authorization Server advertises the location of its
 Trust Policy in its authorization server metadata {{RFC8414}}.
 
-`identity_assertion_trust_policy_uri`
+`grant_issuer_trust_policy_uri`
 : OPTIONAL. HTTPS URI of the Trust Policy document.
 
 Selection never depends on the assertion. It depends on
@@ -444,7 +444,7 @@ policy in {{overview}}.
   "authorization_grant_profiles_supported": [
     "urn:ietf:params:oauth:grant-profile:id-jag"
   ],
-  "identity_assertion_trust_policy_uri":
+  "grant_issuer_trust_policy_uri":
     "https://api.resource.example/trust-policy"
 }
 ~~~
@@ -951,7 +951,7 @@ IANA is requested to register the following parameter under
 {{RFC8414}}.
 
 Metadata Name:
-: `identity_assertion_trust_policy_uri`
+: `grant_issuer_trust_policy_uri`
 
 Metadata Description:
 : HTTPS URI of the Resource Authorization Server's Grant Issuer

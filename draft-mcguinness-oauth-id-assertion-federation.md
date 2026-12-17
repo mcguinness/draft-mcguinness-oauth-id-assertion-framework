@@ -161,9 +161,9 @@ Both methods take these parameters in addition to `method`.
   `issuer`
   : OPTIONAL. String containing the Trust Mark Issuer's Entity
     Identifier. If present, only a Trust Mark whose JWT has that
-    `iss` value qualifies. If absent, `iss` MUST appear in the
-    terminal trust anchor's `trust_mark_issuers` array for this
-    type. A missing or empty array then fails the requirement.
+    `iss` value qualifies. If absent, the Trust Mark JWT's `iss` MUST
+    appear in the terminal trust anchor's `trust_mark_issuers` array
+    for this type. A missing or empty array then fails the requirement.
     This narrows Section 3.1.2 of {{OIDF-FEDERATION}}, which
     permits any issuer for an empty array.
 

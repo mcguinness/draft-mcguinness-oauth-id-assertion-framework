@@ -139,7 +139,7 @@ Deploying DAI delegates the choice of issuers to the parties that
 control the Subject Authority's DNS records and policy host. Each
 Resource Authorization Server decides whether that delegation is
 acceptable for its deployment, for example by also requiring
-federation membership ({{dii-security}}).
+federation membership (Section 3.2 of {{TRUST-FRAMEWORK}}).
 
 ## Relationships {#relationships}
 
@@ -756,14 +756,14 @@ apply throughout.
 ## Conditional Revalidation {#conditional-revalidation}
 
 For a cached policy, consumers SHOULD use conditional requests
-({{Section 4.3.4 of RFC9111}}). Store the `uri=` and `key=` values
+({{Section 4.3.1 of RFC9111}}). Store the `uri=` and `key=` values
 used to retrieve and verify it. A consumer MUST NOT renew a policy
 on a 304 unless the current record has the same values, the policy
 is within the absolute age limit ({{freshness}}), and any
 `signed_policy` has not expired. Otherwise fetch unconditionally.
 
-A valid 304 renews freshness while preserving the lookup state
-and the original age of the cache entry.
+A valid 304 renews freshness ({{Section 4.3.4 of RFC9111}}) while
+preserving the lookup state and the original age of the cache entry.
 
 ## Replacing and Reusing a Policy {#cache-replacement}
 
@@ -993,7 +993,7 @@ domain's authorization.
 
 Before adding DAI to its Trust Policy, a Resource Authorization
 Server can record lookup outcomes and match results without
-affecting acceptance ({{privacy}}). Once listed, the method is
+affecting acceptance. Once listed, the method is
 mandatory (Section 3.2.1 of {{TRUST-FRAMEWORK}}), and publishers
 cannot waive enforcement.
 

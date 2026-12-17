@@ -807,9 +807,9 @@ of {{ID-JAG}}), whose use requires `email_verified` as specified in
 Namespace authorization covers only that address. It does not
 authorize an identifier in `sub_id`, in any format, or in another
 claim, and only `email` determines the format checked in step 2 of
-{{rasp}}. The Resource Authorization Server MUST NOT treat either claim as
-proof of the issuer's authority. It uses the address only for
-extraction and as {{subject-use}} permits.
+{{rasp}}. The Resource Authorization Server MUST NOT treat `email` or
+`email_verified` as proof of the issuer's authority. It uses the
+address only for extraction and as {{subject-use}} permits.
 
 If the ID-JAG contains `tenant`, the Resource Authorization Server
 MUST use `iss`, `tenant`, and `sub` together whenever it uses `sub`

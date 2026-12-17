@@ -652,6 +652,8 @@ All lookups follow {{outbound-fetches}}.
 
 To limit unauthenticated lookups, the Resource Authorization Server
 SHOULD complete any required client authentication before step 2.
+For the same reason, it SHOULD complete signature verification
+before retrieving evidence for a namespace method whenever it can.
 Category specifications define source selection, timing, and error
 precedence: when the policy lists client methods, for example,
 Section 5.3 of {{FEDERATION}} requires client authentication and
@@ -1084,7 +1086,8 @@ the same tracker as {{questions}}.
     namespace method (#49), and prohibit fallback within it (#46).
   * Define five processing steps with `invalid_grant` as the default
     error in steps 1 through 4. Recommend early client authentication
-    (#28), recognize the client before validating the assertion, and
+    (#28) and signature verification before namespace lookups,
+    recognize the client before validating the assertion, and
     limit federation evidence reuse to 24 hours (#34).
   * Limit which subject claims can be used (#34, #46). Link accounts
     by the full A-label domain, and reject domains matched only by

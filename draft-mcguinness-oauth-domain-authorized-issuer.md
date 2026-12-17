@@ -327,9 +327,9 @@ Subject Authority.
 
 | Case | Consumer behavior |
 |-|-|
-| `key=` is published, `signed_policy` is listed in `crit`, or local policy requires object-level integrity | Verify the JWT and require full coverage ({{policy-integrity}}); a missing JWT or unavailable key makes the policy malformed |
-| A JWT is supplied and the consumer has an acceptable key | Verify the JWT and require full coverage |
-| No JWT is supplied, or the consumer has no acceptable key | Ignore any JWT and evaluate the unsigned members, with no protection against tampering or replay by the policy host |
+| `key=` is published, `signed_policy` is listed in `crit`, or local policy requires object-level integrity | Require a JWT and an acceptable key, verify the JWT, and require full coverage ({{policy-integrity}}) |
+| Otherwise, a JWT is supplied and the consumer has an acceptable key | Verify the JWT and require full coverage |
+| Otherwise | Ignore any JWT and evaluate the unsigned members, with no protection against tampering or replay by the policy host |
 
 A publisher listing `signed_policy` in `crit` SHOULD also publish
 `key=`.

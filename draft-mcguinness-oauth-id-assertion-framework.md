@@ -110,12 +110,20 @@ over an email domain. In the nOAuth account takeover
 {{NOAUTH}}, an application linked accounts by an email address
 that an attacker could set in another tenant.
 
-Customers typically prove domain control and configure identity
-providers separately at each Resource Authorization Server. With
-this framework, the domain owner can publish its authorized issuers
-and tenants once. Each Resource Authorization Server defines the
-checks it requires in a Trust Policy and retains control of account
-linking and access.
+ID-JAG requires the Resource Authorization Server to trust the
+issuer (Section 4.4.1 of {{ID-JAG}}) and recommends resolving
+subjects by email only when it trusts the issuer tenant as
+authoritative for those addresses (Section 9.8 of {{ID-JAG}}), but
+defines no way to state or check either. Customers typically prove
+domain control and configure identity providers separately at each
+Resource Authorization Server instead. This document defines a
+Trust Policy in which a Resource Authorization Server states the
+checks it requires, a rule for combining them, and a mapping from
+an email address to the domain that can authorize its issuers.
+{{DAI}} lets a domain owner publish the issuers it authorizes, and
+{{FEDERATION}} defines checks based on OpenID Federation. The
+Resource Authorization Server retains control of account linking
+and access.
 
 ## Overview {#overview}
 

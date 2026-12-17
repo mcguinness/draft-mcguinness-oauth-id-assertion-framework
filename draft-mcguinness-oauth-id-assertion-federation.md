@@ -406,8 +406,9 @@ errors, take precedence over assertion processing errors.
 ## The `openid_federation_client` Trust Method {#trust-method-openid-federation-client}
 
 The client is the leaf for {{federation-checks}}. When the policy
-lists this method, it applies to every token request presenting an
-assertion, including the client's first request.
+lists this method, it applies to every token request within the
+scope of Section 5.2 of {{TRUST-FRAMEWORK}}, including the client's
+first request.
 
 ~~~ json
 {

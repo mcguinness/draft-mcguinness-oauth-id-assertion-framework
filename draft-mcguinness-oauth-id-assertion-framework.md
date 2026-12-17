@@ -673,8 +673,8 @@ recognition between steps 1 and 2.
 For rejection in steps 1 through 4, the Resource Authorization
 Server MUST return `invalid_grant` ({{Section 5.2 of RFC6749}})
 unless the grant profile, a listed category, or the failed method
-specifies another error. It MUST NOT disclose trust evaluation
-details to public clients in error responses.
+specifies another error. It MUST NOT disclose internal trust
+evaluation details to any client in error responses.
 
 ### Use of Subject Identifiers {#subject-use}
 
@@ -1109,7 +1109,8 @@ the same tracker as {{questions}}.
   * Define five processing steps with `invalid_grant` as the default
     error in steps 1 through 4. Recommend early client authentication
     (#28) and signature verification before namespace lookups,
-    never retry a failed assertion under another grant, recognize
+    never retry a failed assertion under another grant, withhold
+    trust evaluation details from every client, recognize
     the client before validating the assertion, and
     limit federation evidence reuse to 24 hours (#34).
   * Limit which subject claims can be used (#34, #46). Link accounts

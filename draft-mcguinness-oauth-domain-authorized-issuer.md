@@ -45,6 +45,8 @@ normative:
   RFC9111:
   RFC2308:
   RFC9864:
+  RFC4033:
+  RFC4035:
   ID-JAG:
     title: "Identity Assertion JWT Authorization Grant"
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
@@ -136,7 +138,9 @@ HTTPS host uses the record to confirm the owner's opt-in
 ({{https-only-lookup}}).
 
 Deploying DAI delegates the choice of issuers to the parties that
-control the Subject Authority's DNS records and policy host. Each
+control the Subject Authority's DNS records and policy host and,
+for a zone not signed with DNSSEC, to anyone who can alter the DNS
+answers a Resource Authorization Server receives. Each
 Resource Authorization Server decides whether that delegation is
 acceptable for its deployment, for example by also requiring
 federation membership (Section 3.2 of {{TRUST-FRAMEWORK}}).
@@ -586,8 +590,9 @@ and 4, and HTTPS-only lookup uses
    - NOERROR with at least one recognized record: continue with
      step 2.
    - Any other outcome, including SERVFAIL, REFUSED, timeout,
-     unresolved truncation, or an unavailable or untrusted
-     resolution path: the result is Indeterminate.
+     unresolved truncation, an unavailable resolution path, or an
+     answer that does not validate as Secure or Insecure
+     ({{dns-integrity-and-compromise}}): the result is Indeterminate.
 
    In the Negative and Indeterminate cases, consumers MUST NOT fetch
    over HTTPS. Stop and apply {{dii-failures}}.
@@ -740,9 +745,8 @@ cache directives. Consumers MUST NOT store a response marked
 they MUST NOT apply the minimum freshness lifetime above or the
 stale use in {{cache-replacement}}.
 
-Consumers MUST NOT treat a DNS result as fresh for more than one
-hour unless they validated it with DNSSEC or a validating resolver
-reported successful validation over an authenticated channel.
+Consumers MUST NOT treat a DNS result that validated as Insecure
+as fresh for more than one hour.
 Subject Authorities SHOULD publish DNS records and HTTPS policies
 with lifetimes of at most one hour, shorter during revocation.
 
@@ -867,10 +871,15 @@ issuer. A poisoned resolver can repeat a false answer each time the
 consumer refreshes, beyond the consumer's own cache limits.
 
 Subject Authorities SHOULD sign `_oauth-issuer-policy.{A}` with
-DNSSEC. Consumers performing DNSSEC validation MUST classify a
-validation failure as Indeterminate. Other consumers SHOULD use
-an authenticated channel to a trusted resolver, such as DNS over
-HTTPS or DNS over TLS.
+DNSSEC. Consumers MUST validate the answer to that query, including
+a negative answer, with DNSSEC ({{RFC4033}}, {{RFC4035}}), either
+themselves or through a validating resolver reached over an
+authenticated channel, such as DNS over HTTPS or DNS over TLS
+({{Section 4.9.3 of RFC4035}}). A Secure or Insecure answer is
+processed. Any other validation result, including Bogus, no trust
+anchor, or validation that is unavailable, is Indeterminate. This
+requirement does not cover address lookups for a policy host, which
+TLS authenticates.
 
 Consumers MUST discard records whose `authority=` differs from `A`
 ({{dii-lookup}}), which prevents a wildcard carrying another
@@ -1546,7 +1555,8 @@ refer to the [shared issue tracker](https://github.com/mcguinness/draft-mcguinne
     registration here (#21), recommending `Ed25519` over the
     deprecated `EdDSA`. Add `key=` and rollover (#24).
     Recommend pinning for critical signatures and DNSSEC for the
-    records (#46). Add shared-host guidance. Reject a policy whose
+    records (#46), and require consumers to validate DNSSEC. Add
+    shared-host guidance. Reject a policy whose
     supplied signature a consumer processes and cannot verify, or
     whose `iat` is in the future or `exp` does not follow `iat`.
   * Bound caching and withdrawal latency (#25), honoring HTTP

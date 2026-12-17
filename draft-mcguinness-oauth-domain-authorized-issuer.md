@@ -701,6 +701,14 @@ time window of the other tenant's entry.
 
 # Caching {#dii-caching}
 
+Consumers MUST use a cached policy or lookup result only when it
+satisfies the lookup mode and verification requirements of the
+current request. For example, a policy cached under canonical
+lookup does not satisfy HTTPS-only lookup, and an unsigned policy
+does not satisfy a request whose local policy requires object-level
+integrity. How a consumer partitions its cache is an implementation
+choice.
+
 ## Freshness {#freshness}
 
 Consumers MUST limit freshness to the following lifetimes, subject

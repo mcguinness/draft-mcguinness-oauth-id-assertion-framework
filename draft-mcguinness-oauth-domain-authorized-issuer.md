@@ -554,10 +554,6 @@ The default URL uses the dedicated host and a well-known URI
 https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
 ~~~
 
-Only a Subject Authority with a DNS-name representation can use the
-dedicated host. This document defines one only for the domain
-derived from `email`.
-
 For both the default URL and a pointer, consumers MUST use HTTPS
 GET with TLS server authentication and MUST NOT follow redirects.
 All fetches follow Section 5.3 of {{TRUST-FRAMEWORK}}.

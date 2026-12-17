@@ -12,8 +12,8 @@ Two parties publish policy, and they are easy to confuse:
 - The **Resource Authorization Server** (the server that receives the
   grant) publishes a **Trust Policy**: the Trust Methods an issuer
   must satisfy, such as membership in a federation and authorization
-  by the subject's domain. Its full name is "Identity Assertion Issuer
-  Trust Policy", but no issuer publishes it.
+  by the subject's domain. Its full name is "Grant Issuer Trust
+  Policy", but no issuer publishes it.
 - The **Subject Authority** (the owner of `example.com`) publishes an
   **Issuer Authorization Policy**: the issuers it authorizes to assert
   identities in its domain. DAI defines it.

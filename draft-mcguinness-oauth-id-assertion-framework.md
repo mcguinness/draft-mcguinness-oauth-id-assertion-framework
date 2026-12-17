@@ -270,7 +270,7 @@ Subject Authority:
   for `email` is the registrable domain.
 
 Trust Policy:
-: The Identity Assertion Issuer Trust Policy, a JSON document in
+: The Grant Issuer Trust Policy, a JSON document in
   which a Resource Authorization Server states its trust
   requirements ({{trust-policy-document}}).
 
@@ -954,8 +954,8 @@ Metadata Name:
 : `identity_assertion_trust_policy_uri`
 
 Metadata Description:
-: HTTPS URI of the Resource Authorization Server's Identity
-  Assertion Issuer Trust Policy.
+: HTTPS URI of the Resource Authorization Server's Grant Issuer
+  Trust Policy.
 
 Change Controller:
 : IETF
@@ -1109,7 +1109,7 @@ Issue numbers refer to the
 | Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |
 | Domain boundaries | How can publishers and servers agree on a PSL snapshot when a domain changes status? |
 | Organizational domain | Should the Subject Authority come from the PSL or from a DNS tree walk, which DMARC now uses (Section 4.10 of {{RFC9989}})? |
-| Terminology | Would a shorter name for the Identity Assertion Issuer Trust Policy clarify who publishes it? |
+| Terminology | Would a shorter name for the Grant Issuer Trust Policy clarify who publishes it? |
 
 # Document History
 

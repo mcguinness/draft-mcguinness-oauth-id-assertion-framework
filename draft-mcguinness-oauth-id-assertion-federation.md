@@ -285,9 +285,11 @@ binding cannot be verified, the outcome is Indeterminate
 
 **Well-Known Binding.** An optional extension, {{OIDF-WKB}}, binds
 a well-known document and its referenced JWK Set by digests in the
-leaf's Entity Configuration. If a consumer applies this binding to
-a `jwks_uri` in the federation metadata, a failed binding invalidates
-that key source.
+leaf's Entity Configuration. It can serve as the step 2 extension,
+letting an {{RFC8414}} authorization server bind its existing JWK Set
+when neither Entity Type supplies a key source. If a consumer
+applies this binding to a `jwks_uri` in the federation metadata, a
+failed binding invalidates that key source.
 
 Federation `metadata_policy` does not constrain members carried
 only in a digest-bound document. A Superior can require a member

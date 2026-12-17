@@ -335,24 +335,25 @@ Table of Contents
    (Section 5.3) or a key configured out of band for the Subject
    Authority.
 
-    +================================+================================+
-    | Case                           | Consumer behavior              |
-    +================================+================================+
-    | key= is published,             | Verify the JWT and require     |
-    | signed_policy is listed in     | full coverage (Section 4.1.4); |
-    | crit, or local policy requires | a missing JWT or unavailable   |
-    | object-level integrity         | key makes the policy malformed |
-    +--------------------------------+--------------------------------+
-    | A JWT is supplied and the      | Verify the JWT and require     |
-    | consumer has an acceptable key | full coverage                  |
-    +--------------------------------+--------------------------------+
-    | No JWT is supplied, or the     | Ignore any JWT and evaluate    |
-    | consumer has no acceptable key | the unsigned members, with no  |
-    |                                | protection against tampering   |
-    |                                | or replay by the policy host   |
-    +--------------------------------+--------------------------------+
+    +================================+===============================+
+    | Case                           | Consumer behavior             |
+    +================================+===============================+
+    | key= is published,             | Require a JWT and an          |
+    | signed_policy is listed in     | acceptable key, verify the    |
+    | crit, or local policy requires | JWT, and require full         |
+    | object-level integrity         | coverage (Section 4.1.4)      |
+    +--------------------------------+-------------------------------+
+    | Otherwise, a JWT is supplied   | Verify the JWT and require    |
+    | and the consumer has an        | full coverage                 |
+    | acceptable key                 |                               |
+    +--------------------------------+-------------------------------+
+    | Otherwise                      | Ignore any JWT and evaluate   |
+    |                                | the unsigned members, with no |
+    |                                | protection against tampering  |
+    |                                | or replay by the policy host  |
+    +--------------------------------+-------------------------------+
 
-                                  Table 1
+                                 Table 1
 
    A publisher listing signed_policy in crit SHOULD also publish key=.
 
@@ -420,9 +421,9 @@ Table of Contents
    affecting members.  A recognized decision-affecting member needed for
    evaluation that the JWT omits, including an outer crit with no signed
    counterpart, makes the policy malformed.  Consumers apply the signed
-   crit even if the outer copy was removed.  Unsigned members that do
-   not affect the decision, such as last_updated, follow the normal
-   rules for unknown members.
+   crit even if the outer copy was removed.  The JWT can omit members
+   that do not affect the decision, such as last_updated, and their
+   outer values are validated as Section 4 specifies.
 
 5.  Publication
 
@@ -591,8 +592,7 @@ Table of Contents
 
    1.  Query TXT records at _oauth-issuer-policy.{A} and identify the
        recognized records (Section 5.3).  Classify only a complete
-       answer; an answer that is still truncated or otherwise incomplete
-       after the resolver's retries is Indeterminate.
+       answer that has passed the DNSSEC validation in Section 9.4.
 
        *  NXDOMAIN, or NOERROR with no recognized records, including an
           empty answer: the result is Negative.
@@ -600,10 +600,11 @@ Table of Contents
        *  NOERROR with at least one recognized record: continue with
           step 2.
 
-       *  Any other outcome, including SERVFAIL, REFUSED, timeout,
-          unresolved truncation, an unavailable resolution path, or an
-          answer that does not validate as Secure or Insecure
-          (Section 9.4): the result is Indeterminate.
+       *  Any other outcome, including SERVFAIL, REFUSED, timeout, an
+          answer still truncated or otherwise incomplete after the
+          resolver's retries, an unavailable resolution path, or an
+          answer that does not validate as Secure or Insecure: the
+          result is Indeterminate.
 
        In the Negative and Indeterminate cases, consumers MUST NOT fetch
        over HTTPS.  Stop and apply Section 6.2.
@@ -635,8 +636,9 @@ Table of Contents
    MUST apply these rules to the validated records.
 
    1.  Check for the exact opt-in in Section 5.2.  If no remaining
-       record contains the default uri=, the result is Negative: the
-       Subject Authority has not opted in to this mode.
+       record contains the default uri=, the result is Negative and the
+       lookup stops without an HTTPS fetch: the Subject Authority has
+       not opted in to this mode.
 
    2.  Fetch the policy at the independently constructed default URL
        (Section 5.4) and enforce any key= directives.  Failure to
@@ -833,7 +835,9 @@ Table of Contents
       [TRUST-FRAMEWORK]) or a rate limit (Section 9.10);
 
    *  failed signature checks (Section 4.1.1) or failed DNSSEC
-      validation; or
+      validation, including a SERVFAIL from a validating resolver, which
+      does not distinguish a validation failure from other failures
+      (Section 1 of [RFC8914]); or
 
    *  a DNS response that, as described above, discards the cached
       policy.
@@ -911,13 +915,16 @@ Table of Contents
    Subject Authorities SHOULD sign _oauth-issuer-policy.{A} with DNSSEC.
    Consumers MUST validate the answer to that query, including a
    negative answer, with DNSSEC ([RFC4033], [RFC4035]), either
-   themselves or through a validating resolver reached over an
+   themselves or through a trusted validating resolver reached over an
    authenticated channel, such as DNS over HTTPS or DNS over TLS
    (Section 4.9.3 of [RFC4035]).  A Secure or Insecure answer is
-   processed.  Any other validation result, including Bogus, no trust
-   anchor, or validation that is unavailable, is Indeterminate.  This
-   requirement does not cover address lookups for a policy host, which
-   TLS authenticates.
+   processed.  A consumer relying on a resolver treats an answer as
+   Insecure only if that resolver validates every answer, because an
+   unset AD bit alone does not distinguish an insecure zone from an
+   unvalidated answer.  Any other validation result, including Bogus, no
+   trust anchor, or validation that is unavailable, is Indeterminate.
+   This requirement does not cover address lookups for a policy host,
+   which TLS authenticates.
 
    Consumers MUST discard records whose authority= differs from A
    (Section 6), which prevents a wildcard carrying another domain's
@@ -988,9 +995,7 @@ Table of Contents
    An inline record cannot match an assertion carrying tenant, even with
    a per-tenant issuer identifier.  An issuer that omits the claim can
    match a tenantless entry under the DAI comparison alone, although the
-   grant profile's checks still apply.  DAI therefore relies on
-   Section 6.1 of [ID-JAG], under which a multi-tenant issuer includes
-   tenant in its assertions.
+   grant profile's checks still apply.
 
    If a profile does not attest tenant, DAI cannot distinguish the
    tenants of a shared issuer, so Subject Authorities SHOULD NOT
@@ -1415,6 +1420,11 @@ Table of Contents
               Canonicalization Scheme (JCS)", RFC 8785,
               DOI 10.17487/RFC8785, June 2020,
               <https://www.rfc-editor.org/rfc/rfc8785>.
+
+   [RFC8914]  Kumari, W., Hunt, E., Arends, R., Hardaker, W., and D.
+              Lawrence, "Extended DNS Errors", RFC 8914,
+              DOI 10.17487/RFC8914, October 2020,
+              <https://www.rfc-editor.org/rfc/rfc8914>.
 
    [RFC9989]  Herr, T., Ed. and J. Levine, Ed., "Domain-Based Message
               Authentication, Reporting, and Conformance (DMARC)",

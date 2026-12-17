@@ -1693,14 +1693,14 @@ Subject Authority.<a href="#section-4.1.1-1" class="pilcrow">¶</a></p>
               <tr>
                 <td class="text-left" rowspan="1" colspan="1">
                   <code>key=</code> is published, <code>signed_policy</code> is listed in <code>crit</code>, or local policy requires object-level integrity</td>
-                <td class="text-left" rowspan="1" colspan="1">Verify the JWT and require full coverage (<a href="#policy-integrity" class="auto internal xref">Section 4.1.4</a>); a missing JWT or unavailable key makes the policy malformed</td>
+                <td class="text-left" rowspan="1" colspan="1">Require a JWT and an acceptable key, verify the JWT, and require full coverage (<a href="#policy-integrity" class="auto internal xref">Section 4.1.4</a>)</td>
               </tr>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">A JWT is supplied and the consumer has an acceptable key</td>
+                <td class="text-left" rowspan="1" colspan="1">Otherwise, a JWT is supplied and the consumer has an acceptable key</td>
                 <td class="text-left" rowspan="1" colspan="1">Verify the JWT and require full coverage</td>
               </tr>
               <tr>
-                <td class="text-left" rowspan="1" colspan="1">No JWT is supplied, or the consumer has no acceptable key</td>
+                <td class="text-left" rowspan="1" colspan="1">Otherwise</td>
                 <td class="text-left" rowspan="1" colspan="1">Ignore any JWT and evaluate the unsigned members, with no protection against tampering or replay by the policy host</td>
               </tr>
             </tbody>
@@ -1787,9 +1787,10 @@ it before acting on the policy and <span class="bcp14">MUST NOT</span> use unsig
 decision-affecting members. A recognized decision-affecting member
 needed for evaluation that the JWT omits, including an outer <code>crit</code>
 with no signed counterpart, makes the policy malformed. Consumers
-apply the signed <code>crit</code> even if the outer copy was removed. Unsigned
-members that do not affect the decision, such as <code>last_updated</code>,
-follow the normal rules for unknown members.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
+apply the signed <code>crit</code> even if the outer copy was removed. The JWT
+can omit members that do not affect the decision, such as
+<code>last_updated</code>, and their outer values are validated as
+<a href="#dii-document" class="auto internal xref">Section 4</a> specifies.<a href="#section-4.1.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2027,8 +2028,8 @@ and 4, and HTTPS-only lookup uses
 <li id="section-6-2.1">
           <p id="section-6-2.1.1">Query TXT records at <code>_oauth-issuer-policy.{A}</code> and identify the
 recognized records (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>). Classify only a complete
-answer; an answer that is still truncated or otherwise incomplete
-after the resolver's retries is Indeterminate.<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
+answer that has passed the DNSSEC validation in
+<a href="#dns-integrity-and-compromise" class="auto internal xref">Section 9.4</a>.<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="section-6-2.1.2.1">
               <p id="section-6-2.1.2.1.1">NXDOMAIN, or NOERROR with no recognized records, including an
@@ -2039,10 +2040,11 @@ empty answer: the result is Negative.<a href="#section-6-2.1.2.1.1" class="pilcr
 step 2.<a href="#section-6-2.1.2.2.1" class="pilcrow">¶</a></p>
 </li>
             <li class="normal" id="section-6-2.1.2.3">
-              <p id="section-6-2.1.2.3.1">Any other outcome, including SERVFAIL, REFUSED, timeout,
-unresolved truncation, an unavailable resolution path, or an
-answer that does not validate as Secure or Insecure
-(<a href="#dns-integrity-and-compromise" class="auto internal xref">Section 9.4</a>): the result is Indeterminate.<a href="#section-6-2.1.2.3.1" class="pilcrow">¶</a></p>
+              <p id="section-6-2.1.2.3.1">Any other outcome, including SERVFAIL, REFUSED, timeout, an
+answer still truncated or otherwise incomplete after the
+resolver's retries, an unavailable resolution path, or an
+answer that does not validate as Secure or Insecure: the
+result is Indeterminate.<a href="#section-6-2.1.2.3.1" class="pilcrow">¶</a></p>
 </li>
           </ul>
 <p id="section-6-2.1.3">
@@ -2087,7 +2089,8 @@ Server <span class="bcp14">MUST</span> apply these rules to the validated record
 <li id="section-6.1-2.1">
             <p id="section-6.1-2.1.1">Check for the exact opt-in in <a href="#dedicated-policy-host" class="auto internal xref">Section 5.2</a>. If
 no remaining record contains the default <code>uri=</code>, the result is
-Negative: the Subject Authority has not opted in to this mode.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
+Negative and the lookup stops without an HTTPS fetch: the
+Subject Authority has not opted in to this mode.<a href="#section-6.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-6.1-2.2">
             <p id="section-6.1-2.2.1">Fetch the policy at the independently constructed default URL
@@ -2322,7 +2325,9 @@ not available when the Indeterminate result comes from:<a href="#section-8.3-3" 
 </li>
           <li class="normal" id="section-8.3-4.2">
             <p id="section-8.3-4.2.1">failed signature checks (<a href="#when-to-verify" class="auto internal xref">Section 4.1.1</a>) or failed DNSSEC
-validation; or<a href="#section-8.3-4.2.1" class="pilcrow">¶</a></p>
+validation, including a SERVFAIL from a validating resolver,
+which does not distinguish a validation failure from other
+failures (<span><a href="https://rfc-editor.org/rfc/rfc8914#section-1" class="relref">Section 1</a> of [<a href="#RFC8914" class="cite xref">RFC8914</a>]</span>); or<a href="#section-8.3-4.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-8.3-4.3">
             <p id="section-8.3-4.3.1">a DNS response that, as described above, discards the cached
@@ -2428,10 +2433,13 @@ consumer refreshes, beyond the consumer's own cache limits.<a href="#section-9.4
 <p id="section-9.4-2">Subject Authorities <span class="bcp14">SHOULD</span> sign <code>_oauth-issuer-policy.{A}</code> with
 DNSSEC. Consumers <span class="bcp14">MUST</span> validate the answer to that query, including
 a negative answer, with DNSSEC (<span>[<a href="#RFC4033" class="cite xref">RFC4033</a>]</span>, <span>[<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>), either
-themselves or through a validating resolver reached over an
+themselves or through a trusted validating resolver reached over an
 authenticated channel, such as DNS over HTTPS or DNS over TLS
 (<span><a href="https://rfc-editor.org/rfc/rfc4035#section-4.9.3" class="relref">Section 4.9.3</a> of [<a href="#RFC4035" class="cite xref">RFC4035</a>]</span>). A Secure or Insecure answer is
-processed. Any other validation result, including Bogus, no trust
+processed. A consumer relying on a resolver treats an answer as
+Insecure only if that resolver validates every answer, because an
+unset AD bit alone does not distinguish an insecure zone from an
+unvalidated answer. Any other validation result, including Bogus, no trust
 anchor, or validation that is unavailable, is Indeterminate. This
 requirement does not cover address lookups for a policy host, which
 TLS authenticates.<a href="#section-9.4-2" class="pilcrow">¶</a></p>
@@ -2521,9 +2529,7 @@ provider's tenant isolation before publishing it.<a href="#section-9.9-1" class=
 <p id="section-9.9-2">An inline record cannot match an assertion carrying <code>tenant</code>,
 even with a per-tenant issuer identifier. An issuer that omits the
 claim can match a tenantless entry under the DAI comparison alone,
-although the grant profile's checks still apply. DAI therefore
-relies on Section 6.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, under which a multi-tenant
-issuer includes <code>tenant</code> in its assertions.<a href="#section-9.9-2" class="pilcrow">¶</a></p>
+although the grant profile's checks still apply.<a href="#section-9.9-2" class="pilcrow">¶</a></p>
 <p id="section-9.9-3">If a profile does not attest <code>tenant</code>, DAI cannot distinguish the
 tenants of a shared issuer, so Subject Authorities <span class="bcp14">SHOULD NOT</span>
 authorize such a provider under that profile unless it uses
@@ -3136,6 +3142,10 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
 <dt id="RFC8785">[RFC8785]</dt>
         <dd>
 <span class="refAuthor">Rundgren, A.</span>, <span class="refAuthor">Jordan, B.</span>, and <span class="refAuthor">S. Erdtman</span>, <span class="refTitle">"JSON Canonicalization Scheme (JCS)"</span>, <span class="seriesInfo">RFC 8785</span>, <span class="seriesInfo">DOI 10.17487/RFC8785</span>, <time datetime="2020-06" class="refDate">June 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8785">https://www.rfc-editor.org/rfc/rfc8785</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC8914">[RFC8914]</dt>
+        <dd>
+<span class="refAuthor">Kumari, W.</span>, <span class="refAuthor">Hunt, E.</span>, <span class="refAuthor">Arends, R.</span>, <span class="refAuthor">Hardaker, W.</span>, and <span class="refAuthor">D. Lawrence</span>, <span class="refTitle">"Extended DNS Errors"</span>, <span class="seriesInfo">RFC 8914</span>, <span class="seriesInfo">DOI 10.17487/RFC8914</span>, <time datetime="2020-10" class="refDate">October 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8914">https://www.rfc-editor.org/rfc/rfc8914</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9989">[RFC9989]</dt>
         <dd>

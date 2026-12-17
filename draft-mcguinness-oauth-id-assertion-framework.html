@@ -2945,6 +2945,10 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
             <td class="text-left" rowspan="1" colspan="1">How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? For example, Workload Authorization Grants <span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span> carry no namespace-bound identifier and need no client authentication, so one policy cannot require namespace or client methods for ID-JAG and also cover them. A binding for that profile would also make step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a> reject its grants at any server whose policy omits the profile.</td>
           </tr>
           <tr>
+            <td class="text-left" rowspan="1" colspan="1">Identifier-scoped requirements</td>
+            <td class="text-left" rowspan="1" colspan="1">Should a Trust Policy be able to require namespace authorization for use of an identifier without requiring it for acceptance of the assertion? For example, a server might require domain authorization to link accounts by email while recognizing existing accounts by <code>iss</code> and <code>sub</code>. <a href="#subject-use" class="auto internal xref">Section 5.2.1</a> permits this when the policy lists no namespace method, but the policy cannot advertise it.</td>
+          </tr>
+          <tr>
             <td class="text-left" rowspan="1" colspan="1">Mixed deployments (#14)</td>
             <td class="text-left" rowspan="1" colspan="1">When could bilateral configuration cover a missing policy without overriding a suppressed denial?</td>
           </tr>

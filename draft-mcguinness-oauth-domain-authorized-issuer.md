@@ -360,8 +360,8 @@ Subject Authority as follows.
 - With `key=`, verification under a pinned key establishes the
   binding, and no further constraint on `iss` applies.
 - Otherwise, require `iss` to equal `subject_authority` or identify
-  a signer that local policy or an applicable Trust Method establishes
-  as controlled by the Subject Authority.
+  a signer that local policy establishes as controlled by the
+  Subject Authority.
 
 Consumers MUST NOT infer signing authority from the signer's
 presence in `authorized_issuers` alone.

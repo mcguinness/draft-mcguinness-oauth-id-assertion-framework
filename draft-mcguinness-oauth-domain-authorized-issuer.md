@@ -70,6 +70,7 @@ informative:
   RFC8461:
   RFC8659:
   RFC8785:
+  RFC8914:
   OIDC-DISCOVERY:
     title: "OpenID Connect Discovery 1.0"
     target: https://openid.net/specs/openid-connect-discovery-1_0.html
@@ -795,7 +796,9 @@ not available when the Indeterminate result comes from:
 - a local limit, such as the fetch budget (Section 5.3 of
   {{TRUST-FRAMEWORK}}) or a rate limit ({{dos-ssrf}});
 - failed signature checks ({{when-to-verify}}) or failed DNSSEC
-  validation; or
+  validation, including a SERVFAIL from a validating resolver,
+  which does not distinguish a validation failure from other
+  failures ({{Section 1 of RFC8914}}); or
 - a DNS response that, as described above, discards the cached
   policy.
 

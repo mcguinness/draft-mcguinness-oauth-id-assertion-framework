@@ -377,8 +377,8 @@ recognition before framework step 2.
    cannot satisfy the default policy.
 
    Validate the selected policy and every Trust Method object,
-   including those in `client_trust_methods`, before looking up
-   any client key.
+   including those in `client_trust_methods`, before retrieving
+   keys through a client recognition method.
 
 2. **Authenticate the client.** Before authentication, the server
    MUST NOT perform any lookup except those a client recognition

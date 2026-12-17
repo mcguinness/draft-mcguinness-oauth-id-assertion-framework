@@ -448,7 +448,9 @@ required even when a default exists.
 
 **Client authentication.** The Resource Authorization Server MUST
 verify client authentication with a key from the selected metadata's
-JWK Set ({{federation-checks}}). Only two methods qualify.
+JWK Set ({{federation-checks}}). Only two methods qualify. This
+narrows Section 12.1.4 of {{OIDF-FEDERATION-CONNECT}}, under which a
+server should accept any mutually supported method.
 
 - JWT client authentication ({{Sections 2.2 and 3 of RFC7523}},
   updated by {{Section 4 of RFC10070}}). The signed JWT's sole

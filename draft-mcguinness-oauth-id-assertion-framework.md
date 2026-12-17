@@ -515,8 +515,9 @@ A Trust Method specification MUST define the following.
 - The evidence and the procedure for deciding whether the issuer
   satisfies the method for the subject, or whether another party
   evaluated by the category satisfies it.
-- For namespace methods, the deterministic mapping from Subject
-  Identifier to Subject Authority ({{multiple-sources}}).
+- For namespace methods, the registered extraction procedures the
+  method accepts ({{iana-authority-registry}}) and how it selects
+  the evidence source ({{multiple-sources}}).
 - Lookup outcomes and failure handling ({{exception-handling}}).
 - Evidence lifetimes, which Indeterminate outcomes permit stale use
   and for how long, or a statement that the method does not cache
@@ -527,9 +528,10 @@ A Trust Method specification MUST define the following.
   that a party that controls the evidence or its delivery channel
   cannot substitute either the signer or the key.
 
-Evidence about an Assertion Issuer MUST identify the party whose
-authority it represents, the Assertion Issuer, the claim type or
-scope covered, and any applicable validity bounds.
+A Trust Method specification MUST define how its evidence
+identifies the party whose authority it represents, the Assertion
+Issuer, the claim type or scope covered, and any validity bounds,
+and what applies when the evidence omits them.
 
 ### Subject Namespace Authorization Methods {#subject-namespace-authorization-methods}
 

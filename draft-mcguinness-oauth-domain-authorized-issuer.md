@@ -584,18 +584,17 @@ and 4, and HTTPS-only lookup uses
 1. Query TXT records at `_oauth-issuer-policy.{A}` and identify the
    recognized records ({{dii-dns-record}}). Classify only a complete
    answer that has passed the DNSSEC validation in
-   {{dns-integrity-and-compromise}}; an answer that is still
-   truncated or otherwise incomplete after the resolver's retries,
-   or that fails that validation, is Indeterminate.
+   {{dns-integrity-and-compromise}}.
 
    - NXDOMAIN, or NOERROR with no recognized records, including an
      empty answer: the result is Negative.
    - NOERROR with at least one recognized record: continue with
      step 2.
-   - Any other outcome, including SERVFAIL, REFUSED, timeout,
-     unresolved truncation, an unavailable resolution path, or an
-     answer that does not validate as Secure or Insecure
-     ({{dns-integrity-and-compromise}}): the result is Indeterminate.
+   - Any other outcome, including SERVFAIL, REFUSED, timeout, an
+     answer still truncated or otherwise incomplete after the
+     resolver's retries, an unavailable resolution path, or an
+     answer that does not validate as Secure or Insecure: the
+     result is Indeterminate.
 
    In the Negative and Indeterminate cases, consumers MUST NOT fetch
    over HTTPS. Stop and apply {{dii-failures}}.

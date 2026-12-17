@@ -323,8 +323,9 @@ client to act for a user. The grant profile binds the assertion to
 the client. For ID-JAG, Section 4.4.1 of {{ID-JAG}} requires the
 `client_id` claim to identify the authenticated client.
 
-All evidence sources listed for this category are equally trusted
-(Section 3.3 of {{TRUST-FRAMEWORK}}). A `client_recognition` method
+All evidence sources listed for this category are equally trusted,
+as Section 3.3 of {{TRUST-FRAMEWORK}} states for
+`issuer_authentication`. A `client_recognition` method
 specification MAY accept evidence from any of them.
 
 ## The `client_trust_methods` Member {#client-trust-methods}
@@ -377,8 +378,8 @@ recognition before framework step 2.
    cannot satisfy the default policy.
 
    Validate the selected policy and every Trust Method object,
-   including those in `client_trust_methods`, before looking up
-   any client key.
+   including those in `client_trust_methods`, before retrieving
+   keys through a client recognition method.
 
 2. **Authenticate the client.** Before authentication, the server
    MUST NOT perform any lookup except those a client recognition
@@ -597,7 +598,7 @@ Parameters:
 Change Controller:
 : IETF
 
-## Trust Policy Members Registration {#iana-member}
+## Grant Issuer Trust Policy Members Registration {#iana-member}
 
 IANA is requested to register the following entry in the Grant
 Issuer Trust Policy Members registry (Section 10.4 of

@@ -635,9 +635,9 @@ All lookups follow {{outbound-fetches}}.
    a different format selection rule.
 
 3. If the policy lists a namespace method, determine the Subject
-   Authority ({{subject-authority-determination}} or an equivalent
-   registry). Reject the assertion if the Subject Identifier is
-   missing or extraction fails.
+   Authority ({{subject-authority-determination}}). Reject the
+   assertion if the Subject Identifier is missing or extraction
+   fails.
 
 4. Check every listed category ({{combination-rule}}), including
    the results of any earlier category checks. Reject the assertion

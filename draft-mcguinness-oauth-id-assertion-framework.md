@@ -89,10 +89,12 @@ informative:
 --- abstract
 
 This document defines how an OAuth authorization server publishes
-and enforces its requirements for trusting the issuer of an
-Identity Assertion JWT Authorization Grant (ID-JAG). The server
-advertises a JSON Trust Policy in its metadata and checks the
-assertion at the token endpoint. Companion specifications define
+and enforces its requirements for trusting the issuer of a JWT
+authorization grant. The server advertises a JSON Trust Policy in
+its metadata and checks the assertion at the token endpoint. This
+document binds these rules to the Identity Assertion JWT
+Authorization Grant (ID-JAG), and other grant profiles can define
+their own bindings. Companion specifications define
 methods based on OpenID Federation and on authorization by the
 owner of a DNS domain.
 

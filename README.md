@@ -3,9 +3,10 @@
 # OAuth Trust Framework for JWT Authorization Grants
 
 This is the working area for three related individual Internet-Drafts
-about one question: when a Resource Authorization Server receives an
-Identity Assertion JWT Authorization Grant (ID-JAG) for
-`alice@example.com`, should it trust the issuer for that subject?
+about one question: when a Resource Authorization Server receives a
+JWT authorization grant for `alice@example.com`, should it trust the
+issuer for that subject? The framework binds its rules first to the
+Identity Assertion JWT Authorization Grant (ID-JAG).
 
 Two parties publish policy, and they are easy to confuse:
 

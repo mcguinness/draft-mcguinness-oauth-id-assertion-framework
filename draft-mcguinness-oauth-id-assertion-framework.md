@@ -537,9 +537,9 @@ A Trust Method specification MUST define the following.
   cannot substitute either the signer or the key.
 
 A Trust Method specification MUST define how its evidence
-identifies the party whose authority it represents, the Assertion
-Issuer, the claim type or scope covered, and any validity bounds,
-and what applies when the evidence omits them.
+identifies the party whose authority it represents, the party
+being evaluated, the scope of that authority, and any validity
+bounds, and what applies when the evidence omits them.
 
 ### Subject Namespace Authorization Methods {#subject-namespace-authorization-methods}
 

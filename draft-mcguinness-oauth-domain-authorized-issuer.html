@@ -8,9 +8,10 @@
 <meta content="Karl McGuinness" name="author">
 <meta content="
        This document defines the Domain-Authorized Issuer (DAI) Trust
-Method for the OAuth Identity Assertion Trust Framework. A domain
-owner lists issuers in DNS or publishes a DNS pointer to an
-Issuer Authorization Policy served over HTTPS. A Resource
+Method, which extends the OAuth Trust Framework for JWT
+Authorization Grants. A domain owner lists issuers in DNS or
+publishes a DNS pointer to an Issuer Authorization Policy served
+over HTTPS. A Resource
 Authorization Server uses the policy to check whether an issuer
 is authorized to assert identities in that domain. 
     " name="description">
@@ -1086,9 +1087,10 @@ svg {
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
 <p id="section-abstract-1">This document defines the Domain-Authorized Issuer (DAI) Trust
-Method for the OAuth Identity Assertion Trust Framework. A domain
-owner lists issuers in DNS or publishes a DNS pointer to an
-Issuer Authorization Policy served over HTTPS. A Resource
+Method, which extends the OAuth Trust Framework for JWT
+Authorization Grants. A domain owner lists issuers in DNS or
+publishes a DNS pointer to an Issuer Authorization Policy served
+over HTTPS. A Resource
 Authorization Server uses the policy to check whether an issuer
 is authorized to assert identities in that domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
@@ -1369,7 +1371,7 @@ is authorized to assert identities in that domain.<a href="#section-abstract-1" 
                 <p id="section-toc.1-1.15.2.5.1"><a href="#appendix-B.5" class="auto internal xref">B.5</a>.  <a href="#name-email-verification-protocol" class="internal xref">Email Verification Protocol Bridge</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15.2.6">
-                <p id="section-toc.1-1.15.2.6.1"><a href="#appendix-B.6" class="auto internal xref">B.6</a>.  <a href="#name-assertion-issuer-discovery-" class="internal xref">Assertion Issuer Discovery (Client-Side)</a></p>
+                <p id="section-toc.1-1.15.2.6.1"><a href="#appendix-B.6" class="auto internal xref">B.6</a>.  <a href="#name-grant-issuer-discovery-clie" class="internal xref">Grant Issuer Discovery (Client-Side)</a></p>
 </li>
             </ul>
 </li>
@@ -1499,7 +1501,7 @@ optional <code>lookup</code> member chooses between two lookup modes.<a href="#s
         <h3 id="name-domain_authorized_issuer">
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-domain_authorized_issuer" class="section-name selfRef">domain_authorized_issuer</a>
         </h3>
-<p id="section-3.1-1">The <code>domain_authorized_issuer</code> method authorizes the Assertion Issuer
+<p id="section-3.1-1">The <code>domain_authorized_issuer</code> method authorizes the Grant Issuer
 when the Subject Authority's policy contains a matching entry
 (<a href="#dii-verification" class="auto internal xref">Section 7</a>). Omitting <code>lookup</code> selects canonical lookup
 (<a href="#dii-lookup" class="auto internal xref">Section 6</a>).<a href="#section-3.1-1" class="pilcrow">¶</a></p>
@@ -1551,7 +1553,7 @@ both as alternatives for the same assertion.<a href="#section-3.3-2" class="pilc
       <h2 id="name-issuer-authorization-policy">
 <a href="#section-4" class="section-number selfRef">4. </a><a href="#name-issuer-authorization-policy" class="section-name selfRef">Issuer Authorization Policy Document</a>
       </h2>
-<p id="section-4-1">An Issuer Authorization Policy lists the Assertion Issuers that
+<p id="section-4-1">An Issuer Authorization Policy lists the Grant Issuers that
 a Subject Authority authorizes for its namespace. The HTTPS
 representation is a JSON object, and <a href="#dii-lookup" class="auto internal xref">Section 6</a> maps inline
 DNS records to the same model.<a href="#section-4-1" class="pilcrow">¶</a></p>
@@ -2692,8 +2694,8 @@ Globally Scoped DNS Node Names" registry <span>[<a href="#RFC8552" class="cite x
         <h3 id="name-trust-method-registrations">
 <a href="#section-12.3" class="section-number selfRef">12.3. </a><a href="#name-trust-method-registrations" class="section-name selfRef">Trust Method Registrations</a>
         </h3>
-<p id="section-12.3-1">IANA is requested to register this entry in the Identity Assertion
-Trust Methods registry (Section 10.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-12.3-1" class="pilcrow">¶</a></p>
+<p id="section-12.3-1">IANA is requested to register this entry in the JWT Grant Trust
+Methods registry (Section 10.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-12.3-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-12.3-2">
           <dt id="section-12.3-2.1">Identifier:</dt>
           <dd style="margin-left: 1.5em" id="section-12.3-2.2">
@@ -2778,7 +2780,7 @@ Reference is <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a
               <td class="text-left" rowspan="1" colspan="1">
                 <code>issuer</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Authorized Assertion Issuer identifier</td>
+              <td class="text-left" rowspan="1" colspan="1">Authorized Grant Issuer identifier</td>
             </tr>
           </tbody>
         </table>
@@ -3092,7 +3094,7 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
 <dd class="break"></dd>
 <dt id="TRUST-FRAMEWORK">[TRUST-FRAMEWORK]</dt>
       <dd>
-<span class="refTitle">"OAuth Identity Assertion Trust Framework"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/</a>&gt;</span>. </dd>
+<span class="refTitle">"OAuth Trust Framework for JWT Authorization Grants"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -3214,7 +3216,7 @@ use different providers for email and single sign-on.<a href="#appendix-A.1-3.4.
 Authorization Policy, so a policy can also authorize future
 identifier formats with DNS-based authorities by listing them. The
 framework separately
-defines <code>identity_assertion_trust_policy_uri</code> for discovering
+defines <code>grant_issuer_trust_policy_uri</code> for discovering
 the Resource Authorization Server's Trust Policy (Section 4.1 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#appendix-A.2-1" class="pilcrow">¶</a></p>
 </section>
@@ -3318,8 +3320,8 @@ restrictions.<a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
 </div>
 <div id="assertion-issuer-discovery-client-side">
 <section id="appendix-B.6">
-        <h3 id="name-assertion-issuer-discovery-">
-<a href="#appendix-B.6" class="section-number selfRef">B.6. </a><a href="#name-assertion-issuer-discovery-" class="section-name selfRef">Assertion Issuer Discovery (Client-Side)</a>
+        <h3 id="name-grant-issuer-discovery-clie">
+<a href="#appendix-B.6" class="section-number selfRef">B.6. </a><a href="#name-grant-issuer-discovery-clie" class="section-name selfRef">Grant Issuer Discovery (Client-Side)</a>
         </h3>
 <p id="appendix-B.6-1">How would a client choose among unordered entries? A discovery
 procedure would also need to address disclosure of the user's
@@ -3668,6 +3670,10 @@ mechanisms (#29) and outline federation binding (#20).<a href="#appendix-D-3.8.1
 Present future extensions as open questions. Describe the
 Trust Method first, summarize lookup outcomes in a table, and
 add DNS record and signed-policy examples.<a href="#appendix-D-3.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-D-3.10">
+          <p id="appendix-D-3.10.1">Follow the framework's new title, Grant Issuer term, and
+<code>grant_issuer_trust_policy_uri</code> metadata parameter.<a href="#appendix-D-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-D-4">-00<a href="#appendix-D-4" class="pilcrow">¶</a></p>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta content="Common,Latin" name="scripts">
 <meta content="initial-scale=1.0" name="viewport">
-<title>OAuth Identity Assertion Trust Framework</title>
+<title>OAuth Trust Framework for JWT Authorization Grants</title>
 <meta content="Karl McGuinness" name="author">
 <meta content="
        This document defines how an OAuth authorization server publishes
@@ -1053,7 +1053,7 @@ svg {
 <table class="ears">
 <thead><tr>
 <td class="left">Internet-Draft</td>
-<td class="center">Identity Assertion Trust Framework</td>
+<td class="center">JWT Grant Trust Framework</td>
 <td class="right">November 2026</td>
 </tr></thead>
 <tfoot><tr>
@@ -1086,7 +1086,7 @@ svg {
 </dd>
 </dl>
 </div>
-<h1 id="title">OAuth Identity Assertion Trust Framework</h1>
+<h1 id="title">OAuth Trust Framework for JWT Authorization Grants</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
 <p id="section-abstract-1">This document defines how an OAuth authorization server publishes
@@ -1329,10 +1329,10 @@ owner of a DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
                 <p id="section-toc.1-1.10.2.1.1"><a href="#section-10.1" class="auto internal xref">10.1</a>.  <a href="#name-oauth-authorization-server-" class="internal xref">OAuth Authorization Server Metadata Registry</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
-                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-identity-assertion-trust-me" class="internal xref">Identity Assertion Trust Method Categories Registry</a></p>
+                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-jwt-grant-trust-method-cate" class="internal xref">JWT Grant Trust Method Categories Registry</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.3">
-                <p id="section-toc.1-1.10.2.3.1"><a href="#section-10.3" class="auto internal xref">10.3</a>.  <a href="#name-identity-assertion-trust-met" class="internal xref">Identity Assertion Trust Methods Registry</a></p>
+                <p id="section-toc.1-1.10.2.3.1"><a href="#section-10.3" class="auto internal xref">10.3</a>.  <a href="#name-jwt-grant-trust-methods-reg" class="internal xref">JWT Grant Trust Methods Registry</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.4">
                 <p id="section-toc.1-1.10.2.4.1"><a href="#section-10.4" class="auto internal xref">10.4</a>.  <a href="#name-trust-policy-members-regist" class="internal xref">Trust Policy Members Registry</a></p>
@@ -1501,7 +1501,7 @@ workloads and agents (<a href="#iana-authority-registry" class="auto internal xr
 an identity conveys no authority to attest to attributes such as
 employment (<a href="#scope-of-namespace-authorization" class="auto internal xref">Section 7.4</a>).<a href="#section-1.2-3" class="pilcrow">¶</a></p>
 <p id="section-1.2-4">This document defines how a Resource Authorization Server evaluates
-an Assertion Issuer for a subject. Whether the issuer will issue an
+a Grant Issuer for a subject. Whether the issuer will issue an
 assertion for that server is governed by the grant profile; ID-JAG,
 for example, requires a trust relationship with the audience
 (Section 4.3.3 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). How the issuer establishes that
@@ -1548,22 +1548,22 @@ appear in all capitals, as shown here.<a href="#section-1.4-1" class="pilcrow">�
 <span class="break"></span><dl class="dlParallel" id="section-2-2">
         <dt id="section-2-2.1">Resource Authorization Server:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.2">
-          <p id="section-2-2.2.1">The OAuth authorization server that evaluates the identity
-assertion and issues access tokens for a protected resource.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
+          <p id="section-2-2.2.1">The OAuth authorization server that evaluates the assertion and
+issues access tokens for a protected resource.<a href="#section-2-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-2.3">Identity assertion:</dt>
+<dt id="section-2-2.3">Assertion:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.4">
           <p id="section-2-2.4.1">A signed statement about a subject that a client presents as an
 authorization grant, typically a JSON Web Token (JWT) <span>[<a href="#RFC7519" class="cite xref">RFC7519</a>]</span>.<a href="#section-2-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-<dt id="section-2-2.5">Assertion Issuer:</dt>
+<dt id="section-2-2.5">Grant Issuer:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.6">
-          <p id="section-2-2.6.1">The service that issues the identity assertion. The JWT <code>iss</code>
+          <p id="section-2-2.6.1">The service that issues the assertion. The JWT <code>iss</code>
 value is its <code>issuer</code> in <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span> and <span>[<a href="#OIDC-DISCOVERY" class="cite xref">OIDC-DISCOVERY</a>]</span>
 metadata and its Entity Identifier in <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>.
-One party, such as an agent platform, can act as both Assertion
+One party, such as an agent platform, can act as both Grant
 Issuer and client.<a href="#section-2-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
@@ -1601,7 +1601,7 @@ for <code>email</code> is the registrable domain.<a href="#section-2-2.16.1" cla
         <dd class="break"></dd>
 <dt id="section-2-2.17">Trust Policy:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.18">
-          <p id="section-2-2.18.1">The Identity Assertion Issuer Trust Policy, a JSON document in
+          <p id="section-2-2.18.1">The Grant Issuer Trust Policy, a JSON document in
 which a Resource Authorization Server states its trust
 requirements (<a href="#trust-policy-document" class="auto internal xref">Section 4.2</a>).<a href="#section-2-2.18.1" class="pilcrow">¶</a></p>
 </dd>
@@ -1653,7 +1653,7 @@ which the Resource Authorization Server accepts that evidence.<a href="#section-
         </h3>
 <p id="section-3.1-1">Each registered Trust Method belongs to exactly one category
 (<a href="#iana-trust-methods-registry" class="auto internal xref">Section 10.3</a>). This document defines two
-categories, both of which evaluate the Assertion Issuer:<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+categories, both of which evaluate the Grant Issuer:<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.1-2">
           <dt id="section-3.1-2.1"><code>issuer_authentication</code></dt>
           <dd style="margin-left: 1.5em" id="section-3.1-2.2">
@@ -1808,7 +1808,7 @@ Repeated failures <span class="bcp14">MUST NOT</span> extend that bound.<a href=
 <p id="section-4.1-1">The Resource Authorization Server advertises the location of its
 Trust Policy in its authorization server metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-4.1-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-4.1-2">
-          <dt id="section-4.1-2.1"><code>identity_assertion_trust_policy_uri</code></dt>
+          <dt id="section-4.1-2.1"><code>grant_issuer_trust_policy_uri</code></dt>
           <dd style="margin-left: 1.5em" id="section-4.1-2.2">
             <p id="section-4.1-2.2.1"><span class="bcp14">OPTIONAL</span>. HTTPS URI of the Trust Policy document.<a href="#section-4.1-2.2.1" class="pilcrow">¶</a></p>
 </dd>
@@ -1834,7 +1834,7 @@ policy in <a href="#overview" class="auto internal xref">Section 1.1</a>.<a href
   "authorization_grant_profiles_supported": [
     "urn:ietf:params:oauth:grant-profile:id-jag"
   ],
-  "identity_assertion_trust_policy_uri":
+  "grant_issuer_trust_policy_uri":
     "https://api.resource.example/trust-policy"
 }
 </pre><a href="#section-4.1-5" class="pilcrow">¶</a>
@@ -2103,7 +2103,7 @@ the Resource Authorization Server enforces its own configuration.<a href="#secti
         <h3 id="name-client-processing">
 <a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-client-processing" class="section-name selfRef">Client Processing</a>
         </h3>
-<p id="section-5.1-1">To select an Assertion Issuer, the client follows these steps.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">To select a Grant Issuer, the client follows these steps.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-5.1-2">
 <li id="section-5.1-2.1">
             <p id="section-5.1-2.1.1">Discover the Resource Authorization Server's metadata <span>[<a href="#RFC8414" class="cite xref">RFC8414</a>]</span>.<a href="#section-5.1-2.1.1" class="pilcrow">¶</a></p>
@@ -2126,7 +2126,7 @@ the desired profile.<a href="#section-5.1-2.3.1" class="pilcrow">¶</a></p>
 in a format the policy accepts.<a href="#section-5.1-2.5.1" class="pilcrow">¶</a></p>
 </li>
           <li id="section-5.1-2.6">
-            <p id="section-5.1-2.6.1">Request the identity assertion from that issuer.<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
+            <p id="section-5.1-2.6.1">Request the assertion from that issuer.<a href="#section-5.1-2.6.1" class="pilcrow">¶</a></p>
 </li>
         </ol>
 <p id="section-5.1-3">The policy does not guarantee acceptance of any particular assertion.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
@@ -2305,16 +2305,33 @@ step 4 when the method resolves the key (Section 4 of <span>[<a href="#FEDERATIO
       <h2 id="name-grant-profile-bindings">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-grant-profile-bindings" class="section-name selfRef">Grant Profile Bindings</a>
       </h2>
-<p id="section-6-1">A binding identifies the grant profile, the claims that Trust
-Methods evaluate, how the Resource Authorization Server identifies
-the subject, and how it locates the issuer's <code>jwks_uri</code>.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<p id="section-6-2">If a namespace method can apply, the binding <span class="bcp14">MUST</span> identify the
-claim and format used to determine the Subject Authority.<a href="#section-6-2" class="pilcrow">¶</a></p>
-<p id="section-6-3">Grant profiles whose assertions the same issuer can sign need
-mutually exclusive validation rules (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>),
-such as distinct <code>typ</code> values. Equal <code>iss</code> and <code>sub</code> values alone
-do not establish that assertions under different grant profiles
-identify the same subject.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-6-1">A binding specifies the following.<a href="#section-6-1" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="section-6-2.1">
+          <p id="section-6-2.1.1">The grant profile identifier and how the Resource Authorization
+Server recognizes the profile's assertions. Grant profiles whose
+assertions the same issuer can sign need mutually exclusive
+validation rules (<span><a href="https://rfc-editor.org/rfc/rfc8725#section-3.12" class="relref">Section 3.12</a> of [<a href="#RFC8725" class="cite xref">RFC8725</a>]</span>), such as distinct
+<code>typ</code> values.<a href="#section-6-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-2.2">
+          <p id="section-6-2.2.1">How the Resource Authorization Server locates the issuer's
+<code>jwks_uri</code>, if the profile uses one, and any limit the profile
+places on the key sources in <a href="#key-binding" class="auto internal xref">Section 5.4</a>.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-2.3">
+          <p id="section-6-2.3.1">How it identifies the subject, including any identifiers that
+distinguish subjects within an issuer, such as a tenant
+(<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>).<a href="#section-6-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="section-6-2.4">
+          <p id="section-6-2.4.1">The claims that Trust Methods evaluate.<a href="#section-6-2.4.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+<p id="section-6-3">If a namespace method can apply, the binding <span class="bcp14">MUST</span> identify the
+claim and format used to determine the Subject Authority.<a href="#section-6-3" class="pilcrow">¶</a></p>
+<p id="section-6-4">Equal <code>iss</code> and <code>sub</code> values alone do not establish that assertions
+under different grant profiles identify the same subject.<a href="#section-6-4" class="pilcrow">¶</a></p>
 <div id="id-jag-profile">
 <section id="section-6.1">
         <h3 id="name-id-jag">
@@ -2506,7 +2523,7 @@ client authentication before disclosing issuer-specific acceptance
 information.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <p id="section-8-2">DNS resolvers and policy hosts learn the domain being checked
 (Section 10 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>). Resource Authorization Servers <span class="bcp14">SHOULD</span>
-treat the relationship between a Subject Authority and an Assertion
+treat the relationship between a Subject Authority and a Grant
 Issuer as sensitive and avoid including full Subject Identifiers in
 URLs, logs, or telemetry.<a href="#section-8-2" class="pilcrow">¶</a></p>
 </section>
@@ -2543,13 +2560,13 @@ Specification Required policy (<span><a href="https://rfc-editor.org/rfc/rfc8126
 <span class="break"></span><dl class="dlParallel" id="section-10.1-2">
           <dt id="section-10.1-2.1">Metadata Name:</dt>
           <dd style="margin-left: 1.5em" id="section-10.1-2.2">
-            <p id="section-10.1-2.2.1"><code>identity_assertion_trust_policy_uri</code><a href="#section-10.1-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-10.1-2.2.1"><code>grant_issuer_trust_policy_uri</code><a href="#section-10.1-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-10.1-2.3">Metadata Description:</dt>
           <dd style="margin-left: 1.5em" id="section-10.1-2.4">
-            <p id="section-10.1-2.4.1">HTTPS URI of the Resource Authorization Server's Identity
-Assertion Issuer Trust Policy.<a href="#section-10.1-2.4.1" class="pilcrow">¶</a></p>
+            <p id="section-10.1-2.4.1">HTTPS URI of the Resource Authorization Server's Grant Issuer
+Trust Policy.<a href="#section-10.1-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-10.1-2.5">Change Controller:</dt>
@@ -2567,11 +2584,11 @@ Assertion Issuer Trust Policy.<a href="#section-10.1-2.4.1" class="pilcrow">¶</
 </div>
 <div id="iana-trust-method-categories-registry">
 <section id="section-10.2">
-        <h3 id="name-identity-assertion-trust-me">
-<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-identity-assertion-trust-me" class="section-name selfRef">Identity Assertion Trust Method Categories Registry</a>
+        <h3 id="name-jwt-grant-trust-method-cate">
+<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-jwt-grant-trust-method-cate" class="section-name selfRef">JWT Grant Trust Method Categories Registry</a>
         </h3>
-<p id="section-10.2-1">IANA is requested to create the "Identity Assertion Trust Method
-Categories" registry. Each entry contains a Category Name using
+<p id="section-10.2-1">IANA is requested to create the "JWT Grant Trust Method Categories"
+registry. Each entry contains a Category Name using
 characters from <code>[a-z0-9_]</code>, a Description of the trust question,
 a Change Controller, and a Specification Document.<a href="#section-10.2-1" class="pilcrow">¶</a></p>
 <p id="section-10.2-2">The designated expert checks that the category identifies a
@@ -2594,13 +2611,13 @@ document.<a href="#section-10.2-3" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>issuer_authentication</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Establishes that the Assertion Issuer is an authentic member of a recognized ecosystem</td>
+              <td class="text-left" rowspan="1" colspan="1">Establishes that the Grant Issuer is an authentic member of a recognized ecosystem</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
                 <code>subject_namespace_authorization</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Establishes that the namespace owner authorizes the Assertion Issuer to assert identities in that namespace</td>
+              <td class="text-left" rowspan="1" colspan="1">Establishes that the namespace owner authorizes the Grant Issuer to assert identities in that namespace</td>
             </tr>
           </tbody>
         </table>
@@ -2608,10 +2625,10 @@ document.<a href="#section-10.2-3" class="pilcrow">¶</a></p>
 </div>
 <div id="iana-trust-methods-registry">
 <section id="section-10.3">
-        <h3 id="name-identity-assertion-trust-met">
-<a href="#section-10.3" class="section-number selfRef">10.3. </a><a href="#name-identity-assertion-trust-met" class="section-name selfRef">Identity Assertion Trust Methods Registry</a>
+        <h3 id="name-jwt-grant-trust-methods-reg">
+<a href="#section-10.3" class="section-number selfRef">10.3. </a><a href="#name-jwt-grant-trust-methods-reg" class="section-name selfRef">JWT Grant Trust Methods Registry</a>
         </h3>
-<p id="section-10.3-1">IANA is requested to create the "Identity Assertion Trust Methods"
+<p id="section-10.3-1">IANA is requested to create the "JWT Grant Trust Methods"
 registry. Each entry contains an Identifier (the <code>method</code> value),
 one registered Category (<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 10.2</a>),
 Parameters (JSON names, types, and whether each is required),
@@ -2635,8 +2652,8 @@ method object (<a href="#trust-method-structure" class="auto internal xref">Sect
         <h3 id="name-trust-policy-members-regist">
 <a href="#section-10.4" class="section-number selfRef">10.4. </a><a href="#name-trust-policy-members-regist" class="section-name selfRef">Trust Policy Members Registry</a>
         </h3>
-<p id="section-10.4-1">IANA is requested to create the "Identity Assertion Issuer Trust
-Policy Members" registry. Each entry contains a Member Name,
+<p id="section-10.4-1">IANA is requested to create the "Grant Issuer Trust Policy
+Members" registry. Each entry contains a Member Name,
 Member Description, Decision-Affecting flag (<a href="#terminology" class="auto internal xref">Section 2</a>),
 Change Controller, and Specification Document.<a href="#section-10.4-1" class="pilcrow">¶</a></p>
 <p id="section-10.4-2">The designated expert checks name uniqueness, semantics, JSON type,
@@ -2679,7 +2696,7 @@ Controller is the IETF, and the Specification Document is
               <td class="text-left" rowspan="1" colspan="1">
                 <code>issuer_trust_methods</code>
 </td>
-              <td class="text-left" rowspan="1" colspan="1">Trust Methods applied to the Assertion Issuer</td>
+              <td class="text-left" rowspan="1" colspan="1">Trust Methods applied to the Grant Issuer</td>
             </tr>
             <tr>
               <td class="text-left" rowspan="1" colspan="1">
@@ -2815,7 +2832,7 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
 <dd class="break"></dd>
 <dt id="FEDERATION">[FEDERATION]</dt>
         <dd>
-<span class="refTitle">"OpenID Federation Trust Methods for Identity Assertion Grants"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/</a>&gt;</span>. </dd>
+<span class="refTitle">"OpenID Federation Trust Methods for JWT Authorization Grants"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.carleton-workload-authz-grant">[I-D.carleton-workload-authz-grant]</dt>
         <dd>
@@ -2961,7 +2978,7 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Terminology</td>
-            <td class="text-left" rowspan="1" colspan="1">Would a shorter name for the Identity Assertion Issuer Trust Policy clarify who publishes it?</td>
+            <td class="text-left" rowspan="1" colspan="1">Would a shorter name for the Grant Issuer Trust Policy clarify who publishes it?</td>
           </tr>
         </tbody>
       </table>
@@ -3029,6 +3046,13 @@ guidance, add <a href="#questions" class="auto internal xref">Appendix B</a>, an
         <li class="normal" id="appendix-C-3.9">
           <p id="appendix-C-3.9.1">Relate the framework to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, which leaves trust in the
 grant issuer to the receiving server's policy.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-3.10">
+          <p id="appendix-C-3.10.1">Retitle for JWT authorization grants, with ID-JAG as the only
+binding. Rename the Assertion Issuer to the Grant Issuer, the
+metadata parameter <code>identity_assertion_trust_policy_uri</code> to
+<code>grant_issuer_trust_policy_uri</code>, and the registries, and list
+what a binding specifies.<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

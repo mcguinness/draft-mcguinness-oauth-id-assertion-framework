@@ -8,18 +8,18 @@ Intended status: Standards Track                        16 November 2026
 Expires: 20 May 2027
 
 
-     OpenID Federation Trust Methods for Identity Assertion Grants
+      OpenID Federation Trust Methods for JWT Authorization Grants
          draft-mcguinness-oauth-id-assertion-federation-latest
 
 Abstract
 
-   This document defines two OpenID Federation Trust Methods for the
-   OAuth Identity Assertion Trust Framework.  A Resource Authorization
-   Server uses openid_federation to authenticate an Assertion Issuer and
-   openid_federation_client to recognize the client presenting the
-   assertion, even on its first token request.  This document also
-   defines the client_recognition category and the client_trust_methods
-   Trust Policy member.
+   This document defines two OpenID Federation Trust Methods that extend
+   the OAuth Trust Framework for JWT Authorization Grants.  A Resource
+   Authorization Server uses openid_federation to authenticate a Grant
+   Issuer and openid_federation_client to recognize the client
+   presenting the assertion, even on its first token request.  This
+   document also defines the client_recognition category and the
+   client_trust_methods Trust Policy member.
 
 Discussion Venues
 
@@ -85,8 +85,8 @@ Table of Contents
      7.3.  Client Recognition
    8.  Privacy Considerations
    9.  IANA Considerations
-     9.1.  Identity Assertion Trust Method Categories Registration
-     9.2.  Identity Assertion Trust Methods Registrations
+     9.1.  JWT Grant Trust Method Categories Registration
+     9.2.  JWT Grant Trust Methods Registrations
      9.3.  Trust Policy Members Registration
    10. References
      10.1.  Normative References
@@ -104,12 +104,13 @@ Table of Contents
    The Resource Authorization Server receives two signed JWTs.  Which
    keys can it trust for each signature?
 
-   This document defines two Trust Methods for the OAuth Identity
-   Assertion Trust Framework [TRUST-FRAMEWORK].  Both use OpenID
-   Federation [OIDF-FEDERATION] to establish trust in a signing key.
+   This document defines two Trust Methods that extend the OAuth Trust
+   Framework for JWT Authorization Grants [TRUST-FRAMEWORK].  Both use
+   OpenID Federation [OIDF-FEDERATION] to establish trust in a signing
+   key.
 
-   *  openid_federation authenticates the Assertion Issuer that signed
-      the ID-JAG (Section 4).
+   *  openid_federation authenticates the Grant Issuer that signed the
+      ID-JAG (Section 4).
 
    *  openid_federation_client recognizes the client that signed the
       client assertion (Section 5.4).  The client can also authenticate
@@ -268,7 +269,7 @@ Table of Contents
 
 4.  The openid_federation Trust Method
 
-   For openid_federation, the leaf is the Assertion Issuer.  Its Entity
+   For openid_federation, the leaf is the Grant Issuer.  Its Entity
    Identifier is the assertion's iss value (Section 2 of
    [TRUST-FRAMEWORK]).  The method applies Section 3 with the parameters
    in Section 3.1.
@@ -428,8 +429,9 @@ Table of Contents
 5.4.  The openid_federation_client Trust Method
 
    The client is the leaf for Section 3.  When the policy lists this
-   method, it applies to every token request presenting an identity
-   assertion, including the client's first request.
+   method, it applies to every token request within the scope of
+   Section 5.2 of [TRUST-FRAMEWORK], including the client's first
+   request.
 
    {
      "method": "openid_federation_client",
@@ -577,12 +579,12 @@ Table of Contents
 
 7.3.  Client Recognition
 
-   Using the authenticated client prevents an Assertion Issuer from
-   selecting the client through an assertion claim.  Using federation
-   keys prevents a client registered under the same identifier with
-   different keys from impersonating the federation Entity.  The policy
-   selection rules in Section 5.3 keep such a registration from
-   bypassing the federation check.
+   Using the authenticated client prevents a Grant Issuer from selecting
+   the client through an assertion claim.  Using federation keys
+   prevents a client registered under the same identifier with different
+   keys from impersonating the federation Entity.  The policy selection
+   rules in Section 5.3 keep such a registration from bypassing the
+   federation check.
 
    For client methods that let a client opt in by publishing evidence,
    such as a DNS record, absence of published evidence is Negative.
@@ -597,11 +599,10 @@ Table of Contents
 
 9.  IANA Considerations
 
-9.1.  Identity Assertion Trust Method Categories Registration
+9.1.  JWT Grant Trust Method Categories Registration
 
-   IANA is requested to register the following entry in the Identity
-   Assertion Trust Method Categories registry (Section 10.2 of
-   [TRUST-FRAMEWORK]).
+   IANA is requested to register the following entry in the JWT Grant
+   Trust Method Categories registry (Section 10.2 of [TRUST-FRAMEWORK]).
 
    Category Name:  client_recognition
 
@@ -612,10 +613,10 @@ Table of Contents
 
    Specification Document:  Section 5.1 of this document
 
-9.2.  Identity Assertion Trust Methods Registrations
+9.2.  JWT Grant Trust Methods Registrations
 
-   IANA is requested to register two entries in the Identity Assertion
-   Trust Methods registry (Section 10.3 of [TRUST-FRAMEWORK]).
+   IANA is requested to register two entries in the JWT Grant Trust
+   Methods registry (Section 10.3 of [TRUST-FRAMEWORK]).
 
     +==========================+=======================+=============+
     | Identifier               | Category              | Reference   |
@@ -636,14 +637,13 @@ Table of Contents
 
 9.3.  Trust Policy Members Registration
 
-   IANA is requested to register the following entry in the Identity
-   Assertion Issuer Trust Policy Members registry (Section 10.4 of
-   [TRUST-FRAMEWORK]).
+   IANA is requested to register the following entry in the Grant Issuer
+   Trust Policy Members registry (Section 10.4 of [TRUST-FRAMEWORK]).
 
    Member Name:  client_trust_methods
 
    Member Description:  Trust Methods required of the client presenting
-      an identity assertion
+      an assertion
 
    Decision-Affecting:  Yes
 
@@ -714,7 +714,7 @@ Table of Contents
               <https://www.rfc-editor.org/rfc/rfc10070>.
 
    [TRUST-FRAMEWORK]
-              "OAuth Identity Assertion Trust Framework",
+              "OAuth Trust Framework for JWT Authorization Grants",
               <https://datatracker.ietf.org/doc/draft-mcguinness-oauth-
               id-assertion-framework/>.
 

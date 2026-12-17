@@ -13,12 +13,12 @@ Expires: 20 May 2027
 
 Abstract
 
-   This document defines the Domain-Authorized Issuer (DAI) Trust Method
-   for the OAuth Identity Assertion Trust Framework.  A domain owner
-   lists issuers in DNS or publishes a DNS pointer to an Issuer
-   Authorization Policy served over HTTPS.  A Resource Authorization
-   Server uses the policy to check whether an issuer is authorized to
-   assert identities in that domain.
+   This document defines the Domain-Authorized Issuer (DAI) Trust
+   Method, which extends the OAuth Trust Framework for JWT Authorization
+   Grants.  A domain owner lists issuers in DNS or publishes a DNS
+   pointer to an Issuer Authorization Policy served over HTTPS.  A
+   Resource Authorization Server uses the policy to check whether an
+   issuer is authorized to assert identities in that domain.
 
 Discussion Venues
 
@@ -130,7 +130,7 @@ Table of Contents
      B.3.  Evaluation Reports
      B.4.  Audience-Scoped Delegations
      B.5.  Email Verification Protocol Bridge
-     B.6.  Assertion Issuer Discovery (Client-Side)
+     B.6.  Grant Issuer Discovery (Client-Side)
    Appendix C.  End-to-End Example
      C.1.  Cast
      C.2.  Publication
@@ -206,9 +206,9 @@ Table of Contents
 
 3.1.  domain_authorized_issuer
 
-   The domain_authorized_issuer method authorizes the Assertion Issuer
-   when the Subject Authority's policy contains a matching entry
-   (Section 7).  Omitting lookup selects canonical lookup (Section 6).
+   The domain_authorized_issuer method authorizes the Grant Issuer when
+   the Subject Authority's policy contains a matching entry (Section 7).
+   Omitting lookup selects canonical lookup (Section 6).
 
    {
      "method": "domain_authorized_issuer"
@@ -239,10 +239,10 @@ Table of Contents
 
 4.  Issuer Authorization Policy Document
 
-   An Issuer Authorization Policy lists the Assertion Issuers that a
-   Subject Authority authorizes for its namespace.  The HTTPS
-   representation is a JSON object, and Section 6 maps inline DNS
-   records to the same model.
+   An Issuer Authorization Policy lists the Grant Issuers that a Subject
+   Authority authorizes for its namespace.  The HTTPS representation is
+   a JSON object, and Section 6 maps inline DNS records to the same
+   model.
 
    subject_authority  REQUIRED.  String identifying the Subject
       Authority.  Publishers MUST use A-label form for DNS domains
@@ -1105,8 +1105,8 @@ Table of Contents
 
 12.3.  Trust Method Registrations
 
-   IANA is requested to register this entry in the Identity Assertion
-   Trust Methods registry (Section 10.3 of [TRUST-FRAMEWORK]).
+   IANA is requested to register this entry in the JWT Grant Trust
+   Methods registry (Section 10.3 of [TRUST-FRAMEWORK]).
 
    Identifier:  domain_authorized_issuer
 
@@ -1136,19 +1136,19 @@ Table of Contents
    For the initial entries the Change Controller is the IETF and the
    Reference is Section 5.3 of this document.
 
-        +================+========================================+
-        | Directive Name | Description                            |
-        +================+========================================+
-        | v              | Version token, always first            |
-        +----------------+----------------------------------------+
-        | authority      | Subject Authority in A-label form      |
-        +----------------+----------------------------------------+
-        | uri            | HTTPS URL of the policy                |
-        +----------------+----------------------------------------+
-        | key            | Signing key thumbprint for a pointer   |
-        +----------------+----------------------------------------+
-        | issuer         | Authorized Assertion Issuer identifier |
-        +----------------+----------------------------------------+
+         +================+======================================+
+         | Directive Name | Description                          |
+         +================+======================================+
+         | v              | Version token, always first          |
+         +----------------+--------------------------------------+
+         | authority      | Subject Authority in A-label form    |
+         +----------------+--------------------------------------+
+         | uri            | HTTPS URL of the policy              |
+         +----------------+--------------------------------------+
+         | key            | Signing key thumbprint for a pointer |
+         +----------------+--------------------------------------+
+         | issuer         | Authorized Grant Issuer identifier   |
+         +----------------+--------------------------------------+
 
                                   Table 5
 
@@ -1370,7 +1370,7 @@ Table of Contents
               <https://www.rfc-editor.org/rfc/rfc9864>.
 
    [TRUST-FRAMEWORK]
-              "OAuth Identity Assertion Trust Framework",
+              "OAuth Trust Framework for JWT Authorization Grants",
               <https://datatracker.ietf.org/doc/draft-mcguinness-oauth-
               id-assertion-framework/>.
 
@@ -1474,7 +1474,7 @@ A.2.  Generic Record Name
    The DNS label, URI suffix, and version token name the Issuer
    Authorization Policy, so a policy can also authorize future
    identifier formats with DNS-based authorities by listing them.  The
-   framework separately defines identity_assertion_trust_policy_uri for
+   framework separately defines grant_issuer_trust_policy_uri for
    discovering the Resource Authorization Server's Trust Policy
    (Section 4.1 of [TRUST-FRAMEWORK]).
 
@@ -1537,7 +1537,7 @@ B.5.  Email Verification Protocol Bridge
    names one issuer origin, whereas DAI uses the registrable domain and
    allows several issuers with paths and tenant restrictions.
 
-B.6.  Assertion Issuer Discovery (Client-Side)
+B.6.  Grant Issuer Discovery (Client-Side)
 
    How would a client choose among unordered entries?  A discovery
    procedure would also need to address disclosure of the user's domain
@@ -1798,6 +1798,9 @@ Appendix D.  Document History
       future extensions as open questions.  Describe the Trust Method
       first, summarize lookup outcomes in a table, and add DNS record
       and signed-policy examples.
+
+   *  Follow the framework's new title, Grant Issuer term, and
+      grant_issuer_trust_policy_uri metadata parameter.
 
    -00
 

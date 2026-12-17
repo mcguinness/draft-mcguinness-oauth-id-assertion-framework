@@ -8,7 +8,7 @@ Intended status: Standards Track                        16 November 2026
 Expires: 20 May 2027
 
 
-                OAuth Identity Assertion Trust Framework
+           OAuth Trust Framework for JWT Authorization Grants
           draft-mcguinness-oauth-id-assertion-framework-latest
 
 Abstract
@@ -115,8 +115,8 @@ Table of Contents
    9.  Internationalization Considerations
    10. IANA Considerations
      10.1.  OAuth Authorization Server Metadata Registry
-     10.2.  Identity Assertion Trust Method Categories Registry
-     10.3.  Identity Assertion Trust Methods Registry
+     10.2.  JWT Grant Trust Method Categories Registry
+     10.3.  JWT Grant Trust Methods Registry
      10.4.  Trust Policy Members Registry
      10.5.  Subject Authority Extraction Procedures Registry
    11. References
@@ -235,8 +235,8 @@ Table of Contents
    conveys no authority to attest to attributes such as employment
    (Section 7.4).
 
-   This document defines how a Resource Authorization Server evaluates
-   an Assertion Issuer for a subject.  Whether the issuer will issue an
+   This document defines how a Resource Authorization Server evaluates a
+   Grant Issuer for a subject.  Whether the issuer will issue an
    assertion for that server is governed by the grant profile; ID-JAG,
    for example, requires a trust relationship with the audience
    (Section 4.3.3 of [ID-JAG]).  How the issuer establishes that trust
@@ -269,18 +269,17 @@ Table of Contents
    This document uses OAuth 2.0 terminology [RFC6749].
 
    Resource Authorization Server:  The OAuth authorization server that
-      evaluates the identity assertion and issues access tokens for a
-      protected resource.
+      evaluates the assertion and issues access tokens for a protected
+      resource.
 
-   Identity assertion:  A signed statement about a subject that a client
-      presents as an authorization grant, typically a JSON Web Token
-      (JWT) [RFC7519].
+   Assertion:  A signed statement about a subject that a client presents
+      as an authorization grant, typically a JSON Web Token (JWT)
+      [RFC7519].
 
-   Assertion Issuer:  The service that issues the identity assertion.
-      The JWT iss value is its issuer in [RFC8414] and [OIDC-DISCOVERY]
-      metadata and its Entity Identifier in [OIDF-FEDERATION].  One
-      party, such as an agent platform, can act as both Assertion Issuer
-      and client.
+   Grant Issuer:  The service that issues the assertion.  The JWT iss
+      value is its issuer in [RFC8414] and [OIDC-DISCOVERY] metadata and
+      its Entity Identifier in [OIDF-FEDERATION].  One party, such as an
+      agent platform, can act as both Grant Issuer and client.
 
    Grant profile:  The OAuth specification governing how a client
       presents the assertion as an authorization grant, such as
@@ -301,8 +300,8 @@ Table of Contents
       identities in a namespace.  The term also denotes that party's
       identifier, which for email is the registrable domain.
 
-   Trust Policy:  The Identity Assertion Issuer Trust Policy, a JSON
-      document in which a Resource Authorization Server states its trust
+   Trust Policy:  The Grant Issuer Trust Policy, a JSON document in
+      which a Resource Authorization Server states its trust
       requirements (Section 4.2).
 
    Trust Method:  A registered procedure for evaluating evidence in one
@@ -336,7 +335,7 @@ Table of Contents
 
    Each registered Trust Method belongs to exactly one category
    (Section 10.3).  This document defines two categories, both of which
-   evaluate the Assertion Issuer:
+   evaluate the Grant Issuer:
 
    issuer_authentication  Establishes that the issuer identified by the
       iss claim is an authentic member of an ecosystem that the Resource
@@ -445,8 +444,8 @@ Table of Contents
    The Resource Authorization Server advertises the location of its
    Trust Policy in its authorization server metadata [RFC8414].
 
-   identity_assertion_trust_policy_uri  OPTIONAL.  HTTPS URI of the
-      Trust Policy document.
+   grant_issuer_trust_policy_uri  OPTIONAL.  HTTPS URI of the Trust
+      Policy document.
 
    Selection never depends on the assertion.  It depends on
    authenticated request properties, such as the client, only as an
@@ -468,7 +467,7 @@ Table of Contents
      "authorization_grant_profiles_supported": [
        "urn:ietf:params:oauth:grant-profile:id-jag"
      ],
-     "identity_assertion_trust_policy_uri":
+     "grant_issuer_trust_policy_uri":
        "https://api.resource.example/trust-policy"
    }
 
@@ -649,7 +648,7 @@ Table of Contents
 
 5.1.  Client Processing
 
-   To select an Assertion Issuer, the client follows these steps.
+   To select a Grant Issuer, the client follows these steps.
 
    1.  Discover the Resource Authorization Server's metadata [RFC8414].
 
@@ -666,7 +665,7 @@ Table of Contents
    5.  Check that the issuer can supply any required Subject Identifier
        in a format the policy accepts.
 
-   6.  Request the identity assertion from that issuer.
+   6.  Request the assertion from that issuer.
 
    The policy does not guarantee acceptance of any particular assertion.
 
@@ -804,18 +803,29 @@ Table of Contents
 
 6.  Grant Profile Bindings
 
-   A binding identifies the grant profile, the claims that Trust Methods
-   evaluate, how the Resource Authorization Server identifies the
-   subject, and how it locates the issuer's jwks_uri.
+   A binding specifies the following.
+
+   *  The grant profile identifier and how the Resource Authorization
+      Server recognizes the profile's assertions.  Grant profiles whose
+      assertions the same issuer can sign need mutually exclusive
+      validation rules (Section 3.12 of [RFC8725]), such as distinct typ
+      values.
+
+   *  How the Resource Authorization Server locates the issuer's
+      jwks_uri, if the profile uses one, and any limit the profile
+      places on the key sources in Section 5.4.
+
+   *  How it identifies the subject, including any identifiers that
+      distinguish subjects within an issuer, such as a tenant
+      (Section 5.2.1).
+
+   *  The claims that Trust Methods evaluate.
 
    If a namespace method can apply, the binding MUST identify the claim
    and format used to determine the Subject Authority.
 
-   Grant profiles whose assertions the same issuer can sign need
-   mutually exclusive validation rules (Section 3.12 of [RFC8725]), such
-   as distinct typ values.  Equal iss and sub values alone do not
-   establish that assertions under different grant profiles identify the
-   same subject.
+   Equal iss and sub values alone do not establish that assertions under
+   different grant profiles identify the same subject.
 
 6.1.  ID-JAG
 
@@ -963,9 +973,9 @@ Table of Contents
 
    DNS resolvers and policy hosts learn the domain being checked
    (Section 10 of [DAI]).  Resource Authorization Servers SHOULD treat
-   the relationship between a Subject Authority and an Assertion Issuer
-   as sensitive and avoid including full Subject Identifiers in URLs,
-   logs, or telemetry.
+   the relationship between a Subject Authority and a Grant Issuer as
+   sensitive and avoid including full Subject Identifiers in URLs, logs,
+   or telemetry.
 
 9.  Internationalization Considerations
 
@@ -988,21 +998,21 @@ Table of Contents
    IANA is requested to register the following parameter under
    [RFC8414].
 
-   Metadata Name:  identity_assertion_trust_policy_uri
+   Metadata Name:  grant_issuer_trust_policy_uri
 
    Metadata Description:  HTTPS URI of the Resource Authorization
-      Server's Identity Assertion Issuer Trust Policy.
+      Server's Grant Issuer Trust Policy.
 
    Change Controller:  IETF
 
    Specification Document:  Section 4.1 of this document
 
-10.2.  Identity Assertion Trust Method Categories Registry
+10.2.  JWT Grant Trust Method Categories Registry
 
-   IANA is requested to create the "Identity Assertion Trust Method
-   Categories" registry.  Each entry contains a Category Name using
-   characters from [a-z0-9_], a Description of the trust question, a
-   Change Controller, and a Specification Document.
+   IANA is requested to create the "JWT Grant Trust Method Categories"
+   registry.  Each entry contains a Category Name using characters from
+   [a-z0-9_], a Description of the trust question, a Change Controller,
+   and a Specification Document.
 
    The designated expert checks that the category identifies a distinct
    trust question and the evidence that answers it.  The expert SHOULD
@@ -1012,29 +1022,29 @@ Table of Contents
    For both initial entries, the Change Controller is the IETF and the
    Specification Document is Section 3.1 of this document.
 
-   +=================================+================================+
-   | Category Name                   | Description                    |
-   +=================================+================================+
-   | issuer_authentication           | Establishes that the Assertion |
-   |                                 | Issuer is an authentic member  |
-   |                                 | of a recognized ecosystem      |
-   +---------------------------------+--------------------------------+
-   | subject_namespace_authorization | Establishes that the namespace |
-   |                                 | owner authorizes the Assertion |
-   |                                 | Issuer to assert identities in |
-   |                                 | that namespace                 |
-   +---------------------------------+--------------------------------+
+    +=================================+===============================+
+    | Category Name                   | Description                   |
+    +=================================+===============================+
+    | issuer_authentication           | Establishes that the Grant    |
+    |                                 | Issuer is an authentic member |
+    |                                 | of a recognized ecosystem     |
+    +---------------------------------+-------------------------------+
+    | subject_namespace_authorization | Establishes that the          |
+    |                                 | namespace owner authorizes    |
+    |                                 | the Grant Issuer to assert    |
+    |                                 | identities in that namespace  |
+    +---------------------------------+-------------------------------+
 
-                                 Table 2
+                                  Table 2
 
-10.3.  Identity Assertion Trust Methods Registry
+10.3.  JWT Grant Trust Methods Registry
 
-   IANA is requested to create the "Identity Assertion Trust Methods"
-   registry.  Each entry contains an Identifier (the method value), one
-   registered Category (Section 10.2), Parameters (JSON names, types,
-   and whether each is required), a Change Controller, and a Reference
-   to the defining specification.  Identifiers MUST use only characters
-   from [a-z0-9_].
+   IANA is requested to create the "JWT Grant Trust Methods" registry.
+   Each entry contains an Identifier (the method value), one registered
+   Category (Section 10.2), Parameters (JSON names, types, and whether
+   each is required), a Change Controller, and a Reference to the
+   defining specification.  Identifiers MUST use only characters from
+   [a-z0-9_].
 
    The designated expert checks that the identifier is unique and
    descriptive, the category is registered, and parameter names are
@@ -1050,10 +1060,10 @@ Table of Contents
 
 10.4.  Trust Policy Members Registry
 
-   IANA is requested to create the "Identity Assertion Issuer Trust
-   Policy Members" registry.  Each entry contains a Member Name, Member
-   Description, Decision-Affecting flag (Section 2), Change Controller,
-   and Specification Document.
+   IANA is requested to create the "Grant Issuer Trust Policy Members"
+   registry.  Each entry contains a Member Name, Member Description,
+   Decision-Affecting flag (Section 2), Change Controller, and
+   Specification Document.
 
    The designated expert checks name uniqueness, semantics, JSON type,
    and the Decision-Affecting flag.  For a decision-affecting member,
@@ -1080,8 +1090,8 @@ Table of Contents
    |                                        | Identifier formats       |
    +----------------------------------------+--------------------------+
    | issuer_trust_methods                   | Trust Methods            |
-   |                                        | applied to the           |
-   |                                        | Assertion Issuer         |
+   |                                        | applied to the Grant     |
+   |                                        | Issuer                   |
    +----------------------------------------+--------------------------+
    | crit                                   | Members a consumer       |
    |                                        | needs to understand      |
@@ -1191,7 +1201,7 @@ Table of Contents
               domain-authorized-issuer/>.
 
    [FEDERATION]
-              "OpenID Federation Trust Methods for Identity Assertion
+              "OpenID Federation Trust Methods for JWT Authorization
               Grants", <https://datatracker.ietf.org/doc/draft-
               mcguinness-oauth-id-assertion-federation/>.
 
@@ -1338,9 +1348,8 @@ Appendix B.  Open Questions
     | domain         | PSL or from a DNS tree walk, which DMARC now  |
     |                | uses (Section 4.10 of [RFC9989])?             |
     +----------------+-----------------------------------------------+
-    | Terminology    | Would a shorter name for the Identity         |
-    |                | Assertion Issuer Trust Policy clarify who     |
-    |                | publishes it?                                 |
+    | Terminology    | Would a shorter name for the Grant Issuer     |
+    |                | Trust Policy clarify who publishes it?        |
     +----------------+-----------------------------------------------+
 
                                  Table 5
@@ -1396,6 +1405,12 @@ Appendix C.  Document History
 
    *  Relate the framework to [RFC10092], which leaves trust in the
       grant issuer to the receiving server's policy.
+
+   *  Retitle for JWT authorization grants, with ID-JAG as the only
+      binding.  Rename the Assertion Issuer to the Grant Issuer, the
+      metadata parameter identity_assertion_trust_policy_uri to
+      grant_issuer_trust_policy_uri, and the registries, and list what a
+      binding specifies.
 
    -00
 

@@ -527,8 +527,8 @@ Server MUST perform the following steps.
    b. Require `tenant` to be absent from both the entry and the
       assertion, or present in both with identical case-sensitive
       values. The latter case requires a grant profile that attests
-      the top-level `tenant` claim. Consumers MUST NOT compare
-      tenants across issuers.
+      the top-level `tenant` claim; otherwise the entry does not
+      match. Consumers MUST NOT compare tenants across issuers.
 
    c. Require `subject_identifier_formats` to list the assertion's
       Subject Identifier format or, if the member is absent, require

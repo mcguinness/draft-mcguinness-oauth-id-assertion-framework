@@ -1177,14 +1177,22 @@ Numbers in parentheses refer to issues and pull requests in the
   * Discover the Trust Policy only through authorization server
     metadata, removing the Protected Resource Metadata parameter and
     the well-known URI (#49). Reject a policy with any invalid
-    recognized member.
-  * Revise Trust Method categories, their combination, and the three
-    lookup states. A namespace method classifies an explicit denial
-    as Affirmative (#46). Prohibit published waivers (#22), allow at
-    most one namespace method (#49), and prohibit fallback within it
-    (#46).
+    recognized member. Keep client redirects within the advertised
+    URI's origin, and serve the policy as JSON within 64 KiB.
+  * Replace the Authority Delegation Model and its terms (Authority
+    Holder, Delegate, Delegation Artifact, Validator, Bounded
+    Transitivity) with Trust Method categories. Revise their
+    combination and the three lookup states. A namespace method
+    classifies an explicit denial as Affirmative (#46). Prohibit
+    published waivers (#22), allow at most one namespace method
+    (#49), and prohibit fallback within it (#46), where -00
+    prohibited fallback for every category; issuer authentication
+    accepts any listed source. Require Trust Method specifications
+    to define evidence lifetimes and stale use.
   * Define five processing steps with `invalid_grant` as the default
-    error in steps 1 through 4. Recommend early client
+    error in steps 1 through 4, unless the grant profile, a listed
+    category, or the failed method specifies another. Recommend early
+    client
     authentication (#28) and signature verification before namespace
     lookups, never retry a failed assertion under another grant, and
     withhold trust evaluation details from every client (#34). Make
@@ -1196,7 +1204,9 @@ Numbers in parentheses refer to issues and pull requests in the
     authorization for access that depends on a namespace.
   * Add outbound fetch limits and bind verification keys to `iss`
     (#27, #46). Recommend keeping full Subject Identifiers out of
-    URLs, logs, and telemetry.
+    URLs, logs, and telemetry. Remove the requirement that
+    deployments needing synchronous revocation use token revocation,
+    introspection, or short assertion lifetimes.
   * Relate the framework to {{RFC10092}}, which leaves trust in the
     grant issuer to the receiving server's policy. Refer to
     {{ID-JAG}} for grant validation and `tenant` (#26), to {{UTS46}}

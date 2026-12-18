@@ -9,13 +9,13 @@
 <meta content="
        This document defines how an OAuth authorization server publishes
 and enforces its requirements for trusting the issuer of a JWT
-authorization grant. The server advertises a JSON Trust Policy in
-its metadata and checks the assertion at the token endpoint. This
-document binds these rules to the Identity Assertion JWT
-Authorization Grant (ID-JAG), and other grant profiles can define
-their own bindings. Companion specifications define
-methods based on OpenID Federation and on authorization by the
-owner of a DNS domain. 
+authorization grant. The server advertises the location of a JSON
+Trust Policy in its metadata and checks the assertion at the token
+endpoint. This document binds these rules to the Identity Assertion
+JWT Authorization Grant (ID-JAG), and other grant profiles can
+define their own bindings. Companion specifications define methods
+based on OpenID Federation and on authorization by the owner of a
+DNS domain. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="OAuth" name="keyword">
@@ -1091,13 +1091,13 @@ svg {
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
 <p id="section-abstract-1">This document defines how an OAuth authorization server publishes
 and enforces its requirements for trusting the issuer of a JWT
-authorization grant. The server advertises a JSON Trust Policy in
-its metadata and checks the assertion at the token endpoint. This
-document binds these rules to the Identity Assertion JWT
-Authorization Grant (ID-JAG), and other grant profiles can define
-their own bindings. Companion specifications define
-methods based on OpenID Federation and on authorization by the
-owner of a DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+authorization grant. The server advertises the location of a JSON
+Trust Policy in its metadata and checks the assertion at the token
+endpoint. This document binds these rules to the Identity Assertion
+JWT Authorization Grant (ID-JAG), and other grant profiles can
+define their own bindings. Companion specifications define methods
+based on OpenID Federation and on authorization by the owner of a
+DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-discussion-venues">
@@ -1429,8 +1429,8 @@ both federation membership and the domain owner's authorization.<a href="#sectio
 }
 </pre><a href="#section-1.1-2" class="pilcrow">¶</a>
 </div>
-<p id="section-1.1-3">Both signatures verify under keys bound to the issuers by the
-federation. The Resource Authorization Server also checks the
+<p id="section-1.1-3">Both signatures verify under keys from sources the federation
+binds to the issuers. The Resource Authorization Server also checks the
 Issuer Authorization Policy published by <code>example.com</code> and rejects
 the unlisted provider's assertion with <code>invalid_grant</code>, even if
 <code>email_verified</code> is <code>true</code>.<a href="#section-1.1-3" class="pilcrow">¶</a></p>
@@ -1489,7 +1489,8 @@ binding.<a href="#section-1.2-1" class="pilcrow">¶</a></p>
 <li class="normal" id="section-1.2-2.1">
             <p id="section-1.2-2.1.1"><span>[<a href="#DAI" class="cite xref">DAI</a>]</span> defines <code>domain_authorized_issuer</code> and how a domain owner
 publishes an Issuer Authorization Policy using DNS and optionally
-HTTPS. <a href="#example-agent-platform" class="auto internal xref">Appendix A</a> uses this method alone.<a href="#section-1.2-2.1.1" class="pilcrow">¶</a></p>
+HTTPS. <a href="#example-agent-platform" class="auto internal xref">Appendix A</a> of this document uses this
+method alone.<a href="#section-1.2-2.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-1.2-2.2">
             <p id="section-1.2-2.2.1"><span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> defines <code>openid_federation</code> for issuers.<a href="#section-1.2-2.2.1" class="pilcrow">¶</a></p>
@@ -2183,8 +2184,10 @@ grant profile's sender-constraining requirements.<a href="#section-5.2-2.5.1" cl
 <span class="bcp14">SHOULD</span> complete any required client authentication before step 2.
 For the same reason, it <span class="bcp14">SHOULD</span> complete signature verification
 before retrieving evidence for a namespace method whenever it can.
-Category specifications define source selection, timing, and error
-precedence.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
+A category registered by another specification
+(<a href="#iana-trust-method-categories-registry" class="auto internal xref">Section 10.2</a>) can define its own
+source selection, timing, and error precedence, including checks
+that complete before step 4.<a href="#section-5.2-3" class="pilcrow">¶</a></p>
 <p id="section-5.2-4">For rejection in steps 1 through 4, the Resource Authorization
 Server <span class="bcp14">MUST</span> return <code>invalid_grant</code> (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>)
 unless the grant profile, a listed category, or the failed method
@@ -2388,7 +2391,7 @@ Identifier, without fallback (<a href="#multiple-sources" class="auto internal x
         </h3>
 <p id="section-7.2-1">If a legacy flag in the assertion exempted it from a category,
 any issuer could set that flag, so migration exceptions belong in
-policy selection (<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+policy selection (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authority-source-compromise">

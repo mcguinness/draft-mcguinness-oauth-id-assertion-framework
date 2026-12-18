@@ -1311,10 +1311,10 @@ is authorized to assert identities in that domain.<a href="#section-abstract-1" 
                 <p id="section-toc.1-1.12.2.3.1"><a href="#section-12.3" class="auto internal xref">12.3</a>.  <a href="#name-trust-method-registrations" class="internal xref">Trust Method Registrations</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.4">
-                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-issuer-authorization-policy-" class="internal xref">Issuer Authorization Policy Directives Registry</a></p>
+                <p id="section-toc.1-1.12.2.4.1"><a href="#section-12.4" class="auto internal xref">12.4</a>.  <a href="#name-oauth-issuer-authorization-" class="internal xref">OAuth Issuer Authorization Policy DNS Directives Registry</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.5">
-                <p id="section-toc.1-1.12.2.5.1"><a href="#section-12.5" class="auto internal xref">12.5</a>.  <a href="#name-issuer-authorization-policy-m" class="internal xref">Issuer Authorization Policy Members Registry</a></p>
+                <p id="section-toc.1-1.12.2.5.1"><a href="#section-12.5" class="auto internal xref">12.5</a>.  <a href="#name-oauth-issuer-authorization-p" class="internal xref">OAuth Issuer Authorization Policy Members Registry</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12.2.6">
                 <p id="section-toc.1-1.12.2.6.1"><a href="#section-12.6" class="auto internal xref">12.6</a>.  <a href="#name-media-type-registration" class="internal xref">Media Type Registration</a></p>
@@ -1822,9 +1822,9 @@ authority (<a href="#third-party-policy-hosts" class="auto internal xref">Sectio
 <a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-dns-record" class="section-name selfRef">DNS Record</a>
         </h3>
 <p id="section-5.3-1">Form the lookup name by converting the domain to A-labels under
-Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> before prepending
-<code>_oauth-issuer-policy.</code>. Exclude the DNS root label and trailing
-dot from <code>A</code>.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> and prepending the label
+<code>_oauth-issuer-policy</code>. Exclude the DNS root label and trailing dot
+from <code>A</code>.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 <p id="section-5.3-2">Concatenate each TXT record's strings <span>[<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> without a
 separator. Whitespace means space or horizontal tab. A record is
 <em>recognized</em> if, after optional whitespace, it begins with the
@@ -2304,7 +2304,10 @@ shorter, is <span class="bcp14">RECOMMENDED</span>. The same cap <span class="bc
 denial so that a new authorization takes effect promptly.<a href="#section-8.4-1" class="pilcrow">¶</a></p>
 <p id="section-8.4-2">Consumers <span class="bcp14">MAY</span> briefly cache Indeterminate results to limit retries.
 At most five minutes is <span class="bcp14">RECOMMENDED</span>. A cached failure <span class="bcp14">MUST NOT</span>
-serve as a policy.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
+serve as a policy. Consumers <span class="bcp14">MUST NOT</span> cache an Indeterminate result
+caused by a per-request limit, such as the fetch budget (Section 5.3
+of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), for use by other requests, because the
+requester can exhaust that limit before the lookup.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="withdrawal-latency">
@@ -2677,8 +2680,8 @@ selects <a href="#trust-method-https-authorized-issuer" class="auto internal xre
 </div>
 <div id="iana-dii-directives">
 <section id="section-12.4">
-        <h3 id="name-issuer-authorization-policy-">
-<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-issuer-authorization-policy-" class="section-name selfRef">Issuer Authorization Policy Directives Registry</a>
+        <h3 id="name-oauth-issuer-authorization-">
+<a href="#section-12.4" class="section-number selfRef">12.4. </a><a href="#name-oauth-issuer-authorization-" class="section-name selfRef">OAuth Issuer Authorization Policy DNS Directives Registry</a>
         </h3>
 <p id="section-12.4-1">IANA is requested to create the "OAuth Issuer Authorization Policy
 DNS Directives" registry in the "OAuth Parameters" group under
@@ -2737,8 +2740,8 @@ Reference is <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a
 </div>
 <div id="iana-dii-members">
 <section id="section-12.5">
-        <h3 id="name-issuer-authorization-policy-m">
-<a href="#section-12.5" class="section-number selfRef">12.5. </a><a href="#name-issuer-authorization-policy-m" class="section-name selfRef">Issuer Authorization Policy Members Registry</a>
+        <h3 id="name-oauth-issuer-authorization-p">
+<a href="#section-12.5" class="section-number selfRef">12.5. </a><a href="#name-oauth-issuer-authorization-p" class="section-name selfRef">OAuth Issuer Authorization Policy Members Registry</a>
         </h3>
 <p id="section-12.5-1">IANA is requested to create the "OAuth Issuer Authorization Policy
 Members" registry in the "OAuth Parameters" group under
@@ -3282,9 +3285,8 @@ Numbers in parentheses refer to issues and pull requests in the
 <li class="normal" id="appendix-C-3.1">
           <p id="appendix-C-3.1.1">Follow the split and renames in <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Move signed
 policies, the <code>issuer-authorization-policy+jwt</code> registration,
-and shared-host guidance here (#21). Adopt the Grant Issuer term
-and the <code>grant_issuer_trust_policy_uri</code> metadata parameter, and
-limit each Trust Policy to one namespace method.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+and shared-host guidance here (#21). Adopt the Grant Issuer term,
+and limit each Trust Policy to one namespace method.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
           <p id="appendix-C-3.2.1">Require DNS opt-in for both modes, use the dedicated host for

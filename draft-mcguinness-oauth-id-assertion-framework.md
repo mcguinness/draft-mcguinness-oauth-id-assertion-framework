@@ -29,6 +29,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7515:
   RFC7519:
   RFC7523:
   RFC8414:
@@ -808,8 +809,9 @@ under different grant profiles identify the same subject.
 The profile identifier is `urn:ietf:params:oauth:grant-profile:id-jag`.
 The Resource Authorization Server recognizes an ID-JAG by its `typ`
 header parameter value, `oauth-id-jag+jwt` (Section 3.1 of
-{{ID-JAG}}). Section 4.4 of {{ID-JAG}} governs the token request and
-assertion validation. For the issuer trust check in Section 4.4.1 of
+{{ID-JAG}}), compared as specified in {{Section 4.1.9 of RFC7515}}.
+Section 4.4 of {{ID-JAG}} governs the token request and assertion
+validation. For the issuer trust check in Section 4.4.1 of
 {{ID-JAG}}, the Resource Authorization Server applies
 {{key-binding}}, locating `jwks_uri` under Section 7.1 of
 {{ID-JAG}}, and the Trust Methods in step 4 of {{rasp}}.

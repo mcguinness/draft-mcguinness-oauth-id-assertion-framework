@@ -220,8 +220,7 @@ profile.
 
 WebFinger {{RFC7033}} and OpenID Connect Discovery
 {{OIDC-DISCOVERY}} help clients find issuers, whereas this framework
-evaluates the issuer of an assertion already received. Appendix A.1
-of {{DAI}} compares the domain check with other uses of DNS.
+evaluates the issuer of an assertion already received.
 
 ## Conventions
 

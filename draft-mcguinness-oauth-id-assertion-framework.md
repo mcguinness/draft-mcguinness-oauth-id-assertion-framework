@@ -681,8 +681,10 @@ To limit unauthenticated lookups, the Resource Authorization Server
 SHOULD complete any required client authentication before step 2.
 For the same reason, it SHOULD complete signature verification
 before retrieving evidence for a namespace method whenever it can.
-Category specifications define source selection, timing, and error
-precedence.
+A category registered by another specification
+({{iana-trust-method-categories-registry}}) can define its own
+source selection, timing, and error precedence, including checks
+that complete before step 4.
 
 For rejection in steps 1 through 4, the Resource Authorization
 Server MUST return `invalid_grant` ({{Section 5.2 of RFC6749}})

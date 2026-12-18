@@ -772,7 +772,10 @@ denial so that a new authorization takes effect promptly.
 
 Consumers MAY briefly cache Indeterminate results to limit retries.
 At most five minutes is RECOMMENDED. A cached failure MUST NOT
-serve as a policy.
+serve as a policy. Consumers MUST NOT cache an Indeterminate result
+caused by a per-request limit, such as the fetch budget (Section 5.3
+of {{TRUST-FRAMEWORK}}), for use by other requests, because the
+requester can exhaust that limit before the lookup.
 
 ## Withdrawal Latency {#withdrawal-latency}
 

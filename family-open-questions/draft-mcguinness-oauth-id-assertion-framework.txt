@@ -1305,17 +1305,13 @@ B.1.  Requirements by Grant Profile
    How can a server advertise different requirements for ID-JAG and
    Workload Authorization Grants [I-D.carleton-workload-authz-grant]
    without letting an issuer bypass a required category by switching
-   profiles (Section 3.2.1)?  Issue #81 (https://github.com/mcguinness/
-   draft-mcguinness-oauth-id-assertion-framework/issues/81)
+   profiles (Section 3.2.1)?  Consider a server that also accepts JWT
+   grants outside the Trust Policy, such as a grant from the same issuer
+   without the ID-JAG typ value (Section 5.2).  Issue #81
+   (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
+   framework/issues/81)
 
-B.2.  Grants Outside the Trust Policy
-
-   If a server accepts other JWT grants from the same issuer, which
-   safeguards should apply when a grant lacks the ID-JAG typ value
-   (Section 5.2)?  Issue #75 (https://github.com/mcguinness/draft-
-   mcguinness-oauth-id-assertion-framework/issues/75)
-
-B.3.  Identifier-Scoped Requirements
+B.2.  Identifier-Scoped Requirements
 
    Should a Trust Policy be able to require namespace authorization only
    when a server uses an identifier (Section 5.2.1)?  For example, a
@@ -1324,7 +1320,7 @@ B.3.  Identifier-Scoped Requirements
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
    framework/issues/82)
 
-B.4.  Issuer Trust and Registration
+B.3.  Issuer Trust and Registration
 
    When can satisfying a Trust Policy establish the trust assumed for
    single sign-on (Section 2.1 of [ID-JAG]) or replace issuer
@@ -1332,64 +1328,21 @@ B.4.  Issuer Trust and Registration
    Issue #83 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
    assertion-framework/issues/83)
 
-B.5.  Mixed Deployments
+B.4.  Mixed Deployments
 
    When can a server rely on bilateral configuration without letting an
-   attacker bypass a domain's denial by suppressing its policy?  Issue
-   #14 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+   attacker bypass a domain's denial by suppressing its policy?  Does
+   the namespace method need to authenticate the policy's absence?
+   Issue #14 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
    assertion-framework/issues/14)
 
-B.6.  Issuer Verification Keys
+B.5.  Namespace Boundaries
 
-   Should only Trust Methods that evaluate the Grant Issuer be able to
-   authenticate a source of issuer keys (Section 5.4), even when the
-   issuer and client are the same entity?  Issue #76
-   (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
-   framework/issues/76)
-
-B.7.  Client Recognition
-
-   Should the definitions of client_recognition and client_trust_methods
-   move from [FEDERATION] to this framework so other client recognition
-   methods can use them directly?  Issue #84
-   (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
-   framework/issues/84)
-
-B.8.  Transient Failures
-
-   How can a server tell a client when to retry a failed request without
-   disclosing the trust decision (Section 5.2)?  Issue #85
-   (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
-   framework/issues/85)
-
-B.9.  Outbound Fetch Limit
-
-   Is the recommended limit of 20 fetches (Section 5.3) sufficient when
-   the server needs to retrieve both the issuer's and the client's
-   federation chains?  Issue #86 (https://github.com/mcguinness/draft-
-   mcguinness-oauth-id-assertion-framework/issues/86)
-
-B.10.  Public Suffix List Updates
-
-   How can publishers and verifiers agree on a Public Suffix List
-   snapshot when a change would yield different Subject Authorities for
-   the same address (Section 4.5.2)?  Issue #87
-   (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
-   framework/issues/87)
-
-B.11.  Organizational Domain
-
-   Should email extraction use the Public Suffix List or a DNS tree walk
-   like the one DMARC uses (Section 4.10 of [RFC9989])?  Issue #5
+   Should verifiers agree on namespace boundaries by sharing a Public
+   Suffix List snapshot (Section 4.5.2) or by using a DNS tree walk like
+   the one DMARC uses (Section 4.10 of [RFC9989])?  Issue #5
    (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
    framework/issues/5)
-
-B.12.  Policy Name
-
-   Would a shorter name for the Grant Issuer Trust Policy make it
-   clearer that the Resource Authorization Server publishes it?  Issue
-   #88 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-   assertion-framework/issues/88)
 
 Appendix C.  Document History
 

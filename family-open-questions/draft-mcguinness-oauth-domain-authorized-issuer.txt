@@ -1391,10 +1391,6 @@ Table of Contents
               <https://openid.net/specs/openid-connect-discovery-
               1_0.html>.
 
-   [OIDF-WKB] Hardt, D., "OpenID Federation Well-Known Binding 1.0 -
-              Draft 00", 7 December 2026, <https://openid.net/specs/
-              openid-federation-well-known-binding-1_0.html>.
-
    [RFC7033]  Jones, P., Salgueiro, G., Jones, M., and J. Smarr,
               "WebFinger", RFC 7033, DOI 10.17487/RFC7033, September
               2013, <https://www.rfc-editor.org/rfc/rfc7033>.
@@ -1423,11 +1419,6 @@ Table of Contents
               Authentication, Reporting, and Conformance (DMARC)",
               RFC 9989, DOI 10.17487/RFC9989, May 2026,
               <https://www.rfc-editor.org/rfc/rfc9989>.
-
-   [RFC9990]  Brotman, A., Ed., "Domain-Based Message Authentication,
-              Reporting, and Conformance (DMARC) Aggregate Reporting",
-              RFC 9990, DOI 10.17487/RFC9990, May 2026,
-              <https://www.rfc-editor.org/rfc/rfc9990>.
 
    [SHIBMD]   Shibboleth Consortium, "ShibMetaExt V1.0",
               <https://shibboleth.atlassian.net/wiki/spaces/SC/
@@ -1500,12 +1491,12 @@ Appendix B.  Open Questions
    Please discuss these questions on the OAuth mailing list
    (oauth@ietf.org).  Each question links to its GitHub issue.
 
-B.1.  Federation-Bound Issuer Authorization Policy
+B.1.  Stale Policies
 
-   How could a verifier bind a domain to a federation Entity and use a
-   digest in its Entity Configuration ([OIDF-WKB]) to authenticate the
-   dedicated host's policy?  Issue #89 (https://github.com/mcguinness/
-   draft-mcguinness-oauth-id-assertion-framework/issues/89)
+   Should a Subject Authority be able to shorten the period during which
+   a consumer can use a stale policy after a lookup failure
+   (Section 8.3)?  Issue #6 (https://github.com/mcguinness/draft-
+   mcguinness-oauth-id-assertion-framework/issues/6)
 
 B.2.  Critical Directives for the DNS Record Form
 
@@ -1514,42 +1505,13 @@ B.2.  Critical Directives for the DNS Record Form
    critical?  Issue #90 (https://github.com/mcguinness/draft-mcguinness-
    oauth-id-assertion-framework/issues/90)
 
-B.3.  Evaluation Reports
-
-   Could aggregate reports like those in [RFC9990] help a domain owner
-   diagnose rejections without revealing where users sign in
-   (Section 10)?  Issue #10 (https://github.com/mcguinness/draft-
-   mcguinness-oauth-id-assertion-framework/issues/10)
-
-B.4.  Audience-Scoped Delegations
+B.3.  Audience-Scoped Delegations
 
    A compromised issuer can target any server that trusts it
    (Section 7.4 of [TRUST-FRAMEWORK]).  How could a domain restrict
    audiences when it cannot list every recipient and grant profiles
    interpret aud differently?  Issue #91 (https://github.com/mcguinness/
    draft-mcguinness-oauth-id-assertion-framework/issues/91)
-
-B.5.  Email Verification Protocol Bridge
-
-   Could a separate method use _email-verification records safely?
-   [I-D.hardt-email-verification] uses the email domain and one issuer
-   origin.  DAI uses the registrable domain and distinguishes issuer
-   paths and tenants.  Issue #92 (https://github.com/mcguinness/draft-
-   mcguinness-oauth-id-assertion-framework/issues/92)
-
-B.6.  Grant Issuer Discovery
-
-   How could a client choose among unordered issuer entries without
-   disclosing the user's domain before authentication?  Issue #93
-   (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
-   framework/issues/93)
-
-B.7.  Stale Policies
-
-   Should a Subject Authority be able to shorten the period during which
-   a consumer can use a stale policy after a lookup failure
-   (Section 8.3)?  Issue #6 (https://github.com/mcguinness/draft-
-   mcguinness-oauth-id-assertion-framework/issues/6)
 
 Appendix C.  End-to-End Example
 

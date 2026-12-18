@@ -2943,126 +2943,55 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
 <p id="appendix-B.1-1">How can a server advertise different requirements for ID-JAG and
 Workload Authorization Grants <span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span>
 without letting an issuer bypass a required category by switching
-profiles (<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>)?
+profiles (<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>)? Consider a server that also
+accepts JWT grants outside the Trust Policy, such as a grant from
+the same issuer without the ID-JAG <code>typ</code> value (<a href="#rasp" class="auto internal xref">Section 5.2</a>).
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/81">Issue #81</a><a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="grants-outside-the-trust-policy">
-<section id="appendix-B.2">
-        <h3 id="name-grants-outside-the-trust-po">
-<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-grants-outside-the-trust-po" class="section-name selfRef">Grants Outside the Trust Policy</a>
-        </h3>
-<p id="appendix-B.2-1">If a server accepts other JWT grants from the same issuer, which
-safeguards should apply when a grant lacks the ID-JAG <code>typ</code> value
-(<a href="#rasp" class="auto internal xref">Section 5.2</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/75">Issue #75</a><a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
-</section>
-</div>
 <div id="identifier-scoped-requirements">
-<section id="appendix-B.3">
+<section id="appendix-B.2">
         <h3 id="name-identifier-scoped-requireme">
-<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-identifier-scoped-requireme" class="section-name selfRef">Identifier-Scoped Requirements</a>
+<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-identifier-scoped-requireme" class="section-name selfRef">Identifier-Scoped Requirements</a>
         </h3>
-<p id="appendix-B.3-1">Should a Trust Policy be able to require namespace authorization
+<p id="appendix-B.2-1">Should a Trust Policy be able to require namespace authorization
 only when a server uses an identifier (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>)? For
 example, a server could require it to link accounts by email but
 recognize a returning user without an email address.
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/82">Issue #82</a><a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/82">Issue #82</a><a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="issuer-trust-and-registration">
-<section id="appendix-B.4">
+<section id="appendix-B.3">
         <h3 id="name-issuer-trust-and-registrati">
-<a href="#appendix-B.4" class="section-number selfRef">B.4. </a><a href="#name-issuer-trust-and-registrati" class="section-name selfRef">Issuer Trust and Registration</a>
+<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-issuer-trust-and-registrati" class="section-name selfRef">Issuer Trust and Registration</a>
         </h3>
-<p id="appendix-B.4-1">When can satisfying a Trust Policy establish the trust assumed
+<p id="appendix-B.3-1">When can satisfying a Trust Policy establish the trust assumed
 for single sign-on (Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>) or replace issuer
 registration (Section 6 of <span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/83">Issue #83</a><a href="#appendix-B.4-1" class="pilcrow">¶</a></p>
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/83">Issue #83</a><a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="mixed-deployments">
-<section id="appendix-B.5">
+<section id="appendix-B.4">
         <h3 id="name-mixed-deployments">
-<a href="#appendix-B.5" class="section-number selfRef">B.5. </a><a href="#name-mixed-deployments" class="section-name selfRef">Mixed Deployments</a>
+<a href="#appendix-B.4" class="section-number selfRef">B.4. </a><a href="#name-mixed-deployments" class="section-name selfRef">Mixed Deployments</a>
         </h3>
-<p id="appendix-B.5-1">When can a server rely on bilateral configuration without letting
+<p id="appendix-B.4-1">When can a server rely on bilateral configuration without letting
 an attacker bypass a domain's denial by suppressing its policy?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14">Issue #14</a><a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
+Does the namespace method need to authenticate the policy's absence?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14">Issue #14</a><a href="#appendix-B.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="issuer-verification-keys">
-<section id="appendix-B.6">
-        <h3 id="name-issuer-verification-keys">
-<a href="#appendix-B.6" class="section-number selfRef">B.6. </a><a href="#name-issuer-verification-keys" class="section-name selfRef">Issuer Verification Keys</a>
+<div id="namespace-boundaries">
+<section id="appendix-B.5">
+        <h3 id="name-namespace-boundaries">
+<a href="#appendix-B.5" class="section-number selfRef">B.5. </a><a href="#name-namespace-boundaries" class="section-name selfRef">Namespace Boundaries</a>
         </h3>
-<p id="appendix-B.6-1">Should only Trust Methods that evaluate the Grant Issuer be able
-to authenticate a source of issuer keys (<a href="#key-binding" class="auto internal xref">Section 5.4</a>), even
-when the issuer and client are the same entity?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/76">Issue #76</a><a href="#appendix-B.6-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="client-recognition">
-<section id="appendix-B.7">
-        <h3 id="name-client-recognition">
-<a href="#appendix-B.7" class="section-number selfRef">B.7. </a><a href="#name-client-recognition" class="section-name selfRef">Client Recognition</a>
-        </h3>
-<p id="appendix-B.7-1">Should the definitions of <code>client_recognition</code> and
-<code>client_trust_methods</code> move from <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> to this framework
-so other client recognition methods can use them directly?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/84">Issue #84</a><a href="#appendix-B.7-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="transient-failures">
-<section id="appendix-B.8">
-        <h3 id="name-transient-failures">
-<a href="#appendix-B.8" class="section-number selfRef">B.8. </a><a href="#name-transient-failures" class="section-name selfRef">Transient Failures</a>
-        </h3>
-<p id="appendix-B.8-1">How can a server tell a client when to retry a failed request
-without disclosing the trust decision (<a href="#rasp" class="auto internal xref">Section 5.2</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/85">Issue #85</a><a href="#appendix-B.8-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="outbound-fetch-limit">
-<section id="appendix-B.9">
-        <h3 id="name-outbound-fetch-limit">
-<a href="#appendix-B.9" class="section-number selfRef">B.9. </a><a href="#name-outbound-fetch-limit" class="section-name selfRef">Outbound Fetch Limit</a>
-        </h3>
-<p id="appendix-B.9-1">Is the recommended limit of 20 fetches (<a href="#outbound-fetches" class="auto internal xref">Section 5.3</a>)
-sufficient when the server needs to retrieve both the issuer's
-and the client's federation chains?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/86">Issue #86</a><a href="#appendix-B.9-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="public-suffix-list-updates">
-<section id="appendix-B.10">
-        <h3 id="name-public-suffix-list-updates">
-<a href="#appendix-B.10" class="section-number selfRef">B.10. </a><a href="#name-public-suffix-list-updates" class="section-name selfRef">Public Suffix List Updates</a>
-        </h3>
-<p id="appendix-B.10-1">How can publishers and verifiers agree on a Public Suffix List
-snapshot when a change would yield different Subject Authorities
-for the same address (<a href="#psl-versioning" class="auto internal xref">Section 4.5.2</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/87">Issue #87</a><a href="#appendix-B.10-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="organizational-domain">
-<section id="appendix-B.11">
-        <h3 id="name-organizational-domain">
-<a href="#appendix-B.11" class="section-number selfRef">B.11. </a><a href="#name-organizational-domain" class="section-name selfRef">Organizational Domain</a>
-        </h3>
-<p id="appendix-B.11-1">Should email extraction use the Public Suffix List or a DNS tree
-walk like the one DMARC uses (Section 4.10 of <span>[<a href="#RFC9989" class="cite xref">RFC9989</a>]</span>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5">Issue #5</a><a href="#appendix-B.11-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="policy-name">
-<section id="appendix-B.12">
-        <h3 id="name-policy-name">
-<a href="#appendix-B.12" class="section-number selfRef">B.12. </a><a href="#name-policy-name" class="section-name selfRef">Policy Name</a>
-        </h3>
-<p id="appendix-B.12-1">Would a shorter name for the Grant Issuer Trust Policy make it
-clearer that the Resource Authorization Server publishes it?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/88">Issue #88</a><a href="#appendix-B.12-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.5-1">Should verifiers agree on namespace boundaries by sharing a
+Public Suffix List snapshot (<a href="#psl-versioning" class="auto internal xref">Section 4.5.2</a>) or by using a DNS
+tree walk like the one DMARC uses (Section 4.10 of <span>[<a href="#RFC9989" class="cite xref">RFC9989</a>]</span>)?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5">Issue #5</a><a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

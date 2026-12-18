@@ -2427,38 +2427,41 @@ including those that merely name a registered client or use an
 <p id="appendix-C-1">This section is to be removed before publishing as an RFC.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <p id="appendix-C-2">Please discuss these questions on the OAuth mailing list
 (oauth@ietf.org). Each question links to its GitHub issue.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
-<div id="issuer-supplied-trust-chains">
+<div id="client-recognition-beyond-federation">
 <section id="appendix-C.1">
-        <h3 id="name-issuer-supplied-trust-chain">
-<a href="#appendix-C.1" class="section-number selfRef">C.1. </a><a href="#name-issuer-supplied-trust-chain" class="section-name selfRef">Issuer-Supplied Trust Chains</a>
+        <h3 id="name-client-recognition-beyond-f">
+<a href="#appendix-C.1" class="section-number selfRef">C.1. </a><a href="#name-client-recognition-beyond-f" class="section-name selfRef">Client Recognition Beyond Federation</a>
         </h3>
-<p id="appendix-C.1-1">Should the server ignore a <code>trust_chain</code> header in a grant or
-validate the supplied chain with the same age limit as a chain
-in a client assertion (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">Issue #77</a><a href="#appendix-C.1-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="trust-mark-revocation">
-<section id="appendix-C.2">
-        <h3 id="name-trust-mark-revocation">
-<a href="#appendix-C.2" class="section-number selfRef">C.2. </a><a href="#name-trust-mark-revocation" class="section-name selfRef">Trust Mark Revocation</a>
-        </h3>
-<p id="appendix-C.2-1">When revalidating a chain, should the server check a Trust Mark
-Issuer's published status endpoint even for a Trust Mark with an
-<code>exp</code> claim (<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78">Issue #78</a><a href="#appendix-C.2-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="other-client-identifiers">
-<section id="appendix-C.3">
-        <h3 id="name-other-client-identifiers">
-<a href="#appendix-C.3" class="section-number selfRef">C.3. </a><a href="#name-other-client-identifiers" class="section-name selfRef">Other Client Identifiers</a>
-        </h3>
-<p id="appendix-C.3-1">What evidence could identify a client named by DNS, as in
+<p id="appendix-C.1-1">Should the definitions of <code>client_recognition</code> and
+<code>client_trust_methods</code> move to <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> so other methods
+can use them without depending on federation?<a href="#appendix-C.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-C.1-2">What evidence could identify a client named by DNS, as in
 <span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, or a client whose
 registered <code>client_id</code> differs from its federation Entity
 Identifier (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47">Issue #47</a><a href="#appendix-C.3-1" class="pilcrow">¶</a></p>
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47">Issue #47</a><a href="#appendix-C.1-2" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="issuer-supplied-trust-chains">
+<section id="appendix-C.2">
+        <h3 id="name-issuer-supplied-trust-chain">
+<a href="#appendix-C.2" class="section-number selfRef">C.2. </a><a href="#name-issuer-supplied-trust-chain" class="section-name selfRef">Issuer-Supplied Trust Chains</a>
+        </h3>
+<p id="appendix-C.2-1">Should the server ignore a <code>trust_chain</code> header in a grant or
+validate the supplied chain with the same age limit as a chain
+in a client assertion (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">Issue #77</a><a href="#appendix-C.2-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="trust-mark-revocation">
+<section id="appendix-C.3">
+        <h3 id="name-trust-mark-revocation">
+<a href="#appendix-C.3" class="section-number selfRef">C.3. </a><a href="#name-trust-mark-revocation" class="section-name selfRef">Trust Mark Revocation</a>
+        </h3>
+<p id="appendix-C.3-1">When revalidating a chain, should the server check a Trust Mark
+Issuer's published status endpoint even for a Trust Mark with an
+<code>exp</code> claim (<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>)?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78">Issue #78</a><a href="#appendix-C.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

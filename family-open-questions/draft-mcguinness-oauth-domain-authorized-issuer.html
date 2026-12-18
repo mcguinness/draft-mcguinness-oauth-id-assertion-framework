@@ -3105,10 +3105,6 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
         <dd>
 <span class="refTitle">"OpenID Connect Discovery 1.0"</span>, <span>n.d.</span>, <span>&lt;<a href="https://openid.net/specs/openid-connect-discovery-1_0.html">https://openid.net/specs/openid-connect-discovery-1_0.html</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="OIDF-WKB">[OIDF-WKB]</dt>
-        <dd>
-<span class="refAuthor">Hardt, D.</span>, <span class="refTitle">"OpenID Federation Well-Known Binding 1.0 - Draft 00"</span>, <time datetime="2026-12-07" class="refDate">7 December 2026</time>, <span>&lt;<a href="https://openid.net/specs/openid-federation-well-known-binding-1_0.html">https://openid.net/specs/openid-federation-well-known-binding-1_0.html</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC7033">[RFC7033]</dt>
         <dd>
 <span class="refAuthor">Jones, P.</span>, <span class="refAuthor">Salgueiro, G.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">J. Smarr</span>, <span class="refTitle">"WebFinger"</span>, <span class="seriesInfo">RFC 7033</span>, <span class="seriesInfo">DOI 10.17487/RFC7033</span>, <time datetime="2013-09" class="refDate">September 2013</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7033">https://www.rfc-editor.org/rfc/rfc7033</a>&gt;</span>. </dd>
@@ -3132,10 +3128,6 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
 <dt id="RFC9989">[RFC9989]</dt>
         <dd>
 <span class="refAuthor">Herr, T., Ed.</span> and <span class="refAuthor">J. Levine, Ed.</span>, <span class="refTitle">"Domain-Based Message Authentication, Reporting, and Conformance (DMARC)"</span>, <span class="seriesInfo">RFC 9989</span>, <span class="seriesInfo">DOI 10.17487/RFC9989</span>, <time datetime="2026-05" class="refDate">May 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9989">https://www.rfc-editor.org/rfc/rfc9989</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC9990">[RFC9990]</dt>
-        <dd>
-<span class="refAuthor">Brotman, A., Ed.</span>, <span class="refTitle">"Domain-Based Message Authentication, Reporting, and Conformance (DMARC) Aggregate Reporting"</span>, <span class="seriesInfo">RFC 9990</span>, <span class="seriesInfo">DOI 10.17487/RFC9990</span>, <time datetime="2026-05" class="refDate">May 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9990">https://www.rfc-editor.org/rfc/rfc9990</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="SHIBMD">[SHIBMD]</dt>
       <dd>
@@ -3245,15 +3237,15 @@ operate its policy independently of its public website.<a href="#appendix-A.5-1"
 <p id="appendix-B-1">This section is to be removed before publishing as an RFC.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <p id="appendix-B-2">Please discuss these questions on the OAuth mailing list
 (oauth@ietf.org). Each question links to its GitHub issue.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
-<div id="federation-bound-issuer-authorization-policy">
+<div id="stale-policies">
 <section id="appendix-B.1">
-        <h3 id="name-federation-bound-issuer-aut">
-<a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-federation-bound-issuer-aut" class="section-name selfRef">Federation-Bound Issuer Authorization Policy</a>
+        <h3 id="name-stale-policies">
+<a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-stale-policies" class="section-name selfRef">Stale Policies</a>
         </h3>
-<p id="appendix-B.1-1">How could a verifier bind a domain to a federation Entity and
-use a digest in its Entity Configuration (<span>[<a href="#OIDF-WKB" class="cite xref">OIDF-WKB</a>]</span>) to
-authenticate the dedicated host's policy?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/89">Issue #89</a><a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
+<p id="appendix-B.1-1">Should a Subject Authority be able to shorten the period during
+which a consumer can use a stale policy after a lookup failure
+(<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)?
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6">Issue #6</a><a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="crit-dns-form">
@@ -3267,60 +3259,16 @@ mark directives as critical?
 <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/90">Issue #90</a><a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="evaluation-reports">
-<section id="appendix-B.3">
-        <h3 id="name-evaluation-reports">
-<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-evaluation-reports" class="section-name selfRef">Evaluation Reports</a>
-        </h3>
-<p id="appendix-B.3-1">Could aggregate reports like those in <span>[<a href="#RFC9990" class="cite xref">RFC9990</a>]</span> help a domain
-owner diagnose rejections without revealing where users sign in
-(<a href="#privacy" class="auto internal xref">Section 10</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/10">Issue #10</a><a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
-</section>
-</div>
 <div id="audience-scoped-delegations">
-<section id="appendix-B.4">
+<section id="appendix-B.3">
         <h3 id="name-audience-scoped-delegations">
-<a href="#appendix-B.4" class="section-number selfRef">B.4. </a><a href="#name-audience-scoped-delegations" class="section-name selfRef">Audience-Scoped Delegations</a>
+<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-audience-scoped-delegations" class="section-name selfRef">Audience-Scoped Delegations</a>
         </h3>
-<p id="appendix-B.4-1">A compromised issuer can target any server that trusts it
+<p id="appendix-B.3-1">A compromised issuer can target any server that trusts it
 (Section 7.4 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). How could a domain restrict
 audiences when it cannot list every recipient and grant profiles
 interpret <code>aud</code> differently?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/91">Issue #91</a><a href="#appendix-B.4-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="email-verification-protocol-bridge">
-<section id="appendix-B.5">
-        <h3 id="name-email-verification-protocol">
-<a href="#appendix-B.5" class="section-number selfRef">B.5. </a><a href="#name-email-verification-protocol" class="section-name selfRef">Email Verification Protocol Bridge</a>
-        </h3>
-<p id="appendix-B.5-1">Could a separate method use <code>_email-verification</code> records safely?
-<span>[<a href="#I-D.hardt-email-verification" class="cite xref">I-D.hardt-email-verification</a>]</span> uses the email domain and one
-issuer origin. DAI uses the registrable domain and distinguishes
-issuer paths and tenants.
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/92">Issue #92</a><a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="assertion-issuer-discovery-client-side">
-<section id="appendix-B.6">
-        <h3 id="name-grant-issuer-discovery">
-<a href="#appendix-B.6" class="section-number selfRef">B.6. </a><a href="#name-grant-issuer-discovery" class="section-name selfRef">Grant Issuer Discovery</a>
-        </h3>
-<p id="appendix-B.6-1">How could a client choose among unordered issuer entries without
-disclosing the user's domain before authentication?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/93">Issue #93</a><a href="#appendix-B.6-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="stale-policies">
-<section id="appendix-B.7">
-        <h3 id="name-stale-policies">
-<a href="#appendix-B.7" class="section-number selfRef">B.7. </a><a href="#name-stale-policies" class="section-name selfRef">Stale Policies</a>
-        </h3>
-<p id="appendix-B.7-1">Should a Subject Authority be able to shorten the period during
-which a consumer can use a stale policy after a lookup failure
-(<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6">Issue #6</a><a href="#appendix-B.7-1" class="pilcrow">¶</a></p>
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/91">Issue #91</a><a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

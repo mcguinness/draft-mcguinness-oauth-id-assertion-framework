@@ -981,27 +981,31 @@ Appendix C.  Open Questions
    Please discuss these questions on the OAuth mailing list
    (oauth@ietf.org).  Each question links to its GitHub issue.
 
-C.1.  Issuer-Supplied Trust Chains
+C.1.  Client Recognition Beyond Federation
 
-   Should the server ignore a trust_chain header in a grant or validate
-   the supplied chain with the same age limit as a chain in a client
-   assertion (Section 5.4)?  Issue #77 (https://github.com/mcguinness/
-   draft-mcguinness-oauth-id-assertion-framework/issues/77)
-
-C.2.  Trust Mark Revocation
-
-   When revalidating a chain, should the server check a Trust Mark
-   Issuer's published status endpoint even for a Trust Mark with an exp
-   claim (Section 3.3)?  Issue #78 (https://github.com/mcguinness/draft-
-   mcguinness-oauth-id-assertion-framework/issues/78)
-
-C.3.  Other Client Identifiers
+   Should the definitions of client_recognition and client_trust_methods
+   move to [TRUST-FRAMEWORK] so other methods can use them without
+   depending on federation?
 
    What evidence could identify a client named by DNS, as in
    [I-D.shankarlingam-oauth-agent-dns-link], or a client whose
    registered client_id differs from its federation Entity Identifier
    (Section 5.4)?  Issue #47 (https://github.com/mcguinness/draft-
    mcguinness-oauth-id-assertion-framework/issues/47)
+
+C.2.  Issuer-Supplied Trust Chains
+
+   Should the server ignore a trust_chain header in a grant or validate
+   the supplied chain with the same age limit as a chain in a client
+   assertion (Section 5.4)?  Issue #77 (https://github.com/mcguinness/
+   draft-mcguinness-oauth-id-assertion-framework/issues/77)
+
+C.3.  Trust Mark Revocation
+
+   When revalidating a chain, should the server check a Trust Mark
+   Issuer's published status endpoint even for a Trust Mark with an exp
+   claim (Section 3.3)?  Issue #78 (https://github.com/mcguinness/draft-
+   mcguinness-oauth-id-assertion-framework/issues/78)
 
 Appendix D.  Document History
 

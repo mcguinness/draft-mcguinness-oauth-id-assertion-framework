@@ -103,7 +103,7 @@ Authority and governs token processing. DAI defines how to publish
 ({{publication-profiles}}), retrieve ({{dii-lookup}}), and apply
 ({{dii-verification}}) that authority's policy.
 
-The Subject Authority lists each issuer directly (Section 7.4 of
+The Subject Authority lists each issuer directly (Section 4.4.3 of
 {{TRUST-FRAMEWORK}}), so DAI works with or without a federation.
 
 ## Conventions
@@ -332,9 +332,9 @@ conform to the grammar. A repeated `v=` is malformed.
 `key=VALUE`
 : Reserved for an extension that authenticates the policy with a
   pinned signing key. A consumer that does not implement such an
-  extension MUST treat a response whose retained records contain
-  `key=` as Indeterminate and discard any cached policy
-  ({{dii-lookup}}, {{cache-replacement}}).
+  extension MUST treat a response with `key=` in a record for `A` as
+  Indeterminate and discard any cached policy ({{dii-lookup}},
+  {{cache-replacement}}).
 
 Each record MUST contain at least one `uri=` or `issuer=`.
 Across the records retained by {{dii-lookup}}, more than one
@@ -425,18 +425,19 @@ and 4, and HTTPS-only lookup uses
 
 2. Split each recognized record at `;` into directives, removing
    optional whitespace and comparing names without regard to ASCII
-   case ({{dii-dns-record}}), and check `authority=` before
-   validating other directives. A missing or repeated
-   `authority=` makes the response malformed. Discard records
-   whose authority differs from `A` (Section 4.5 of
-   {{TRUST-FRAMEWORK}}) without further validation. If none
-   remain, the response is malformed.
+   case ({{dii-dns-record}}).
 
-   If any remaining record contains `key=` and the consumer does
-   not implement an extension that defines it, the result is
+   If a record with an `authority=` equal to `A` (Section 4.5 of
+   {{TRUST-FRAMEWORK}}) contains `key=` and the consumer does not
+   implement an extension that defines it, the result is
    Indeterminate. Discard any cached policy for `A` and stop
-   without an HTTPS fetch. This check precedes the validation
-   below.
+   without an HTTPS fetch. This check precedes every other check
+   in this step.
+
+   Check `authority=` before validating other directives. A missing
+   or repeated `authority=` makes the response malformed. Discard
+   records whose authority differs from `A` without further
+   validation. If none remain, the response is malformed.
 
    Validate all remaining records under {{dii-dns-record}},
    including the limit on distinct pointers. Any
@@ -482,7 +483,7 @@ Affirmative.
 | Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Method satisfied |
 | Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | Reject |
 | The TXT query at `_oauth-issuer-policy.{A}` returns NXDOMAIN, or NOERROR with no recognized records; under HTTPS-only lookup, also valid records without the default pointer | Negative | Reject |
-| Failed retrieval after a pointer change, or records containing `key=` | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
+| Failed retrieval after a pointer change, or a recognized record for `A` containing `key=` | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
 | Any other failure, including failure to resolve or reach the policy host | Indeterminate | Reject unless {{dii-caching}} permits cached evidence |
 
 A valid 304 retains the cached policy's state
@@ -526,8 +527,8 @@ Server MUST perform the following steps.
    b. Require `tenant` to be absent from both the entry and the
       assertion, or present in both with identical case-sensitive
       values. The latter case requires a grant profile that attests
-      the top-level `tenant` claim. Consumers MUST NOT compare
-      tenants across issuers.
+      the top-level `tenant` claim; otherwise the entry does not
+      match. Consumers MUST NOT compare tenants across issuers.
 
    c. Require `subject_identifier_formats` to list the assertion's
       Subject Identifier format or, if the member is absent, require
@@ -611,10 +612,10 @@ nothing.
 
 A valid DNS response with recognized records also ends a cached
 policy's use if its `uri=` differs from the one used to retrieve
-that policy ({{conditional-revalidation}}), if it carries a `uri=`
-and the policy was built from inline records. A response whose
-retained records contain `key=` ends it as well, even if the rest of
-the response is malformed ({{dii-lookup}}). The consumer MUST
+that policy ({{conditional-revalidation}}), or if it carries a `uri=`
+and the policy was built from inline records. A response with `key=`
+in a record for `A` ends it as well, even if the rest of the response
+is malformed ({{dii-lookup}}). The consumer MUST
 discard such a policy, even if retrieval fails.
 
 When DNS or the policy host fails or returns an unusable response,
@@ -917,7 +918,11 @@ The designated expert checks name uniqueness, conformance to the
 `value` production in {{dii-dns-record}}, and rules for multiplicity
 and duplicates. A directive that narrows authorization MUST NOT be
 registered unless its specification defines a new version token,
-because older consumers would otherwise ignore the restriction.
+because older consumers would otherwise ignore the restriction. The
+reserved `key` directive is an exception because consumers
+implementing this specification treat it as Indeterminate
+({{dii-dns-record}}). An extension defining `key` needs to account
+for earlier implementations that ignore it.
 
 For the initial entries the Change Controller is the IETF and the
 Reference is {{dii-dns-record}} of this document.
@@ -1085,7 +1090,10 @@ authorizes only its own tenant.
 The assertion matches only if `iss` identifies the shared issuer
 and the top-level `tenant` claim equals `acme-corp`. An assertion
 from another tenant of the same issuer, or one without `tenant`,
-fails ({{dii-multi-tenant}}).
+fails ({{dii-multi-tenant}}). A match authorizes the issuer for
+`example.com`, but the Resource Authorization Server still needs its
+own trust in that issuer and tenant (Section 4.4.1 of {{ID-JAG}}),
+which DAI does not provide.
 
 # Document History
 
@@ -1095,10 +1103,11 @@ Numbers in parentheses refer to issues and pull requests in the
 
 -01
 
-  * Take shared-host guidance from {{TRUST-FRAMEWORK}} (#21). Leave
-    the signed policies that -00 of {{TRUST-FRAMEWORK}} defined, and
-    `issuer-authorization-policy+jwt`, to a future extension (#96),
-    and reserve `key=` so a response carrying it is Indeterminate.
+  * Take shared-host guidance from {{TRUST-FRAMEWORK}} (#21). Remove
+    the -00 `signed_policy` member and its key-resolution rules,
+    leaving signed policies and `issuer-authorization-policy+jwt` to a
+    future extension (#96), and reserve `key=` so a response carrying
+    it is Indeterminate.
     Follow the framework's renames and its one-namespace-method
     limit.
   * Require DNS opt-in in both modes, the dedicated host for
@@ -1129,11 +1138,12 @@ Numbers in parentheses refer to issues and pull requests in the
     determinism requirement with specific rules. Classify only
     complete DNS answers.
   * Put the Trust Method first, consolidate lookup, verification, and
-    failure handling, and add an outcome table and DNS record and
-    shared-issuer examples with explicit public suffix rules
-    (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design rationale
-    and related-mechanism comparison (#29) to the tracker (#95), and
-    all future extensions but three open questions.
+    failure handling, add an outcome table and DNS record examples,
+    and revise the shared-issuer example, using explicit public suffix
+    rules (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design
+    rationale and related-mechanism comparison (#29) to the tracker
+    (#95), and all but three future extensions, which are now open
+    questions.
 
 -00
 

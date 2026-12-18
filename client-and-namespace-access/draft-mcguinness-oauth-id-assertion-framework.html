@@ -1619,12 +1619,12 @@ format, publication channel, and integrity protection.<a href="#section-2-2.22.1
         <dd class="break"></dd>
 <dt id="section-2-2.23">Consumer:</dt>
         <dd style="margin-left: 1.5em" id="section-2-2.24">
-          <p id="section-2-2.24.1">A party that processes either policy. Unless stated otherwise,
-consumer requirements apply to Resource Authorization Servers
-evaluating assertions. A client that evaluates a policy to choose
-an issuer (<a href="#client-processing" class="auto internal xref">Section 5.1</a>) can apply them, but its
-conclusion is advisory, because the Resource Authorization Server
-evaluates each assertion under its own copy (<a href="#integrity" class="auto internal xref">Section 7.5</a>).<a href="#section-2-2.24.1" class="pilcrow">¶</a></p>
+          <p id="section-2-2.24.1">A party that processes a Trust Policy or an Issuer Authorization
+Policy. Requirements on processing a policy bind every consumer
+that processes it. A client choosing an issuer
+(<a href="#client-processing" class="auto internal xref">Section 5.1</a>) need not evaluate Trust Method evidence,
+and its choice is advisory, because the Resource Authorization
+Server evaluates each assertion under its own copy (<a href="#integrity" class="auto internal xref">Section 7.5</a>).<a href="#section-2-2.24.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 <dt id="section-2-2.25">Decision-affecting member:</dt>
@@ -2240,9 +2240,9 @@ Server <span class="bcp14">MUST</span> use the address with its full A-label dom
 (<a href="#email-extraction" class="auto internal xref">Section 4.5.1</a>), because substituting the registrable domain
 can link the wrong account.<a href="#section-5.2.1-6" class="pilcrow">¶</a></p>
 <p id="section-5.2.1-7">Namespace authorization for an earlier assertion does not carry
-over. If access depends on the namespace under which an account was
-established, the Resource Authorization Server <span class="bcp14">MUST NOT</span> grant that
-access unless namespace authorization for the current assertion,
+over. If access depends on a particular namespace, the Resource
+Authorization Server <span class="bcp14">MUST NOT</span> grant that access unless namespace
+authorization for the current assertion,
 under the Trust Policy or the local policy rule above, covers that
 namespace.<a href="#section-5.2.1-7" class="pilcrow">¶</a></p>
 </section>

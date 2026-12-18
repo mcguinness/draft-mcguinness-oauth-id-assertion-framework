@@ -311,11 +311,11 @@ Table of Contents
       authorization method defines the format, publication channel, and
       integrity protection.
 
-   Consumer:  A party that processes either policy.  Unless stated
-      otherwise, consumer requirements apply to Resource Authorization
-      Servers evaluating assertions.  A client that evaluates a policy
-      to choose an issuer (Section 5.1) can apply them, but its
-      conclusion is advisory, because the Resource Authorization Server
+   Consumer:  A party that processes a Trust Policy or an Issuer
+      Authorization Policy.  Requirements on processing a policy bind
+      every consumer that processes it.  A client choosing an issuer
+      (Section 5.1) need not evaluate Trust Method evidence, and its
+      choice is advisory, because the Resource Authorization Server
       evaluates each assertion under its own copy (Section 7.5).
 
    Decision-affecting member:  A policy member that can affect
@@ -763,11 +763,10 @@ Table of Contents
    the wrong account.
 
    Namespace authorization for an earlier assertion does not carry over.
-   If access depends on the namespace under which an account was
-   established, the Resource Authorization Server MUST NOT grant that
-   access unless namespace authorization for the current assertion,
-   under the Trust Policy or the local policy rule above, covers that
-   namespace.
+   If access depends on a particular namespace, the Resource
+   Authorization Server MUST NOT grant that access unless namespace
+   authorization for the current assertion, under the Trust Policy or
+   the local policy rule above, covers that namespace.
 
 5.3.  Outbound Fetches
 

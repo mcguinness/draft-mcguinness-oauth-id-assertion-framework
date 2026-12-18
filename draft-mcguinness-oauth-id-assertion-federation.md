@@ -465,7 +465,7 @@ Numbers in parentheses refer to issues and pull requests in the
 
 -00
 
-  * Initial version, split from {{TRUST-FRAMEWORK}} (#38), with the
-    OpenID Federation method and walkthrough, updated for OpenID
-    Federation 1.1 (#20). Client recognition (#32) is left to a
-    separate document (#47).
+  * Initial version: the `openid_federation` method and walkthrough
+    from {{TRUST-FRAMEWORK}} (#38), updated for OpenID Federation 1.1
+    (#20). Client recognition (#32) is left to a separate document
+    (#47).

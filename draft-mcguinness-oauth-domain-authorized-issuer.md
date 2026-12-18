@@ -611,7 +611,7 @@ nothing.
 
 A valid DNS response with recognized records also ends a cached
 policy's use if its `uri=` differs from the one used to retrieve
-that policy ({{conditional-revalidation}}), if it carries a `uri=`
+that policy ({{conditional-revalidation}}), or if it carries a `uri=`
 and the policy was built from inline records. A response whose
 retained records contain `key=` ends it as well, even if the rest of
 the response is malformed ({{dii-lookup}}). The consumer MUST

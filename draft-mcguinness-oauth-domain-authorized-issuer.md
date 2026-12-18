@@ -1334,9 +1334,8 @@ Numbers in parentheses refer to issues and pull requests in the
 
   * Follow the split and renames in {{TRUST-FRAMEWORK}}. Move signed
     policies, the `issuer-authorization-policy+jwt` registration,
-    and shared-host guidance here (#21). Adopt the Grant Issuer term
-    and the `grant_issuer_trust_policy_uri` metadata parameter, and
-    limit each Trust Policy to one namespace method.
+    and shared-host guidance here (#21). Adopt the Grant Issuer term,
+    and limit each Trust Policy to one namespace method.
   * Require DNS opt-in for both modes, use the dedicated host for
     HTTPS-only lookup, and prohibit redirects (#23). Remove monitor
     mode (#22). Make the DNS ABNF normative. In HTTPS-only mode, a

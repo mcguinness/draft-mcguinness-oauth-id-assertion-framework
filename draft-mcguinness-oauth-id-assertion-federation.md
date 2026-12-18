@@ -886,6 +886,19 @@ including those that merely name a registered client or use an
 Please discuss these questions on the OAuth mailing list
 (oauth@ietf.org). Each question links to its GitHub issue.
 
+## Client Recognition Beyond Federation
+{: toc="exclude"}
+
+Should the definitions of `client_recognition` and
+`client_trust_methods` move to {{TRUST-FRAMEWORK}} so other methods
+can use them without depending on federation?
+
+What evidence could identify a client named by DNS, as in
+{{I-D.shankarlingam-oauth-agent-dns-link}}, or a client whose
+registered `client_id` differs from its federation Entity
+Identifier ({{trust-method-openid-federation-client}})?
+[Issue #47](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47)
+
 ## Issuer-Supplied Trust Chains
 {: toc="exclude"}
 
@@ -901,15 +914,6 @@ When revalidating a chain, should the server check a Trust Mark
 Issuer's published status endpoint even for a Trust Mark with an
 `exp` claim ({{federation-lookup-states}})?
 [Issue #78](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78)
-
-## Other Client Identifiers
-{: toc="exclude"}
-
-What evidence could identify a client named by DNS, as in
-{{I-D.shankarlingam-oauth-agent-dns-link}}, or a client whose
-registered `client_id` differs from its federation Entity
-Identifier ({{trust-method-openid-federation-client}})?
-[Issue #47](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47)
 
 # Document History
 

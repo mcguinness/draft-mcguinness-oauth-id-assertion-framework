@@ -38,10 +38,7 @@ normative:
   RFC9700:
   RFC9111:
   RFC8126:
-  ID-JAG:
-    title: "Identity Assertion JWT Authorization Grant"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
-    date: false
+  ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
   PSL:
     title: "Public Suffix List Format and Formal Algorithm"
     target: https://github.com/publicsuffix/list/wiki/Format

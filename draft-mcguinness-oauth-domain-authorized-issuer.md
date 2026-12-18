@@ -47,10 +47,7 @@ normative:
   RFC9864:
   RFC4033:
   RFC4035:
-  ID-JAG:
-    title: "Identity Assertion JWT Authorization Grant"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
-    date: false
+  ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
   TRUST-FRAMEWORK:
     title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/

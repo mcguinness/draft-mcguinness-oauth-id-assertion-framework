@@ -41,10 +41,7 @@ normative:
 
 informative:
   RFC8414:
-  ID-JAG:
-    title: "Identity Assertion JWT Authorization Grant"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
-    date: false
+  ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
   OIDF-WKB:
     title: "OpenID Federation Well-Known Binding 1.0 - Draft 00"
     target: https://openid.net/specs/openid-federation-well-known-binding-1_0.html

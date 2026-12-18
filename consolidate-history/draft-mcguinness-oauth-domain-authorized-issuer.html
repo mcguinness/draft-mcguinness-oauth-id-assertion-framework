@@ -3655,10 +3655,10 @@ inline cache when a pointer appears.<a href="#appendix-D-3.5.1" class="pilcrow">
 </li>
         <li class="normal" id="appendix-D-3.6">
           <p id="appendix-D-3.6.1">Use cached evidence only where it meets the current request, and
-define which failures allow stale use. Evict on a result that is
-not stored, and classify only complete DNS answers. Cap
-signed-policy clock skew at five minutes and compare <code>typ</code> as
-RFC 7515 specifies.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
+define which failures allow stale use. Evict on an Affirmative or
+Negative result that is not stored, and classify only complete
+DNS answers. Cap signed-policy clock skew at five minutes and
+compare <code>typ</code> as RFC 7515 specifies.<a href="#appendix-D-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-D-3.7">
           <p id="appendix-D-3.7.1">Describe the Trust Method first. Consolidate lookup,

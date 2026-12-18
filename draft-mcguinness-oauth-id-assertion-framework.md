@@ -836,7 +836,7 @@ Identifier, without fallback ({{multiple-sources}}).
 
 If a legacy flag in the assertion exempted it from a category,
 any issuer could set that flag, so migration exceptions belong in
-policy selection ({{category-applicability}}).
+policy selection ({{metadata-publication}}).
 
 ## Evidence Source Compromise {#authority-source-compromise}
 

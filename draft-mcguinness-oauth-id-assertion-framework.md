@@ -291,8 +291,7 @@ Consumer:
 Decision-affecting member:
 : A policy member that can affect acceptance of an assertion.
   Registered members are decision-affecting unless their registration
-  says otherwise or they serve only to record publication time or
-  carry a signature over other members.
+  says otherwise or they serve only to record publication time.
 
 # Trust Model {#delegation-model}
 

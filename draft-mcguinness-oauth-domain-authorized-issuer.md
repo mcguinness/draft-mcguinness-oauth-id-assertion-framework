@@ -1578,10 +1578,10 @@ Numbers in parentheses refer to issues and pull requests in the
     `key=` requirements the policy does not meet, and discard an
     inline cache when a pointer appears.
   * Use cached evidence only where it meets the current request, and
-    define which failures allow stale use. Evict on a result that is
-    not stored, and classify only complete DNS answers. Cap
-    signed-policy clock skew at five minutes and compare `typ` as
-    RFC 7515 specifies.
+    define which failures allow stale use. Evict on an Affirmative or
+    Negative result that is not stored, and classify only complete
+    DNS answers. Cap signed-policy clock skew at five minutes and
+    compare `typ` as RFC 7515 specifies.
   * Describe the Trust Method first. Consolidate lookup,
     verification, and failure handling, summarize lookup outcomes in
     a table, and add DNS record and signed-policy examples. Use

@@ -357,8 +357,9 @@ A namespace method specification MUST define which inputs select
 the evidence source. The same inputs always select exactly one
 source or produce the same failure, regardless of any other input
 ({{unverified-claim}}), with no preference order or fallback.
-If evaluation fails or is Indeterminate, the Resource Authorization
-Server MUST NOT try another source within that method.
+If a namespace method's evaluation fails or is Indeterminate, the
+Resource Authorization Server MUST NOT try another source within
+that method.
 
 For `issuer_authentication`, all listed sources are equally
 trusted: `openid_federation`, for example, accepts a chain to any

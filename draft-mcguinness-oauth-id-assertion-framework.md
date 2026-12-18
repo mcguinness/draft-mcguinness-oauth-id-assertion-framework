@@ -580,8 +580,9 @@ extraction failure.
 For `alice@sales.example.com`, the Subject Authority is
 `example.com`, while account linking retains `sales.example.com`.
 
-For the `email` format ({{Section 3.2.2 of RFC9493}}), consumers
-MUST apply the following steps to the top-level `email` claim.
+For the `email` format ({{Section 3.2.2 of RFC9493}}), the Resource
+Authorization Server MUST apply the following steps to the top-level
+`email` claim.
 If any step fails, the identifier is invalid, but the claim still
 counts as present for the format check in step 2 of {{rasp}}.
 
@@ -606,7 +607,7 @@ Compare A-labels using case-insensitive ASCII comparison.
 
 Different PSL snapshots can select different authorities for the
 same address. Consumers SHOULD use a snapshot no older than 30 days.
-Verifiers that need identical results SHOULD agree on a snapshot.
+Parties that need identical results SHOULD agree on a snapshot.
 
 ### Subdomain Authority {#subdomain-authority}
 

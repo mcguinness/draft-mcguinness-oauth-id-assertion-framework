@@ -207,11 +207,13 @@ chain resolution (see Section 18.1 of {{OIDF-FEDERATION}}).
 Cache Entity Statements only until their own `exp`, subject to the
 Resource Authorization Server's local cache limit. The server
 MUST NOT use a cached chain past its earliest `exp` (Section 10.4
-of {{OIDF-FEDERATION}}) or more than 24 hours after retrieval. The
-24-hour limit also applies to key sets. No Indeterminate outcome
-permits stale use, and an Indeterminate lookup never extends these
-limits (Section 3.4.2 of {{TRUST-FRAMEWORK}}). A Negative result
-ends use of any cached chain and key set for the leaf.
+of {{OIDF-FEDERATION}}), or any cached Entity Statement or key set
+more than 24 hours after its own retrieval. Building a chain from
+cached statements does not restart that period. No Indeterminate
+outcome permits stale use, and an Indeterminate lookup never extends
+these limits (Section 3.4.2 of {{TRUST-FRAMEWORK}}). A Negative
+result ends use of any cached chain and key set for the leaf, and of
+any cached Entity Statement whose `sub` is the leaf.
 
 Whenever the server revalidates a chain, it MUST revalidate
 each Trust Mark it relies on. For a Trust Mark without `exp`, this

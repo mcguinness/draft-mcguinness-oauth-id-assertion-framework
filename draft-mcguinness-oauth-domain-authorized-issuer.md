@@ -1089,7 +1089,10 @@ authorizes only its own tenant.
 The assertion matches only if `iss` identifies the shared issuer
 and the top-level `tenant` claim equals `acme-corp`. An assertion
 from another tenant of the same issuer, or one without `tenant`,
-fails ({{dii-multi-tenant}}).
+fails ({{dii-multi-tenant}}). A match authorizes the issuer for
+`example.com`, but the Resource Authorization Server still needs its
+own trust in that issuer and tenant (Section 4.4.1 of {{ID-JAG}}),
+which DAI does not provide.
 
 # Document History
 

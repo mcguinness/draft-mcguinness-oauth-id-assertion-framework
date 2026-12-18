@@ -97,11 +97,11 @@ Table of Contents
    the OAuth Trust Framework for JWT Authorization Grants
    [TRUST-FRAMEWORK].  It uses OpenID Federation [OIDF-FEDERATION] to
    authenticate the Grant Issuer (Section 4).  It checks a trust chain
-   to a listed trust anchor and any Trust Marks the policy requires
-   (Section 3), and it takes the issuer's verification keys from that
-   chain.  It does not establish the issuer's authority over
-   example.com.  A namespace method such as [DAI] can establish that
-   authority.
+   to a listed trust anchor, verifies any Trust Marks the policy
+   requires (Section 3), and uses the resulting metadata to identify the
+   issuer's verification key source.  It does not establish the issuer's
+   authority over example.com.  A namespace method such as [DAI] can
+   establish that authority.
 
    Appendix A illustrates the method.
 
@@ -466,10 +466,10 @@ Appendix B.  Open Issues
    This section is to be removed before publishing as an RFC.
 
    *  *Issuer-supplied trust chains.* Should the server ignore a
-      trust_chain header in a grant or validate the supplied chain under
-      the 24-hour limit in Section 3.3?  See issue #77
-      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/issues/77).
+      trust_chain header in a grant or validate the supplied chain only
+      if every Entity Statement was issued within the preceding 24
+      hours?  See issue #77 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-assertion-framework/issues/77).
 
    *  *Trust Mark revocation.* When revalidating a chain, should the
       server check a Trust Mark Issuer's published status endpoint even

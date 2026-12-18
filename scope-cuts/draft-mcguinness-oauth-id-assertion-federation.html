@@ -1231,9 +1231,10 @@ keys it can trust for that signature.<a href="#section-1-1" class="pilcrow">¶</
 extends the OAuth Trust Framework for JWT Authorization Grants
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. It uses OpenID Federation <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>
 to authenticate the Grant Issuer (<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).
-It checks a trust chain to a listed trust anchor and any Trust Marks
-the policy requires (<a href="#federation-checks" class="auto internal xref">Section 3</a>), and it takes the
-issuer's verification keys from that chain. It does not establish
+It checks a trust chain to a listed trust anchor, verifies any Trust
+Marks the policy requires (<a href="#federation-checks" class="auto internal xref">Section 3</a>), and uses the
+resulting metadata to identify the issuer's verification key source.
+It does not establish
 the issuer's authority over <code>example.com</code>. A namespace method such
 as <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> can establish that authority.<a href="#section-1-2" class="pilcrow">¶</a></p>
 <p id="section-1-3"><a href="#example-federation-walkthrough" class="auto internal xref">Appendix A</a> illustrates the method.<a href="#section-1-3" class="pilcrow">¶</a></p>
@@ -1717,7 +1718,8 @@ failure.<a href="#appendix-A-12" class="pilcrow">¶</a></p>
 <li class="normal" id="appendix-B-2.1">
           <p id="appendix-B-2.1.1"><strong>Issuer-supplied trust chains.</strong> Should the server ignore a
 <code>trust_chain</code> header in a grant or validate the supplied chain
-under the 24-hour limit in <a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>?
+only if every Entity Statement was issued within the preceding
+24 hours?
 See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">issue #77</a>.<a href="#appendix-B-2.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-B-2.2">

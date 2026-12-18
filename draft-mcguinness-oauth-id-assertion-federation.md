@@ -880,40 +880,29 @@ registration. All other requests use the default policy above,
 including those that merely name a registered client or use an
 `https` identifier.
 
-# Open Questions {#questions}
+# Open Issues {#questions}
 {: removeInRFC="true"}
 
-Please discuss these questions on the OAuth mailing list
-(oauth@ietf.org). Each question links to its GitHub issue.
+- **Client recognition beyond federation.** Should the definitions
+  of `client_recognition` and `client_trust_methods` move to
+  {{TRUST-FRAMEWORK}} so other methods can use them without
+  depending on federation? What evidence could identify a client
+  named by DNS, as in {{I-D.shankarlingam-oauth-agent-dns-link}}, or
+  a client whose registered `client_id` differs from its federation
+  Entity Identifier ({{trust-method-openid-federation-client}})?
+  See [issue #47](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47).
 
-## Client Recognition Beyond Federation
-{: toc="exclude"}
+- **Issuer-supplied trust chains.** Should the server ignore a
+  `trust_chain` header in a grant or validate the supplied chain
+  with the same age limit as a chain in a client assertion
+  ({{trust-method-openid-federation-client}})?
+  See [issue #77](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77).
 
-Should the definitions of `client_recognition` and
-`client_trust_methods` move to {{TRUST-FRAMEWORK}} so other methods
-can use them without depending on federation?
-
-What evidence could identify a client named by DNS, as in
-{{I-D.shankarlingam-oauth-agent-dns-link}}, or a client whose
-registered `client_id` differs from its federation Entity
-Identifier ({{trust-method-openid-federation-client}})?
-[Issue #47](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47)
-
-## Issuer-Supplied Trust Chains
-{: toc="exclude"}
-
-Should the server ignore a `trust_chain` header in a grant or
-validate the supplied chain with the same age limit as a chain
-in a client assertion ({{trust-method-openid-federation-client}})?
-[Issue #77](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77)
-
-## Trust Mark Revocation
-{: toc="exclude"}
-
-When revalidating a chain, should the server check a Trust Mark
-Issuer's published status endpoint even for a Trust Mark with an
-`exp` claim ({{federation-lookup-states}})?
-[Issue #78](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78)
+- **Trust Mark revocation.** When revalidating a chain, should the
+  server check a Trust Mark Issuer's published status endpoint even
+  for a Trust Mark with an `exp` claim
+  ({{federation-lookup-states}})?
+  See [issue #78](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78).
 
 # Document History
 

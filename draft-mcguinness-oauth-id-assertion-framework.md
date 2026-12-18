@@ -1104,55 +1104,42 @@ An assertion from `https://attacker.example` for the same address
 and audience fails the namespace check even if its signature
 verifies, and the tool provider returns `invalid_grant`.
 
-# Open Questions {#questions}
+# Open Issues {#questions}
 {: removeInRFC="true"}
 
-Please discuss these questions on the OAuth mailing list
-(oauth@ietf.org). Each question links to its GitHub issue.
+- **Grant profiles.** How can a server advertise different
+  requirements for ID-JAG and Workload Authorization Grants
+  {{I-D.carleton-workload-authz-grant}} without letting an issuer
+  bypass a required category by switching profiles
+  ({{category-applicability}})? Consider a server that also accepts
+  JWT grants outside the Trust Policy, such as a grant from the same
+  issuer without the ID-JAG `typ` value ({{rasp}}).
+  See [issue #81](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/81).
 
-## Requirements by Grant Profile
-{: toc="exclude"}
+- **Identifier-scoped requirements.** Should a Trust Policy be able
+  to require namespace authorization only when a server uses an
+  identifier ({{subject-use}})? For example, a server could require
+  it to link accounts by email but recognize a returning user
+  without an email address.
+  See [issue #82](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/82).
 
-How can a server advertise different requirements for ID-JAG and
-Workload Authorization Grants {{I-D.carleton-workload-authz-grant}}
-without letting an issuer bypass a required category by switching
-profiles ({{category-applicability}})? Consider a server that also
-accepts JWT grants outside the Trust Policy, such as a grant from
-the same issuer without the ID-JAG `typ` value ({{rasp}}).
-[Issue #81](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/81)
+- **Issuer trust and registration.** When can satisfying a Trust
+  Policy establish the trust assumed for single sign-on (Section 2.1
+  of {{ID-JAG}}) or replace issuer registration (Section 6 of
+  {{I-D.carleton-workload-authz-grant}})?
+  See [issue #83](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/83).
 
-## Identifier-Scoped Requirements
-{: toc="exclude"}
+- **Mixed deployments.** When can a server rely on bilateral
+  configuration without letting an attacker bypass a domain's denial
+  by suppressing its policy? Does the namespace method need to
+  authenticate the policy's absence?
+  See [issue #14](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14).
 
-Should a Trust Policy be able to require namespace authorization
-only when a server uses an identifier ({{subject-use}})? For
-example, a server could require it to link accounts by email but
-recognize a returning user without an email address.
-[Issue #82](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/82)
-
-## Issuer Trust and Registration
-{: toc="exclude"}
-
-When can satisfying a Trust Policy establish the trust assumed
-for single sign-on (Section 2.1 of {{ID-JAG}}) or replace issuer
-registration (Section 6 of {{I-D.carleton-workload-authz-grant}})?
-[Issue #83](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/83)
-
-## Mixed Deployments
-{: toc="exclude"}
-
-When can a server rely on bilateral configuration without letting
-an attacker bypass a domain's denial by suppressing its policy?
-Does the namespace method need to authenticate the policy's absence?
-[Issue #14](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14)
-
-## Namespace Boundaries
-{: toc="exclude"}
-
-Should verifiers agree on namespace boundaries by sharing a
-Public Suffix List snapshot ({{psl-versioning}}) or by using a DNS
-tree walk like the one DMARC uses (Section 4.10 of {{RFC9989}})?
-[Issue #5](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5)
+- **Namespace boundaries.** Should verifiers agree on namespace
+  boundaries by sharing a Public Suffix List snapshot
+  ({{psl-versioning}}) or by using a DNS tree walk like the one
+  DMARC uses (Section 4.10 of {{RFC9989}})?
+  See [issue #5](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5).
 
 # Document History
 

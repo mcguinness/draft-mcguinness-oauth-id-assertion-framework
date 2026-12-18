@@ -1264,36 +1264,25 @@ for a domain that never adopted DAI. Requiring the TXT record
 makes adoption explicit. A separate host lets an organization
 operate its policy independently of its public website.
 
-# Open Questions {#future-extensions}
+# Open Issues {#future-extensions}
 {: removeInRFC="true"}
 
-Please discuss these questions on the OAuth mailing list
-(oauth@ietf.org). Each question links to its GitHub issue.
+- **Stale policies.** Should a Subject Authority be able to shorten
+  the period during which a consumer can use a stale policy after a
+  lookup failure ({{cache-replacement}})?
+  See [issue #6](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6).
 
-## Stale Policies
-{: toc="exclude"}
+- **Critical DNS directives.** Could DNS records safely introduce
+  new restrictions without a new version token
+  ({{iana-dii-directives}}) if publishers could mark directives as
+  critical?
+  See [issue #90](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/90).
 
-Should a Subject Authority be able to shorten the period during
-which a consumer can use a stale policy after a lookup failure
-({{cache-replacement}})?
-[Issue #6](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6)
-
-## Critical Directives for the DNS Record Form {#crit-dns-form}
-{: toc="exclude"}
-
-Could DNS records safely introduce new restrictions without a
-new version token ({{iana-dii-directives}}) if publishers could
-mark directives as critical?
-[Issue #90](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/90)
-
-## Audience-Scoped Delegations
-{: toc="exclude"}
-
-A compromised issuer can target any server that trusts it
-(Section 7.4 of {{TRUST-FRAMEWORK}}). How could a domain restrict
-audiences when it cannot list every recipient and grant profiles
-interpret `aud` differently?
-[Issue #91](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/91)
+- **Audience-scoped delegations.** A compromised issuer can target
+  any server that trusts it (Section 7.4 of {{TRUST-FRAMEWORK}}).
+  How could a domain restrict audiences when it cannot list every
+  recipient and grant profiles interpret `aud` differently?
+  See [issue #91](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/91).
 
 # End-to-End Example
 

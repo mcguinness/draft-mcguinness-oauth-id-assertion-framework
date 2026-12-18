@@ -103,7 +103,7 @@ Authority and governs token processing. DAI defines how to publish
 ({{publication-profiles}}), retrieve ({{dii-lookup}}), and apply
 ({{dii-verification}}) that authority's policy.
 
-The Subject Authority lists each issuer directly (Section 7.4 of
+The Subject Authority lists each issuer directly (Section 4.4.3 of
 {{TRUST-FRAMEWORK}}), so DAI works with or without a federation.
 
 ## Conventions

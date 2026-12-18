@@ -1092,7 +1092,7 @@ _oauth-issuer-policy.example.com. IN TXT (
 ~~~
 
 For a shared issuer, the employer would authorize the issuer and
-tenant together using the DNS pointer form (Section 9.9 of {{DAI}}).
+tenant together using the DNS pointer form (Appendix B.5 of {{DAI}}).
 
 The platform issues an ID-JAG with the following payload.
 

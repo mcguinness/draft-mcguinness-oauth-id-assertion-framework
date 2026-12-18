@@ -6,6 +6,7 @@
     "9": "Security Considerations",
     "9.8": "Unauthenticated Email Local-Part",
     "9.9": "Single-Issuer Multi-Tenant Identity Providers",
+    "B.5": "Shared Issuer Variant",
     "7": "Verification"
   },
   "FEDERATION": {
@@ -33,6 +34,7 @@
     "4.3": "Critical Members",
     "4.4": "Trust Methods",
     "4.4.2": "Requirements on Trust Method Specifications",
+    "4.4.3": "Subject Namespace Authorization Methods",
     "4.5": "Subject Authority Determination",
     "4.5.1": "Email Extraction",
     "4.5.2": "Public Suffix List Versioning",

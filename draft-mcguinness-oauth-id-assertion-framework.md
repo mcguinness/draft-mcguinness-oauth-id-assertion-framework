@@ -282,12 +282,12 @@ Issuer Authorization Policy:
   format, publication channel, and integrity protection.
 
 Consumer:
-: A party that processes either policy. Unless stated otherwise,
-  consumer requirements apply to Resource Authorization Servers
-  evaluating assertions. A client that evaluates a policy to choose
-  an issuer ({{client-processing}}) can apply them, but its
-  conclusion is advisory, because the Resource Authorization Server
-  evaluates each assertion under its own copy ({{integrity}}).
+: A party that processes a Trust Policy or an Issuer Authorization
+  Policy. Requirements on processing a policy bind every consumer
+  that processes it. A client choosing an issuer
+  ({{client-processing}}) need not evaluate Trust Method evidence,
+  and its choice is advisory, because the Resource Authorization
+  Server evaluates each assertion under its own copy ({{integrity}}).
 
 Decision-affecting member:
 : A policy member that can affect acceptance of an assertion.

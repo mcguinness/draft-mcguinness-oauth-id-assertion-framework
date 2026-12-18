@@ -1539,66 +1539,56 @@ Appendix C.  Document History
 
    -01
 
-   *  Follow the split and renames in [TRUST-FRAMEWORK].  Move signed
-      policies, the issuer-authorization-policy+jwt registration, and
-      shared-host guidance here (#21), relaxing the shared-host
-      requirement for signed policies to a recommendation.  Adopt the
-      Grant Issuer term, and limit each Trust Policy to one namespace
-      method.
+   *  Take signed policies, the issuer-authorization-policy+jwt
+      registration, and shared-host guidance from [TRUST-FRAMEWORK]
+      (#21), making shared-host signing a recommendation.  Follow the
+      framework's renames and its one-namespace-method limit.
 
-   *  Require DNS opt-in for both modes, use the dedicated host for
-      HTTPS-only lookup, and prohibit redirects (#23).  Remove monitor
-      mode (#22).  Make the DNS ABNF normative.  In HTTPS-only mode, a
-      valid record set without the default pointer is Negative (#34,
-      #46).  After a DNS pointer, HTTP 404 or 410 is Indeterminate
-      rather than Negative.  Forbid queries in OAuth issuer identifiers
-      and userinfo in pointers (#34).
+   *  Require DNS opt-in in both modes, the dedicated host for HTTPS-
+      only lookup, and no redirects (#23).  Remove monitor mode (#22)
+      and make the DNS ABNF normative.  A valid HTTPS-only record set
+      without the default pointer is Negative (#34, #46).  HTTP 404 or
+      410 after a pointer is now Indeterminate, not Negative.  Forbid
+      queries in issuer identifiers and userinfo in pointers (#34).
 
-   *  Limit a published document to 100 entries and protect consumers
-      against unknown restrictions (#27), requiring a narrowing member
-      to be named in crit.  Make member syntax strict.  Require matching
-      tenants under every grant profile (#26, #34), so an entry without
-      tenant matches only an assertion without it, and a valid_from
-      earlier than valid_until.  Accept every registered extraction
-      procedure whose Subject Authority is a DNS domain, and authorize
-      only email unless an entry lists other formats.
+   *  Cap documents at 100 entries, require crit for narrowing members
+      (#27), and make member syntax strict.  Match tenants under every
+      grant profile (#26, #34), so an entry without tenant now matches
+      only assertions without one.  Require valid_from before
+      valid_until.  Accept extraction procedures with a DNS-domain
+      Subject Authority, authorizing only email by default.
 
-   *  Recommend Ed25519 over the deprecated EdDSA, and add key= and
-      rollover (#24).  Recommend pinning for critical signatures (#46),
-      and require consumers to validate DNSSEC, processing Secure and
-      Insecure answers, including a key= pin from an Insecure answer.
-      Reject a policy whose supplied signature a consumer processes and
-      cannot verify, or whose iat is in the future or exp does not
-      follow iat.  Require a processed signature to cover every
-      decision-affecting member.
+   *  Recommend Ed25519 over EdDSA, add key= with rollover (#24), and
+      recommend pinning (#46).  Require DNSSEC validation; a key= pin
+      from an Insecure answer is now accepted, where -00 required a
+      DNSSEC-signed key.  Reject an unverifiable processed signature, a
+      future iat, or an exp not after iat, and require signatures to
+      cover every decision-affecting member.
 
-   *  Bound caching and withdrawal latency (#25), honoring HTTP no-
-      store, no-cache, and must-revalidate, acting as a private cache,
-      and keeping the 24-hour limit across 304 responses.  Limit signed
-      policies to 24 hours and retain the highest accepted iat for the
-      full replay window (#34, #46).  Require increasing issuance times.
-      Discard cached policies on withdrawal of the HTTPS-only opt-in
-      (#54), a changed pointer, or key= requirements the policy does not
-      meet, and discard an inline cache when a pointer appears.  Allow a
-      minimum freshness lifetime of up to five minutes.
+   *  Bound caching and withdrawal latency (#25) as a private HTTP cache
+      honoring no-store, no-cache, and must-revalidate, with the 24-hour
+      limit kept across 304 responses and an optional five-minute
+      minimum freshness.  Limit signed policies to 24 hours, with rising
+      issuance times and the highest accepted iat kept for the replay
+      window (#34, #46).  Discard a cached policy when the HTTPS-only
+      opt-in is withdrawn (#54), the pointer changes, key= is unmet, or
+      a pointer replaces inline records.
 
-   *  Allow stale use for up to one hour after freshness ends, rather
-      than only of a fresh cached policy, use cached evidence only where
-      it meets the current request, and define which failures allow
-      stale use.  Do not share an Indeterminate result caused by a local
-      limit.  Replace the general determinism requirement with specific
-      selection and conflict rules.  Evict on an Affirmative or Negative
-      result that is not stored, and classify only complete DNS answers.
-      Cap signed-policy clock skew at five minutes and compare typ as
-      RFC 7515 specifies.
+   *  Allow stale use for up to one hour after freshness on defined
+      failures, where -00 allowed only a fresh cached policy.  Use
+      cached evidence only for a matching request, never share an
+      Indeterminate result caused by a local limit, and evict on an
+      unstored Affirmative or Negative result.  Replace the general
+      determinism requirement with specific rules.  Classify only
+      complete DNS answers, cap signed-policy clock skew at five
+      minutes, and compare typ as RFC 7515 specifies.
 
-   *  Describe the Trust Method first.  Consolidate lookup,
-      verification, and failure handling, summarize lookup outcomes in a
-      table, and add DNS record and signed-policy examples.  Use example
-      namespaces with explicit public suffix rules (Section 4.5.1 of
-      [TRUST-FRAMEWORK]).  Move the design rationale and the related-
-      mechanism comparison (#29) to the tracker (#95), and the future
-      extensions to the tracker, keeping three open questions.
+   *  Put the Trust Method first, consolidate lookup, verification, and
+      failure handling, and add an outcome table and DNS record and
+      signed-policy examples with explicit public suffix rules
+      (Section 4.5.1 of [TRUST-FRAMEWORK]).  Move the design rationale
+      and related-mechanism comparison (#29) to the tracker (#95), and
+      all future extensions but three open questions.
 
    -00
 

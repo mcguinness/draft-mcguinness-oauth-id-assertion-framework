@@ -3286,74 +3286,62 @@ Numbers in parentheses refer to issues and pull requests in the
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Follow the split and renames in <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Move signed
-policies, the <code>issuer-authorization-policy+jwt</code> registration,
-and shared-host guidance here (#21), relaxing the shared-host
-requirement for signed policies to a recommendation. Adopt the
-Grant Issuer term, and limit each Trust Policy to one namespace
-method.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.1.1">Take signed policies, the <code>issuer-authorization-policy+jwt</code>
+registration, and shared-host guidance from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>
+(#21), making shared-host signing a recommendation. Follow the
+framework's renames and its one-namespace-method limit.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Require DNS opt-in for both modes, use the dedicated host for
-HTTPS-only lookup, and prohibit redirects (#23). Remove monitor
-mode (#22). Make the DNS ABNF normative. In HTTPS-only mode, a
-valid record set without the default pointer is Negative (#34,
-#46). After a DNS pointer, HTTP 404 or 410 is Indeterminate
-rather than Negative. Forbid queries in OAuth issuer identifiers
-and userinfo in pointers (#34).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Require DNS opt-in in both modes, the dedicated host for
+HTTPS-only lookup, and no redirects (#23). Remove monitor mode
+(#22) and make the DNS ABNF normative. A valid HTTPS-only record
+set without the default pointer is Negative (#34, #46). HTTP 404
+or 410 after a pointer is now Indeterminate, not Negative. Forbid
+queries in issuer identifiers and userinfo in pointers (#34).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Limit a published document to 100 entries and protect consumers
-against unknown restrictions (#27), requiring a narrowing member
-to be named in <code>crit</code>. Make member syntax strict. Require
-matching tenants under every grant profile (#26, #34), so an
-entry without <code>tenant</code> matches only an assertion without it, and
-a <code>valid_from</code> earlier than <code>valid_until</code>. Accept every registered
-extraction procedure whose Subject Authority is a DNS domain,
-and authorize only <code>email</code> unless an entry lists other formats.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.3.1">Cap documents at 100 entries, require <code>crit</code> for narrowing
+members (#27), and make member syntax strict. Match tenants under
+every grant profile (#26, #34), so an entry without <code>tenant</code> now
+matches only assertions without one. Require <code>valid_from</code> before
+<code>valid_until</code>. Accept extraction procedures with a DNS-domain
+Subject Authority, authorizing only <code>email</code> by default.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Recommend <code>Ed25519</code> over the deprecated <code>EdDSA</code>, and add <code>key=</code>
-and rollover (#24). Recommend pinning for critical signatures
-(#46), and require consumers to validate DNSSEC, processing
-Secure and Insecure answers, including a <code>key=</code> pin from an
-Insecure answer. Reject a policy whose supplied signature a
-consumer processes and cannot verify, or whose <code>iat</code> is in the
-future or <code>exp</code> does not follow <code>iat</code>. Require a processed
-signature to cover every decision-affecting member.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Recommend <code>Ed25519</code> over <code>EdDSA</code>, add <code>key=</code> with rollover (#24),
+and recommend pinning (#46). Require DNSSEC validation; a <code>key=</code>
+pin from an Insecure answer is now accepted, where -00 required a
+DNSSEC-signed key. Reject an unverifiable processed signature, a
+future <code>iat</code>, or an <code>exp</code> not after <code>iat</code>, and require signatures
+to cover every decision-affecting member.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Bound caching and withdrawal latency (#25), honoring HTTP
-<code>no-store</code>, <code>no-cache</code>, and <code>must-revalidate</code>, acting as a
-private cache, and keeping the 24-hour limit across 304
-responses. Limit signed policies to 24 hours and retain the
-highest accepted <code>iat</code> for the full replay window (#34, #46).
-Require increasing issuance times. Discard cached policies on
-withdrawal of the HTTPS-only opt-in (#54), a changed pointer, or
-<code>key=</code> requirements the policy does not meet, and discard an
-inline cache when a pointer appears. Allow a minimum freshness
-lifetime of up to five minutes.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.5.1">Bound caching and withdrawal latency (#25) as a private HTTP cache
+honoring <code>no-store</code>, <code>no-cache</code>, and <code>must-revalidate</code>, with the
+24-hour limit kept across 304 responses and an optional five-minute
+minimum freshness. Limit signed policies to 24 hours, with rising
+issuance times and the highest accepted <code>iat</code> kept for the replay
+window (#34, #46). Discard a cached policy when the HTTPS-only
+opt-in is withdrawn (#54), the pointer changes, <code>key=</code> is unmet,
+or a pointer replaces inline records.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Allow stale use for up to one hour after freshness ends, rather
-than only of a fresh cached policy, use cached evidence only
-where it meets the current request, and define which failures
-allow stale use. Do not share an Indeterminate result caused by
-a local limit. Replace the general determinism requirement with
-specific selection and conflict rules. Evict on an Affirmative or
-Negative result that is not stored, and classify only complete
-DNS answers. Cap signed-policy clock skew at five minutes and
-compare <code>typ</code> as RFC 7515 specifies.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Allow stale use for up to one hour after freshness on defined
+failures, where -00 allowed only a fresh cached policy. Use cached
+evidence only for a matching request, never share an
+Indeterminate result caused by a local limit, and evict on an
+unstored Affirmative or Negative result. Replace the general
+determinism requirement with specific rules. Classify only
+complete DNS answers, cap signed-policy clock skew at five
+minutes, and compare <code>typ</code> as RFC 7515 specifies.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Describe the Trust Method first. Consolidate lookup,
-verification, and failure handling, summarize lookup outcomes in
-a table, and add DNS record and signed-policy examples. Use
-example namespaces with explicit public suffix rules
+          <p id="appendix-C-3.7.1">Put the Trust Method first, consolidate lookup, verification, and
+failure handling, and add an outcome table and DNS record and
+signed-policy examples with explicit public suffix rules
 (Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Move the design rationale
-and the related-mechanism comparison (#29) to the tracker (#95),
-and the future extensions to the tracker, keeping three open
-questions.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+and related-mechanism comparison (#29) to the tracker (#95), and
+all future extensions but three open questions.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

@@ -911,7 +911,9 @@ withdrawal does not revoke outstanding assertions or tokens
 ## Policy Document Integrity {#integrity}
 
 The Resource Authorization Server MUST serve its Trust Policy
-over HTTPS with TLS server authentication. Substitution can mislead
+over HTTPS with TLS server authentication and the media type
+`application/json`, and SHOULD keep it within the 64 KiB that every
+client accepts ({{metadata-publication}}). Substitution can mislead
 a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.
 

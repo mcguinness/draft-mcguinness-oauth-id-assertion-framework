@@ -94,13 +94,13 @@ informative:
 
 This document defines how an OAuth authorization server publishes
 and enforces its requirements for trusting the issuer of a JWT
-authorization grant. The server advertises a JSON Trust Policy in
-its metadata and checks the assertion at the token endpoint. This
-document binds these rules to the Identity Assertion JWT
-Authorization Grant (ID-JAG), and other grant profiles can define
-their own bindings. Companion specifications define
-methods based on OpenID Federation and on authorization by the
-owner of a DNS domain.
+authorization grant. The server advertises the location of a JSON
+Trust Policy in its metadata and checks the assertion at the token
+endpoint. This document binds these rules to the Identity Assertion
+JWT Authorization Grant (ID-JAG), and other grant profiles can
+define their own bindings. Companion specifications define methods
+based on OpenID Federation and on authorization by the owner of a
+DNS domain.
 
 --- middle
 
@@ -161,8 +161,8 @@ both federation membership and the domain owner's authorization.
 }
 ~~~
 
-Both signatures verify under keys bound to the issuers by the
-federation. The Resource Authorization Server also checks the
+Both signatures verify under keys from sources the federation
+binds to the issuers. The Resource Authorization Server also checks the
 Issuer Authorization Policy published by `example.com` and rejects
 the unlisted provider's assertion with `invalid_grant`, even if
 `email_verified` is `true`.
@@ -193,7 +193,8 @@ binding.
 
 - {{DAI}} defines `domain_authorized_issuer` and how a domain owner
   publishes an Issuer Authorization Policy using DNS and optionally
-  HTTPS. {{example-agent-platform}} uses this method alone.
+  HTTPS. {{example-agent-platform}} of this document uses this
+  method alone.
 - {{FEDERATION}} defines `openid_federation` for issuers.
 
 The `email` format covers users, and other formats can cover
@@ -680,8 +681,10 @@ To limit unauthenticated lookups, the Resource Authorization Server
 SHOULD complete any required client authentication before step 2.
 For the same reason, it SHOULD complete signature verification
 before retrieving evidence for a namespace method whenever it can.
-Category specifications define source selection, timing, and error
-precedence.
+A category registered by another specification
+({{iana-trust-method-categories-registry}}) can define its own
+source selection, timing, and error precedence, including checks
+that complete before step 4.
 
 For rejection in steps 1 through 4, the Resource Authorization
 Server MUST return `invalid_grant` ({{Section 5.2 of RFC6749}})
@@ -836,7 +839,7 @@ Identifier, without fallback ({{multiple-sources}}).
 
 If a legacy flag in the assertion exempted it from a category,
 any issuer could set that flag, so migration exceptions belong in
-policy selection ({{category-applicability}}).
+policy selection ({{metadata-publication}}).
 
 ## Evidence Source Compromise {#authority-source-compromise}
 

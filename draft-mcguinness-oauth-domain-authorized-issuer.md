@@ -399,9 +399,9 @@ authority ({{third-party-policy-hosts}}).
 ## DNS Record {#dii-dns-record}
 
 Form the lookup name by converting the domain to A-labels under
-Section 4.5.1 of {{TRUST-FRAMEWORK}} before prepending
-`_oauth-issuer-policy.`. Exclude the DNS root label and trailing
-dot from `A`.
+Section 4.5.1 of {{TRUST-FRAMEWORK}} and prepending the label
+`_oauth-issuer-policy`. Exclude the DNS root label and trailing dot
+from `A`.
 
 Concatenate each TXT record's strings {{RFC1035}} without a
 separator. Whitespace means space or horizontal tab. A record is
@@ -772,7 +772,10 @@ denial so that a new authorization takes effect promptly.
 
 Consumers MAY briefly cache Indeterminate results to limit retries.
 At most five minutes is RECOMMENDED. A cached failure MUST NOT
-serve as a policy.
+serve as a policy. Consumers MUST NOT cache an Indeterminate result
+caused by a per-request limit, such as the fetch budget (Section 5.3
+of {{TRUST-FRAMEWORK}}), for use by other requests, because the
+requester can exhaust that limit before the lookup.
 
 ## Withdrawal Latency {#withdrawal-latency}
 
@@ -1047,7 +1050,7 @@ Change Controller:
 Reference:
 : This document
 
-## Issuer Authorization Policy Directives Registry {#iana-dii-directives}
+## OAuth Issuer Authorization Policy DNS Directives Registry {#iana-dii-directives}
 
 IANA is requested to create the "OAuth Issuer Authorization Policy
 DNS Directives" registry in the "OAuth Parameters" group under
@@ -1072,7 +1075,7 @@ Reference is {{dii-dns-record}} of this document.
 | `key` | Signing key thumbprint for a pointer |
 | `issuer` | Authorized Grant Issuer identifier |
 
-## Issuer Authorization Policy Members Registry {#iana-dii-members}
+## OAuth Issuer Authorization Policy Members Registry {#iana-dii-members}
 
 IANA is requested to create the "OAuth Issuer Authorization Policy
 Members" registry in the "OAuth Parameters" group under
@@ -1331,9 +1334,8 @@ Numbers in parentheses refer to issues and pull requests in the
 
   * Follow the split and renames in {{TRUST-FRAMEWORK}}. Move signed
     policies, the `issuer-authorization-policy+jwt` registration,
-    and shared-host guidance here (#21). Adopt the Grant Issuer term
-    and the `grant_issuer_trust_policy_uri` metadata parameter, and
-    limit each Trust Policy to one namespace method.
+    and shared-host guidance here (#21). Adopt the Grant Issuer term,
+    and limit each Trust Policy to one namespace method.
   * Require DNS opt-in for both modes, use the dedicated host for
     HTTPS-only lookup, and prohibit redirects (#23). Remove monitor
     mode (#22). Make the DNS ABNF normative. In HTTPS-only mode, a

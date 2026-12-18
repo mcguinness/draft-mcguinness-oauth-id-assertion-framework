@@ -26,7 +26,6 @@ author:
     email: public@karlmcguinness.com
 
 normative:
-  RFC8414:
   OIDF-FEDERATION:
     title: "OpenID Federation 1.1"
     target: https://openid.net/specs/openid-federation-1_1.html
@@ -35,16 +34,17 @@ normative:
     title: "OpenID Federation for OpenID Connect 1.1"
     target: https://openid.net/specs/openid-federation-connect-1_1.html
     date: 2026-05-05
-  ID-JAG:
-    title: "Identity Assertion JWT Authorization Grant"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
-    date: false
   TRUST-FRAMEWORK:
     title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/
     date: false
 
 informative:
+  RFC8414:
+  ID-JAG:
+    title: "Identity Assertion JWT Authorization Grant"
+    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
+    date: false
   OIDF-WKB:
     title: "OpenID Federation Well-Known Binding 1.0 - Draft 00"
     target: https://openid.net/specs/openid-federation-well-known-binding-1_0.html
@@ -64,7 +64,7 @@ This document defines the `openid_federation` Trust Method, which
 extends the OAuth Trust Framework for JWT Authorization Grants. A
 Resource Authorization Server uses it to authenticate the Grant
 Issuer of an assertion through an OpenID Federation trust chain,
-the verification keys that chain binds, and any Trust Marks its
+the key source that chain identifies, and any Trust Marks its
 Trust Policy requires.
 
 --- middle
@@ -108,7 +108,7 @@ For `jwks_uri`, the chain authenticates the URI. The JWK Set itself
 relies on HTTPS unless separately bound
 ({{trust-method-openid-federation}}).
 
-## Members {#federation-members}
+## Parameters {#federation-members}
 
 The method takes these parameters in addition to `method`.
 
@@ -190,21 +190,32 @@ remain Affirmative while the method fails, for example if the leaf
 lacks a permitted Entity Type, no key verifies the signature, or
 no valid Trust Mark meets a requirement.
 
-The lookup is Indeterminate if no qualifying key source is available,
-the key binding cannot be verified, or a required retrieval fails.
+Even when a validated chain reaches a listed trust anchor, the lookup
+is Indeterminate if no qualifying key source is available, the key
+binding cannot be verified, or a required retrieval fails.
 Such retrievals include keys, a Trust Mark Issuer's chain, and any
 Trust Mark Status response the server relies on. Section 5.3 of
 {{TRUST-FRAMEWORK}} limits all fetches, including those for Entity
 Configurations and statements reached through `authority_hints`.
 
-Cache Entity Statements only until their own `exp`, subject to the
-consumer's local cache limit. A consumer MUST NOT use a cached chain
-past its earliest `exp` (Section 10.4 of {{OIDF-FEDERATION}}) or
-more than 24 hours after retrieval. The 24-hour limit also applies
-to key sets. An Indeterminate lookup never extends these limits
-(Section 3.4.2 of {{TRUST-FRAMEWORK}}).
+The server resolves the chain before it can verify the assertion's
+signature, so the unverified `iss` and the leaf's `authority_hints`
+select these fetches. The server MUST limit the number of
+`authority_hints` it follows and MUST apply a global rate limit to
+chain resolution (see Section 18.1 of {{OIDF-FEDERATION}}).
 
-Whenever the consumer revalidates a chain, it MUST revalidate
+Cache Entity Statements only until their own `exp`, subject to the
+Resource Authorization Server's local cache limit. The server
+MUST NOT use a cached chain past its earliest `exp` (Section 10.4
+of {{OIDF-FEDERATION}}), or any cached Entity Statement or key set
+more than 24 hours after its own retrieval. Building a chain from
+cached statements does not restart that period. No Indeterminate
+outcome permits stale use, and an Indeterminate lookup never extends
+these limits (Section 3.4.2 of {{TRUST-FRAMEWORK}}). A Negative
+result ends use of any cached chain and key set for the leaf, and of
+any cached Entity Statement whose `sub` is the leaf.
+
+Whenever the server revalidates a chain, it MUST revalidate
 each Trust Mark it relies on. For a Trust Mark without `exp`, this
 includes checking the issuer's Trust Mark Status endpoint if
 published (Section 8.4 of {{OIDF-FEDERATION}}). A Trust Mark cannot
@@ -235,8 +246,8 @@ or `oauth_authorization_server` (Sections 5.1.2 and 5.1.3 of
 {{OIDF-FEDERATION-CONNECT}}).
 
 The Resource Authorization Server MUST verify the assertion's
-signature with a key bound to the leaf through the validated
-chain. Select the key source as follows.
+signature with a key from a source bound to the leaf through the
+validated chain. Select the key source as follows.
 
 1. If either Entity Type supplies a key source in the policy-applied
    metadata, use only sources from that metadata
@@ -257,7 +268,7 @@ binding cannot be verified, the outcome is Indeterminate
 a well-known document and its referenced JWK Set by digests in the
 leaf's Entity Configuration. It can serve as the step 2 extension,
 letting an {{RFC8414}} authorization server bind its existing JWK Set
-when neither Entity Type supplies a key source. If a consumer
+when neither Entity Type supplies a key source. If the server
 applies this binding to a `jwks_uri` in the federation metadata, a
 failed binding invalidates that key source.
 
@@ -282,8 +293,7 @@ The security considerations of {{TRUST-FRAMEWORK}} and
 A compromised trust anchor key can introduce a replacement
 immediately. The rollover procedure in Section 11.2 of
 {{OIDF-FEDERATION}} has no mandatory hold-down period. Routine
-rollover alone cannot recover from such a compromise (Section 7.3
-of {{TRUST-FRAMEWORK}}).
+rollover alone cannot recover from such a compromise.
 
 Resource Authorization Servers SHOULD obtain trust anchor keys
 through an independent channel when the Federation Operator
@@ -302,6 +312,14 @@ A Superior restricting an issuer's key source needs to constrain
 both `openid_provider` and `oauth_authorization_server` metadata.
 Otherwise the leaf can supply an unconstrained source through the
 other type ({{trust-method-openid-federation}}).
+
+## Withdrawal Latency {#federation-withdrawal-latency}
+
+A cached chain or key set can delay detection of an issuer's removal
+from the federation, or of a key change, until the limits in
+{{federation-lookup-states}} end it, at most 24 hours after
+retrieval. Removal does not revoke assertions or tokens already
+accepted.
 
 # Privacy Considerations
 

@@ -1178,7 +1178,8 @@ Numbers in parentheses refer to issues and pull requests in the
     invalid recognized member.
   * Replace the Authority Delegation Model and its terms with Trust
     Method categories, a combination rule, and three lookup states,
-    in which an explicit denial is Affirmative (#46). Prohibit
+    in which an explicit denial is Affirmative (#46). Assign each
+    method exactly one category, where -00 allowed several. Prohibit
     published waivers (#22). Allow one namespace method (#49) with no
     fallback within it (#46); -00 prohibited fallback in every
     category. Require methods to define evidence lifetimes and stale

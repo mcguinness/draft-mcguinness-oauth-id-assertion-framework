@@ -1102,10 +1102,11 @@ Numbers in parentheses refer to issues and pull requests in the
 
 -01
 
-  * Take shared-host guidance from {{TRUST-FRAMEWORK}} (#21). Leave
-    the signed policies that -00 of {{TRUST-FRAMEWORK}} defined, and
-    `issuer-authorization-policy+jwt`, to a future extension (#96),
-    and reserve `key=` so a response carrying it is Indeterminate.
+  * Take shared-host guidance from {{TRUST-FRAMEWORK}} (#21). Remove
+    the -00 `signed_policy` member and its key-resolution rules,
+    leaving signed policies and `issuer-authorization-policy+jwt` to a
+    future extension (#96), and reserve `key=` so a response carrying
+    it is Indeterminate.
     Follow the framework's renames and its one-namespace-method
     limit.
   * Require DNS opt-in in both modes, the dedicated host for
@@ -1136,11 +1137,12 @@ Numbers in parentheses refer to issues and pull requests in the
     determinism requirement with specific rules. Classify only
     complete DNS answers.
   * Put the Trust Method first, consolidate lookup, verification, and
-    failure handling, and add an outcome table and DNS record and
-    shared-issuer examples with explicit public suffix rules
-    (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design rationale
-    and related-mechanism comparison (#29) to the tracker (#95), and
-    all future extensions but three open questions.
+    failure handling, add an outcome table and DNS record examples,
+    and revise the shared-issuer example, using explicit public suffix
+    rules (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design
+    rationale and related-mechanism comparison (#29) to the tracker
+    (#95), and all but three future extensions, which are now open
+    questions.
 
 -00
 

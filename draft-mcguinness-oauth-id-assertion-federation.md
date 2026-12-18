@@ -2,7 +2,7 @@
 title: "OpenID Federation Trust Method for JWT Authorization Grants"
 abbrev: "Federation Trust Method"
 docname: draft-mcguinness-oauth-id-assertion-federation-latest
-date: 2026-11-16
+date: 2026-12-18
 category: std
 submissiontype: IETF
 v: 3

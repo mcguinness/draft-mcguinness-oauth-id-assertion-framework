@@ -1152,7 +1152,7 @@ Numbers in parentheses refer to issues and pull requests in the
     metadata, removing the Protected Resource Metadata parameter and
     the well-known URI (#49). Reject a policy with any invalid
     recognized member.
-  * Define Trust Method categories, their combination, and three
+  * Revise Trust Method categories, their combination, and the three
     lookup states. A namespace method classifies an explicit denial
     as Affirmative (#46). Prohibit published waivers (#22), allow at
     most one namespace method (#49), and prohibit fallback within it

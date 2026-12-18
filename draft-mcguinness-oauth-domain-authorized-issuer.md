@@ -399,9 +399,9 @@ authority ({{third-party-policy-hosts}}).
 ## DNS Record {#dii-dns-record}
 
 Form the lookup name by converting the domain to A-labels under
-Section 4.5.1 of {{TRUST-FRAMEWORK}} before prepending
-`_oauth-issuer-policy.`. Exclude the DNS root label and trailing
-dot from `A`.
+Section 4.5.1 of {{TRUST-FRAMEWORK}} and prepending the label
+`_oauth-issuer-policy`. Exclude the DNS root label and trailing dot
+from `A`.
 
 Concatenate each TXT record's strings {{RFC1035}} without a
 separator. Whitespace means space or horizontal tab. A record is

@@ -422,7 +422,8 @@ failure.
 
 - **Issuer-supplied trust chains.** Should the server ignore a
   `trust_chain` header in a grant or validate the supplied chain
-  under the 24-hour limit in {{federation-lookup-states}}?
+  only if every Entity Statement was issued within the preceding
+  24 hours?
   See [issue #77](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77).
 
 - **Trust Mark revocation.** When revalidating a chain, should the

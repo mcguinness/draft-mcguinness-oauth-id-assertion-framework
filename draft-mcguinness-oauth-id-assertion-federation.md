@@ -26,7 +26,6 @@ author:
     email: public@karlmcguinness.com
 
 normative:
-  RFC8414:
   OIDF-FEDERATION:
     title: "OpenID Federation 1.1"
     target: https://openid.net/specs/openid-federation-1_1.html
@@ -35,16 +34,17 @@ normative:
     title: "OpenID Federation for OpenID Connect 1.1"
     target: https://openid.net/specs/openid-federation-connect-1_1.html
     date: 2026-05-05
-  ID-JAG:
-    title: "Identity Assertion JWT Authorization Grant"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
-    date: false
   TRUST-FRAMEWORK:
     title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/
     date: false
 
 informative:
+  RFC8414:
+  ID-JAG:
+    title: "Identity Assertion JWT Authorization Grant"
+    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
+    date: false
   OIDF-WKB:
     title: "OpenID Federation Well-Known Binding 1.0 - Draft 00"
     target: https://openid.net/specs/openid-federation-well-known-binding-1_0.html

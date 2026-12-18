@@ -198,6 +198,12 @@ Trust Mark Status response the server relies on. Section 5.3 of
 {{TRUST-FRAMEWORK}} limits all fetches, including those for Entity
 Configurations and statements reached through `authority_hints`.
 
+The server resolves the chain before it can verify the assertion's
+signature, so the unverified `iss` and the leaf's `authority_hints`
+select these fetches. The server MUST limit the number of
+`authority_hints` it follows and MUST apply a global rate limit to
+chain resolution (see Section 18.1 of {{OIDF-FEDERATION}}).
+
 Cache Entity Statements only until their own `exp`, subject to the
 Resource Authorization Server's local cache limit. The server
 MUST NOT use a cached chain past its earliest `exp` (Section 10.4
@@ -305,6 +311,14 @@ A Superior restricting an issuer's key source needs to constrain
 both `openid_provider` and `oauth_authorization_server` metadata.
 Otherwise the leaf can supply an unconstrained source through the
 other type ({{trust-method-openid-federation}}).
+
+## Withdrawal Latency {#federation-withdrawal-latency}
+
+A cached chain or key set can delay detection of an issuer's removal
+from the federation, or of a key change, until the limits in
+{{federation-lookup-states}} end it, at most 24 hours after
+retrieval. Removal does not revoke assertions or tokens already
+accepted.
 
 # Privacy Considerations
 

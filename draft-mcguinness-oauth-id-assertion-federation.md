@@ -199,13 +199,15 @@ Trust Mark Status response the server relies on. Section 5.3 of
 Configurations and statements reached through `authority_hints`.
 
 Cache Entity Statements only until their own `exp`, subject to the
-consumer's local cache limit. A consumer MUST NOT use a cached chain
-past its earliest `exp` (Section 10.4 of {{OIDF-FEDERATION}}) or
-more than 24 hours after retrieval. The 24-hour limit also applies
-to key sets. An Indeterminate lookup never extends these limits
-(Section 3.4.2 of {{TRUST-FRAMEWORK}}).
+Resource Authorization Server's local cache limit. The server
+MUST NOT use a cached chain past its earliest `exp` (Section 10.4
+of {{OIDF-FEDERATION}}) or more than 24 hours after retrieval. The
+24-hour limit also applies to key sets. No Indeterminate outcome
+permits stale use, and an Indeterminate lookup never extends these
+limits (Section 3.4.2 of {{TRUST-FRAMEWORK}}). A Negative result
+ends use of any cached chain and key set for the leaf.
 
-Whenever the consumer revalidates a chain, it MUST revalidate
+Whenever the server revalidates a chain, it MUST revalidate
 each Trust Mark it relies on. For a Trust Mark without `exp`, this
 includes checking the issuer's Trust Mark Status endpoint if
 published (Section 8.4 of {{OIDF-FEDERATION}}). A Trust Mark cannot
@@ -258,7 +260,7 @@ binding cannot be verified, the outcome is Indeterminate
 a well-known document and its referenced JWK Set by digests in the
 leaf's Entity Configuration. It can serve as the step 2 extension,
 letting an {{RFC8414}} authorization server bind its existing JWK Set
-when neither Entity Type supplies a key source. If a consumer
+when neither Entity Type supplies a key source. If the server
 applies this binding to a `jwks_uri` in the federation metadata, a
 failed binding invalidates that key source.
 

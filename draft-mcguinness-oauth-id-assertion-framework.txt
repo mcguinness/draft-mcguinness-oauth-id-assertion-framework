@@ -227,8 +227,7 @@ Table of Contents
       publishes an Issuer Authorization Policy using DNS and optionally
       HTTPS.  Appendix A uses this method alone.
 
-   *  [FEDERATION] defines openid_federation for issuers and
-      openid_federation_client for clients presenting assertions.
+   *  [FEDERATION] defines openid_federation for issuers.
 
    The email format covers users, and other formats can cover workloads
    and agents (Section 10.5).  Authorization to assert an identity
@@ -253,8 +252,7 @@ Table of Contents
 
    WebFinger [RFC7033] and OpenID Connect Discovery [OIDC-DISCOVERY]
    help clients find issuers, whereas this framework evaluates the
-   issuer of an assertion already received.  Appendix A.1 of [DAI]
-   compares the domain check with other uses of DNS.
+   issuer of an assertion already received.
 
 1.4.  Conventions
 
@@ -350,9 +348,8 @@ Table of Contents
    NOT list more than one namespace method object, and a second object
    makes the policy malformed (step 1 of Section 5.2).
 
-   Other specifications can register categories (Section 10.2), as
-   [FEDERATION] does with client_recognition for the client presenting
-   the assertion.
+   Other specifications can register categories (Section 10.2), for
+   example one that evaluates the client presenting the assertion.
 
 3.2.  Cross-Category Combination Rule
 
@@ -449,11 +446,10 @@ Table of Contents
 
    Selection never depends on the assertion.  It depends on
    authenticated request properties, such as the client, only as an
-   extension specifies, for example Section 5.3 of [FEDERATION].  When
-   policies vary by client, the Resource Authorization Server publishes
-   the policy for clients with no prior relationship.  It applies its
-   own configuration rather than retrieving the published copy
-   (Section 7.5).
+   extension specifies.  When policies vary by client, the Resource
+   Authorization Server publishes the policy for clients with no prior
+   relationship.  It applies its own configuration rather than
+   retrieving the published copy (Section 7.5).
 
    The following authorization server metadata excerpt points to the
    policy in Section 1.1.
@@ -530,9 +526,8 @@ Table of Contents
       process.
 
    Names refer only to the enclosing object, and each SHOULD name a
-   member present in that object.  For example, Section 5.2 of
-   [FEDERATION] requires crit to name client_trust_methods when present.
-   Other policy documents can adopt these rules, as [DAI] does.
+   member present in that object.  Other policy documents can adopt
+   these rules, as [DAI] does.
 
 4.4.  Trust Methods
 
@@ -712,10 +707,7 @@ Table of Contents
    SHOULD complete any required client authentication before step 2.
    For the same reason, it SHOULD complete signature verification before
    retrieving evidence for a namespace method whenever it can.  Category
-   specifications define source selection, timing, and error precedence:
-   when the policy lists client methods, for example, Section 5.3 of
-   [FEDERATION] requires client authentication and recognition between
-   steps 1 and 2.
+   specifications define source selection, timing, and error precedence.
 
    For rejection in steps 1 through 4, the Resource Authorization Server
    MUST return invalid_grant (Section 5.2 of [RFC6749]) unless the grant
@@ -883,7 +875,7 @@ Table of Contents
 
    Compromise of a domain registration, policy host, or federation
    signing key can make false evidence appear authentic.  See Section 9
-   of [DAI] for DNS and HTTPS defenses and Section 7.1 of [FEDERATION]
+   of [DAI] for DNS and HTTPS defenses and Section 5.1 of [FEDERATION]
    for trust anchor key rollover.
 
 7.4.  Scope of Namespace Authorization
@@ -894,7 +886,7 @@ Table of Contents
    the list and the issuer's keys (Section 5.4).
 
    *  A federation superior can supply the issuer's key source
-      (Section 7.2 of [FEDERATION]).
+      (Section 5.2 of [FEDERATION]).
 
    *  An issuer's metadata operator controls keys obtained through its
       jwks_uri.
@@ -1209,7 +1201,7 @@ Table of Contents
               domain-authorized-issuer/>.
 
    [FEDERATION]
-              "OpenID Federation Trust Methods for JWT Authorization
+              "OpenID Federation Trust Method for JWT Authorization
               Grants", <https://datatracker.ietf.org/doc/draft-
               mcguinness-oauth-id-assertion-federation/>.
 
@@ -1353,12 +1345,12 @@ Appendix C.  Document History
       binding specifies, and state how the ID-JAG binding recognizes an
       ID-JAG.
 
-   *  Split the family.  Move the OpenID Federation methods and the
-      federation walkthrough to [FEDERATION] (#20, #38), which also
-      defines client recognition (#32).  Move the signed Issuer
-      Authorization Policy, the issuer-authorization-policy+jwt media
-      type, and shared hosting guidance to [DAI] (#21).  Remove the
-      signed Trust Policy and the trust-policy+jwt media type.
+   *  Split the family.  Move the openid_federation method and the
+      federation walkthrough to [FEDERATION] (#20, #38).  Move the
+      signed Issuer Authorization Policy, the issuer-authorization-
+      policy+jwt media type, and shared hosting guidance to [DAI] (#21).
+      Remove the signed Trust Policy and the trust-policy+jwt media
+      type.
 
    *  Discover the Trust Policy only through authorization server
       metadata, removing the Protected Resource Metadata parameter and

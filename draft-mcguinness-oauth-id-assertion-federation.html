@@ -4,24 +4,21 @@
 <meta charset="utf-8">
 <meta content="Common,Latin" name="scripts">
 <meta content="initial-scale=1.0" name="viewport">
-<title>OpenID Federation Trust Methods for JWT Authorization Grants</title>
+<title>OpenID Federation Trust Method for JWT Authorization Grants</title>
 <meta content="Karl McGuinness" name="author">
 <meta content="
-       This document defines two OpenID Federation Trust Methods that
-extend the OAuth Trust Framework for JWT Authorization Grants. A
-Resource Authorization Server uses  openid_federation  to
-authenticate a Grant Issuer and  openid_federation_client  to
-recognize the client presenting the assertion, even on its first
-token request. This document also
-defines the  client_recognition  category and the
- client_trust_methods  Trust Policy member. 
+       This document defines the  openid_federation  Trust Method, which
+extends the OAuth Trust Framework for JWT Authorization Grants. A
+Resource Authorization Server uses it to authenticate the Grant
+Issuer of an assertion through an OpenID Federation trust chain,
+the verification keys that chain binds, and any Trust Marks its
+Trust Policy requires. 
     " name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="OAuth" name="keyword">
 <meta content="JWT authorization grants" name="keyword">
 <meta content="identity assertion" name="keyword">
 <meta content="OpenID Federation" name="keyword">
-<meta content="client recognition" name="keyword">
 <meta content="draft-mcguinness-oauth-id-assertion-federation-latest" name="ietf.draft">
 <!-- Generator version information:
   xml2rfc 3.35.0
@@ -1051,7 +1048,7 @@ svg {
 <table class="ears">
 <thead><tr>
 <td class="left">Internet-Draft</td>
-<td class="center">Federation Trust Methods</td>
+<td class="center">Federation Trust Method</td>
 <td class="right">November 2026</td>
 </tr></thead>
 <tfoot><tr>
@@ -1084,17 +1081,15 @@ svg {
 </dd>
 </dl>
 </div>
-<h1 id="title">OpenID Federation Trust Methods for JWT Authorization Grants</h1>
+<h1 id="title">OpenID Federation Trust Method for JWT Authorization Grants</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">This document defines two OpenID Federation Trust Methods that
-extend the OAuth Trust Framework for JWT Authorization Grants. A
-Resource Authorization Server uses <code>openid_federation</code> to
-authenticate a Grant Issuer and <code>openid_federation_client</code> to
-recognize the client presenting the assertion, even on its first
-token request. This document also
-defines the <code>client_recognition</code> category and the
-<code>client_trust_methods</code> Trust Policy member.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">This document defines the <code>openid_federation</code> Trust Method, which
+extends the OAuth Trust Framework for JWT Authorization Grants. A
+Resource Authorization Server uses it to authenticate the Grant
+Issuer of an assertion through an OpenID Federation trust chain,
+the verification keys that chain binds, and any Trust Marks its
+Trust Policy requires.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-discussion-venues">
@@ -1179,86 +1174,44 @@ defines the <code>client_recognition</code> category and the
             <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-the-openid_federation-trust" class="internal xref">The <code>openid_federation</code> Trust Method</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
-            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-client-recognition" class="internal xref">Client Recognition</a></p>
+            <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
-                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-the-client_recognition-cate" class="internal xref">The <code>client_recognition</code> Category</a></p>
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-trust-anchor-key-rollover" class="internal xref">Trust Anchor Key Rollover</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
-                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-the-client_trust_methods-me" class="internal xref">The <code>client_trust_methods</code> Member</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
-                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-processing" class="internal xref">Processing</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
-                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-the-openid_federation_clien" class="internal xref">The <code>openid_federation_client</code> Trust Method</a></p>
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-key-substitution-by-a-super" class="internal xref">Key Substitution by a Superior</a></p>
 </li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.6">
-            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-operational-considerations" class="internal xref">Operational Considerations</a></p>
+            <p id="section-toc.1-1.6.1"><a href="#section-6" class="auto internal xref">6</a>.  <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7">
-            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-security-considerations" class="internal xref">Security Considerations</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.1">
-                <p id="section-toc.1-1.7.2.1.1"><a href="#section-7.1" class="auto internal xref">7.1</a>.  <a href="#name-trust-anchor-key-rollover" class="internal xref">Trust Anchor Key Rollover</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.2">
-                <p id="section-toc.1-1.7.2.2.1"><a href="#section-7.2" class="auto internal xref">7.2</a>.  <a href="#name-key-substitution-by-a-super" class="internal xref">Key Substitution by a Superior</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.7.2.3">
-                <p id="section-toc.1-1.7.2.3.1"><a href="#section-7.3" class="auto internal xref">7.3</a>.  <a href="#name-client-recognition-2" class="internal xref">Client Recognition</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.7.1"><a href="#section-7" class="auto internal xref">7</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8">
-            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-privacy-considerations" class="internal xref">Privacy Considerations</a></p>
+            <p id="section-toc.1-1.8.1"><a href="#section-8" class="auto internal xref">8</a>.  <a href="#name-references" class="internal xref">References</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.1">
+                <p id="section-toc.1-1.8.2.1.1"><a href="#section-8.1" class="auto internal xref">8.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
+</li>
+              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.8.2.2">
+                <p id="section-toc.1-1.8.2.2.1"><a href="#section-8.2" class="auto internal xref">8.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9">
-            <p id="section-toc.1-1.9.1"><a href="#section-9" class="auto internal xref">9</a>.  <a href="#name-iana-considerations" class="internal xref">IANA Considerations</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.1">
-                <p id="section-toc.1-1.9.2.1.1"><a href="#section-9.1" class="auto internal xref">9.1</a>.  <a href="#name-jwt-grant-trust-method-cate" class="internal xref">JWT Grant Trust Method Categories Registration</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.2">
-                <p id="section-toc.1-1.9.2.2.1"><a href="#section-9.2" class="auto internal xref">9.2</a>.  <a href="#name-jwt-grant-trust-methods-reg" class="internal xref">JWT Grant Trust Methods Registrations</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.9.2.3">
-                <p id="section-toc.1-1.9.2.3.1"><a href="#section-9.3" class="auto internal xref">9.3</a>.  <a href="#name-grant-issuer-trust-policy-m" class="internal xref">Grant Issuer Trust Policy Members Registration</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.9.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-openid-federation-walkthrou" class="internal xref">OpenID Federation Walkthrough</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10">
-            <p id="section-toc.1-1.10.1"><a href="#section-10" class="auto internal xref">10</a>. <a href="#name-references" class="internal xref">References</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.1">
-                <p id="section-toc.1-1.10.2.1.1"><a href="#section-10.1" class="auto internal xref">10.1</a>.  <a href="#name-normative-references" class="internal xref">Normative References</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.10.2.2">
-                <p id="section-toc.1-1.10.2.2.1"><a href="#section-10.2" class="auto internal xref">10.2</a>.  <a href="#name-informative-references" class="internal xref">Informative References</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.10.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11">
-            <p id="section-toc.1-1.11.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-openid-federation-walkthrou" class="internal xref">OpenID Federation Walkthrough</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.11.2.1">
-                <p id="section-toc.1-1.11.2.1.1"><a href="#appendix-A.1" class="auto internal xref">A.1</a>.  <a href="#name-trust-mark-requirement-with" class="internal xref">Trust Mark Requirement Without an Issuer</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.11.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.12">
-            <p id="section-toc.1-1.12.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-client-recognition-walkthro" class="internal xref">Client Recognition Walkthrough</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
-            <p id="section-toc.1-1.14.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
-</li>
-          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
-            <p id="section-toc.1-1.15.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.12.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1270,31 +1223,21 @@ defines the <code>client_recognition</code> category and the
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
 <p id="section-1-1">A client presents an Identity Assertion JWT Authorization Grant
-(ID-JAG) <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for <code>alice@example.com</code> and authenticates with
-a JWT. The Resource Authorization Server receives two signed JWTs.
-Which keys can it trust for each signature?<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">This document defines two Trust Methods that extend the OAuth Trust
-Framework for JWT Authorization Grants <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Both
-use OpenID Federation <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span> to establish trust in a
-signing key.<a href="#section-1-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1-3.1">
-          <p id="section-1-3.1.1"><code>openid_federation</code> authenticates the Grant Issuer that
-signed the ID-JAG (<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#section-1-3.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="section-1-3.2">
-          <p id="section-1-3.2.1"><code>openid_federation_client</code> recognizes the client that signed
-the client assertion (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>).
-The client can also authenticate with mutual TLS.<a href="#section-1-3.2.1" class="pilcrow">¶</a></p>
-</li>
-      </ul>
-<p id="section-1-4">Each method checks a trust chain to a listed trust anchor and any
-Trust Marks the policy requires (<a href="#federation-checks" class="auto internal xref">Section 3</a>). Neither
-establishes the issuer's authority over <code>example.com</code>. A namespace
-method such as <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> can establish that authority.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5"><a href="#example-federation-walkthrough" class="auto internal xref">Appendix A</a> illustrates issuer authentication.
-<a href="#example-client-recognition" class="auto internal xref">Appendix B</a> adds client recognition on a first
-token request.<a href="#section-1-5" class="pilcrow">¶</a></p>
+(ID-JAG) <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for <code>alice@example.com</code>. The Resource
+Authorization Server needs to know whether the Grant Issuer that
+signed it belongs to an ecosystem the server recognizes, and which
+keys it can trust for that signature.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">This document defines <code>openid_federation</code>, a Trust Method that
+extends the OAuth Trust Framework for JWT Authorization Grants
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. It uses OpenID Federation <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>
+to authenticate the Grant Issuer (<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).
+It checks a trust chain to a listed trust anchor, verifies any Trust
+Marks the policy requires (<a href="#federation-checks" class="auto internal xref">Section 3</a>), and uses the
+resulting metadata to identify the issuer's verification key source.
+It does not establish
+the issuer's authority over <code>example.com</code>. A namespace method such
+as <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> can establish that authority.<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-3"><a href="#example-federation-walkthrough" class="auto internal xref">Appendix A</a> illustrates the method.<a href="#section-1-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions-and-terminology">
@@ -1308,9 +1251,6 @@ described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</s
 appear in all capitals, as shown here.<a href="#section-2-1" class="pilcrow">¶</a></p>
 <p id="section-2-2">This document uses the terminology of Section 2 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> and of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>.<a href="#section-2-2" class="pilcrow">¶</a></p>
-<p id="section-2-3">The token request's <code>client_id</code> is the value of its <code>client_id</code>
-parameter. If the parameter is absent, use the client assertion's
-<code>sub</code> claim (<span><a href="https://rfc-editor.org/rfc/rfc7521#section-4.2" class="relref">Section 4.2</a> of [<a href="#RFC7521" class="cite xref">RFC7521</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">Section 3</a> of [<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>).<a href="#section-2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="federation-checks">
@@ -1318,73 +1258,19 @@ parameter. If the parameter is absent, use the client assertion's
       <h2 id="name-federation-checks">
 <a href="#section-3" class="section-number selfRef">3. </a><a href="#name-federation-checks" class="section-name selfRef">Federation Checks</a>
       </h2>
-<p id="section-3-1">Each method evaluates a federation Entity called the leaf.<a href="#section-3-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-1">
-        <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
-<thead>
-          <tr>
-            <th class="text-left" rowspan="1" colspan="1"> </th>
-            <th class="text-left" rowspan="1" colspan="1">openid_federation</th>
-            <th class="text-left" rowspan="1" colspan="1">openid_federation_client</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Category</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>issuer_authentication</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>client_recognition</code>
-</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Leaf</td>
-            <td class="text-left" rowspan="1" colspan="1">Issuer named by <code>iss</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">Authenticated client</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Entity types</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>openid_provider</code> or <code>oauth_authorization_server</code>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <code>oauth_client</code> if declared, otherwise <code>openid_relying_party</code>
-</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Key source</td>
-            <td class="text-left" rowspan="1" colspan="1">Either type's metadata, or an extension if neither designates a source</td>
-            <td class="text-left" rowspan="1" colspan="1">Selected type's metadata only</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Key use</td>
-            <td class="text-left" rowspan="1" colspan="1">Assertion signature</td>
-            <td class="text-left" rowspan="1" colspan="1">Client authentication</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Details</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">
-              <a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>
-</td>
-          </tr>
-        </tbody>
-      </table>
-<p id="section-3-3">For both methods, process <code>jwks</code>, <code>jwks_uri</code>, and <code>signed_jwks_uri</code>
-in the leaf's policy-applied metadata under Section 5.2.1 of
-<span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>. For <code>jwks_uri</code>, the chain authenticates the
-URI. The JWK Set itself relies on HTTPS unless separately bound
-(<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#section-3-3" class="pilcrow">¶</a></p>
+<p id="section-3-1">The method evaluates a federation Entity called the leaf, the
+Grant Issuer (<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#section-3-1" class="pilcrow">¶</a></p>
+<p id="section-3-2">Process <code>jwks</code>, <code>jwks_uri</code>, and <code>signed_jwks_uri</code> in the leaf's
+policy-applied metadata under Section 5.2.1 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>.
+For <code>jwks_uri</code>, the chain authenticates the URI. The JWK Set itself
+relies on HTTPS unless separately bound
+(<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#section-3-2" class="pilcrow">¶</a></p>
 <div id="federation-members">
 <section id="section-3.1">
         <h3 id="name-members">
 <a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-members" class="section-name selfRef">Members</a>
         </h3>
-<p id="section-3.1-1">Both methods take these parameters in addition to <code>method</code>.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
+<p id="section-3.1-1">The method takes these parameters in addition to <code>method</code>.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 <span class="break"></span><dl class="dlParallel" id="section-3.1-2">
           <dt id="section-3.1-2.1"><code>trust_anchors</code></dt>
           <dd style="margin-left: 1.5em" id="section-3.1-2.2">
@@ -1394,7 +1280,7 @@ The Resource Authorization Server obtains each anchor's initial
 public keys securely out of band (Section 4 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).
 The anchor's Entity Configuration alone cannot establish trust.
 A chain to an anchor whose keys the server lacks is Indeterminate.
-See <a href="#trust-anchor-rollover" class="auto internal xref">Section 7.1</a> for key changes.<a href="#section-3.1-2.2.1" class="pilcrow">¶</a></p>
+See <a href="#trust-anchor-rollover" class="auto internal xref">Section 5.1</a> for key changes.<a href="#section-3.1-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.1-2.3"><code>trust_marks</code></dt>
@@ -1548,7 +1434,7 @@ chain. Select the key source as follows.<a href="#section-4-4" class="pilcrow">�
           <p id="section-4-5.1.1">If either Entity Type supplies a key source in the policy-applied
 metadata, use only sources from that metadata
 (<a href="#federation-checks" class="auto internal xref">Section 3</a>). When both types supply sources, either
-is eligible (<a href="#superior-key-substitution" class="auto internal xref">Section 7.2</a>). Failure to retrieve or
+is eligible (<a href="#superior-key-substitution" class="auto internal xref">Section 5.2</a>). Failure to retrieve or
 validate a source <span class="bcp14">MUST NOT</span> trigger fallback to an extension.<a href="#section-4-5.1.1" class="pilcrow">¶</a></p>
 </li>
         <li id="section-4-5.2">
@@ -1580,485 +1466,102 @@ response in Section 8.4 of <span>[<a href="#OIDF-WKB" class="cite xref">OIDF-WKB
 types to the client.<a href="#section-4-9" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="client-recognition">
-<section id="section-5">
-      <h2 id="name-client-recognition">
-<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-client-recognition" class="section-name selfRef">Client Recognition</a>
-      </h2>
-<p id="section-5-1">A Trust Policy can require client recognition in addition to issuer
-checks. <a href="#example-client-recognition" class="auto internal xref">Appendix B</a> shows how the server handles
-a first token request.<a href="#section-5-1" class="pilcrow">¶</a></p>
-<div id="client-recognition-category">
-<section id="section-5.1">
-        <h3 id="name-the-client_recognition-cate">
-<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-the-client_recognition-cate" class="section-name selfRef">The <code>client_recognition</code> Category</a>
-        </h3>
-<p id="section-5.1-1">The <code>client_recognition</code> category (<a href="#iana-category" class="auto internal xref">Section 9.1</a>) asks whether
-an authority trusted by the Resource Authorization Server recognizes
-the client presenting the assertion. The server identifies the
-client through token endpoint authentication
-(<a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a>).<a href="#section-5.1-1" class="pilcrow">¶</a></p>
-<p id="section-5.1-2">Recognition neither establishes issuer trust nor authorizes the
-client to act for a user. The grant profile binds the assertion to
-the client. For ID-JAG, Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> requires the
-<code>client_id</code> claim to identify the authenticated client.<a href="#section-5.1-2" class="pilcrow">¶</a></p>
-<p id="section-5.1-3">All evidence sources listed for this category are equally trusted,
-as Section 3.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> states for
-<code>issuer_authentication</code>. A <code>client_recognition</code> method
-specification <span class="bcp14">MAY</span> accept evidence from any of them.<a href="#section-5.1-3" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="client-trust-methods">
-<section id="section-5.2">
-        <h3 id="name-the-client_trust_methods-me">
-<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-the-client_trust_methods-me" class="section-name selfRef">The <code>client_trust_methods</code> Member</a>
-        </h3>
-<span class="break"></span><dl class="dlParallel" id="section-5.2-1">
-          <dt id="section-5.2-1.1"><code>client_trust_methods</code></dt>
-          <dd style="margin-left: 1.5em" id="section-5.2-1.2">
-            <p id="section-5.2-1.2.1"><span class="bcp14">OPTIONAL</span>. Nonempty array of Trust Method objects in the
-<code>client_recognition</code> category (<a href="#iana-member" class="auto internal xref">Section 9.3</a>). A method from
-another category makes the policy malformed. When present, the
-member requires the authenticated client to satisfy at least
-one listed method (Section 3.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-5.2-1.2.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-</dl>
-<p id="section-5.2-2">A Trust Policy containing <code>client_trust_methods</code> <span class="bcp14">MUST</span> name it in
-<code>crit</code>. Consumers that do not implement the member then reject the
-policy under Section 4.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Without that entry,
-they ignore the client requirements. A Resource Authorization
-Server implementing this specification processes the member even
-if the publisher omits it from <code>crit</code>.<a href="#section-5.2-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="client-recognition-processing">
-<section id="section-5.3">
-        <h3 id="name-processing">
-<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-processing" class="section-name selfRef">Processing</a>
-        </h3>
-<p id="section-5.3-1"><strong>Client.</strong> When choosing an issuer in step 4 of Section 5.1 of
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>, the client also checks whether it can satisfy
-<code>client_trust_methods</code>, if present.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
-<p id="section-5.3-2"><strong>Resource Authorization Server.</strong> The following stages extend
-Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Stages 2 and 3 apply only if
-the selected policy lists <code>client_trust_methods</code>. In that case,
-the server <span class="bcp14">MUST</span> authenticate the client and evaluate client
-recognition before framework step 2.<a href="#section-5.3-2" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-5.3-3">
-<li id="section-5.3-3.1">
-            <p id="section-5.3-3.1.1"><strong>Select and validate the policy.</strong> The default policy applies
-independently of the client (Section 4.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).
-A server with multiple policies selects the first applicable
-case below.<a href="#section-5.3-3.1.1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.3-3.1.2.1">
-                <p id="section-5.3-3.1.2.1.1">If the default policy lists <code>openid_federation_client</code> and
-the request's <code>client_id</code> is an <code>https</code> URL, use the default
-policy. The server <span class="bcp14">MUST NOT</span> select a policy without
-<code>client_trust_methods</code>, even for a registered URL.<a href="#section-5.3-3.1.2.1.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-5.3-3.1.2.2">
-                <p id="section-5.3-3.1.2.2.1">Otherwise, if the request authenticates against a registration
-the server holds, use that client's policy.<a href="#section-5.3-3.1.2.2.1" class="pilcrow">¶</a></p>
-</li>
-              <li class="normal" id="section-5.3-3.1.2.3">
-                <p id="section-5.3-3.1.2.3.1">Otherwise use the default policy. Naming a registered client
-does not authenticate it. Public clients cannot authenticate
-against their registration (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-2.3" class="relref">Section 2.3</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>).<a href="#section-5.3-3.1.2.3.1" class="pilcrow">¶</a></p>
-</li>
-            </ul>
-<p id="section-5.3-3.1.3">
-The URL rule includes Explicit Registration that preserves the
-Entity Identifier (Section 12.2.2 of <span>[<a href="#OIDF-FEDERATION-CONNECT" class="cite xref">OIDF-FEDERATION-CONNECT</a>]</span>).
-If <code>openid_federation_client</code> is the only listed client method,
-registered clients outside the federation with <code>https</code> identifiers
-cannot satisfy the default policy.<a href="#section-5.3-3.1.3" class="pilcrow">¶</a></p>
-<p id="section-5.3-3.1.4">
-Validate the selected policy and every Trust Method object,
-including those in <code>client_trust_methods</code>, before retrieving
-keys through a client recognition method.<a href="#section-5.3-3.1.4" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.3-3.2">
-            <p id="section-5.3-3.2.1"><strong>Authenticate the client.</strong> Before authentication, the server
-<span class="bcp14">MUST NOT</span> perform any lookup except those a client recognition
-method needs to obtain the client's authentication keys.
-If the server cannot authenticate the client, it <span class="bcp14">MUST</span> return
-<code>invalid_client</code> (<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span>). This narrows
-Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>. Proof of possession of the key in
-the ID-JAG's <code>cnf</code> claim alone does not suffice.<a href="#section-5.3-3.2.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.3-3.3">
-            <p id="section-5.3-3.3.1"><strong>Recognize the client.</strong> The server <span class="bcp14">MUST</span> evaluate
-<code>client_recognition</code> against the authenticated client, never
-against a claim in the assertion. This completes framework
-step 4 for this category.<a href="#section-5.3-3.3.1" class="pilcrow">¶</a></p>
-</li>
-          <li id="section-5.3-3.4">
-            <p id="section-5.3-3.4.1"><strong>Process the assertion.</strong> Continue with framework steps 2
-through 5, evaluating the remaining categories in step 4.<a href="#section-5.3-3.4.1" class="pilcrow">¶</a></p>
-</li>
-        </ol>
-<p id="section-5.3-4"><strong>Error precedence.</strong> A policy error in stage 1 takes precedence
-even if client authentication is missing. This includes any
-unrecognized or malformed Trust Method object. Return the error
-specified in Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Otherwise, errors
-in client authentication or recognition, including client method
-errors, take precedence over assertion processing errors.<a href="#section-5.3-4" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="trust-method-openid-federation-client">
-<section id="section-5.4">
-        <h3 id="name-the-openid_federation_clien">
-<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-the-openid_federation_clien" class="section-name selfRef">The <code>openid_federation_client</code> Trust Method</a>
-        </h3>
-<p id="section-5.4-1">The client is the leaf for <a href="#federation-checks" class="auto internal xref">Section 3</a>. When the policy
-lists this method, it applies to every token request within the
-scope of Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>, including the client's
-first request.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="section-5.4-2">
-<pre>
-{
-  "method": "openid_federation_client",
-  "trust_anchors": ["https://federation.example.org"]
-}
-</pre><a href="#section-5.4-2" class="pilcrow">¶</a>
-</div>
-<p id="section-5.4-3"><strong>Client identifier.</strong> The <code>client_id</code> <span class="bcp14">MUST</span> equal the <code>sub</code> of
-the client's Entity Configuration by simple string comparison.
-A <code>client_id</code> that is not an Entity Identifier (Section 1.2 of
-<span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>) yields Negative. An explicitly registered
-client qualifies only if its <code>client_id</code> is its Entity Identifier.
-This method uses the identifier convention of Automatic Registration
-without imposing its client obligations (Section 12 of
-<span>[<a href="#OIDF-FEDERATION-CONNECT" class="cite xref">OIDF-FEDERATION-CONNECT</a>]</span>).<a href="#section-5.4-3" class="pilcrow">¶</a></p>
-<p id="section-5.4-4"><strong>Trust chain.</strong> Resolve the client's chain and key set before
-verifying client authentication. A client can supply a chain in
-the <code>trust_chain</code> header parameter of its client assertion even
-if it does not publish an Entity Configuration (Sections 4.3
-and 9 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>). The Resource Authorization Server
-<span class="bcp14">MAY</span> use the supplied chain after validating it under Section 10.2
-of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>. If any Entity Statement in it was issued
-more than 24 hours ago, the server resolves the chain itself.
-Without a published Entity Configuration or a valid supplied chain,
-the method fails.<a href="#section-5.4-4" class="pilcrow">¶</a></p>
-<p id="section-5.4-5"><strong>Client metadata.</strong> The leaf's policy-applied metadata <span class="bcp14">MUST</span>
-declare <code>oauth_client</code> or <code>openid_relying_party</code> (Sections 5.1.4
-and 5.1.1 of <span>[<a href="#OIDF-FEDERATION-CONNECT" class="cite xref">OIDF-FEDERATION-CONNECT</a>]</span>). Use <code>oauth_client</code> when
-declared, otherwise use <code>openid_relying_party</code>. Never combine them.<a href="#section-5.4-5" class="pilcrow">¶</a></p>
-<p id="section-5.4-6">The selected metadata <span class="bcp14">MUST</span> declare the authentication method used
-in <code>token_endpoint_auth_method</code> or
-<code>token_endpoint_auth_methods_supported</code> (Section 12.1.4 of
-<span>[<a href="#OIDF-FEDERATION-CONNECT" class="cite xref">OIDF-FEDERATION-CONNECT</a>]</span>) and <span class="bcp14">MUST</span> list the request's grant type
-in <code>grant_types</code> (<span><a href="https://rfc-editor.org/rfc/rfc7591#section-2" class="relref">Section 2</a> of [<a href="#RFC7591" class="cite xref">RFC7591</a>]</span>). Both declarations are
-required even when a default exists.<a href="#section-5.4-6" class="pilcrow">¶</a></p>
-<p id="section-5.4-7"><strong>Client authentication.</strong> The Resource Authorization Server <span class="bcp14">MUST</span>
-verify client authentication with a key from the selected metadata's
-JWK Set (<a href="#federation-checks" class="auto internal xref">Section 3</a>). Only two methods qualify. This
-narrows Section 12.1.4 of <span>[<a href="#OIDF-FEDERATION-CONNECT" class="cite xref">OIDF-FEDERATION-CONNECT</a>]</span>, under which a
-server should accept any mutually supported method.<a href="#section-5.4-7" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-5.4-8.1">
-            <p id="section-5.4-8.1.1">JWT client authentication (Sections <a href="https://rfc-editor.org/rfc/rfc7523#section-2.2" class="relref">2.2</a> and <a href="https://rfc-editor.org/rfc/rfc7523#section-3" class="relref">3</a> of <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span>,
-updated by <span><a href="https://rfc-editor.org/rfc/rfc10070#section-4" class="relref">Section 4</a> of [<a href="#RFC10070" class="cite xref">RFC10070</a>]</span>). The signed JWT's sole
-audience is the Resource Authorization Server's issuer identifier,
-as a string or a single-element array.<a href="#section-5.4-8.1.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-5.4-8.2">
-            <p id="section-5.4-8.2.1">Self-signed certificate mutual TLS (<span><a href="https://rfc-editor.org/rfc/rfc8705#section-2.2" class="relref">Section 2.2</a> of [<a href="#RFC8705" class="cite xref">RFC8705</a>]</span>).
-Match the presented certificate to the first certificate in the
-key's <code>x5c</code> array without certificate chain validation.<a href="#section-5.4-8.2.1" class="pilcrow">¶</a></p>
-</li>
-        </ul>
-<p id="section-5.4-9">These are the methods used for Pushed Authorization Requests in
-Section 12.1.1.2 of <span>[<a href="#OIDF-FEDERATION-CONNECT" class="cite xref">OIDF-FEDERATION-CONNECT</a>]</span>. Here, the Resource
-Authorization Server need not be a federation Entity. A missing,
-unreachable, or unverifiable key set yields Indeterminate. Cache the
-client's key set no longer than the chain (<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>).<a href="#section-5.4-9" class="pilcrow">¶</a></p>
-<p id="section-5.4-10">The server <span class="bcp14">MUST NOT</span> rely on this method to accept an assertion
-unless client authentication verifies under a permitted key. A key
-known only through local registration or a Client ID Metadata
-Document <span>[<a href="#I-D.ietf-oauth-client-id-metadata-document" class="cite xref">I-D.ietf-oauth-client-id-metadata-document</a>]</span> cannot
-satisfy this method.<a href="#section-5.4-10" class="pilcrow">¶</a></p>
-<p id="section-5.4-11"><strong>Errors.</strong> After policy validation (<a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a>),
-use the first applicable row, regardless of detection order.
-Authentication here requires a key permitted by this method.
-<span><a href="https://rfc-editor.org/rfc/rfc6749#section-5.2" class="relref">Section 5.2</a> of [<a href="#RFC6749" class="cite xref">RFC6749</a>]</span> defines the client errors.<a href="#section-5.4-11" class="pilcrow">¶</a></p>
-<table class="center" id="table-2">
-          <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Failure</th>
-              <th class="text-left" rowspan="1" colspan="1">Error</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Client authentication is missing, the identifier or Entity Type check fails, or the client's chain lookup is Negative or Indeterminate</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_client</code>
-</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">The authentication method is prohibited or undeclared, the key set is unavailable or invalid, or authentication fails under the permitted keys</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_client</code>
-</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">For an authenticated client, a Trust Mark requirement is unmet, Trust Mark evaluation is Indeterminate, or the metadata omits the requested grant type</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>unauthorized_client</code>
-</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">The ID-JAG's <code>client_id</code> names a different client (Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>)</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>invalid_grant</code>
-</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">The assertion or an issuer method otherwise fails</td>
-              <td class="text-left" rowspan="1" colspan="1">As specified in Section 5.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>
-</td>
-            </tr>
-          </tbody>
-        </table>
-<p id="section-5.4-13"><strong>Lookup limits.</strong> An unauthenticated request can trigger chain
-resolution by naming an <code>https</code> client identifier. Before client
-authentication, the server <span class="bcp14">MUST</span> limit the number of <code>authority_hints</code>
-it follows and <span class="bcp14">MUST</span> apply a global rate limit to chain resolution
-for unauthenticated requests (Section 18.1 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).
-<a href="#operational" class="auto internal xref">Section 6</a> covers per-client limits and key rotation.<a href="#section-5.4-13" class="pilcrow">¶</a></p>
-</section>
-</div>
-</section>
-</div>
-<div id="operational">
-<section id="section-6">
-      <h2 id="name-operational-considerations">
-<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-operational-considerations" class="section-name selfRef">Operational Considerations</a>
-      </h2>
-<p id="section-6-1">Before authenticating a client under <code>openid_federation_client</code>,
-the Resource Authorization Server <span class="bcp14">SHOULD</span> cache Negative and
-Indeterminate results per <code>client_id</code> for a bounded period and
-<span class="bcp14">SHOULD</span> rate-limit chain resolution per <code>client_id</code>.<a href="#section-6-1" class="pilcrow">¶</a></p>
-<p id="section-6-2">To accommodate key rotation, if a client assertion names a <code>kid</code>
-missing from the cached key set, the server <span class="bcp14">MAY</span> fetch the set once
-more before rejecting the request. Rate-limit this fetch per client.<a href="#section-6-2" class="pilcrow">¶</a></p>
-</section>
-</div>
 <div id="security-considerations">
-<section id="section-7">
+<section id="section-5">
       <h2 id="name-security-considerations">
-<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
+<a href="#section-5" class="section-number selfRef">5. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-7-1">The security considerations of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> and
-<span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span> apply.<a href="#section-7-1" class="pilcrow">¶</a></p>
+<p id="section-5-1">The security considerations of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> and
+<span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span> apply.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <div id="trust-anchor-rollover">
-<section id="section-7.1">
+<section id="section-5.1">
         <h3 id="name-trust-anchor-key-rollover">
-<a href="#section-7.1" class="section-number selfRef">7.1. </a><a href="#name-trust-anchor-key-rollover" class="section-name selfRef">Trust Anchor Key Rollover</a>
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-trust-anchor-key-rollover" class="section-name selfRef">Trust Anchor Key Rollover</a>
         </h3>
-<p id="section-7.1-1">A compromised trust anchor key can introduce a replacement
+<p id="section-5.1-1">A compromised trust anchor key can introduce a replacement
 immediately. The rollover procedure in Section 11.2 of
 <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span> has no mandatory hold-down period. Routine
 rollover alone cannot recover from such a compromise (Section 7.3
-of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-7.1-1" class="pilcrow">¶</a></p>
-<p id="section-7.1-2">Resource Authorization Servers <span class="bcp14">SHOULD</span> obtain trust anchor keys
+of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-2">Resource Authorization Servers <span class="bcp14">SHOULD</span> obtain trust anchor keys
 through an independent channel when the Federation Operator
-provides one (Section 11.3 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#section-7.1-2" class="pilcrow">¶</a></p>
+provides one (Section 11.3 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#section-5.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="superior-key-substitution">
-<section id="section-7.2">
+<section id="section-5.2">
         <h3 id="name-key-substitution-by-a-super">
-<a href="#section-7.2" class="section-number selfRef">7.2. </a><a href="#name-key-substitution-by-a-super" class="section-name selfRef">Key Substitution by a Superior</a>
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-key-substitution-by-a-super" class="section-name selfRef">Key Substitution by a Superior</a>
         </h3>
-<p id="section-7.2-1">An Immediate Superior can supply a leaf's metadata (Section 3.1.1
+<p id="section-5.2-1">An Immediate Superior can supply a leaf's metadata (Section 3.1.1
 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>). A compromised intermediate or trust anchor
-can therefore substitute keys and impersonate an issuer or client
-beneath it. If a domain already authorizes the issuer, both issuer
+can therefore substitute keys and impersonate an issuer beneath
+it. If a domain already authorizes the issuer, both issuer
 authentication and namespace authorization can succeed despite the
-substitution (Section 7.4 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
-<p id="section-7.2-2">A Superior restricting an issuer's key source needs to constrain
+substitution (Section 7.4 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-5.2-1" class="pilcrow">¶</a></p>
+<p id="section-5.2-2">A Superior restricting an issuer's key source needs to constrain
 both <code>openid_provider</code> and <code>oauth_authorization_server</code> metadata.
 Otherwise the leaf can supply an unconstrained source through the
-other type (<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#section-7.2-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="client-recognition-security">
-<section id="section-7.3">
-        <h3 id="name-client-recognition-2">
-<a href="#section-7.3" class="section-number selfRef">7.3. </a><a href="#name-client-recognition-2" class="section-name selfRef">Client Recognition</a>
-        </h3>
-<p id="section-7.3-1">Using the authenticated client prevents a Grant Issuer from
-selecting the client through an assertion claim. Using federation
-keys prevents a client registered under the same identifier with
-different keys from impersonating the federation Entity. The
-policy selection rules in <a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a> keep
-such a registration from bypassing the federation check.<a href="#section-7.3-1" class="pilcrow">¶</a></p>
-<p id="section-7.3-2">For client methods that let a client opt in by publishing evidence,
-such as a DNS record, absence of published evidence is Negative.
-When the policy requires client recognition, the client then needs
-to satisfy another listed client method. Local policy cannot waive
-the category (Section 3.2.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-7.3-2" class="pilcrow">¶</a></p>
+other type (<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#section-5.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
 <div id="privacy-considerations">
-<section id="section-8">
+<section id="section-6">
       <h2 id="name-privacy-considerations">
-<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
+<a href="#section-6" class="section-number selfRef">6. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
-<p id="section-8-1">The privacy considerations of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> and
-<span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span> apply.<a href="#section-8-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="iana-considerations">
-<section id="section-9">
-      <h2 id="name-iana-considerations">
-<a href="#section-9" class="section-number selfRef">9. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
-      </h2>
-<div id="iana-category">
-<section id="section-9.1">
-        <h3 id="name-jwt-grant-trust-method-cate">
-<a href="#section-9.1" class="section-number selfRef">9.1. </a><a href="#name-jwt-grant-trust-method-cate" class="section-name selfRef">JWT Grant Trust Method Categories Registration</a>
-        </h3>
-<p id="section-9.1-1">IANA is requested to register the following entry in the JWT Grant
-Trust Method Categories registry (Section 10.2 of
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-9.1-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-9.1-2">
-          <dt id="section-9.1-2.1">Category Name:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.1-2.2">
-            <p id="section-9.1-2.2.1"><code>client_recognition</code><a href="#section-9.1-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.1-2.3">Description:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.1-2.4">
-            <p id="section-9.1-2.4.1">Establishes that a trusted authority recognizes the client
-presenting the assertion.<a href="#section-9.1-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.1-2.5">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.1-2.6">
-            <p id="section-9.1-2.6.1">IETF<a href="#section-9.1-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.1-2.7">Specification Document:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.1-2.8">
-            <p id="section-9.1-2.8.1"><a href="#client-recognition-category" class="auto internal xref">Section 5.1</a> of this document<a href="#section-9.1-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-        <dd class="break"></dd>
-</dl>
+<p id="section-6-1">The privacy considerations of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> and
+<span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span> apply.<a href="#section-6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-methods">
-<section id="section-9.2">
-        <h3 id="name-jwt-grant-trust-methods-reg">
-<a href="#section-9.2" class="section-number selfRef">9.2. </a><a href="#name-jwt-grant-trust-methods-reg" class="section-name selfRef">JWT Grant Trust Methods Registrations</a>
-        </h3>
-<p id="section-9.2-1">IANA is requested to register two entries in the JWT Grant Trust
-Methods registry (Section 10.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-9.2-1" class="pilcrow">¶</a></p>
-<table class="center" id="table-3">
-          <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
-<thead>
-            <tr>
-              <th class="text-left" rowspan="1" colspan="1">Identifier</th>
-              <th class="text-left" rowspan="1" colspan="1">Category</th>
-              <th class="text-left" rowspan="1" colspan="1">Reference</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>openid_federation</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>issuer_authentication</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>
-</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>openid_federation_client</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <code>client_recognition</code>
-</td>
-              <td class="text-left" rowspan="1" colspan="1">
-                <a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>
-</td>
-            </tr>
-          </tbody>
-        </table>
-<p id="section-9.2-3">Both entries have the following fields.<a href="#section-9.2-3" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-9.2-4">
-          <dt id="section-9.2-4.1">Parameters:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.2-4.2">
-            <p id="section-9.2-4.2.1"><code>trust_anchors</code> (<span class="bcp14">REQUIRED</span> array of strings) and <code>trust_marks</code>
-(<span class="bcp14">OPTIONAL</span> array of objects), defined in <a href="#federation-members" class="auto internal xref">Section 3.1</a><a href="#section-9.2-4.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.2-4.3">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.2-4.4">
-            <p id="section-9.2-4.4.1">IETF<a href="#section-9.2-4.4.1" class="pilcrow">¶</a></p>
+<section id="section-7">
+      <h2 id="name-iana-considerations">
+<a href="#section-7" class="section-number selfRef">7. </a><a href="#name-iana-considerations" class="section-name selfRef">IANA Considerations</a>
+      </h2>
+<p id="section-7-1">IANA is requested to register the following entry in the JWT Grant
+Trust Methods registry (Section 10.3 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-7-1" class="pilcrow">¶</a></p>
+<span class="break"></span><dl class="dlParallel" id="section-7-2">
+        <dt id="section-7-2.1">Identifier:</dt>
+        <dd style="margin-left: 1.5em" id="section-7-2.2">
+          <p id="section-7-2.2.1"><code>openid_federation</code><a href="#section-7-2.2.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
-</dl>
-</section>
-</div>
-<div id="iana-member">
-<section id="section-9.3">
-        <h3 id="name-grant-issuer-trust-policy-m">
-<a href="#section-9.3" class="section-number selfRef">9.3. </a><a href="#name-grant-issuer-trust-policy-m" class="section-name selfRef">Grant Issuer Trust Policy Members Registration</a>
-        </h3>
-<p id="section-9.3-1">IANA is requested to register the following entry in the Grant
-Issuer Trust Policy Members registry (Section 10.4 of
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>).<a href="#section-9.3-1" class="pilcrow">¶</a></p>
-<span class="break"></span><dl class="dlParallel" id="section-9.3-2">
-          <dt id="section-9.3-2.1">Member Name:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.3-2.2">
-            <p id="section-9.3-2.2.1"><code>client_trust_methods</code><a href="#section-9.3-2.2.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.3-2.3">Member Description:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.3-2.4">
-            <p id="section-9.3-2.4.1">Trust Methods required of the client presenting an assertion<a href="#section-9.3-2.4.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.3-2.5">Decision-Affecting:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.3-2.6">
-            <p id="section-9.3-2.6.1">Yes<a href="#section-9.3-2.6.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.3-2.7">Change Controller:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.3-2.8">
-            <p id="section-9.3-2.8.1">IETF<a href="#section-9.3-2.8.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-9.3-2.9">Specification Document:</dt>
-          <dd style="margin-left: 1.5em" id="section-9.3-2.10">
-            <p id="section-9.3-2.10.1"><a href="#client-trust-methods" class="auto internal xref">Section 5.2</a> of this document<a href="#section-9.3-2.10.1" class="pilcrow">¶</a></p>
+<dt id="section-7-2.3">Category:</dt>
+        <dd style="margin-left: 1.5em" id="section-7-2.4">
+          <p id="section-7-2.4.1"><code>issuer_authentication</code><a href="#section-7-2.4.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
+<dt id="section-7-2.5">Parameters:</dt>
+        <dd style="margin-left: 1.5em" id="section-7-2.6">
+          <p id="section-7-2.6.1"><code>trust_anchors</code> (<span class="bcp14">REQUIRED</span> array of strings) and <code>trust_marks</code>
+(<span class="bcp14">OPTIONAL</span> array of objects), defined in <a href="#federation-members" class="auto internal xref">Section 3.1</a><a href="#section-7-2.6.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-7-2.7">Change Controller:</dt>
+        <dd style="margin-left: 1.5em" id="section-7-2.8">
+          <p id="section-7-2.8.1">IETF<a href="#section-7-2.8.1" class="pilcrow">¶</a></p>
+</dd>
+        <dd class="break"></dd>
+<dt id="section-7-2.9">Reference:</dt>
+        <dd style="margin-left: 1.5em" id="section-7-2.10">
+          <p id="section-7-2.10.1"><a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a> of this document<a href="#section-7-2.10.1" class="pilcrow">¶</a></p>
+</dd>
+      <dd class="break"></dd>
 </dl>
-</section>
-</div>
 </section>
 </div>
 <div id="sec-combined-references">
-<section id="section-10">
+<section id="section-8">
       <h2 id="name-references">
-<a href="#section-10" class="section-number selfRef">10. </a><a href="#name-references" class="section-name selfRef">References</a>
+<a href="#section-8" class="section-number selfRef">8. </a><a href="#name-references" class="section-name selfRef">References</a>
       </h2>
 <div id="sec-normative-references">
-<section id="section-10.1">
+<section id="section-8.1">
         <h3 id="name-normative-references">
-<a href="#section-10.1" class="section-number selfRef">10.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
+<a href="#section-8.1" class="section-number selfRef">8.1. </a><a href="#name-normative-references" class="section-name selfRef">Normative References</a>
         </h3>
 <dl class="references">
 <dt id="ID-JAG">[ID-JAG]</dt>
@@ -2077,22 +1580,6 @@ Issuer Trust Policy Members registry (Section 10.4 of
         <dd>
 <span class="refAuthor">Bradner, S.</span>, <span class="refTitle">"Key words for use in RFCs to Indicate Requirement Levels"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 2119</span>, <span class="seriesInfo">DOI 10.17487/RFC2119</span>, <time datetime="1997-03" class="refDate">March 1997</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc2119">https://www.rfc-editor.org/rfc/rfc2119</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC6749">[RFC6749]</dt>
-        <dd>
-<span class="refAuthor">Hardt, D., Ed.</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework"</span>, <span class="seriesInfo">RFC 6749</span>, <span class="seriesInfo">DOI 10.17487/RFC6749</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC7521">[RFC7521]</dt>
-        <dd>
-<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Mortimore, C.</span>, <span class="refAuthor">Jones, M.</span>, and <span class="refAuthor">Y. Goland</span>, <span class="refTitle">"Assertion Framework for OAuth 2.0 Client Authentication and Authorization Grants"</span>, <span class="seriesInfo">RFC 7521</span>, <span class="seriesInfo">DOI 10.17487/RFC7521</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7521">https://www.rfc-editor.org/rfc/rfc7521</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC7523">[RFC7523]</dt>
-        <dd>
-<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Campbell, B.</span>, and <span class="refAuthor">C. Mortimore</span>, <span class="refTitle">"JSON Web Token (JWT) Profile for OAuth 2.0 Client Authentication and Authorization Grants"</span>, <span class="seriesInfo">RFC 7523</span>, <span class="seriesInfo">DOI 10.17487/RFC7523</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7523">https://www.rfc-editor.org/rfc/rfc7523</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC7591">[RFC7591]</dt>
-        <dd>
-<span class="refAuthor">Richer, J., Ed.</span>, <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Machulak, M.</span>, and <span class="refAuthor">P. Hunt</span>, <span class="refTitle">"OAuth 2.0 Dynamic Client Registration Protocol"</span>, <span class="seriesInfo">RFC 7591</span>, <span class="seriesInfo">DOI 10.17487/RFC7591</span>, <time datetime="2015-07" class="refDate">July 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7591">https://www.rfc-editor.org/rfc/rfc7591</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="RFC8174">[RFC8174]</dt>
         <dd>
 <span class="refAuthor">Leiba, B.</span>, <span class="refTitle">"Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words"</span>, <span class="seriesInfo">BCP 14</span>, <span class="seriesInfo">RFC 8174</span>, <span class="seriesInfo">DOI 10.17487/RFC8174</span>, <time datetime="2017-05" class="refDate">May 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8174">https://www.rfc-editor.org/rfc/rfc8174</a>&gt;</span>. </dd>
@@ -2100,14 +1587,6 @@ Issuer Trust Policy Members registry (Section 10.4 of
 <dt id="RFC8414">[RFC8414]</dt>
         <dd>
 <span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Sakimura, N.</span>, and <span class="refAuthor">J. Bradley</span>, <span class="refTitle">"OAuth 2.0 Authorization Server Metadata"</span>, <span class="seriesInfo">RFC 8414</span>, <span class="seriesInfo">DOI 10.17487/RFC8414</span>, <time datetime="2018-06" class="refDate">June 2018</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8414">https://www.rfc-editor.org/rfc/rfc8414</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC8705">[RFC8705]</dt>
-        <dd>
-<span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Bradley, J.</span>, <span class="refAuthor">Sakimura, N.</span>, and <span class="refAuthor">T. Lodderstedt</span>, <span class="refTitle">"OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens"</span>, <span class="seriesInfo">RFC 8705</span>, <span class="seriesInfo">DOI 10.17487/RFC8705</span>, <time datetime="2020-02" class="refDate">February 2020</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8705">https://www.rfc-editor.org/rfc/rfc8705</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="RFC10070">[RFC10070]</dt>
-        <dd>
-<span class="refAuthor">Jones, M.B.</span>, <span class="refAuthor">Campbell, B.</span>, <span class="refAuthor">Mortimore, C.</span>, and <span class="refAuthor">F. Skokan</span>, <span class="refTitle">"Updates to OAuth 2.0 JSON Web Token (JWT) Client Authentication and Assertion-Based Authorization Grants"</span>, <span class="seriesInfo">RFC 10070</span>, <span class="seriesInfo">DOI 10.17487/RFC10070</span>, <time datetime="2026-11" class="refDate">November 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc10070">https://www.rfc-editor.org/rfc/rfc10070</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="TRUST-FRAMEWORK">[TRUST-FRAMEWORK]</dt>
       <dd>
@@ -2117,22 +1596,14 @@ Issuer Trust Policy Members registry (Section 10.4 of
 </section>
 </div>
 <div id="sec-informative-references">
-<section id="section-10.2">
+<section id="section-8.2">
         <h3 id="name-informative-references">
-<a href="#section-10.2" class="section-number selfRef">10.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
+<a href="#section-8.2" class="section-number selfRef">8.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
 <dt id="DAI">[DAI]</dt>
         <dd>
 <span class="refTitle">"OAuth Domain-Authorized Issuer Trust Method"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer/">https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer/</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.ietf-oauth-client-id-metadata-document">[I-D.ietf-oauth-client-id-metadata-document]</dt>
-        <dd>
-<span class="refTitle">"OAuth Client ID Metadata Document"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/">https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="I-D.shankarlingam-oauth-agent-dns-link">[I-D.shankarlingam-oauth-agent-dns-link]</dt>
-        <dd>
-<span class="refTitle">"Linking an Agent's DNS Name to its OAuth Client"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/">https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="OIDF-WKB">[OIDF-WKB]</dt>
       <dd>
@@ -2148,36 +1619,15 @@ Issuer Trust Policy Members registry (Section 10.4 of
       <h2 id="name-openid-federation-walkthrou">
 <a href="#appendix-A" class="section-number selfRef">Appendix A. </a><a href="#name-openid-federation-walkthrou" class="section-name selfRef">OpenID Federation Walkthrough</a>
       </h2>
-<p id="appendix-A-1">This non-normative example adds a Trust Mark requirement to the
-policy in Section 1.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. The Resource
-Authorization Server requires both federation membership and
-domain authorization for <code>alice@example.com</code>.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A-2">
-<pre>
-{
-  "resource_authorization_server": "https://api.resource.example",
-  "authorization_grant_profiles_supported": [
-    "urn:ietf:params:oauth:grant-profile:id-jag"
-  ],
-  "subject_identifier_formats_supported": ["email"],
-  "issuer_trust_methods": [
-    {
-      "method": "openid_federation",
-      "trust_anchors": ["https://federation.example.org"],
-      "trust_marks": [{
-        "trust_mark_type": "https://federation.example.org/tm/loa3",
-        "issuer": "https://federation.example.org"
-      }]
-    },
-    { "method": "domain_authorized_issuer" }
-  ]
-}
-</pre><a href="#appendix-A-2" class="pilcrow">¶</a>
-</div>
-<p id="appendix-A-3">The issuer's Entity Configuration names its Immediate Superior,
+<p id="appendix-A-1">This non-normative example uses the policy in Section 1.1 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>, which requires both federation membership and
+domain authorization for <code>alice@example.com</code>, with the
+<code>openid_federation</code> object from <a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>.
+That object adds a Trust Mark requirement.<a href="#appendix-A-1" class="pilcrow">¶</a></p>
+<p id="appendix-A-2">The issuer's Entity Configuration names its Immediate Superior,
 key source, and Trust Mark. These excerpts omit unrelated claims
-and abbreviate signed values.<a href="#appendix-A-3" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A-4">
+and abbreviate signed values.<a href="#appendix-A-2" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A-3">
 <pre>
 {
   "iss": "https://idp.example.com",
@@ -2196,11 +1646,11 @@ and abbreviate signed values.<a href="#appendix-A-3" class="pilcrow">¶</a></p>
     }
   ]
 }
-</pre><a href="#appendix-A-4" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-3" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-5">The <code>trust_mark</code> JWT has <code>typ</code> set to <code>trust-mark+jwt</code> and this
-payload.<a href="#appendix-A-5" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A-6">
+<p id="appendix-A-4">The <code>trust_mark</code> JWT has <code>typ</code> set to <code>trust-mark+jwt</code> and this
+payload.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A-5">
 <pre>
 {
   "iss": "https://federation.example.org",
@@ -2209,14 +1659,14 @@ payload.<a href="#appendix-A-5" class="pilcrow">¶</a></p>
   "iat": 1790236800,
   "exp": 1821772800
 }
-</pre><a href="#appendix-A-6" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-5" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-7">The JWT names the leaf in <code>sub</code>, the required issuer in <code>iss</code>, and
+<p id="appendix-A-6">The JWT names the leaf in <code>sub</code>, the required issuer in <code>iss</code>, and
 the same Trust Mark type as the policy and the enclosing entry
-(<a href="#federation-chain-requirements" class="auto internal xref">Section 3.2</a>).<a href="#appendix-A-7" class="pilcrow">¶</a></p>
-<p id="appendix-A-8">The intermediate's Subordinate Statement constrains <code>issuer</code> and
-requires <code>jwks_uri</code> (Section 6.1 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#appendix-A-8" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A-9">
+(<a href="#federation-chain-requirements" class="auto internal xref">Section 3.2</a>).<a href="#appendix-A-6" class="pilcrow">¶</a></p>
+<p id="appendix-A-7">The intermediate's Subordinate Statement constrains <code>issuer</code> and
+requires <code>jwks_uri</code> (Section 6.1 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#appendix-A-7" class="pilcrow">¶</a></p>
+<div class="lang-json sourcecode" id="appendix-A-8">
 <pre>
 {
   "iss": "https://sector.example.org",
@@ -2228,251 +1678,81 @@ requires <code>jwks_uri</code> (Section 6.1 of <span>[<a href="#OIDF-FEDERATION"
     }
   }
 }
-</pre><a href="#appendix-A-9" class="pilcrow">¶</a>
+</pre><a href="#appendix-A-8" class="pilcrow">¶</a>
 </div>
-<p id="appendix-A-10"><strong>Verification.</strong> An ID-JAG from <code>https://idp.example.com</code> contains
+<p id="appendix-A-9"><strong>Verification.</strong> An ID-JAG from <code>https://idp.example.com</code> contains
 <code>email</code> set to <code>alice@example.com</code> and <code>email_verified</code> set to
-<code>true</code>. The Resource Authorization Server performs these checks.<a href="#appendix-A-10" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="appendix-A-11">
-<li id="appendix-A-11.1">
-          <p id="appendix-A-11.1.1">Validate the issuer's chain through <code>https://sector.example.org</code>
+<code>true</code>. The Resource Authorization Server performs these checks.<a href="#appendix-A-9" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="appendix-A-10">
+<li id="appendix-A-10.1">
+          <p id="appendix-A-10.1.1">Validate the issuer's chain through <code>https://sector.example.org</code>
 to <code>https://federation.example.org</code>. Apply the metadata policy
-and validate the required Trust Mark.<a href="#appendix-A-11.1.1" class="pilcrow">¶</a></p>
+and validate the required Trust Mark.<a href="#appendix-A-10.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-A-11.2">
-          <p id="appendix-A-11.2.1">Verify the ID-JAG signature using the JWK Set at the <code>jwks_uri</code>
+        <li id="appendix-A-10.2">
+          <p id="appendix-A-10.2.1">Verify the ID-JAG signature using the JWK Set at the <code>jwks_uri</code>
 in the resulting <code>openid_provider</code> metadata
-(<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#appendix-A-11.2.1" class="pilcrow">¶</a></p>
+(<a href="#trust-method-openid-federation" class="auto internal xref">Section 4</a>).<a href="#appendix-A-10.2.1" class="pilcrow">¶</a></p>
 </li>
-        <li id="appendix-A-11.3">
-          <p id="appendix-A-11.3.1">Check that the policy published by <code>example.com</code> authorizes
-<code>https://idp.example.com</code> under <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>.<a href="#appendix-A-11.3.1" class="pilcrow">¶</a></p>
+        <li id="appendix-A-10.3">
+          <p id="appendix-A-10.3.1">Check that the policy published by <code>example.com</code> authorizes
+<code>https://idp.example.com</code> under <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>.<a href="#appendix-A-10.3.1" class="pilcrow">¶</a></p>
 </li>
       </ol>
-<p id="appendix-A-12">Both categories pass. If the remaining grant and local access
-checks succeed, the server issues an access token.<a href="#appendix-A-12" class="pilcrow">¶</a></p>
-<p id="appendix-A-13">The server returns <code>invalid_grant</code> if no chain reaches the listed
+<p id="appendix-A-11">Both categories pass. If the remaining grant and local access
+checks succeed, the server issues an access token.<a href="#appendix-A-11" class="pilcrow">¶</a></p>
+<p id="appendix-A-12">The server returns <code>invalid_grant</code> if no chain reaches the listed
 anchor, the required Trust Mark is missing, the federation keys
 fail to verify the signature, or the domain policy omits the issuer.
 A separate key set from OAuth discovery cannot override a signature
-failure.<a href="#appendix-A-13" class="pilcrow">¶</a></p>
-<div id="trust-mark-requirement-without-an-issuer">
-<section id="appendix-A.1">
-        <h3 id="name-trust-mark-requirement-with">
-<a href="#appendix-A.1" class="section-number selfRef">A.1. </a><a href="#name-trust-mark-requirement-with" class="section-name selfRef">Trust Mark Requirement Without an Issuer</a>
-        </h3>
-<p id="appendix-A.1-1">Suppose the same policy omits <code>issuer</code> from its Trust Mark
-requirement.<a href="#appendix-A.1-1" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A.1-2">
-<pre>
-{
-  "method": "openid_federation",
-  "trust_anchors": ["https://federation.example.org"],
-  "trust_marks": [
-    { "trust_mark_type": "https://federation.example.org/tm/loa3" }
-  ]
-}
-</pre><a href="#appendix-A.1-2" class="pilcrow">¶</a>
-</div>
-<p id="appendix-A.1-3">The trust anchor publishes this claim in its Entity Configuration.<a href="#appendix-A.1-3" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-A.1-4">
-<pre>
-{
-  "trust_mark_issuers": {
-    "https://federation.example.org/tm/loa3": [
-      "https://federation.example.org",
-      "https://assurance.example.net"
-    ]
-  }
-}
-</pre><a href="#appendix-A.1-4" class="pilcrow">¶</a>
-</div>
-<p id="appendix-A.1-5">The leaf's Trust Mark qualifies because its <code>iss</code> appears in the
-array. A valid mark of that type from <code>https://assurance.example.net</code>
-also qualifies if its issuer's chain reaches the same anchor. A
-missing or empty array for this type would fail the requirement
-(<a href="#federation-members" class="auto internal xref">Section 3.1</a>).<a href="#appendix-A.1-5" class="pilcrow">¶</a></p>
-</section>
-</div>
-</section>
-</div>
-<div id="example-client-recognition">
-<section id="appendix-B">
-      <h2 id="name-client-recognition-walkthro">
-<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-client-recognition-walkthro" class="section-name selfRef">Client Recognition Walkthrough</a>
-      </h2>
-<p id="appendix-B-1">In this non-normative example, the agent platform
-<code>https://agent.example</code> presents an ID-JAG for <code>alice@example.com</code>
-from <code>https://idp.example.com</code>. The ID-JAG's <code>client_id</code> is
-<code>https://agent.example</code>. The platform has never contacted the
-Resource Authorization Server.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<p id="appendix-B-2"><strong>Trust Policy.</strong> The server requires all three categories.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-B-3">
-<pre>
-{
-  "resource_authorization_server": "https://api.saas.example",
-  "authorization_grant_profiles_supported": [
-    "urn:ietf:params:oauth:grant-profile:id-jag"
-  ],
-  "issuer_trust_methods": [
-    {
-      "method": "openid_federation",
-      "trust_anchors": ["https://federation.example.org"]
-    },
-    { "method": "domain_authorized_issuer" }
-  ],
-  "client_trust_methods": [
-    {
-      "method": "openid_federation_client",
-      "trust_anchors": ["https://federation.example.org"]
-    }
-  ],
-  "crit": ["client_trust_methods"]
-}
-</pre><a href="#appendix-B-3" class="pilcrow">¶</a>
-</div>
-<p id="appendix-B-4"><strong>Client metadata.</strong> The following excerpt comes from
-<code>https://agent.example/.well-known/openid-federation</code>.<a href="#appendix-B-4" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-B-5">
-<pre>
-{
-  "iss": "https://agent.example",
-  "sub": "https://agent.example",
-  "metadata": {
-    "oauth_client": {
-      "grant_types": ["urn:ietf:params:oauth:grant-type:jwt-bearer"],
-      "token_endpoint_auth_method": "private_key_jwt",
-      "jwks_uri": "https://agent.example/jwks.json"
-    }
-  },
-  "authority_hints": ["https://federation.example.org"]
-}
-</pre><a href="#appendix-B-5" class="pilcrow">¶</a>
-</div>
-<p id="appendix-B-6"><strong>First contact.</strong> The platform sends a token request. The JWTs
-are abbreviated and line breaks in the body are for display only.<a href="#appendix-B-6" class="pilcrow">¶</a></p>
-<div class="lang-http sourcecode" id="appendix-B-7">
-<pre>
-POST /token HTTP/1.1
-Host: api.saas.example
-Content-Type: application/x-www-form-urlencoded
-
-grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
-&amp;assertion=eyJ0eXAiOiJvYXV0aC1pZC1qYWcrand0Ii...
-&amp;client_id=https%3A%2F%2Fagent.example
-&amp;client_assertion_type=
-urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-&amp;client_assertion=eyJhbGciOiJFUzI1NiIsImtpZCI6...
-</pre><a href="#appendix-B-7" class="pilcrow">¶</a>
-</div>
-<p id="appendix-B-8">The client assertion has <code>typ</code> set to <code>client-authentication+jwt</code>
-(<span><a href="https://rfc-editor.org/rfc/rfc10070#section-4" class="relref">Section 4</a> of [<a href="#RFC10070" class="cite xref">RFC10070</a>]</span>) and the following claims.<a href="#appendix-B-8" class="pilcrow">¶</a></p>
-<div class="lang-json sourcecode" id="appendix-B-9">
-<pre>
-{
-  "iss": "https://agent.example",
-  "sub": "https://agent.example",
-  "aud": "https://api.saas.example",
-  "exp": 1793880000,
-  "jti": "c1f0..."
-}
-</pre><a href="#appendix-B-9" class="pilcrow">¶</a>
-</div>
-<p id="appendix-B-10"><strong>Processing.</strong> The Resource Authorization Server follows
-<a href="#client-recognition-processing" class="auto internal xref">Section 5.3</a>.<a href="#appendix-B-10" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="appendix-B-11">
-<li id="appendix-B-11.1">
-          <p id="appendix-B-11.1.1">Select and validate the default policy because it lists
-<code>openid_federation_client</code> and the <code>client_id</code> is an <code>https</code> URL.<a href="#appendix-B-11.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-B-11.2">
-          <p id="appendix-B-11.2.1">Validate the client's chain to <code>https://federation.example.org</code>.
-Use the <code>oauth_client</code> metadata to confirm <code>private_key_jwt</code>
-and obtain the JWK Set. Verify the client assertion, including
-its signature and sole audience <code>https://api.saas.example</code>.<a href="#appendix-B-11.2.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-B-11.3">
-          <p id="appendix-B-11.3.1">Recognize the authenticated client. Its metadata lists the
-JWT bearer grant and the policy requires no client Trust Marks.<a href="#appendix-B-11.3.1" class="pilcrow">¶</a></p>
-</li>
-        <li id="appendix-B-11.4">
-          <p id="appendix-B-11.4.1">Validate the ID-JAG, including its binding to the authenticated
-client. Authenticate <code>https://idp.example.com</code> through federation
-and check its authority for <code>example.com</code> under <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>. If
-the remaining access checks pass, issue an access token.<a href="#appendix-B-11.4.1" class="pilcrow">¶</a></p>
-</li>
-      </ol>
-<p id="appendix-B-12"><strong>Error precedence.</strong> Suppose the policy also requires a client
-Trust Mark. If the authenticated client lacks it and the ID-JAG
-has expired, the server returns <code>unauthorized_client</code>. Recognition
-fails before the server evaluates the ID-JAG
-(<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>).<a href="#appendix-B-12" class="pilcrow">¶</a></p>
-<p id="appendix-B-13"><strong>Later requests.</strong> The server evaluates each request even when
-it reuses the chain and keys (<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>).
-A cached chain can delay detection of lost membership. A new
-<code>kid</code> can trigger a rate-limited key refresh (<a href="#operational" class="auto internal xref">Section 6</a>).<a href="#appendix-B-13" class="pilcrow">¶</a></p>
-<p id="appendix-B-14"><strong>Registered clients.</strong> In this deployment, confidential clients
-with opaque identifiers receive a policy without
-<code>client_trust_methods</code> when they authenticate against a local
-registration. All other requests use the default policy above,
-including those that merely name a registered client or use an
-<code>https</code> identifier.<a href="#appendix-B-14" class="pilcrow">¶</a></p>
+failure.<a href="#appendix-A-12" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="questions">
-<section id="appendix-C">
+<section id="appendix-B">
       <h2 id="name-open-issues">
-<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
       </h2>
-<p id="appendix-C-1">This section is to be removed before publishing as an RFC.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-B-1">This section is to be removed before publishing as an RFC.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-C-2.1">
-          <p id="appendix-C-2.1.1"><strong>Client recognition beyond federation.</strong> Should the definitions
-of <code>client_recognition</code> and <code>client_trust_methods</code> move to
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> so other methods can use them without
-depending on federation? What evidence could identify a client
-named by DNS, as in <span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, or
-a client whose registered <code>client_id</code> differs from its federation
-Entity Identifier (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
-See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47">issue #47</a>.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-2.2">
-          <p id="appendix-C-2.2.1"><strong>Issuer-supplied trust chains.</strong> Should the server ignore a
+<li class="normal" id="appendix-B-2.1">
+          <p id="appendix-B-2.1.1"><strong>Issuer-supplied trust chains.</strong> Should the server ignore a
 <code>trust_chain</code> header in a grant or validate the supplied chain
-with the same age limit as a chain in a client assertion
-(<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
-See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">issue #77</a>.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+only if every Entity Statement was issued within the preceding
+24 hours?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">issue #77</a>.<a href="#appendix-B-2.1.1" class="pilcrow">¶</a></p>
 </li>
-        <li class="normal" id="appendix-C-2.3">
-          <p id="appendix-C-2.3.1"><strong>Trust Mark revocation.</strong> When revalidating a chain, should the
+        <li class="normal" id="appendix-B-2.2">
+          <p id="appendix-B-2.2.1"><strong>Trust Mark revocation.</strong> When revalidating a chain, should the
 server check a Trust Mark Issuer's published status endpoint even
 for a Trust Mark with an <code>exp</code> claim
 (<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>)?
-See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78">issue #78</a>.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78">issue #78</a>.<a href="#appendix-B-2.2.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
 </div>
 <div id="document-history">
-<section id="appendix-D">
+<section id="appendix-C">
       <h2 id="name-document-history">
-<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
-<p id="appendix-D-1">This non-normative appendix will be removed before publication.
+<p id="appendix-C-1">This non-normative appendix will be removed before publication.
 Numbers in parentheses refer to issues and pull requests in the
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
-<p id="appendix-D-2">-00<a href="#appendix-D-2" class="pilcrow">¶</a></p>
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-2">-00<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-D-3.1">
-          <p id="appendix-D-3.1.1">Initial version, split from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> (#38), with the
-OpenID Federation methods and walkthrough, updated for OpenID
-Federation 1.1 (#20), and client recognition (#32).<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
+<li class="normal" id="appendix-C-3.1">
+          <p id="appendix-C-3.1.1">Initial version, split from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> (#38), with the
+OpenID Federation method and walkthrough, updated for OpenID
+Federation 1.1 (#20). Client recognition (#32) is left to a
+separate document (#47).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
 </div>
 <div id="authors-addresses">
-<section id="appendix-E">
+<section id="appendix-D">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>

@@ -735,9 +735,9 @@ Server MUST use the address with its full A-label domain
 can link the wrong account.
 
 Namespace authorization for an earlier assertion does not carry
-over. If access depends on the namespace under which an account was
-established, the Resource Authorization Server MUST NOT grant that
-access unless namespace authorization for the current assertion,
+over. If access depends on a particular namespace, the Resource
+Authorization Server MUST NOT grant that access unless namespace
+authorization for the current assertion,
 under the Trust Policy or the local policy rule above, covers that
 namespace.
 

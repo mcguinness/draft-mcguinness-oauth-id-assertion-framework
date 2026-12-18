@@ -1272,50 +1272,68 @@ for a domain that never adopted DAI. Requiring the TXT record
 makes adoption explicit. A separate host lets an organization
 operate its policy independently of its public website.
 
-# Future Extensions {#future-extensions}
+# Open Questions {#future-extensions}
+{: removeInRFC="true"}
 
-These questions are open, and none of the extensions below is part
-of the lookup or verification procedure.
+Please discuss these questions on the OAuth mailing list
+(oauth@ietf.org). Each question links to its GitHub issue.
 
 ## Federation-Bound Issuer Authorization Policy
+{: toc="exclude"}
 
-Could a federation Entity Configuration authenticate the dedicated
-host's policy using a digest such as {{OIDF-WKB}}? A binding would
-need independent control of federation keys, a mapping from domain
-to entity, and rules for cache expiry and emergency revocation.
+How could a verifier bind a domain to a federation Entity and
+use a digest in its Entity Configuration ({{OIDF-WKB}}) to
+authenticate the dedicated host's policy?
+[Issue #89](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/89)
 
 ## Critical Directives for the DNS Record Form {#crit-dns-form}
+{: toc="exclude"}
 
-A new version token protects older consumers from unknown
-restrictions ({{iana-dii-directives}}). Would critical directives
-within a version justify an additional recognition rule?
+Could DNS records safely introduce new restrictions without a
+new version token ({{iana-dii-directives}}) if publishers could
+mark directives as critical?
+[Issue #90](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/90)
 
 ## Evaluation Reports
+{: toc="exclude"}
 
-Could aggregate reports like {{RFC9990}} help a domain owner
-diagnose rejections without revealing where users sign in
+Could aggregate reports like those in {{RFC9990}} help a domain
+owner diagnose rejections without revealing where users sign in
 ({{privacy}})?
+[Issue #10](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/10)
 
 ## Audience-Scoped Delegations
+{: toc="exclude"}
 
-A compromised issuer can target any Resource Authorization Server
-that trusts it (Section 7.4 of {{TRUST-FRAMEWORK}}). How could a
-domain restrict audiences when it cannot enumerate recipients and
-grant profiles interpret `aud` differently?
+A compromised issuer can target any server that trusts it
+(Section 7.4 of {{TRUST-FRAMEWORK}}). How could a domain restrict
+audiences when it cannot list every recipient and grant profiles
+interpret `aud` differently?
+[Issue #91](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/91)
 
 ## Email Verification Protocol Bridge {#email-verification-protocol-bridge}
+{: toc="exclude"}
 
 Could a separate method use `_email-verification` records safely?
-{{I-D.hardt-email-verification}} uses the email domain directly
-and names one issuer origin, whereas DAI uses the registrable
-domain and allows several issuers with paths and tenant
-restrictions.
+{{I-D.hardt-email-verification}} uses the email domain and one
+issuer origin. DAI uses the registrable domain and distinguishes
+issuer paths and tenants.
+[Issue #92](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/92)
 
-## Grant Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
+## Grant Issuer Discovery {#assertion-issuer-discovery-client-side}
+{: toc="exclude"}
 
-How would a client choose among unordered entries? A discovery
-procedure would also need to address disclosure of the user's
-domain before authentication.
+How could a client choose among unordered issuer entries without
+disclosing the user's domain before authentication?
+[Issue #93](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/93)
+
+## Stale Policies
+{: toc="exclude"}
+
+Should a Subject Authority be able to shorten the period during
+which a consumer can use a stale policy after a lookup failure
+({{cache-replacement}})?
+[Issue #6](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6)
 
 # End-to-End Example
 

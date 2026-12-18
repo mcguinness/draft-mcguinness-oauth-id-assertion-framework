@@ -63,6 +63,10 @@ informative:
     title: "OAuth Domain-Authorized Issuer Trust Method"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer/
     date: false
+  I-D.shankarlingam-oauth-agent-dns-link:
+    title: "Linking an Agent's DNS Name to its OAuth Client"
+    target: https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/
+    date: false
   I-D.ietf-oauth-client-id-metadata-document:
     title: "OAuth Client ID Metadata Document"
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/
@@ -875,6 +879,37 @@ with opaque identifiers receive a policy without
 registration. All other requests use the default policy above,
 including those that merely name a registered client or use an
 `https` identifier.
+
+# Open Questions {#questions}
+{: removeInRFC="true"}
+
+Please discuss these questions on the OAuth mailing list
+(oauth@ietf.org). Each question links to its GitHub issue.
+
+## Issuer-Supplied Trust Chains
+{: toc="exclude"}
+
+Should the server ignore a `trust_chain` header in a grant or
+validate the supplied chain with the same age limit as a chain
+in a client assertion ({{trust-method-openid-federation-client}})?
+[Issue #77](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77)
+
+## Trust Mark Revocation
+{: toc="exclude"}
+
+When revalidating a chain, should the server check a Trust Mark
+Issuer's published status endpoint even for a Trust Mark with an
+`exp` claim ({{federation-lookup-states}})?
+[Issue #78](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78)
+
+## Other Client Identifiers
+{: toc="exclude"}
+
+What evidence could identify a client named by DNS, as in
+{{I-D.shankarlingam-oauth-agent-dns-link}}, or a client whose
+registered `client_id` differs from its federation Entity
+Identifier ({{trust-method-openid-federation-client}})?
+[Issue #47](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47)
 
 # Document History
 

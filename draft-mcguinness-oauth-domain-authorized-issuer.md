@@ -333,8 +333,8 @@ conform to the grammar. A repeated `v=` is malformed.
 : Reserved for an extension that authenticates the policy with a
   pinned signing key. A consumer that does not implement such an
   extension MUST treat a response whose retained records contain
-  `key=` as Indeterminate. Such a response also ends use of any
-  cached policy ({{cache-replacement}}).
+  `key=` as Indeterminate and discard any cached policy
+  ({{dii-lookup}}, {{cache-replacement}}).
 
 Each record MUST contain at least one `uri=` or `issuer=`.
 Across the records retained by {{dii-lookup}}, more than one
@@ -431,6 +431,12 @@ and 4, and HTTPS-only lookup uses
    whose authority differs from `A` (Section 4.5 of
    {{TRUST-FRAMEWORK}}) without further validation. If none
    remain, the response is malformed.
+
+   If any remaining record contains `key=` and the consumer does
+   not implement an extension that defines it, the result is
+   Indeterminate. Discard any cached policy for `A` and stop
+   without an HTTPS fetch. This check precedes the validation
+   below.
 
    Validate all remaining records under {{dii-dns-record}},
    including the limit on distinct pointers. Any
@@ -600,14 +606,16 @@ denial, replaces the cached entry, or removes it if the result is
 not stored ({{freshness}}). Under HTTPS-only lookup, a valid DNS
 response without the default pointer is Negative
 ({{https-only-lookup}}) and so replaces the cached entry. A
-malformed response is Indeterminate and withdraws nothing.
+malformed response without `key=` is Indeterminate and withdraws
+nothing.
 
 A valid DNS response with recognized records also ends a cached
 policy's use if its `uri=` differs from the one used to retrieve
 that policy ({{conditional-revalidation}}), if it carries a `uri=`
-and the policy was built from inline records, or if it carries `key=`
-({{dii-dns-record}}). The consumer MUST discard such a policy, even
-if retrieval fails.
+and the policy was built from inline records. A response whose
+retained records contain `key=` ends it as well, even if the rest of
+the response is malformed ({{dii-lookup}}). The consumer MUST
+discard such a policy, even if retrieval fails.
 
 When DNS or the policy host fails or returns an unusable response,
 a consumer MAY use a cached Affirmative policy for up to one hour

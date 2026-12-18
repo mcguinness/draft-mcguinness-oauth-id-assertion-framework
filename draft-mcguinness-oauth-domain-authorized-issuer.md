@@ -483,7 +483,7 @@ Affirmative.
 | Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Method satisfied |
 | Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | Reject |
 | The TXT query at `_oauth-issuer-policy.{A}` returns NXDOMAIN, or NOERROR with no recognized records; under HTTPS-only lookup, also valid records without the default pointer | Negative | Reject |
-| Failed retrieval after a pointer change, or records containing `key=` | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
+| Failed retrieval after a pointer change, or a recognized record for `A` containing `key=` | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
 | Any other failure, including failure to resolve or reach the policy host | Indeterminate | Reject unless {{dii-caching}} permits cached evidence |
 
 A valid 304 retains the cached policy's state

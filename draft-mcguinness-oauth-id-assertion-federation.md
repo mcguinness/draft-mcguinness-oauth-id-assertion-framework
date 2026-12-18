@@ -190,8 +190,9 @@ remain Affirmative while the method fails, for example if the leaf
 lacks a permitted Entity Type, no key verifies the signature, or
 no valid Trust Mark meets a requirement.
 
-The lookup is Indeterminate if no qualifying key source is available,
-the key binding cannot be verified, or a required retrieval fails.
+Even when a validated chain reaches a listed trust anchor, the lookup
+is Indeterminate if no qualifying key source is available, the key
+binding cannot be verified, or a required retrieval fails.
 Such retrievals include keys, a Trust Mark Issuer's chain, and any
 Trust Mark Status response the server relies on. Section 5.3 of
 {{TRUST-FRAMEWORK}} limits all fetches, including those for Entity

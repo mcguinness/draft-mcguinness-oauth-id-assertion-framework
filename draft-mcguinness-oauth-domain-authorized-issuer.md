@@ -57,16 +57,8 @@ normative:
     date: false
 
 informative:
-  OIDF-WKB:
-    title: "OpenID Federation Well-Known Binding 1.0 - Draft 00"
-    target: https://openid.net/specs/openid-federation-well-known-binding-1_0.html
-    date: 2026-12-07
-    author:
-      - name: Dick Hardt
-        ins: D. Hardt
   RFC7033:
   RFC9989:
-  RFC9990:
   RFC8461:
   RFC8659:
   RFC8785:
@@ -1278,13 +1270,13 @@ operate its policy independently of its public website.
 Please discuss these questions on the OAuth mailing list
 (oauth@ietf.org). Each question links to its GitHub issue.
 
-## Federation-Bound Issuer Authorization Policy
+## Stale Policies
 {: toc="exclude"}
 
-How could a verifier bind a domain to a federation Entity and
-use a digest in its Entity Configuration ({{OIDF-WKB}}) to
-authenticate the dedicated host's policy?
-[Issue #89](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/89)
+Should a Subject Authority be able to shorten the period during
+which a consumer can use a stale policy after a lookup failure
+({{cache-replacement}})?
+[Issue #6](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6)
 
 ## Critical Directives for the DNS Record Form {#crit-dns-form}
 {: toc="exclude"}
@@ -1294,14 +1286,6 @@ new version token ({{iana-dii-directives}}) if publishers could
 mark directives as critical?
 [Issue #90](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/90)
 
-## Evaluation Reports
-{: toc="exclude"}
-
-Could aggregate reports like those in {{RFC9990}} help a domain
-owner diagnose rejections without revealing where users sign in
-({{privacy}})?
-[Issue #10](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/10)
-
 ## Audience-Scoped Delegations
 {: toc="exclude"}
 
@@ -1310,30 +1294,6 @@ A compromised issuer can target any server that trusts it
 audiences when it cannot list every recipient and grant profiles
 interpret `aud` differently?
 [Issue #91](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/91)
-
-## Email Verification Protocol Bridge {#email-verification-protocol-bridge}
-{: toc="exclude"}
-
-Could a separate method use `_email-verification` records safely?
-{{I-D.hardt-email-verification}} uses the email domain and one
-issuer origin. DAI uses the registrable domain and distinguishes
-issuer paths and tenants.
-[Issue #92](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/92)
-
-## Grant Issuer Discovery {#assertion-issuer-discovery-client-side}
-{: toc="exclude"}
-
-How could a client choose among unordered issuer entries without
-disclosing the user's domain before authentication?
-[Issue #93](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/93)
-
-## Stale Policies
-{: toc="exclude"}
-
-Should a Subject Authority be able to shorten the period during
-which a consumer can use a stale policy after a lookup failure
-({{cache-replacement}})?
-[Issue #6](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6)
 
 # End-to-End Example
 

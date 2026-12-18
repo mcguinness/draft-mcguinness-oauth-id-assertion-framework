@@ -1918,7 +1918,7 @@ Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">Reject</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Failed retrieval after a pointer change, or records containing <code>key=</code>
+              <td class="text-left" rowspan="1" colspan="1">Failed retrieval after a pointer change, or a recognized record for <code>A</code> containing <code>key=</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
               <td class="text-left" rowspan="1" colspan="1">Discard the cached policy and reject (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
@@ -2495,9 +2495,10 @@ Controller, and a Reference.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
 and duplicates. A directive that narrows authorization <span class="bcp14">MUST NOT</span> be
 registered unless its specification defines a new version token,
 because older consumers would otherwise ignore the restriction. The
-reserved <code>key</code> directive is the exception: consumers of this version
-treat it as Indeterminate (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>), so an extension can
-define it under the same version token.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
+reserved <code>key</code> directive is an exception because consumers
+implementing this specification treat it as Indeterminate
+(<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>). An extension defining <code>key</code> needs to account
+for earlier implementations that ignore it.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 <p id="section-12.4-3">For the initial entries the Change Controller is the IETF and the
 Reference is <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a> of this document.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
 <table class="center" id="table-4">

@@ -1854,7 +1854,8 @@ failure causes retrieval to fail.<a href="#section-4.1.1-1" class="pilcrow">¶</
 200, a media type of <code>application/json</code> or a type with the <code>+json</code>
 suffix, and a parseable body within the client's size limit.
 That limit <span class="bcp14">MUST</span> allow at least 64 KiB. Clients <span class="bcp14">MUST NOT</span> act on a
-policy they cannot retrieve and validate.<a href="#section-4.1.1-2" class="pilcrow">¶</a></p>
+policy they cannot retrieve and validate, and proceed as if no
+policy were advertised (<a href="#client-processing" class="auto internal xref">Section 5.1</a>).<a href="#section-4.1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2038,8 +2039,9 @@ extraction failure.<a href="#section-4.5-2" class="pilcrow">¶</a></p>
           </h4>
 <p id="section-4.5.1-1">For <code>alice@sales.example.com</code>, the Subject Authority is
 <code>example.com</code>, while account linking retains <code>sales.example.com</code>.<a href="#section-4.5.1-1" class="pilcrow">¶</a></p>
-<p id="section-4.5.1-2">For the <code>email</code> format (<span><a href="https://rfc-editor.org/rfc/rfc9493#section-3.2.2" class="relref">Section 3.2.2</a> of [<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>), consumers
-<span class="bcp14">MUST</span> apply the following steps to the top-level <code>email</code> claim.
+<p id="section-4.5.1-2">For the <code>email</code> format (<span><a href="https://rfc-editor.org/rfc/rfc9493#section-3.2.2" class="relref">Section 3.2.2</a> of [<a href="#RFC9493" class="cite xref">RFC9493</a>]</span>), the Resource
+Authorization Server <span class="bcp14">MUST</span> apply the following steps to the top-level
+<code>email</code> claim.
 If any step fails, the identifier is invalid, but the claim still
 counts as present for the format check in step 2 of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-4.5.1-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-4.5.1-3">
@@ -2074,7 +2076,7 @@ public suffix or only the implicit default rule matches.<a href="#section-4.5.1-
           </h4>
 <p id="section-4.5.2-1">Different PSL snapshots can select different authorities for the
 same address. Consumers <span class="bcp14">SHOULD</span> use a snapshot no older than 30 days.
-Verifiers that need identical results <span class="bcp14">SHOULD</span> agree on a snapshot.<a href="#section-4.5.2-1" class="pilcrow">¶</a></p>
+Parties that need identical results <span class="bcp14">SHOULD</span> agree on a snapshot.<a href="#section-4.5.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="subdomain-authority">
@@ -2349,8 +2351,9 @@ under different grant profiles identify the same subject.<a href="#section-6-4" 
 <p id="section-6.1-1">The profile identifier is <code>urn:ietf:params:oauth:grant-profile:id-jag</code>.
 The Resource Authorization Server recognizes an ID-JAG by its <code>typ</code>
 header parameter value, <code>oauth-id-jag+jwt</code> (Section 3.1 of
-<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>). Section 4.4 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> governs the token request and
-assertion validation. For the issuer trust check in Section 4.4.1 of
+<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>), compared as specified in <span><a href="https://rfc-editor.org/rfc/rfc7515#section-4.1.9" class="relref">Section 4.1.9</a> of [<a href="#RFC7515" class="cite xref">RFC7515</a>]</span>.
+Section 4.4 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> governs the token request and assertion
+validation. For the issuer trust check in Section 4.4.1 of
 <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, the Resource Authorization Server applies
 <a href="#key-binding" class="auto internal xref">Section 5.4</a>, locating <code>jwks_uri</code> under Section 7.1 of
 <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, and the Trust Methods in step 4 of <a href="#rasp" class="auto internal xref">Section 5.2</a>.<a href="#section-6.1-1" class="pilcrow">¶</a></p>
@@ -2484,7 +2487,9 @@ withdrawal does not revoke outstanding assertions or tokens
 <a href="#section-7.5" class="section-number selfRef">7.5. </a><a href="#name-policy-document-integrity" class="section-name selfRef">Policy Document Integrity</a>
         </h3>
 <p id="section-7.5-1">The Resource Authorization Server <span class="bcp14">MUST</span> serve its Trust Policy
-over HTTPS with TLS server authentication. Substitution can mislead
+over HTTPS with TLS server authentication and the media type
+<code>application/json</code>, and <span class="bcp14">SHOULD</span> keep it within the 64 KiB that every
+client accepts (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>). Substitution can mislead
 a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.<a href="#section-7.5-1" class="pilcrow">¶</a></p>
 <p id="section-7.5-2">An Issuer Authorization Policy directly affects acceptance, and its
@@ -2773,7 +2778,7 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
 <dl class="references">
 <dt id="ID-JAG">[ID-JAG]</dt>
         <dd>
-<span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/">https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/</a>&gt;</span>. </dd>
+<span class="refAuthor">Parecki, A.</span>, <span class="refAuthor">McGuinness, K.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-identity-assertion-authz-grant-06</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="OIDC-CORE">[OIDC-CORE]</dt>
         <dd>
@@ -2790,6 +2795,10 @@ expected to register them here.<a href="#section-10.5-2" class="pilcrow">¶</a><
 <dt id="RFC6749">[RFC6749]</dt>
         <dd>
 <span class="refAuthor">Hardt, D., Ed.</span>, <span class="refTitle">"The OAuth 2.0 Authorization Framework"</span>, <span class="seriesInfo">RFC 6749</span>, <span class="seriesInfo">DOI 10.17487/RFC6749</span>, <time datetime="2012-10" class="refDate">October 2012</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6749">https://www.rfc-editor.org/rfc/rfc6749</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC7515">[RFC7515]</dt>
+        <dd>
+<span class="refAuthor">Jones, M.</span>, <span class="refAuthor">Bradley, J.</span>, and <span class="refAuthor">N. Sakimura</span>, <span class="refTitle">"JSON Web Signature (JWS)"</span>, <span class="seriesInfo">RFC 7515</span>, <span class="seriesInfo">DOI 10.17487/RFC7515</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7515">https://www.rfc-editor.org/rfc/rfc7515</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC7519">[RFC7519]</dt>
         <dd>
@@ -3014,18 +3023,26 @@ guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21). Remov
           <p id="appendix-C-3.3.1">Discover the Trust Policy only through authorization server
 metadata, removing the Protected Resource Metadata parameter and
 the well-known URI (#49). Reject a policy with any invalid
-recognized member.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+recognized member. Keep client redirects within the advertised
+URI's origin, and serve the policy as JSON within 64 KiB.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Revise Trust Method categories, their combination, and the three
-lookup states. A namespace method classifies an explicit denial
-as Affirmative (#46). Prohibit published waivers (#22), allow at
-most one namespace method (#49), and prohibit fallback within it
-(#46).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Replace the Authority Delegation Model and its terms (Authority
+Holder, Delegate, Delegation Artifact, Validator, Bounded
+Transitivity) with Trust Method categories. Revise their
+combination and the three lookup states. A namespace method
+classifies an explicit denial as Affirmative (#46). Prohibit
+published waivers (#22), allow at most one namespace method
+(#49), and prohibit fallback within it (#46), where -00
+prohibited fallback for every category; issuer authentication
+accepts any listed source. Require Trust Method specifications
+to define evidence lifetimes and stale use.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
           <p id="appendix-C-3.5.1">Define five processing steps with <code>invalid_grant</code> as the default
-error in steps 1 through 4. Recommend early client
+error in steps 1 through 4, unless the grant profile, a listed
+category, or the failed method specifies another. Recommend early
+client
 authentication (#28) and signature verification before namespace
 lookups, never retry a failed assertion under another grant, and
 withhold trust evaluation details from every client (#34). Make
@@ -3041,7 +3058,9 @@ authorization for access that depends on a namespace.<a href="#appendix-C-3.6.1"
         <li class="normal" id="appendix-C-3.7">
           <p id="appendix-C-3.7.1">Add outbound fetch limits and bind verification keys to <code>iss</code>
 (#27, #46). Recommend keeping full Subject Identifiers out of
-URLs, logs, and telemetry.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+URLs, logs, and telemetry. Remove the requirement that
+deployments needing synchronous revocation use token revocation,
+introspection, or short assertion lifetimes.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.8">
           <p id="appendix-C-3.8.1">Relate the framework to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, which leaves trust in the

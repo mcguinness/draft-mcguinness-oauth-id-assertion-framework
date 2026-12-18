@@ -2002,8 +2002,10 @@ In the Negative and Indeterminate cases, consumers <span class="bcp14">MUST NOT<
 over HTTPS. Stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.1.3" class="pilcrow">¶</a></p>
 </li>
         <li id="section-6-2.2">
-          <p id="section-6-2.2.1">Split each recognized record at <code>;</code> and check <code>authority=</code>
-before validating other directives. A missing or repeated
+          <p id="section-6-2.2.1">Split each recognized record at <code>;</code> into directives, removing
+optional whitespace and comparing names without regard to ASCII
+case (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>), and check <code>authority=</code> before
+validating other directives. A missing or repeated
 <code>authority=</code> makes the response malformed. Discard records
 whose authority differs from <code>A</code> (Section 4.5 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>) without further validation. If none
@@ -2305,9 +2307,10 @@ denial so that a new authorization takes effect promptly.<a href="#section-8.4-1
 <p id="section-8.4-2">Consumers <span class="bcp14">MAY</span> briefly cache Indeterminate results to limit retries.
 At most five minutes is <span class="bcp14">RECOMMENDED</span>. A cached failure <span class="bcp14">MUST NOT</span>
 serve as a policy. Consumers <span class="bcp14">MUST NOT</span> cache an Indeterminate result
-caused by a per-request limit, such as the fetch budget (Section 5.3
-of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), for use by other requests, because the
-requester can exhaust that limit before the lookup.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
+caused by a local limit, such as the fetch budget (Section 5.3 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>) or a rate limit (<a href="#dos-ssrf" class="auto internal xref">Section 9.10</a>), for use by
+other requests, because a requester can exhaust that limit before
+the lookup.<a href="#section-8.4-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="withdrawal-latency">
@@ -2954,7 +2957,7 @@ File extension(s): N/A; Macintosh file type code(s): N/A<a href="#section-12.6-2
 <dl class="references">
 <dt id="ID-JAG">[ID-JAG]</dt>
         <dd>
-<span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/">https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/</a>&gt;</span>. </dd>
+<span class="refAuthor">Parecki, A.</span>, <span class="refAuthor">McGuinness, K.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-identity-assertion-authz-grant-06</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC1035">[RFC1035]</dt>
         <dd>
@@ -3285,31 +3288,36 @@ Numbers in parentheses refer to issues and pull requests in the
 <li class="normal" id="appendix-C-3.1">
           <p id="appendix-C-3.1.1">Follow the split and renames in <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>. Move signed
 policies, the <code>issuer-authorization-policy+jwt</code> registration,
-and shared-host guidance here (#21). Adopt the Grant Issuer term,
-and limit each Trust Policy to one namespace method.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+and shared-host guidance here (#21), relaxing the shared-host
+requirement for signed policies to a recommendation. Adopt the
+Grant Issuer term, and limit each Trust Policy to one namespace
+method.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
           <p id="appendix-C-3.2.1">Require DNS opt-in for both modes, use the dedicated host for
 HTTPS-only lookup, and prohibit redirects (#23). Remove monitor
 mode (#22). Make the DNS ABNF normative. In HTTPS-only mode, a
 valid record set without the default pointer is Negative (#34,
-#46). Forbid queries in OAuth issuer identifiers and userinfo in
-pointers (#34).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+#46). After a DNS pointer, HTTP 404 or 410 is Indeterminate
+rather than Negative. Forbid queries in OAuth issuer identifiers
+and userinfo in pointers (#34).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
           <p id="appendix-C-3.3.1">Limit a published document to 100 entries and protect consumers
 against unknown restrictions (#27), requiring a narrowing member
 to be named in <code>crit</code>. Make member syntax strict. Require
-matching tenants under every grant profile (#26, #34) and a
-<code>valid_from</code> earlier than <code>valid_until</code>. Accept every registered
+matching tenants under every grant profile (#26, #34), so an
+entry without <code>tenant</code> matches only an assertion without it, and
+a <code>valid_from</code> earlier than <code>valid_until</code>. Accept every registered
 extraction procedure whose Subject Authority is a DNS domain,
 and authorize only <code>email</code> unless an entry lists other formats.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
           <p id="appendix-C-3.4.1">Recommend <code>Ed25519</code> over the deprecated <code>EdDSA</code>, and add <code>key=</code>
 and rollover (#24). Recommend pinning for critical signatures
-and DNSSEC for the records (#46), and require consumers to
-validate DNSSEC. Reject a policy whose supplied signature a
+(#46), and require consumers to validate DNSSEC, processing
+Secure and Insecure answers, including a <code>key=</code> pin from an
+Insecure answer. Reject a policy whose supplied signature a
 consumer processes and cannot verify, or whose <code>iat</code> is in the
 future or <code>exp</code> does not follow <code>iat</code>. Require a processed
 signature to cover every decision-affecting member.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
@@ -3323,11 +3331,16 @@ highest accepted <code>iat</code> for the full replay window (#34, #46).
 Require increasing issuance times. Discard cached policies on
 withdrawal of the HTTPS-only opt-in (#54), a changed pointer, or
 <code>key=</code> requirements the policy does not meet, and discard an
-inline cache when a pointer appears.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+inline cache when a pointer appears. Allow a minimum freshness
+lifetime of up to five minutes.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Use cached evidence only where it meets the current request, and
-define which failures allow stale use. Evict on an Affirmative or
+          <p id="appendix-C-3.6.1">Allow stale use for up to one hour after freshness ends, rather
+than only of a fresh cached policy, use cached evidence only
+where it meets the current request, and define which failures
+allow stale use. Do not share an Indeterminate result caused by
+a local limit. Replace the general determinism requirement with
+specific selection and conflict rules. Evict on an Affirmative or
 Negative result that is not stored, and classify only complete
 DNS answers. Cap signed-policy clock skew at five minutes and
 compare <code>typ</code> as RFC 7515 specifies.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
@@ -3337,9 +3350,10 @@ compare <code>typ</code> as RFC 7515 specifies.<a href="#appendix-C-3.6.1" class
 verification, and failure handling, summarize lookup outcomes in
 a table, and add DNS record and signed-policy examples. Use
 example namespaces with explicit public suffix rules
-(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Clarify related
-mechanisms (#29) and present future extensions as open questions.
-Move the design rationale to the tracker (#95).<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Move the design rationale
+and the related-mechanism comparison (#29) to the tracker (#95),
+and the future extensions to the tracker, keeping three open
+questions.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

@@ -1358,57 +1358,65 @@ metadata validation rules still apply.<a href="#section-3.2-3" class="pilcrow">�
 <span class="break"></span><dl class="dlParallel" id="section-3.3-2">
           <dt id="section-3.3-2.1">Affirmative:</dt>
           <dd style="margin-left: 1.5em" id="section-3.3-2.2">
-            <p id="section-3.3-2.2.1">A validated chain reaches a listed trust anchor.<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
+            <p id="section-3.3-2.2.1">A validated chain reaches a listed trust anchor, and every
+retrieval the method requires succeeds.<a href="#section-3.3-2.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.3-2.3">Negative:</dt>
           <dd style="margin-left: 1.5em" id="section-3.3-2.4">
             <p id="section-3.3-2.4.1">Fetching the leaf's Entity Configuration returns HTTP 404 or
-410, the leaf's chains validate but none reaches a listed anchor,
-or every Superior in the leaf's <code>authority_hints</code> returns
+410, every Superior in the leaf's <code>authority_hints</code> returns
 <code>not_found</code> for the leaf at its fetch endpoint (Sections 8.1.2
-and 8.9 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
+and 8.9 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>), or every path through the
+leaf's <code>authority_hints</code> resolves and none reaches a listed
+anchor.<a href="#section-3.3-2.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-3.3-2.5">Indeterminate:</dt>
           <dd style="margin-left: 1.5em" id="section-3.3-2.6">
             <p id="section-3.3-2.6.1">Any other failure to obtain or validate the chain, including a
-timeout, unavailable verification key, or expired statement that
-cannot be refreshed.<a href="#section-3.3-2.6.1" class="pilcrow">¶</a></p>
+timeout, a path that fails to resolve or is not followed because
+of a limit, an unavailable verification key, or an expired
+statement that cannot be refreshed.<a href="#section-3.3-2.6.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
-<p id="section-3.3-3">Only an Affirmative chain can satisfy the method. A chain can
+<p id="section-3.3-3">A chain that satisfies all requirements of this method is
+sufficient. Failure to resolve another candidate chain does not
+invalidate that result (<a href="#federation-chain-requirements" class="auto internal xref">Section 3.2</a>).<a href="#section-3.3-3" class="pilcrow">¶</a></p>
+<p id="section-3.3-4">Only an Affirmative chain can satisfy the method. A chain can
 remain Affirmative while the method fails, for example if the leaf
 lacks a permitted Entity Type, no key verifies the signature, or
-no valid Trust Mark meets a requirement.<a href="#section-3.3-3" class="pilcrow">¶</a></p>
-<p id="section-3.3-4">Even when a validated chain reaches a listed trust anchor, the lookup
-is Indeterminate if no qualifying key source is available, the key
-binding cannot be verified, or a required retrieval fails.
+no valid Trust Mark meets a requirement.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+<p id="section-3.3-5">The lookup is Indeterminate if no qualifying key source is available,
+the key binding cannot be verified, or a required retrieval fails.
 Such retrievals include keys, a Trust Mark Issuer's chain, and any
 Trust Mark Status response the server relies on. Section 5.3 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> limits all fetches, including those for Entity
-Configurations and statements reached through <code>authority_hints</code>.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
-<p id="section-3.3-5">The server resolves the chain before it can verify the assertion's
+Configurations and statements reached through <code>authority_hints</code>.<a href="#section-3.3-5" class="pilcrow">¶</a></p>
+<p id="section-3.3-6">The server resolves the chain before it can verify the assertion's
 signature, so the unverified <code>iss</code> and the leaf's <code>authority_hints</code>
 select these fetches. The server <span class="bcp14">MUST</span> limit the number of
 <code>authority_hints</code> it follows and <span class="bcp14">MUST</span> apply a global rate limit to
-chain resolution (see Section 18.1 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#section-3.3-5" class="pilcrow">¶</a></p>
-<p id="section-3.3-6">Cache Entity Statements only until their own <code>exp</code>, subject to the
+chain resolution (see Section 18.1 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#section-3.3-6" class="pilcrow">¶</a></p>
+<p id="section-3.3-7">Cache Entity Statements only until their own <code>exp</code>, subject to the
 Resource Authorization Server's local cache limit. The server
 <span class="bcp14">MUST NOT</span> use a cached chain past its earliest <code>exp</code> (Section 10.4
 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>), or any cached Entity Statement or key set
 more than 24 hours after its own retrieval. Building a chain from
 cached statements does not restart that period. No Indeterminate
 outcome permits stale use, and an Indeterminate lookup never extends
-these limits (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). A Negative
-result ends use of any cached chain and key set for the leaf, and of
-any cached Entity Statement whose <code>sub</code> is the leaf.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
-<p id="section-3.3-7">Whenever the server revalidates a chain, it <span class="bcp14">MUST</span> revalidate
+these limits (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). An HTTP 404 or
+410 for the leaf's Entity Configuration, or <code>not_found</code> from every
+Superior, ends use of any cached chain and key set for the leaf, and
+of any cached Entity Statement whose <code>sub</code> is the leaf. A Negative
+result because no chain reaches a listed anchor applies only to the
+policy being evaluated.<a href="#section-3.3-7" class="pilcrow">¶</a></p>
+<p id="section-3.3-8">Whenever the server revalidates a chain, it <span class="bcp14">MUST</span> revalidate
 each Trust Mark it relies on. For a Trust Mark without <code>exp</code>, this
 includes checking the issuer's Trust Mark Status endpoint if
 published (Section 8.4 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>). A Trust Mark cannot
-be used past its own <code>exp</code>.<a href="#section-3.3-7" class="pilcrow">¶</a></p>
+be used past its own <code>exp</code>.<a href="#section-3.3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1623,7 +1631,7 @@ Trust Methods registry (Section 10.3 of <span>[<a href="#TRUST-FRAMEWORK" class=
 <dd class="break"></dd>
 <dt id="ID-JAG">[ID-JAG]</dt>
         <dd>
-<span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/">https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/</a>&gt;</span>. </dd>
+<span class="refAuthor">Parecki, A.</span>, <span class="refAuthor">McGuinness, K.</span>, and <span class="refAuthor">B. Campbell</span>, <span class="refTitle">"Identity Assertion JWT Authorization Grant"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-oauth-identity-assertion-authz-grant-06</span>, <time datetime="2026-10-30" class="refDate">30 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06">https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="OIDF-WKB">[OIDF-WKB]</dt>
         <dd>

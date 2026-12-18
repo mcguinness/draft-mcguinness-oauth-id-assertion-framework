@@ -108,7 +108,7 @@ For `jwks_uri`, the chain authenticates the URI. The JWK Set itself
 relies on HTTPS unless separately bound
 ({{trust-method-openid-federation}}).
 
-## Members {#federation-members}
+## Parameters {#federation-members}
 
 The method takes these parameters in addition to `method`.
 

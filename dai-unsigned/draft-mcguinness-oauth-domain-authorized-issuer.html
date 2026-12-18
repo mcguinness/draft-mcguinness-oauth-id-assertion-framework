@@ -1710,8 +1710,8 @@ It can occur multiple times within and across records.<a href="#section-5.3-6.6.
             <p id="section-5.3-6.8.1">Reserved for an extension that authenticates the policy with a
 pinned signing key. A consumer that does not implement such an
 extension <span class="bcp14">MUST</span> treat a response whose retained records contain
-<code>key=</code> as Indeterminate. Such a response also ends use of any
-cached policy (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>).<a href="#section-5.3-6.8.1" class="pilcrow">¶</a></p>
+<code>key=</code> as Indeterminate and discard any cached policy
+(<a href="#dii-lookup" class="auto internal xref">Section 6</a>, <a href="#cache-replacement" class="auto internal xref">Section 8.3</a>).<a href="#section-5.3-6.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -1832,10 +1832,16 @@ whose authority differs from <code>A</code> (Section 4.5 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>) without further validation. If none
 remain, the response is malformed.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
 <p id="section-6-2.2.2">
+If any remaining record contains <code>key=</code> and the consumer does
+not implement an extension that defines it, the result is
+Indeterminate. Discard any cached policy for <code>A</code> and stop
+without an HTTPS fetch. This check precedes the validation
+below.<a href="#section-6-2.2.2" class="pilcrow">¶</a></p>
+<p id="section-6-2.2.3">
 Validate all remaining records under <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>,
 including the limit on distinct pointers. Any
 violation makes the response malformed. A malformed response
-is Indeterminate: stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.2.2" class="pilcrow">¶</a></p>
+is Indeterminate: stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.2.3" class="pilcrow">¶</a></p>
 </li>
         <li id="section-6-2.3">
           <p id="section-6-2.3.1">If any validated record contains <code>uri=</code>, fetch the policy
@@ -2076,13 +2082,15 @@ denial, replaces the cached entry, or removes it if the result is
 not stored (<a href="#freshness" class="auto internal xref">Section 8.1</a>). Under HTTPS-only lookup, a valid DNS
 response without the default pointer is Negative
 (<a href="#https-only-lookup" class="auto internal xref">Section 6.1</a>) and so replaces the cached entry. A
-malformed response is Indeterminate and withdraws nothing.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
+malformed response without <code>key=</code> is Indeterminate and withdraws
+nothing.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
 <p id="section-8.3-2">A valid DNS response with recognized records also ends a cached
 policy's use if its <code>uri=</code> differs from the one used to retrieve
 that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), if it carries a <code>uri=</code>
-and the policy was built from inline records, or if it carries <code>key=</code>
-(<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>). The consumer <span class="bcp14">MUST</span> discard such a policy, even
-if retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
+and the policy was built from inline records. A response whose
+retained records contain <code>key=</code> ends it as well, even if the rest of
+the response is malformed (<a href="#dii-lookup" class="auto internal xref">Section 6</a>). The consumer <span class="bcp14">MUST</span>
+discard such a policy, even if retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 <p id="section-8.3-3">When DNS or the policy host fails or returns an unusable response,
 a consumer <span class="bcp14">MAY</span> use a cached Affirmative policy for up to one hour
 after freshness ends, within the absolute age limit. Stale use is

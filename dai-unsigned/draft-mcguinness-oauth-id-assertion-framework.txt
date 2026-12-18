@@ -321,8 +321,7 @@ Table of Contents
    Decision-affecting member:  A policy member that can affect
       acceptance of an assertion.  Registered members are decision-
       affecting unless their registration says otherwise or they serve
-      only to record publication time or carry a signature over other
-      members.
+      only to record publication time.
 
 3.  Trust Model
 
@@ -954,8 +953,9 @@ Table of Contents
    but the Resource Authorization Server enforces its own copy.
 
    An Issuer Authorization Policy directly affects acceptance, and its
-   method defines integrity protection; [DAI] relies on DNSSEC and TLS
-   (Section 9 of [DAI]).
+   method defines integrity protection; [DAI] defines the DNS and HTTPS
+   integrity requirements for its publication channels (Section 9 of
+   [DAI]).
 
 7.6.  Downgrade Attacks
 

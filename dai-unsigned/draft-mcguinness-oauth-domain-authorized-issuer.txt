@@ -378,8 +378,8 @@ Table of Contents
    key=VALUE  Reserved for an extension that authenticates the policy
       with a pinned signing key.  A consumer that does not implement
       such an extension MUST treat a response whose retained records
-      contain key= as Indeterminate.  Such a response also ends use of
-      any cached policy (Section 8.3).
+      contain key= as Indeterminate and discard any cached policy
+      (Section 6, Section 8.3).
 
    Each record MUST contain at least one uri= or issuer=. Across the
    records retained by Section 6, more than one distinct uri= makes the
@@ -467,6 +467,11 @@ Table of Contents
        malformed.  Discard records whose authority differs from A
        (Section 4.5 of [TRUST-FRAMEWORK]) without further validation.
        If none remain, the response is malformed.
+
+       If any remaining record contains key= and the consumer does not
+       implement an extension that defines it, the result is
+       Indeterminate.  Discard any cached policy for A and stop without
+       an HTTPS fetch.  This check precedes the validation below.
 
        Validate all remaining records under Section 5.3, including the
        limit on distinct pointers.  Any violation makes the response
@@ -665,14 +670,16 @@ Table of Contents
    replaces the cached entry, or removes it if the result is not stored
    (Section 8.1).  Under HTTPS-only lookup, a valid DNS response without
    the default pointer is Negative (Section 6.1) and so replaces the
-   cached entry.  A malformed response is Indeterminate and withdraws
-   nothing.
+   cached entry.  A malformed response without key= is Indeterminate and
+   withdraws nothing.
 
    A valid DNS response with recognized records also ends a cached
    policy's use if its uri= differs from the one used to retrieve that
    policy (Section 8.2), if it carries a uri= and the policy was built
-   from inline records, or if it carries key= (Section 5.3).  The
-   consumer MUST discard such a policy, even if retrieval fails.
+   from inline records.  A response whose retained records contain key=
+   ends it as well, even if the rest of the response is malformed
+   (Section 6).  The consumer MUST discard such a policy, even if
+   retrieval fails.
 
    When DNS or the policy host fails or returns an unusable response, a
    consumer MAY use a cached Affirmative policy for up to one hour after

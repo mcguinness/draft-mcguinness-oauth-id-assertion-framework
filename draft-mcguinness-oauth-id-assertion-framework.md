@@ -624,16 +624,20 @@ the Resource Authorization Server enforces its own configuration.
 To select a Grant Issuer, the client follows these steps.
 
 1. Discover the Resource Authorization Server's metadata {{RFC8414}}.
-2. Check that `authorization_grant_profiles_supported` lists the
-   desired profile (Section 7.2 of {{ID-JAG}}).
+2. If the metadata includes `authorization_grant_profiles_supported`,
+   check that it lists the desired profile (Section 7.2 of {{ID-JAG}}).
 3. Retrieve the advertised Trust Policy ({{metadata-publication}})
    and check that its `authorization_grant_profiles_supported` lists
    the desired profile.
-4. Determine whether an available issuer can satisfy the policy
-   ({{combination-rule}}).
+4. Choose an issuer that the client expects to satisfy the policy
+   ({{combination-rule}}). The client might not know the subject's
+   namespace before authentication, so this choice is advisory.
 5. Check that the issuer can supply any required Subject Identifier
    in a format the policy accepts.
 6. Request the assertion from that issuer.
+
+If the metadata has no `grant_issuer_trust_policy_uri`, the client
+skips steps 3 through 5 and chooses an issuer by configuration.
 
 The policy does not guarantee acceptance of any particular assertion.
 

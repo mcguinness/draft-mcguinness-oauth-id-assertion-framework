@@ -185,6 +185,10 @@ Indeterminate:
   of a limit, an unavailable verification key, or an expired
   statement that cannot be refreshed.
 
+A chain that satisfies all requirements of this method is
+sufficient. Failure to resolve another candidate chain does not
+invalidate that result ({{federation-chain-requirements}}).
+
 Only an Affirmative chain can satisfy the method. A chain can
 remain Affirmative while the method fails, for example if the leaf
 lacks a permitted Entity Type, no key verifies the signature, or

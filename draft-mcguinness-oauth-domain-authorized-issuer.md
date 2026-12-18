@@ -552,8 +552,10 @@ and 4, and HTTPS-only lookup uses
    In the Negative and Indeterminate cases, consumers MUST NOT fetch
    over HTTPS. Stop and apply {{dii-failures}}.
 
-2. Split each recognized record at `;` and check `authority=`
-   before validating other directives. A missing or repeated
+2. Split each recognized record at `;` into directives, removing
+   optional whitespace and comparing names without regard to ASCII
+   case ({{dii-dns-record}}), and check `authority=` before
+   validating other directives. A missing or repeated
    `authority=` makes the response malformed. Discard records
    whose authority differs from `A` (Section 4.5 of
    {{TRUST-FRAMEWORK}}) without further validation. If none

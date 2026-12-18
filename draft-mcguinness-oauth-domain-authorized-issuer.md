@@ -1050,7 +1050,7 @@ Change Controller:
 Reference:
 : This document
 
-## Issuer Authorization Policy Directives Registry {#iana-dii-directives}
+## OAuth Issuer Authorization Policy DNS Directives Registry {#iana-dii-directives}
 
 IANA is requested to create the "OAuth Issuer Authorization Policy
 DNS Directives" registry in the "OAuth Parameters" group under
@@ -1075,7 +1075,7 @@ Reference is {{dii-dns-record}} of this document.
 | `key` | Signing key thumbprint for a pointer |
 | `issuer` | Authorized Grant Issuer identifier |
 
-## Issuer Authorization Policy Members Registry {#iana-dii-members}
+## OAuth Issuer Authorization Policy Members Registry {#iana-dii-members}
 
 IANA is requested to create the "OAuth Issuer Authorization Policy
 Members" registry in the "OAuth Parameters" group under

@@ -35,12 +35,11 @@ Two parties publish policy, and they are easy to confuse:
    * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer)
    * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-domain-authorized-issuer)
 
-3. **OpenID Federation Trust Methods for JWT Authorization Grants
+3. **OpenID Federation Trust Method for JWT Authorization Grants
    (FED)**: `openid_federation`, which authenticates the issuer
-   through an OpenID Federation trust chain, and
-   `openid_federation_client`, which recognizes the client presenting
-   the grant, with the `client_recognition` category and the
-   `client_trust_methods` Trust Policy member.
+   through an OpenID Federation trust chain. Client recognition is
+   left to a separate document
+   ([#47](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47)).
    * [Editor's Copy](https://mcguinness.github.io/draft-mcguinness-oauth-id-assertion-framework/#go.draft-mcguinness-oauth-id-assertion-federation.html)
    * [Datatracker Page](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation)
    * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-mcguinness-oauth-id-assertion-federation)
@@ -55,9 +54,8 @@ Two parties publish policy, and they are easy to confuse:
                  | extended by              | extended by
                  v                          v
   Domain-Authorized Issuer (doc 2)    OpenID Federation Trust
-  (subject_namespace_authorization)   Methods (doc 3)
-                                      (issuer_authentication,
-                                       client_recognition)
+  (subject_namespace_authorization)   Method (doc 3)
+                                      (issuer_authentication)
 ```
 
 A Resource Authorization Server that uses only DAI does not need FED.

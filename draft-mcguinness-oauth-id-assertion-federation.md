@@ -81,9 +81,10 @@ This document defines `openid_federation`, a Trust Method that
 extends the OAuth Trust Framework for JWT Authorization Grants
 {{TRUST-FRAMEWORK}}. It uses OpenID Federation {{OIDF-FEDERATION}}
 to authenticate the Grant Issuer ({{trust-method-openid-federation}}).
-It checks a trust chain to a listed trust anchor and any Trust Marks
-the policy requires ({{federation-checks}}), and it takes the
-issuer's verification keys from that chain. It does not establish
+It checks a trust chain to a listed trust anchor, verifies any Trust
+Marks the policy requires ({{federation-checks}}), and uses the
+resulting metadata to identify the issuer's verification key source.
+It does not establish
 the issuer's authority over `example.com`. A namespace method such
 as {{DAI}} can establish that authority.
 

@@ -193,7 +193,8 @@ binding.
 
 - {{DAI}} defines `domain_authorized_issuer` and how a domain owner
   publishes an Issuer Authorization Policy using DNS and optionally
-  HTTPS. {{example-agent-platform}} uses this method alone.
+  HTTPS. {{example-agent-platform}} of this document uses this
+  method alone.
 - {{FEDERATION}} defines `openid_federation` for issuers.
 
 The `email` format covers users, and other formats can cover

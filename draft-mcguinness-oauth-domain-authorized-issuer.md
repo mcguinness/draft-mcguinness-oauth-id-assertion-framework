@@ -332,9 +332,9 @@ conform to the grammar. A repeated `v=` is malformed.
 `key=VALUE`
 : Reserved for an extension that authenticates the policy with a
   pinned signing key. A consumer that does not implement such an
-  extension MUST treat a response whose retained records contain
-  `key=` as Indeterminate and discard any cached policy
-  ({{dii-lookup}}, {{cache-replacement}}).
+  extension MUST treat a response with `key=` in a record for `A` as
+  Indeterminate and discard any cached policy ({{dii-lookup}},
+  {{cache-replacement}}).
 
 Each record MUST contain at least one `uri=` or `issuer=`.
 Across the records retained by {{dii-lookup}}, more than one
@@ -425,18 +425,19 @@ and 4, and HTTPS-only lookup uses
 
 2. Split each recognized record at `;` into directives, removing
    optional whitespace and comparing names without regard to ASCII
-   case ({{dii-dns-record}}), and check `authority=` before
-   validating other directives. A missing or repeated
-   `authority=` makes the response malformed. Discard records
-   whose authority differs from `A` (Section 4.5 of
-   {{TRUST-FRAMEWORK}}) without further validation. If none
-   remain, the response is malformed.
+   case ({{dii-dns-record}}).
 
-   If any remaining record contains `key=` and the consumer does
-   not implement an extension that defines it, the result is
+   If a record with an `authority=` equal to `A` (Section 4.5 of
+   {{TRUST-FRAMEWORK}}) contains `key=` and the consumer does not
+   implement an extension that defines it, the result is
    Indeterminate. Discard any cached policy for `A` and stop
-   without an HTTPS fetch. This check precedes the validation
-   below.
+   without an HTTPS fetch. This check precedes every other check
+   in this step.
+
+   Check `authority=` before validating other directives. A missing
+   or repeated `authority=` makes the response malformed. Discard
+   records whose authority differs from `A` without further
+   validation. If none remain, the response is malformed.
 
    Validate all remaining records under {{dii-dns-record}},
    including the limit on distinct pointers. Any
@@ -612,9 +613,9 @@ nothing.
 A valid DNS response with recognized records also ends a cached
 policy's use if its `uri=` differs from the one used to retrieve
 that policy ({{conditional-revalidation}}), or if it carries a `uri=`
-and the policy was built from inline records. A response whose
-retained records contain `key=` ends it as well, even if the rest of
-the response is malformed ({{dii-lookup}}). The consumer MUST
+and the policy was built from inline records. A response with `key=`
+in a record for `A` ends it as well, even if the rest of the response
+is malformed ({{dii-lookup}}). The consumer MUST
 discard such a policy, even if retrieval fails.
 
 When DNS or the policy host fails or returns an unusable response,

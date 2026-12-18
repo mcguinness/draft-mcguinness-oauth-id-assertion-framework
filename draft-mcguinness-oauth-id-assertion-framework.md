@@ -1161,60 +1161,49 @@ Numbers in parentheses refer to issues and pull requests in the
 
 -01
 
-  * Retitle for JWT authorization grants, with ID-JAG as the only
-    binding, removing the generic JWT bearer binding (#38). Rename
-    the Assertion Issuer to the Grant Issuer, the metadata parameter
+  * Generalize to JWT authorization grants with ID-JAG as the only
+    binding (#38), and define what a binding specifies. Rename the
+    Assertion Issuer to the Grant Issuer,
     `identity_assertion_trust_policy_uri` to
-    `grant_issuer_trust_policy_uri`, and the registries. List what a
-    binding specifies, and state how the ID-JAG binding recognizes
-    an ID-JAG.
-  * Split the family. Move the `openid_federation` method and the
-    federation walkthrough to {{FEDERATION}} (#20, #38). Move the
-    signed Issuer Authorization Policy, the
-    `issuer-authorization-policy+jwt` media type, and shared hosting
-    guidance to {{DAI}} (#21). Remove the signed Trust Policy and the
-    `trust-policy+jwt` media type.
+    `grant_issuer_trust_policy_uri`, and the registries.
+  * Move `openid_federation` and its walkthrough to {{FEDERATION}}
+    (#20, #38), and signed Issuer Authorization Policies,
+    `issuer-authorization-policy+jwt`, and shared hosting guidance to
+    {{DAI}} (#21). Remove the signed Trust Policy and
+    `trust-policy+jwt`.
   * Discover the Trust Policy only through authorization server
-    metadata, removing the Protected Resource Metadata parameter and
-    the well-known URI (#49). Reject a policy with any invalid
-    recognized member. Keep client redirects within the advertised
-    URI's origin, and serve the policy as JSON within 64 KiB.
-  * Replace the Authority Delegation Model and its terms (Authority
-    Holder, Delegate, Delegation Artifact, Validator, Bounded
-    Transitivity) with Trust Method categories. Revise their
-    combination and the three lookup states. A namespace method
-    classifies an explicit denial as Affirmative (#46). Prohibit
-    published waivers (#22), allow at most one namespace method
-    (#49), and prohibit fallback within it (#46), where -00
-    prohibited fallback for every category; issuer authentication
-    accepts any listed source. Require Trust Method specifications
-    to define evidence lifetimes and stale use.
-  * Define five processing steps with `invalid_grant` as the default
-    error in steps 1 through 4, unless the grant profile, a listed
-    category, or the failed method specifies another. Recommend early
-    client
+    metadata, dropping the Protected Resource Metadata parameter and
+    the well-known URI (#49). Serve it as JSON within 64 KiB, keep
+    client redirects within the advertised origin, and reject any
+    invalid recognized member.
+  * Replace the Authority Delegation Model and its terms with Trust
+    Method categories, a combination rule, and three lookup states,
+    in which an explicit denial is Affirmative (#46). Prohibit
+    published waivers (#22). Allow one namespace method (#49) with no
+    fallback within it (#46); -00 prohibited fallback in every
+    category. Require methods to define evidence lifetimes and stale
+    use.
+  * Define five processing steps, with `invalid_grant` as the
+    default error in steps 1 through 4 unless the profile, a
+    category, or a method specifies another. Recommend early client
     authentication (#28) and signature verification before namespace
-    lookups, never retry a failed assertion under another grant, and
-    withhold trust evaluation details from every client (#34). Make
-    a client's evaluation of a policy advisory.
-  * Limit which subject claims can be used (#34, #46). Link accounts
-    by the full A-label domain, and reject domains matched only by
-    the implicit PSL rule. With no namespace method, discard an
-    unusable identifier and continue. Require current namespace
-    authorization for access that depends on a namespace.
-  * Add outbound fetch limits and bind verification keys to `iss`
-    (#27, #46). Recommend keeping full Subject Identifiers out of
-    URLs, logs, and telemetry. Remove the requirement that
-    deployments needing synchronous revocation use token revocation,
-    introspection, or short assertion lifetimes.
-  * Relate the framework to {{RFC10092}}, which leaves trust in the
-    grant issuer to the receiving server's policy. Refer to
-    {{ID-JAG}} for grant validation and `tenant` (#26), to {{UTS46}}
-    and {{PSL}} for domain processing, and to {{OIDC-CORE}} for
-    `email_verified`.
+    lookups. Never retry a rejected assertion under another grant,
+    withhold evaluation details (#34), and treat a client's policy
+    evaluation as advisory.
+  * Limit usable subject claims (#34, #46): link accounts by the full
+    A-label address, reject matches by the implicit PSL rule, discard
+    an unusable identifier when no namespace method is listed, and
+    require current namespace authorization for namespace-dependent
+    access.
+  * Add outbound fetch limits and bind keys to `iss` (#27, #46). Keep
+    Subject Identifiers out of URLs, logs, and telemetry. Drop the -00
+    requirement for synchronous revocation.
+  * Relate the framework to {{RFC10092}}. Cite {{ID-JAG}} for grant
+    validation and `tenant` (#26), {{UTS46}} and {{PSL}} for domains,
+    and {{OIDC-CORE}} for `email_verified`.
   * Revise examples (#29), move the FAQ and future extensions to the
     tracker (#38), remove the design rationale and observability
-    guidance, add {{questions}}, and shorten the text.
+    guidance, and add {{questions}}.
 
 -00
 

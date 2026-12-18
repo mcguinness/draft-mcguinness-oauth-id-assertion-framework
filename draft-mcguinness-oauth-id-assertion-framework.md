@@ -73,7 +73,7 @@ informative:
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer/
     date: false
   FEDERATION:
-    title: "OpenID Federation Trust Methods for JWT Authorization Grants"
+    title: "OpenID Federation Trust Method for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-federation/
     date: false
   I-D.carleton-workload-authz-grant:

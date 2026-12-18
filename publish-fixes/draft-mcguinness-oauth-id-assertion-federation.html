@@ -1397,11 +1397,13 @@ chain resolution (see Section 18.1 of <span>[<a href="#OIDF-FEDERATION" class="c
 <p id="section-3.3-6">Cache Entity Statements only until their own <code>exp</code>, subject to the
 Resource Authorization Server's local cache limit. The server
 <span class="bcp14">MUST NOT</span> use a cached chain past its earliest <code>exp</code> (Section 10.4
-of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>) or more than 24 hours after retrieval. The
-24-hour limit also applies to key sets. No Indeterminate outcome
-permits stale use, and an Indeterminate lookup never extends these
-limits (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). A Negative result
-ends use of any cached chain and key set for the leaf.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
+of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>), or any cached Entity Statement or key set
+more than 24 hours after its own retrieval. Building a chain from
+cached statements does not restart that period. No Indeterminate
+outcome permits stale use, and an Indeterminate lookup never extends
+these limits (Section 3.4.2 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). A Negative
+result ends use of any cached chain and key set for the leaf, and of
+any cached Entity Statement whose <code>sub</code> is the leaf.<a href="#section-3.3-6" class="pilcrow">¶</a></p>
 <p id="section-3.3-7">Whenever the server revalidates a chain, it <span class="bcp14">MUST</span> revalidate
 each Trust Mark it relies on. For a Trust Mark without <code>exp</code>, this
 includes checking the issuer's Trust Mark Status endpoint if

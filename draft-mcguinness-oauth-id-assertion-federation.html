@@ -1415,8 +1415,9 @@ policy being evaluated.<a href="#section-3.3-7" class="pilcrow">¶</a></p>
 <p id="section-3.3-8">Whenever the server revalidates a chain, it <span class="bcp14">MUST</span> revalidate
 each Trust Mark it relies on. For a Trust Mark without <code>exp</code>, this
 includes checking the issuer's Trust Mark Status endpoint if
-published (Section 8.4 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>). A Trust Mark cannot
-be used past its own <code>exp</code>.<a href="#section-3.3-8" class="pilcrow">¶</a></p>
+published (Section 8.4 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>). A Trust Mark whose
+status is not <code>active</code> cannot satisfy a requirement, and a Trust
+Mark cannot be used past its own <code>exp</code>.<a href="#section-3.3-8" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>

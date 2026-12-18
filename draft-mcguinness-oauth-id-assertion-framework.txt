@@ -384,9 +384,9 @@ Table of Contents
    A namespace method specification MUST define which inputs select the
    evidence source.  The same inputs always select exactly one source or
    produce the same failure, regardless of any other input
-   (Section 7.1), with no preference order or fallback.  If evaluation
-   fails or is Indeterminate, the Resource Authorization Server MUST NOT
-   try another source within that method.
+   (Section 7.1), with no preference order or fallback.  If a namespace
+   method's evaluation fails or is Indeterminate, the Resource
+   Authorization Server MUST NOT try another source within that method.
 
    For issuer_authentication, all listed sources are equally trusted:
    openid_federation, for example, accepts a chain to any listed trust
@@ -480,8 +480,8 @@ Table of Contents
    media type of application/json or a type with the +json suffix, and a
    parseable body within the client's size limit.  That limit MUST allow
    at least 64 KiB.  Clients MUST NOT act on a policy they cannot
-   retrieve and validate, and proceed as if no policy were advertised
-   (Section 5.1).
+   retrieve and validate.  Such a client proceeds as if no policy were
+   advertised (Section 5.1).
 
 4.2.  Trust Policy Document
 
@@ -886,7 +886,10 @@ Table of Contents
 
    If a legacy flag in the assertion exempted it from a category, any
    issuer could set that flag, so migration exceptions belong in policy
-   selection (Section 4.1).
+   selection (Section 4.1).  Likewise, if the Resource Authorization
+   Server also accepts other JWT authorization grants from an issuer its
+   Trust Policy covers, such grants bypass the policy's categories
+   unless they receive equivalent checks (Section 5.2).
 
 7.3.  Evidence Source Compromise
 
@@ -1288,7 +1291,7 @@ Appendix A.  Agent Platform Walkthrough
        "issuer=https://agentprovider.example/example-com" )
 
    For a shared issuer, the employer would authorize the issuer and
-   tenant together using the DNS pointer form (Section 9.9 of [DAI]).
+   tenant together using the DNS pointer form (Appendix B.5 of [DAI]).
 
    The platform issues an ID-JAG with the following payload.
 
@@ -1381,10 +1384,12 @@ Appendix C.  Document History
 
    *  Replace the Authority Delegation Model and its terms with Trust
       Method categories, a combination rule, and three lookup states, in
-      which an explicit denial is Affirmative (#46).  Prohibit published
-      waivers (#22).  Allow one namespace method (#49) with no fallback
-      within it (#46); -00 prohibited fallback in every category.
-      Require methods to define evidence lifetimes and stale use.
+      which an explicit denial is Affirmative (#46).  Assign each method
+      exactly one category, where -00 allowed several.  Prohibit
+      published waivers (#22).  Allow one namespace method (#49) with no
+      fallback within it (#46); -00 prohibited fallback in every
+      category.  Require methods to define evidence lifetimes and stale
+      use.
 
    *  Define five processing steps, with invalid_grant as the default
       error in steps 1 through 4 unless the profile, a category, or a

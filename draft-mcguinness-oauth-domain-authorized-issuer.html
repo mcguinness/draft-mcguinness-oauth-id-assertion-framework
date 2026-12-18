@@ -1380,7 +1380,7 @@ Grant (ID-JAG) <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>, th
 Authority and governs token processing. DAI defines how to publish
 (<a href="#publication-profiles" class="auto internal xref">Section 5.1</a>), retrieve (<a href="#dii-lookup" class="auto internal xref">Section 6</a>), and apply
 (<a href="#dii-verification" class="auto internal xref">Section 7</a>) that authority's policy.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
-<p id="section-1.1-2">The Subject Authority lists each issuer directly (Section 7.4 of
+<p id="section-1.1-2">The Subject Authority lists each issuer directly (Section 4.4.3 of
 <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>), so DAI works with or without a federation.<a href="#section-1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -1709,9 +1709,9 @@ It can occur multiple times within and across records.<a href="#section-5.3-6.6.
           <dd style="margin-left: 1.5em" id="section-5.3-6.8">
             <p id="section-5.3-6.8.1">Reserved for an extension that authenticates the policy with a
 pinned signing key. A consumer that does not implement such an
-extension <span class="bcp14">MUST</span> treat a response whose retained records contain
-<code>key=</code> as Indeterminate and discard any cached policy
-(<a href="#dii-lookup" class="auto internal xref">Section 6</a>, <a href="#cache-replacement" class="auto internal xref">Section 8.3</a>).<a href="#section-5.3-6.8.1" class="pilcrow">¶</a></p>
+extension <span class="bcp14">MUST</span> treat a response with <code>key=</code> in a record for <code>A</code> as
+Indeterminate and discard any cached policy (<a href="#dii-lookup" class="auto internal xref">Section 6</a>,
+<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>).<a href="#section-5.3-6.8.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -1825,23 +1825,24 @@ over HTTPS. Stop and apply <a href="#dii-failures" class="auto internal xref">Se
         <li id="section-6-2.2">
           <p id="section-6-2.2.1">Split each recognized record at <code>;</code> into directives, removing
 optional whitespace and comparing names without regard to ASCII
-case (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>), and check <code>authority=</code> before
-validating other directives. A missing or repeated
-<code>authority=</code> makes the response malformed. Discard records
-whose authority differs from <code>A</code> (Section 4.5 of
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>) without further validation. If none
-remain, the response is malformed.<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
+case (<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>).<a href="#section-6-2.2.1" class="pilcrow">¶</a></p>
 <p id="section-6-2.2.2">
-If any remaining record contains <code>key=</code> and the consumer does
-not implement an extension that defines it, the result is
+If a record with an <code>authority=</code> equal to <code>A</code> (Section 4.5 of
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>) contains <code>key=</code> and the consumer does not
+implement an extension that defines it, the result is
 Indeterminate. Discard any cached policy for <code>A</code> and stop
-without an HTTPS fetch. This check precedes the validation
-below.<a href="#section-6-2.2.2" class="pilcrow">¶</a></p>
+without an HTTPS fetch. This check precedes every other check
+in this step.<a href="#section-6-2.2.2" class="pilcrow">¶</a></p>
 <p id="section-6-2.2.3">
+Check <code>authority=</code> before validating other directives. A missing
+or repeated <code>authority=</code> makes the response malformed. Discard
+records whose authority differs from <code>A</code> without further
+validation. If none remain, the response is malformed.<a href="#section-6-2.2.3" class="pilcrow">¶</a></p>
+<p id="section-6-2.2.4">
 Validate all remaining records under <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>,
 including the limit on distinct pointers. Any
 violation makes the response malformed. A malformed response
-is Indeterminate: stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.2.3" class="pilcrow">¶</a></p>
+is Indeterminate: stop and apply <a href="#dii-failures" class="auto internal xref">Section 6.2</a>.<a href="#section-6-2.2.4" class="pilcrow">¶</a></p>
 </li>
         <li id="section-6-2.3">
           <p id="section-6-2.3.1">If any validated record contains <code>uri=</code>, fetch the policy
@@ -1917,7 +1918,7 @@ Affirmative.<a href="#section-6.2-1" class="pilcrow">¶</a></p>
               <td class="text-left" rowspan="1" colspan="1">Reject</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Failed retrieval after a pointer change, or records containing <code>key=</code>
+              <td class="text-left" rowspan="1" colspan="1">Failed retrieval after a pointer change, or a recognized record for <code>A</code> containing <code>key=</code>
 </td>
               <td class="text-left" rowspan="1" colspan="1">Indeterminate</td>
               <td class="text-left" rowspan="1" colspan="1">Discard the cached policy and reject (<a href="#cache-replacement" class="auto internal xref">Section 8.3</a>)</td>
@@ -1979,8 +1980,8 @@ a. Compare <code>issuer</code> with <code>iss</code> by exact, case-sensitive st
 b. Require <code>tenant</code> to be absent from both the entry and the
    assertion, or present in both with identical case-sensitive
    values. The latter case requires a grant profile that attests
-   the top-level <code>tenant</code> claim. Consumers <span class="bcp14">MUST NOT</span> compare
-   tenants across issuers.<a href="#section-7-2.4.3" class="pilcrow">¶</a></p>
+   the top-level <code>tenant</code> claim; otherwise the entry does not
+   match. Consumers <span class="bcp14">MUST NOT</span> compare tenants across issuers.<a href="#section-7-2.4.3" class="pilcrow">¶</a></p>
 <p id="section-7-2.4.4">
 c. Require <code>subject_identifier_formats</code> to list the assertion's
    Subject Identifier format or, if the member is absent, require
@@ -2086,10 +2087,10 @@ malformed response without <code>key=</code> is Indeterminate and withdraws
 nothing.<a href="#section-8.3-1" class="pilcrow">¶</a></p>
 <p id="section-8.3-2">A valid DNS response with recognized records also ends a cached
 policy's use if its <code>uri=</code> differs from the one used to retrieve
-that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), if it carries a <code>uri=</code>
-and the policy was built from inline records. A response whose
-retained records contain <code>key=</code> ends it as well, even if the rest of
-the response is malformed (<a href="#dii-lookup" class="auto internal xref">Section 6</a>). The consumer <span class="bcp14">MUST</span>
+that policy (<a href="#conditional-revalidation" class="auto internal xref">Section 8.2</a>), or if it carries a <code>uri=</code>
+and the policy was built from inline records. A response with <code>key=</code>
+in a record for <code>A</code> ends it as well, even if the rest of the response
+is malformed (<a href="#dii-lookup" class="auto internal xref">Section 6</a>). The consumer <span class="bcp14">MUST</span>
 discard such a policy, even if retrieval fails.<a href="#section-8.3-2" class="pilcrow">¶</a></p>
 <p id="section-8.3-3">When DNS or the policy host fails or returns an unusable response,
 a consumer <span class="bcp14">MAY</span> use a cached Affirmative policy for up to one hour
@@ -2493,7 +2494,11 @@ Controller, and a Reference.<a href="#section-12.4-1" class="pilcrow">¶</a></p>
 <code>value</code> production in <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>, and rules for multiplicity
 and duplicates. A directive that narrows authorization <span class="bcp14">MUST NOT</span> be
 registered unless its specification defines a new version token,
-because older consumers would otherwise ignore the restriction.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
+because older consumers would otherwise ignore the restriction. The
+reserved <code>key</code> directive is an exception because consumers
+implementing this specification treat it as Indeterminate
+(<a href="#dii-dns-record" class="auto internal xref">Section 5.3</a>). An extension defining <code>key</code> needs to account
+for earlier implementations that ignore it.<a href="#section-12.4-2" class="pilcrow">¶</a></p>
 <p id="section-12.4-3">For the initial entries the Change Controller is the IETF and the
 Reference is <a href="#dii-dns-record" class="auto internal xref">Section 5.3</a> of this document.<a href="#section-12.4-3" class="pilcrow">¶</a></p>
 <table class="center" id="table-4">
@@ -2908,7 +2913,10 @@ authorizes only its own tenant.<a href="#appendix-B.5-1" class="pilcrow">¶</a><
 <p id="appendix-B.5-3">The assertion matches only if <code>iss</code> identifies the shared issuer
 and the top-level <code>tenant</code> claim equals <code>acme-corp</code>. An assertion
 from another tenant of the same issuer, or one without <code>tenant</code>,
-fails (<a href="#dii-multi-tenant" class="auto internal xref">Section 9.9</a>).<a href="#appendix-B.5-3" class="pilcrow">¶</a></p>
+fails (<a href="#dii-multi-tenant" class="auto internal xref">Section 9.9</a>). A match authorizes the issuer for
+<code>example.com</code>, but the Resource Authorization Server still needs its
+own trust in that issuer and tenant (Section 4.4.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>),
+which DAI does not provide.<a href="#appendix-B.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2924,10 +2932,11 @@ Numbers in parentheses refer to issues and pull requests in the
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Take shared-host guidance from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> (#21). Leave
-the signed policies that -00 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> defined, and
-<code>issuer-authorization-policy+jwt</code>, to a future extension (#96),
-and reserve <code>key=</code> so a response carrying it is Indeterminate.
+          <p id="appendix-C-3.1.1">Take shared-host guidance from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> (#21). Remove
+the -00 <code>signed_policy</code> member and its key-resolution rules,
+leaving signed policies and <code>issuer-authorization-policy+jwt</code> to a
+future extension (#96), and reserve <code>key=</code> so a response carrying
+it is Indeterminate.
 Follow the framework's renames and its one-namespace-method
 limit.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
@@ -2970,11 +2979,12 @@ complete DNS answers.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.7">
           <p id="appendix-C-3.7.1">Put the Trust Method first, consolidate lookup, verification, and
-failure handling, and add an outcome table and DNS record and
-shared-issuer examples with explicit public suffix rules
-(Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Move the design rationale
-and related-mechanism comparison (#29) to the tracker (#95), and
-all future extensions but three open questions.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+failure handling, add an outcome table and DNS record examples,
+and revise the shared-issuer example, using explicit public suffix
+rules (Section 4.5.1 of <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Move the design
+rationale and related-mechanism comparison (#29) to the tracker
+(#95), and all but three future extensions, which are now open
+questions.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

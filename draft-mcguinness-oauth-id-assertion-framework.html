@@ -1721,8 +1721,9 @@ waive a required check by publishing a monitoring policy.<a href="#section-3.2.1
 the evidence source. The same inputs always select exactly one
 source or produce the same failure, regardless of any other input
 (<a href="#unverified-claim" class="auto internal xref">Section 7.1</a>), with no preference order or fallback.
-If evaluation fails or is Indeterminate, the Resource Authorization
-Server <span class="bcp14">MUST NOT</span> try another source within that method.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+If a namespace method's evaluation fails or is Indeterminate, the
+Resource Authorization Server <span class="bcp14">MUST NOT</span> try another source within
+that method.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
 <p id="section-3.3-2">For <code>issuer_authentication</code>, all listed sources are equally
 trusted: <code>openid_federation</code>, for example, accepts a chain to any
 listed trust anchor (Section 3.2 of <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>).<a href="#section-3.3-2" class="pilcrow">¶</a></p>
@@ -1853,8 +1854,8 @@ failure causes retrieval to fail.<a href="#section-4.1.1-1" class="pilcrow">¶</
 200, a media type of <code>application/json</code> or a type with the <code>+json</code>
 suffix, and a parseable body within the client's size limit.
 That limit <span class="bcp14">MUST</span> allow at least 64 KiB. Clients <span class="bcp14">MUST NOT</span> act on a
-policy they cannot retrieve and validate, and proceed as if no
-policy were advertised (<a href="#client-processing" class="auto internal xref">Section 5.1</a>).<a href="#section-4.1.1-2" class="pilcrow">¶</a></p>
+policy they cannot retrieve and validate. Such a client proceeds as
+if no policy were advertised (<a href="#client-processing" class="auto internal xref">Section 5.1</a>).<a href="#section-4.1.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -2405,7 +2406,10 @@ Identifier, without fallback (<a href="#multiple-sources" class="auto internal x
         </h3>
 <p id="section-7.2-1">If a legacy flag in the assertion exempted it from a category,
 any issuer could set that flag, so migration exceptions belong in
-policy selection (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
+policy selection (<a href="#metadata-publication" class="auto internal xref">Section 4.1</a>). Likewise, if the
+Resource Authorization Server also accepts other JWT authorization
+grants from an issuer its Trust Policy covers, such grants bypass the
+policy's categories unless they receive equivalent checks (<a href="#rasp" class="auto internal xref">Section 5.2</a>).<a href="#section-7.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authority-source-compromise">
@@ -2920,7 +2924,7 @@ _oauth-issuer-policy.example.com. IN TXT (
 </pre><a href="#appendix-A-2" class="pilcrow">¶</a>
 </div>
 <p id="appendix-A-3">For a shared issuer, the employer would authorize the issuer and
-tenant together using the DNS pointer form (Section 9.9 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#appendix-A-3" class="pilcrow">¶</a></p>
+tenant together using the DNS pointer form (Appendix B.5 of <span>[<a href="#DAI" class="cite xref">DAI</a>]</span>).<a href="#appendix-A-3" class="pilcrow">¶</a></p>
 <p id="appendix-A-4">The platform issues an ID-JAG with the following payload.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-A-5">
 <pre>
@@ -3026,7 +3030,8 @@ invalid recognized member.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
         <li class="normal" id="appendix-C-3.4">
           <p id="appendix-C-3.4.1">Replace the Authority Delegation Model and its terms with Trust
 Method categories, a combination rule, and three lookup states,
-in which an explicit denial is Affirmative (#46). Prohibit
+in which an explicit denial is Affirmative (#46). Assign each
+method exactly one category, where -00 allowed several. Prohibit
 published waivers (#22). Allow one namespace method (#49) with no
 fallback within it (#46); -00 prohibited fallback in every
 category. Require methods to define evidence lifetimes and stale

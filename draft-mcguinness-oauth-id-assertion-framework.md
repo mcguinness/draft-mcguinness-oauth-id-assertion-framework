@@ -283,8 +283,11 @@ Issuer Authorization Policy:
 
 Consumer:
 : A party that processes either policy. Unless stated otherwise,
-  consumer requirements apply both to clients discovering a policy
-  and to Resource Authorization Servers evaluating assertions.
+  consumer requirements apply to Resource Authorization Servers
+  evaluating assertions. A client that evaluates a policy to choose
+  an issuer ({{client-processing}}) can apply them, but its
+  conclusion is advisory, because the Resource Authorization Server
+  evaluates each assertion under its own copy ({{integrity}}).
 
 Decision-affecting member:
 : A policy member that can affect acceptance of an assertion.
@@ -1168,7 +1171,8 @@ Numbers in parentheses refer to issues and pull requests in the
     error in steps 1 through 4. Recommend early client
     authentication (#28) and signature verification before namespace
     lookups, never retry a failed assertion under another grant, and
-    withhold trust evaluation details from every client (#34).
+    withhold trust evaluation details from every client (#34). Make
+    a client's evaluation of a policy advisory.
   * Limit which subject claims can be used (#34, #46). Link accounts
     by the full A-label domain, and reject domains matched only by
     the implicit PSL rule. With no namespace method, discard an

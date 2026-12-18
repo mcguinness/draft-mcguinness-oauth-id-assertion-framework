@@ -64,7 +64,7 @@ This document defines the `openid_federation` Trust Method, which
 extends the OAuth Trust Framework for JWT Authorization Grants. A
 Resource Authorization Server uses it to authenticate the Grant
 Issuer of an assertion through an OpenID Federation trust chain,
-the verification keys that chain binds, and any Trust Marks its
+the key source that chain identifies, and any Trust Marks its
 Trust Policy requires.
 
 --- middle
@@ -235,8 +235,8 @@ or `oauth_authorization_server` (Sections 5.1.2 and 5.1.3 of
 {{OIDF-FEDERATION-CONNECT}}).
 
 The Resource Authorization Server MUST verify the assertion's
-signature with a key bound to the leaf through the validated
-chain. Select the key source as follows.
+signature with a key from a source bound to the leaf through the
+validated chain. Select the key source as follows.
 
 1. If either Entity Type supplies a key source in the policy-applied
    metadata, use only sources from that metadata

@@ -161,8 +161,8 @@ both federation membership and the domain owner's authorization.
 }
 ~~~
 
-Both signatures verify under keys bound to the issuers by the
-federation. The Resource Authorization Server also checks the
+Both signatures verify under keys from sources the federation
+binds to the issuers. The Resource Authorization Server also checks the
 Issuer Authorization Policy published by `example.com` and rejects
 the unlisted provider's assertion with `invalid_grant`, even if
 `email_verified` is `true`.

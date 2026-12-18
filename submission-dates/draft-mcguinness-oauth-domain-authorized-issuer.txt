@@ -4,8 +4,8 @@
 
 Web Authorization Protocol                                 K. McGuinness
 Internet-Draft                                               Independent
-Intended status: Standards Track                        24 November 2026
-Expires: 28 May 2027
+Intended status: Standards Track                        18 December 2026
+Expires: 21 June 2027
 
 
               OAuth Domain-Authorized Issuer Trust Method
@@ -14,27 +14,11 @@ Expires: 28 May 2027
 Abstract
 
    This document defines the Domain-Authorized Issuer (DAI) Trust
-   Method: a subject_namespace_authorization Trust Method for the OAuth
-   Identity Assertion Trust Framework in which the owner of a subject
-   namespace (typically a DNS domain) publishes a policy listing the
-   OAuth authorization servers it authorizes to assert identities in
-   that namespace.  The mechanism uses the DNS-based authority-
-   publication pattern operators already deploy for CAA, MTA-STS, SPF,
-   and DKIM.  A Resource Authorization Server uses the published policy
-   to verify that an identity assertion's issuer is authorized for the
-   asserted subject namespace.
-
-   The lookup defined by this document is verifier-side: given an
-   identity assertion in hand, the Resource Authorization Server locates
-   the Subject Authority's issuer authorization policy.  Client-side
-   discovery of which Assertion Issuer to use before an assertion exists
-   is a separate use case and is deferred to future work.
-
-   This document also defines the Issuer Authorization Policy wire
-   format that the Trust Method consumes.  The parent trust framework
-   specification owns the generic Trust Policy document, Trust Method
-   category structure, cross-category combination rule, and Subject
-   Authority Determination concept.
+   Method, which extends the OAuth Trust Framework for JWT Authorization
+   Grants.  A domain owner lists issuers in DNS or publishes a DNS
+   pointer to an Issuer Authorization Policy served over HTTPS.  A
+   Resource Authorization Server uses the policy to check whether an
+   issuer is authorized to assert identities in that domain.
 
 Discussion Venues
 
@@ -63,7 +47,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 28 May 2027.
+   This Internet-Draft will expire on 21 June 2027.
 
 Copyright Notice
 
@@ -85,23 +69,32 @@ Table of Contents
      1.1.  Relationships
      1.2.  Conventions
    2.  Terminology
-   3.  Issuer Authorization Policy Document
-     3.1.  Signed Policy
-   4.  Publication
-     4.1.  Publication Channels
-     4.2.  Dedicated Policy Host
-     4.3.  DNS Record
-     4.4.  HTTPS Document URL
-     4.5.  HTTPS Policy Document Contract
-   5.  Lookup Procedure
-     5.1.  Failure Handling
-   6.  Verification
-     6.1.  Observing Before Enforcing
-   7.  Caching
-   8.  Trust Methods
-     8.1.  domain_authorized_issuer
-     8.2.  HTTPS-Only Deployment Variant
-     8.3.  Choosing the Lookup Mode
+   3.  Trust Method and Lookup Modes
+     3.1.  domain_authorized_issuer
+     3.2.  HTTPS-Only Deployment Variant
+     3.3.  Choosing the Lookup Mode
+   4.  Issuer Authorization Policy Document
+     4.1.  Signed Policy
+       4.1.1.  When to Verify
+       4.1.2.  Signature and Claims
+       4.1.3.  Replay Protection
+       4.1.4.  Combining Signed and Unsigned Members
+   5.  Publication
+     5.1.  Publication Channels
+     5.2.  Dedicated Policy Host
+     5.3.  DNS Record
+     5.4.  HTTPS Document URL
+     5.5.  HTTPS Policy Document Contract
+   6.  Lookup Procedure
+     6.1.  HTTPS-Only Lookup
+     6.2.  Failure Handling
+   7.  Verification
+   8.  Caching
+     8.1.  Freshness
+     8.2.  Conditional Revalidation
+     8.3.  Replacing and Reusing a Policy
+     8.4.  Other Lookup Results
+     8.5.  Withdrawal Latency
    9.  Security Considerations
      9.1.  Namespace Authority Bootstrap
      9.2.  Transport Integrity
@@ -110,7 +103,7 @@ Table of Contents
      9.5.  Policy Hosts
      9.6.  Policy Conflicts and Determinism
      9.7.  Mechanism Limits
-     9.8.  Email Local-Part Is Not Authenticated
+     9.8.  Unauthenticated Email Local-Part
      9.9.  Single-Issuer Multi-Tenant Identity Providers
      9.10. Denial of Service, Amplification, and SSRF
    10. Privacy Considerations
@@ -125,97 +118,51 @@ Table of Contents
    13. References
      13.1.  Normative References
      13.2.  Informative References
-   Appendix A.  Design Rationale
-     A.1.  Following Existing DNS Authority Patterns
-     A.2.  Why a Generic Record Name
-     A.3.  Why First-Class Tenant Binding
-     A.4.  Choosing Between DNS-Published and HTTPS-Only Authority
-     A.5.  Why a DNS Opt-In and a Dedicated Policy Host
-   Appendix B.  Future Extensions
-     B.1.  Federation-Bound Issuer Authorization Policy
-     B.2.  Critical Directives for the DNS Record Form
-     B.3.  Evaluation Reports
-     B.4.  Audience-Scoped Delegations
-     B.5.  Email Verification Protocol Bridge
-     B.6.  Assertion Issuer Discovery (Client-Side)
-   Appendix C.  DNS-Based Domain-Authorized Issuer End-to-End Example
-     C.1.  Cast
-     C.2.  Publication
-     C.3.  Issuance and Token Request
-     C.4.  Verification (Resource Authorization Server Side)
-     C.5.  Migration Variant: Pointer Form
-     C.6.  Shared Issuer Variant: Multi-Tenant Identity Provider
-     C.7.  Failure Variants
-   Appendix D.  Document History
+   Appendix A.  Open Issues
+   Appendix B.  End-to-End Example
+     B.1.  Cast
+     B.2.  Publication
+     B.3.  Issuance and Token Request
+     B.4.  Verification
+     B.5.  Signed Policy Variant
+   Appendix C.  Document History
    Author's Address
 
 1.  Introduction
 
-   OAuth deployments using identity-assertion grants need to answer "is
-   this Assertion Issuer authorized to assert about subjects in this
-   namespace?".  One such grant is the Identity Assertion JWT
-   Authorization Grant (ID-JAG), to which [TRUST-FRAMEWORK] applies.
-   Federation membership authenticates an issuer but does not by itself
-   entitle it to assert about any particular namespace.  Only the
-   namespace owner can authoritatively delegate that.
+   An identity provider can sign an assertion for alice@example.com even
+   if the owner of example.com has never authorized it, and membership
+   in a federation alone does not establish authority over the domain.
 
-   The Domain-Authorized Issuer (DAI) Trust Method lets the owner of a
-   DNS-namable subject namespace publish, in DNS, the Assertion Issuers
-   it authorizes for its namespace.  The DNS record lists the issuers
-   inline or points at an HTTPS-hosted JSON document.  That document
-   carries richer policy: validity windows, format restrictions, and
-   tenant binding.  A Resource Authorization Server that does not take
-   issuers or a policy location from DNS can instead fetch the policy
-   from a dedicated HTTPS host, oauth-issuer-policy.{domain}. Either
-   way, the DNS record is the Subject Authority's explicit opt-in.  A
-   namespace that publishes no record is not covered.
+   The Domain-Authorized Issuer (DAI) Trust Method lets the owner
+   publish that decision once.  For alice@example.com, the Resource
+   Authorization Server queries the TXT records at _oauth-issuer-
+   policy.example.com, which list issuers or point to an HTTPS document
+   that can restrict authorization by tenant, identifier format, or time
+   interval.
 
-   Authority is established by control of the publication channel:
-   whoever can publish at _oauth-issuer-policy.{domain} is the Subject
-   Authority for {domain}. The pattern follows CAA [RFC8659], MTA-STS
-   [RFC8461], SPF, and DKIM (Appendix A.1).
+   Both lookup modes require a DNS record, and a Resource Authorization
+   Server that accepts policies only from a dedicated HTTPS host uses
+   the record to confirm the owner's opt-in (Section 6.1).
 
-   A Resource Authorization Server applies DAI when it verifies an
-   identity assertion: the Subject Authority's published policy decides
-   whether the asserting issuer is authorized for the subject's
-   namespace.
-
-   DAI is non-transitive: a Subject Authority directly lists each
-   Assertion Issuer it authorizes ([TRUST-FRAMEWORK] §Transitive
-   Authorization is Bounded).
-
-   DAI is also independent of OpenID Federation: a Subject Authority can
-   publish DAI records and a Resource Authorization Server can evaluate
-   them without any federation infrastructure.
+   Deploying DAI delegates the choice of issuers to the parties that
+   control the Subject Authority's DNS records and policy host and, for
+   a zone not signed with DNSSEC, to anyone who can alter the DNS
+   answers a Resource Authorization Server receives.  Each Resource
+   Authorization Server decides whether that delegation is acceptable
+   for its deployment, for example by also requiring federation
+   membership (Section 3.2 of [TRUST-FRAMEWORK]).
 
 1.1.  Relationships
 
-   DAI is a subject_namespace_authorization Trust Method specification
-   under [TRUST-FRAMEWORK].  The Trust Method's evidence is the Issuer
-   Authorization Policy, in which the Subject Authority authorizes
-   Assertion Issuers.  The DNS record (or DNS pointer plus HTTPS
-   document) is one publication channel for it.
+   DAI implements the subject_namespace_authorization category of
+   [TRUST-FRAMEWORK].  For an Identity Assertion JWT Authorization Grant
+   (ID-JAG) [ID-JAG], the framework determines the Subject Authority and
+   governs token processing.  DAI defines how to publish (Section 5.1),
+   retrieve (Section 6), and apply (Section 7) that authority's policy.
 
-   Lookup state classification and fail-closed requirements follow
-   [TRUST-FRAMEWORK] §Lookup States and Fail-Closed.
-
-   DAI extends [TRUST-FRAMEWORK], which owns the Trust Policy document
-   format, Trust Method machinery, Subject Authority Determination, and
-   the OAuth grant-profile binding.  This document defines:
-
-   *  the Issuer Authorization Policy document (Section 3);
-
-   *  the DNS and HTTPS publication channels (Section 4.1);
-
-   *  the lookup procedure (Section 5);
-
-   *  the verification rules (Section 6); and
-
-   *  the domain_authorized_issuer Trust Method, with an HTTPS-only
-      deployment variant (Section 8.2).
-
-   A bridge to the Email Verification Protocol's DNS records and a
-   client-side discovery use case are sketched in Appendix B.
+   The Subject Authority lists each issuer directly (Section 7.4 of
+   [TRUST-FRAMEWORK]), so DAI works with or without a federation.
 
 1.2.  Conventions
 
@@ -227,201 +174,120 @@ Table of Contents
 
 2.  Terminology
 
-   This document uses these terms as defined in [TRUST-FRAMEWORK]:
+   This document uses the terms in Section 2 of [TRUST-FRAMEWORK] and
+   Subject Identifier formats from [RFC9493].
 
-   *  *Subject Authority*: the owner of a subject namespace, such as the
-      DNS domain acme.example for alice@acme.example.
+   Publisher:  The Subject Authority or a policy host publishing on its
+      behalf.
 
-   *  *Assertion Issuer*: the authorization server that issues identity
-      assertions, typically an organization's Identity Provider.
+   In the procedures below, A denotes the Subject Authority identifier,
+   and in a DNS name or URL, the domain in A-label form replaces {A}.
 
-   *  *Resource Authorization Server*: the authorization server that
-      receives an identity assertion and decides whether to accept it.
+3.  Trust Method and Lookup Modes
 
-   *  *Trust Policy*: the document in which a Resource Authorization
-      Server states the Trust Methods it requires.
+   A Trust Policy selects DAI with one Trust Method object.  Its
+   optional lookup member chooses between two lookup modes.
 
-   *  *Trust Method*: a procedure for evaluating evidence about an
-      Assertion Issuer.
+3.1.  domain_authorized_issuer
 
-   *  *Issuer Authorization Policy*: the document in which a Subject
-      Authority lists the Assertion Issuers it authorizes (Section 3).
+   The domain_authorized_issuer method authorizes the Grant Issuer when
+   the Subject Authority's policy contains a matching entry (Section 7).
+   Omitting lookup selects canonical lookup (Section 6).  The method
+   accepts every registered extraction procedure whose Subject Authority
+   Form is a DNS domain (Section 10.5 of [TRUST-FRAMEWORK]), including
+   the procedure for email.
 
-   *  *Consumer*: a party that retrieves and processes a policy
-      document.
+   {
+     "method": "domain_authorized_issuer"
+   }
 
-   *  *Decision-affecting member*: a policy member whose value can
-      change whether a consumer accepts an assertion.
+3.2.  HTTPS-Only Deployment Variant
 
-   Subject Identifier formats follow [RFC9493].
+   The OPTIONAL lookup member, when present, MUST be the string
+   https_only, which selects the dedicated host for the same method.
 
-   This document defines two terms:
+   {
+     "method": "domain_authorized_issuer",
+     "lookup": "https_only"
+   }
 
-   Domain-Authorized Issuer (DAI):  The Trust Method defined here, in
-      which a Subject Authority publishes, over DNS and HTTPS, the
-      Assertion Issuers it authorizes for its namespace.
+   Section 6.1 specifies the lookup in this mode.
 
-   Publisher:  The Subject Authority, or a policy host acting for it,
-      when it publishes a DNS record or an Issuer Authorization Policy.
+3.3.  Choosing the Lookup Mode
 
-3.  Issuer Authorization Policy Document
+   Canonical lookup accepts both inline issuers and DNS-selected policy
+   locations, while HTTPS-only lookup restricts retrieval to the
+   dedicated host (Section 9.3).
 
-   The Issuer Authorization Policy is the evidence that DAI consumes.
-   With it, a Subject Authority delegates to named Assertion Issuers the
-   right to assert identities in its namespace.  Each authorized_issuers
-   entry is a delegation, which valid_from, valid_until, tenant, and
-   subject_identifier_formats can constrain.  If no current delegation
-   matches the assertion (Section 6), the Assertion Issuer is not
-   authorized for the asserted namespace, whatever other properties the
-   assertion has.
+   A Trust Policy lists at most one namespace method (Section 3.1 of
+   [TRUST-FRAMEWORK]).  The Resource Authorization Server MUST NOT try
+   the other lookup mode if the selected mode fails or evaluate both as
+   alternatives for the same assertion.
 
-   The Issuer Authorization Policy is a JSON object served over HTTPS.
-   Publishers MUST serve it with media type application/json; consumers
-   additionally accept any media type using the structured +json suffix
-   (Section 5.1).  It has the following members:
+4.  Issuer Authorization Policy Document
 
-   subject_authority  REQUIRED.  String.  The Subject Authority
-      identifier this policy applies to.  For DNS-domain Subject
-      Authorities the publisher MUST write this value in A-label (ASCII)
-      form per [RFC5891], mirroring the authority= directive
-      (Section 4.3).  Consumers MUST verify this value matches the
-      Subject Authority computed in [TRUST-FRAMEWORK] §Subject Authority
-      Determination after applying the comparison rules for that Subject
-      Authority form.
+   An Issuer Authorization Policy lists the Grant Issuers that a Subject
+   Authority authorizes for its namespace.  The HTTPS representation is
+   a JSON object, and Section 6 maps inline DNS records to the same
+   model.
 
-   authorized_issuers  REQUIRED.  JSON array of authorized issuer
-      objects, which MAY be empty.  An empty array is an explicit
-      denial: retrieval is Affirmative (Section 5.1), but no entry can
-      match (Section 6).  Consumers MUST NOT fall through to any other
-      channel on encountering a denial.  Each object has:
+   subject_authority  REQUIRED.  String identifying the Subject
+      Authority.  Publishers MUST use A-label form for DNS domains
+      [RFC5891].
 
-      issuer  REQUIRED.  String.  The Assertion Issuer identifier.  For
-         OAuth authorization server issuer identifiers, this value MUST
-         be an absolute HTTPS URL with no query or fragment component
-         ([RFC8414] Section 2).  The URL MAY contain a path component.
+   authorized_issuers  REQUIRED.  Array of issuer objects.  An empty
+      array explicitly denies all issuers.  Retrieval of a valid policy
+      is Affirmative even when no issuer can match (Section 6.2).
 
-         The value and the JWT iss claim are compared by exact case-
-         sensitive string equality (octet-for-octet), with no
-         normalization, consistent with [RFC8414] issuer-identifier
-         comparison: https://a and https://a/ are distinct issuers.
+   last_updated  OPTIONAL.  Publication time in [RFC3339] date-time
+      format.  This member does not affect authorization, but a value
+      that is not a date-time still makes the policy malformed.
 
-         Issuer identifiers whose string form contains a ; cannot be
-         expressed in the inline DNS form (Section 4.3) and MUST be
-         published via the HTTPS document instead.
+   signed_policy  OPTIONAL.  String containing a signed JWT
+      (Section 4.1).  A consumer that does not process it checks only
+      that it is a string.
 
-      tenant  OPTIONAL.  Non-empty string.  The issuer-side tenant
-         identifier authorized for this Subject Authority, corresponding
-         to a top-level tenant claim carried by the assertion (in ID-
-         JAG, [ID-JAG] §6.1).  When present, the assertion's top-level
-         tenant claim MUST be present and MUST exactly match this value
-         using case-sensitive string comparison.  An assertion that
-         lacks the tenant claim or carries a different value does not
-         match this entry.
+   crit  OPTIONAL.  Nonempty array of member names processed under
+      Section 4.3 of [TRUST-FRAMEWORK].  Publishers using crit MUST
+      include it in the outer document and, when signed_policy is
+      present, include the same array in the JWT.  The outer copy
+      reaches consumers that do not process signatures.
 
-         When absent, the entry matches only assertions that carry no
-         top-level tenant claim.  Under a grant profile that carries no
-         tenant claim, only entries that omit tenant can match
-         (Section 9.9).
+   Consumers MUST reject the whole policy as malformed if a required
+   member is missing, a recognized member has the wrong type or violates
+   a constraint, or a member name occurs twice in the policy object, an
+   issuer object, or a processed signed_policy payload.  Consumers MUST
+   ignore unknown members unless named in crit.  Section 4.1 specifies
+   when to process the JWT.  Date-time members use the date-time
+   production of Section 5.6 of [RFC3339], which permits a lowercase t
+   and z.
 
-         Tenant values are issuer-specific and MUST NOT be compared
-         across issuers.  To authorize multiple tenants of the same
-         shared issuer, publish one entry per (issuer, tenant) pair.
+   Each object in authorized_issuers describes one authorization, and
+   Section 7 applies all constraints within a single entry.
 
-      subject_identifier_formats  OPTIONAL.  JSON array of Subject
-         Identifier format names ([RFC9493]) this Assertion Issuer is
-         authorized for.  If omitted, the Assertion Issuer is authorized
-         for any format that resolves to this Subject Authority,
-         including formats whose extraction procedures are registered
-         after the policy is published.
+   issuer  REQUIRED.  String containing a valid issuer identifier for
+      the grant profile.  OAuth issuer identifiers follow Section 2 of
+      [RFC8414].  They are absolute HTTPS URLs with no query or
+      fragment, and a path is allowed.
 
-      valid_from  OPTIONAL.  [RFC3339] date-time.  The delegation MUST
-         NOT be treated as valid before this time.  A consumer MAY apply
-         a clock-skew tolerance of at most 5 minutes, consistent with
-         JWT nbf conventions ([RFC7519] Section 4.1.5).  This tolerance
-         applies only to valid_from and MUST NOT be applied to
-         valid_until.
+   tenant  OPTIONAL.  Nonempty string identifying the issuer's tenant
+      (Section 6.1 of [ID-JAG]).  Omission matches only an assertion
+      without a tenant claim.  Use one entry per issuer and tenant pair.
 
-      valid_until  OPTIONAL.  [RFC3339] date-time.  The delegation MUST
-         NOT be treated as valid at or after this time.  No clock-skew
-         tolerance is permitted on this bound.
+   subject_identifier_formats  OPTIONAL.  Nonempty array of strings
+      naming Subject Identifier formats.  Omission permits only email.
+      Any other format, including one registered later, needs an
+      explicit listing.
 
-   last_updated  OPTIONAL.  [RFC3339] date-time at which the policy was
-      last published.  It is not decision-affecting ([TRUST-FRAMEWORK]
-      §Terminology).
+   valid_from  OPTIONAL.  Inclusive start time in [RFC3339] date-time
+      format.
 
-   signed_policy  OPTIONAL.  String.  A signed JWT containing policy
-      members as claims (Section 3.1).
+   valid_until  OPTIONAL.  Exclusive end time in [RFC3339] date-time
+      format.  If both bounds are present, a valid_from that is not
+      earlier than valid_until makes the policy malformed.
 
-   crit  OPTIONAL.  Array of critical member names, processed as
-      [TRUST-FRAMEWORK] §Critical Members defines.
-
-      Publishers MUST place crit in the outer, unsigned document,
-      because consumers that do not process signatures cannot see a crit
-      carried only in the JWT.  When the document carries signed_policy,
-      publishers MUST also include the same crit as a claim in the
-      signed JWT.  A party that can alter the outer document then cannot
-      remove crit (Section 3.1).  The DNS record form does not carry
-      crit (Appendix B.2).
-
-   Consumers MUST ignore unrecognized members, except those named in
-   crit.  A document that contains duplicate member names, at the top
-   level or within an authorized_issuers entry object, is malformed and
-   MUST be rejected.  The following validation rules apply.  A policy
-   failing any of them is malformed:
-
-    +============================+===============+====================+
-    | Member                     | Required type | Additional rule    |
-    |                            | / structure   |                    |
-    +============================+===============+====================+
-    | subject_authority          | string,       | matches the        |
-    |                            | required      | computed Subject   |
-    |                            |               | Authority          |
-    +----------------------------+---------------+--------------------+
-    | authorized_issuers         | array of      | each element has   |
-    |                            | objects,      | issuer             |
-    |                            | required (MAY |                    |
-    |                            | be empty for  |                    |
-    |                            | explicit      |                    |
-    |                            | denial)       |                    |
-    +----------------------------+---------------+--------------------+
-    | issuer                     | string,       | syntactically      |
-    |                            | required      | valid issuer       |
-    |                            |               | identifier for the |
-    |                            |               | applicable grant   |
-    |                            |               | profile            |
-    +----------------------------+---------------+--------------------+
-    | tenant                     | string,       | non-empty (see     |
-    |                            | optional      | member definition) |
-    +----------------------------+---------------+--------------------+
-    | subject_identifier_formats | array of      | non-empty          |
-    |                            | strings,      |                    |
-    |                            | optional      |                    |
-    +----------------------------+---------------+--------------------+
-    | valid_from, valid_until,   | [RFC3339]     | valid_from not     |
-    | last_updated               | date-time,    | later than         |
-    |                            | optional      | valid_until when   |
-    |                            |               | both are present   |
-    +----------------------------+---------------+--------------------+
-    | signed_policy              | string,       | signed JWT as      |
-    |                            | optional      | defined in         |
-    |                            |               | Section 3.1        |
-    +----------------------------+---------------+--------------------+
-    | crit                       | array of      | non-empty; every   |
-    |                            | strings,      | listed member      |
-    |                            | optional      | recognized and     |
-    |                            |               | implemented, else  |
-    |                            |               | malformed          |
-    |                            |               | ([TRUST-FRAMEWORK] |
-    |                            |               | §Critical Members) |
-    +----------------------------+---------------+--------------------+
-
-                                  Table 1
-
-   For OAuth authorization server issuer identifiers, a non-HTTPS URL, a
-   relative URL, or a URL with a query or fragment component is a
-   malformed issuer value ([RFC8414] Section 2).
-
-   Example:
+   In this example the first issuer's authorization expires at the start
+   of 2027, and the second issuer can act only for one tenant.
 
    {
      "subject_authority": "example.com",
@@ -440,274 +306,172 @@ Table of Contents
      "last_updated": "2026-05-01T00:00:00Z"
    }
 
-3.1.  Signed Policy
+4.1.  Signed Policy
 
-   The signed_policy member protects the integrity of the policy members
-   it carries as claims.  When the signed JWT contains every decision-
-   affecting member ([TRUST-FRAMEWORK] §Terminology), it provides
-   object-level integrity for the whole document.  It follows the signed
-   metadata pattern of [RFC8414] and [RFC9728].
+   A signed_policy protects the members it carries as claims, but the
+   outer document still contains subject_authority and
+   authorized_issuers.  A consumer that processes the JWT requires it to
+   carry every decision-affecting member the consumer uses (Section 2 of
+   [TRUST-FRAMEWORK]), so a processed signature always covers the full
+   decision.
 
-   A consumer processes signed_policy only when it has an acceptable
-   verification key for it: the key a key= directive pins, or a key
-   configured out of band for the Subject Authority.  A consumer without
-   one MUST treat the policy as malformed if crit lists signed_policy or
-   its local policy requires object-level integrity for the Subject
-   Authority.  Otherwise, it ignores signed_policy and evaluates the
-   unsigned members.  Such a consumer cannot detect a modified outer
-   document, an expired signed_policy, or a replayed older one.  The
-   consumer requirements in the rest of this section apply to a consumer
-   that processes signed_policy.
+4.1.1.  When to Verify
+
+   A consumer MUST establish the verification key independently of the
+   channel that delivered the policy, using either a key= pin
+   (Section 5.3) or a key configured out of band for the Subject
+   Authority.
+
+    +================================+===============================+
+    | Case                           | Consumer behavior             |
+    +================================+===============================+
+    | key= is published,             | Require a JWT and an          |
+    | signed_policy is listed in     | acceptable key, verify the    |
+    | crit, or local policy requires | JWT, and require full         |
+    | object-level integrity         | coverage (Section 4.1.4)      |
+    +--------------------------------+-------------------------------+
+    | Otherwise, a JWT is supplied   | Verify the JWT and require    |
+    | and the consumer has an        | full coverage                 |
+    | acceptable key                 |                               |
+    +--------------------------------+-------------------------------+
+    | Otherwise                      | Ignore any JWT and evaluate   |
+    |                                | the unsigned members, with no |
+    |                                | protection against tampering  |
+    |                                | or replay by the policy host  |
+    +--------------------------------+-------------------------------+
+
+                                 Table 1
+
+   A publisher listing signed_policy in crit SHOULD also publish key=.
+
+   Consumers MUST reject the policy as malformed if required
+   verification is unavailable or a required signature is missing.  When
+   processing a JWT, consumers MUST reject the policy as malformed if
+   the key is unacceptable, the signature is invalid, or any required
+   check below fails (Section 6.2).
+
+4.1.2.  Signature and Claims
 
    The signed_policy value is a JWT [RFC7519] in JWS Compact
-   Serialization [RFC7515] containing policy members as claims.  The JWT
-   MUST be signed with an asymmetric algorithm.  It MUST contain an iss
-   claim identifying the party attesting to the signed policy claims,
-   and MUST contain iat.  It MUST contain exp, which bounds replay of a
-   superseded signed policy (Section 9.5).  Consumers MUST reject an
-   expired signed_policy, including a cached copy and during stale-if-
-   error use (Section 7).
+   Serialization [RFC7515] subject to [RFC8725].  The signer MUST use an
+   asymmetric signature and set the typ header parameter to issuer-
+   authorization-policy+jwt (Section 3.11 of [RFC8725]).  Consumers MUST
+   reject the policy as malformed if typ, compared as specified in
+   Section 4.1.9 of [RFC7515], is not issuer-authorization-policy+jwt or
+   alg is not an asymmetric signature algorithm.  Implementations MUST
+   support ES256 and SHOULD support Ed25519 [RFC9864] and ES384.  They
+   MAY support RS256 with keys of at least 2048 bits.  The header SHOULD
+   include kid.  The payload SHOULD NOT contain a nested signed_policy.
 
-   Consumers MUST reject a signed_policy whose exp is more than 24 hours
-   after its iat.  For each Subject Authority, a consumer MUST retain
-   the highest iat it has accepted until the exp of that signed policy.
-   It MUST reject a signed_policy for that Subject Authority with an
-   earlier iat, even after the cached policy itself is gone.
+   The JWT MUST contain subject_authority, iss, iat, and exp.  The iss
+   claim identifies the party attesting to the policy.  Consumers MUST
+   verify the signature and bind that party to the Subject Authority as
+   follows.
 
-   The JOSE header SHOULD contain a kid identifying the signing key.
-   The JWT payload SHOULD NOT contain a signed_policy claim.  The outer
-   document carries subject_authority and authorized_issuers (Section 3)
-   even when the JWT repeats them.
+   *  With key=, verification under a pinned key establishes the
+      binding, and no further constraint on iss applies.
 
-   Algorithms: [RFC8725] (JWT Best Current Practices) applies unchanged.
-   In addition, the JWT MUST NOT use a MAC algorithm (HS256/384/512),
-   since a MAC scheme would require sharing the signing key with every
-   Resource Authorization Server.  Implementations MUST support ES256
-   and SHOULD support EdDSA and ES384; RS256 with >=2048-bit keys MAY be
-   supported for compatibility.
+   *  Otherwise, require iss to equal subject_authority or identify a
+      signer that local policy establishes as controlled by the Subject
+      Authority.
 
-   Per [RFC8725] §3.11 (cross-context confusion), the JWT typ header
-   MUST be issuer-authorization-policy+jwt.  This is the media type
-   registered in Section 12.6, with the application/ prefix omitted per
-   the [RFC8725] §3.11 convention.
+   Consumers MUST NOT infer signing authority from the signer's presence
+   in authorized_issuers alone.
 
-   The JWT payload MUST contain subject_authority.  When a key=
-   directive pins the verification key, a signature that verifies with
-   that key binds the signer to the Subject Authority, and the JWT iss
-   claim is not further constrained.  Otherwise, the JWT iss claim MUST
-   either equal the subject_authority value (for example, acme.example,
-   not https://acme.example) or identify a signing authority that local
-   policy or an applicable Trust Method establishes as controlled by the
-   Subject Authority.  Consumers MUST NOT treat a signature by an
-   Assertion Issuer the policy authorizes as proof of Subject Authority
-   authorization unless such a relationship is explicitly established.
+4.1.3.  Replay Protection
 
-   The verification key MUST be resolved through a channel independent
-   of the one that carried the policy document, and MUST be one of:
+   For each Subject Authority, signers MUST give each new signed_policy
+   an iat later than that of every previous policy, including across
+   signing key changes.
 
-   *  a key whose thumbprint the Subject Authority publishes in a key=
-      directive of its DNS pointer record (Section 4.3).  Such a key
-      defeats substitution by the policy host or a shared edge in front
-      of it, but not compromise of DNS, which already selects the policy
-      host.  DNSSEC raises that bound.
+   Consumers processing a signed policy, including a cached one during
+   stale use, MUST reject it if it has expired, if iat is later than the
+   current time plus their clock-skew allowance, if exp is not later
+   than iat, or if exp exceeds iat by more than 24 hours.  Any clock-
+   skew allowance for iat or exp is at most five minutes.
 
-   *  a key configured out of band at the consumer, which rests on the
-      consumer's own key-provisioning process.
+   For each Subject Authority, consumers MUST retain the highest
+   accepted iat until 24 hours after that value plus any clock-skew
+   allowance applied to exp.  Until then, they MUST reject any earlier
+   iat, even after evicting the policy.  Retaining the value only until
+   that JWT expires would allow replay of an older, longer-lived policy.
 
-   An attacker who controls the publication channel can substitute both
-   the policy and, if the key is fetched over that same channel, the
-   key.  Absent an independent channel, the signature provides integrity
-   no stronger than channel control, and consumers MUST NOT rely on it
-   to defend against compromise of that channel.
+4.1.4.  Combining Signed and Unsigned Members
 
-   If both unsigned policy members and signed_policy are present, the
-   signed policy claims MUST be used as the policy values for all claims
-   present in the JWT.  Unsigned members that are not represented as
-   claims in the JWT MAY be used subject to the normal processing rules
-   for unrecognized members.
+   When processing a JWT, consumers MUST use the signed values and
+   reject any conflict with the outer document.  Compare parsed JSON
+   values, ignoring object member order and insignificant whitespace but
+   not array order (see [RFC8785]).
 
-   A conflict exists when a member name appears in both the unsigned
-   outer document and the signed JWT payload AND the two values are not
-   equal as parsed JSON values, ignoring member order and insignificant
-   whitespace; equivalently, when their JSON Canonicalization Scheme
-   [RFC8785] serializations differ.  Consumers MUST reject a policy that
-   contains any such conflict.  Otherwise, an attacker who can modify
-   the outer document but not the signed JWT could inject visible-but-
-   ignored members that mislead operators or downstream tooling.
+   A processed JWT carries the whole decision.  Consumers MUST verify it
+   before acting on the policy and MUST NOT use unsigned decision-
+   affecting members.  A recognized decision-affecting member needed for
+   evaluation that the JWT omits, including an outer crit with no signed
+   counterpart, makes the policy malformed.  Consumers apply the signed
+   crit even if the outer copy was removed.  The JWT can omit members
+   that do not affect the decision, such as last_updated, and their
+   outer values are validated as Section 4 specifies.
 
-   To require signed_policy processing by all conforming consumers, a
-   Subject Authority lists signed_policy in crit.  A consumer that does
-   not implement that processing then rejects the document rather than
-   silently ignoring the signature.  Absent a crit entry, signed_policy
-   provides integrity only:
+5.  Publication
 
-   *  for consumers that support and verify it;
+5.1.  Publication Channels
 
-   *  where local policy requires signed policy processing; or
+   The Subject Authority publishes one or more TXT records at _oauth-
+   issuer-policy.{A}, and a pointer to the default URL also enables
+   HTTPS-only lookup.
 
-   *  for lookups where a key= directive requires it (Section 4.3).
-
-   If a consumer's local policy requires object-level integrity through
-   signed_policy, the consumer MUST verify the signed JWT before acting
-   on the policy, and the JWT payload MUST contain every recognized
-   decision-affecting member used by that consumer.  The consumer MUST
-   NOT use unsigned recognized decision-affecting members that are
-   absent from the JWT payload.  This includes crit.  The consumer takes
-   crit from the JWT payload, so removing the outer copy does not remove
-   a critical requirement.  An outer crit with no signed counterpart
-   makes the policy malformed.  The consumer MUST reject the policy as
-   malformed if any of the following holds:
-
-   *  signature verification fails;
-
-   *  the verification key is unacceptable;
-
-   *  the JWT is malformed;
-
-   *  the required issuer binding above is not satisfied; or
-
-   *  the JWT omits a recognized decision-affecting member required for
-      evaluation.
-
-4.  Publication
-
-   A Subject Authority publishes the Issuer Authorization Policy through
-   one of the publication channels defined in Section 4.1.  Throughout
-   this document, {A} denotes the Subject Authority rendered as a DNS
-   name (A-label form, Section 4.3).
-
-4.1.  Publication Channels
-
-   This document defines three publication channels.  A Subject
-   Authority chooses based on operational constraints; all carry the
-   same document model (Section 3), although the inline form expresses
-   only part of it (Section 9.7).
-
-   +=========+==========+===================+===========+==============+
-   |Channel  |DNS form  | Document          |Authority  |When to use   |
-   |         |          |                   |binding    |              |
-   +=========+==========+===================+===========+==============+
-   |1: Inline|TXT with  | None (carried in  |DNS control|Common case:  |
-   |         |issuer=   | TXT)              |of {A}     |authorize an  |
-   |         |(Section  |                   |           |issuer that   |
-   |         |4.3)      |                   |           |has its own   |
-   |         |          |                   |           |issuer        |
-   |         |          |                   |           |identifier,   |
-   |         |          |                   |           |with no rich  |
-   |         |          |                   |           |policy;       |
-   |         |          |                   |           |cannot carry  |
-   |         |          |                   |           |tenant        |
-   |         |          |                   |           |(Section 9.7) |
-   +---------+----------+-------------------+-----------+--------------+
-   |2:       |TXT with  | HTTPS-hosted JSON |DNS control|Rich policy   |
-   |Pointer  |uri=,     | under Subject     |of {A} AND |(validity     |
-   |         |consumed  | Authority's       |TLS on the |windows,      |
-   |         |by        | operational       |authority- |format        |
-   |         |canonical | control           |operated   |restrictions, |
-   |         |lookup    |                   |host       |tenant        |
-   |         |          |                   |           |binding) at a |
-   |         |          |                   |           |controlled    |
-   |         |          |                   |           |origin        |
-   +---------+----------+-------------------+-----------+--------------+
-   |3:       |TXT with  | HTTPS-hosted JSON |DNS control|Serving       |
-   |Dedicated|uri=      | at https://oauth- |of {A}     |Resource      |
-   |Policy   |naming the| issuer-           |(opt-in    |Authorization |
-   |Host     |default   | policy.{A}/.well- |record) AND|Servers that  |
-   |         |URL,      | known/oauth-      |of oauth-  |use the       |
-   |         |consumed  | issuer-policy     |issuer-    |HTTPS-only    |
-   |         |by the    |                   |policy.{A},|lookup mode   |
-   |         |HTTPS-only|                   |AND TLS on |              |
-   |         |lookup    |                   |that host  |              |
-   |         |mode as   |                   |           |              |
-   |         |the opt-in|                   |           |              |
-   +---------+----------+-------------------+-----------+--------------+
+    +=============+=============+=====================================+
+    | Publication | DNS         | Policy                              |
+    |             | directive   |                                     |
+    +=============+=============+=====================================+
+    | Inline      | issuer=     | DNS lists issuers for email         |
+    |             |             | assertions without a tenant claim.  |
+    +-------------+-------------+-------------------------------------+
+    | Pointer     | uri=        | An HTTPS document can restrict each |
+    |             |             | issuer by tenant, format, and time. |
+    +-------------+-------------+-------------------------------------+
+    | Dedicated   | uri= equal  | Both lookup modes retrieve the same |
+    | host        | to the      | HTTPS document.                     |
+    |             | default URL |                                     |
+    +-------------+-------------+-------------------------------------+
 
                                   Table 2
 
-4.2.  Dedicated Policy Host
+   To publish an issuer identifier containing a semicolon, use the HTTPS
+   form because a semicolon terminates a DNS directive.
 
-   To serve Resource Authorization Servers that use the HTTPS-only
-   lookup mode, a Subject Authority publishes the policy at the default
-   URL on the dedicated policy host oauth-issuer-policy.{A}
-   (Section 4.4).  The opt-in to that mode is a recognized record at
-   _oauth-issuer-policy.{A} (Section 4.3) whose uri= value equals, octet
-   for octet, the default URL built from the lowercase A-label form of
-   {A}. That mode requires such a record before it fetches from the
-   dedicated host (Section 8.2).  The same record directs canonical
-   lookups to the same document.
+5.2.  Dedicated Policy Host
 
-   The host name alone is not an opt-in.  Some domains let untrusted
-   users claim subdomains or serve content on them.  On such a domain,
-   an attacker could claim oauth-issuer-policy ([RFC8461] Section 10.3).
-   Subject Authorities whose domains let others claim subdomains SHOULD
-   reserve the oauth-issuer-policy label, in addition to publishing the
-   opt-in record.  Nor is every TXT record at _oauth-issuer-policy.{A}
-   an opt-in.  An inline record, or a pointer to another host, does not
-   set up the dedicated host.
+   To opt in to HTTPS-only lookup, publish a record whose uri= matches,
+   octet for octet, the default URL in Section 5.4 constructed from the
+   lowercase A-label form of {A}. Neither provisioning the host alone
+   nor publishing a different pointer or an inline record opts in.
 
-   Unlike the apex, the dedicated host can be delegated to a hosting
-   provider (for example, by a CNAME record) without giving that
-   provider control of the Subject Authority's web origin.  A key=
-   directive in the opt-in record keeps that provider from altering the
-   policy (Section 9.5).
+   A Subject Authority that lets others claim subdomains SHOULD reserve
+   oauth-issuer-policy (Section 10.3 of [RFC8461]).  It can delegate
+   this host to a provider without giving the provider control of its
+   web origin, and pinning a key limits the provider's authority
+   (Section 9.5).
 
-4.3.  DNS Record
+5.3.  DNS Record
 
-   The Subject Authority publishes one or more DNS TXT records at
-   _oauth-issuer-policy.{A}. Internationalized names are converted to
-   A-labels by the procedure of [TRUST-FRAMEWORK] §Subject Authority
-   Determination before the prefix is prepended.  DNS lookup names are
-   formed without a trailing dot for comparison purposes; the wire-
-   format root label is not part of the Subject Authority value.
+   Form the lookup name by converting the domain to A-labels under
+   Section 4.5.1 of [TRUST-FRAMEWORK] before prepending _oauth-issuer-
+   policy.. Exclude the DNS root label and trailing dot from A.
 
-   The string segments of a TXT record ([RFC1035]) are concatenated
-   without separator and interpreted as ASCII text.  A recognized record
-   (defined below) that contains a non-ASCII octet is malformed, since
-   all defined directive values are ASCII by construction; other records
-   are ignored.
+   Concatenate each TXT record's strings [RFC1035] without a separator.
+   Whitespace means space or horizontal tab.  A record is _recognized_
+   if, after optional whitespace, it begins with the case-sensitive
+   token v=oauth-issuer-policy1 followed by end of record, whitespace,
+   or ;. Consumers MUST ignore other records, including unknown
+   versions.  Subject Authorities MUST publish at most one version at a
+   time.
 
-   A record is _recognized_ if, after optional leading whitespace, it
-   begins with the case-sensitive version token v=oauth-issuer-policy1
-   followed by end of record, whitespace, or ;. In a recognized record,
-   the version token is followed by optional whitespace and then end of
-   record or a ; separator.  Anything else makes the record malformed
-   (Section 5.1).  A record that begins with a different version token,
-   such as a future v=oauth-issuer-policy2, is unrecognized, not
-   malformed.  Records that do not begin with a supported version token
-   MUST be ignored.  A v= directive anywhere other than the start of a
-   recognized record makes the record malformed (Section 5.1).
-
-   The remainder of a recognized record is a sequence of name=value
-   directives separated by ;. Parsing rules:
-
-   *  Whitespace (space and horizontal tab) immediately before and after
-      each directive is ignored.  A value MUST NOT contain whitespace or
-      non-ASCII characters.
-
-   *  Directive names are case-insensitive ASCII.  Values are case-
-      sensitive and preserved as written.
-
-   *  A directive splits into name and value at the first =. Subsequent
-      = characters are part of the value.  A directive with no = makes
-      the record malformed (Section 5.1).  So does a directive whose
-      name does not match the name production below, for example because
-      whitespace precedes the =.
-
-   *  The value runs to the next ; or end of record.  The character ;
-      MUST NOT appear in a value (see the issuer-identifier constraint
-      in Section 3).
-
-   *  CR, LF, and NUL MUST NOT appear in a value.
-
-   *  An empty directive (two consecutive ; separators with no
-      intervening name=value) makes the record malformed (Section 5.1).
-
-   *  Unrecognized directives MUST be ignored.
-
-   The following ABNF ([RFC5234] with the case-sensitive string
-   extension of [RFC7405]) is normative for the record syntax.  A
-   recognized record that does not match record is malformed
-   (Section 5.1).
+   Recognition precedes validation: v=oauth-issuer-policy1 issuer=x, for
+   example, is recognized but malformed.  After the authority check in
+   Section 6, each remaining record MUST match the following ABNF
+   ([RFC5234], [RFC7405]), which excludes non-ASCII octets, empty
+   directives, and whitespace inside names or values.
 
    record        = OWS version OWS *( ";" directive ) [ ";" OWS ]
    version       = %s"v=oauth-issuer-policy1"
@@ -717,1150 +481,589 @@ Table of Contents
    vchar-no-semi = %x21-3A / %x3C-7E   ; VCHAR (%x21-7E) minus ";"
    OWS           = *( SP / HTAB )
 
-   The following directives are defined:
+   Compare directive names without regard to ASCII case.  Split at the
+   first = and preserve the case-sensitive value, including any
+   subsequent =. Consumers MUST ignore unknown directives that conform
+   to the grammar.  A repeated v= is malformed.
 
-   authority=A  REQUIRED.  The Subject Authority identifier this record
-      claims to bind.  The publisher MUST write this value in A-label
-      (ASCII) form per [RFC5891].  Consumers compare it with the Subject
-      Authority computed from the query name, also in A-label form.  The
-      comparison uses the case-insensitive ASCII rules in
-      [TRUST-FRAMEWORK] §Subject Authority Determination.  Records whose
-      authority= value does not match are discarded (Section 5).  A
-      recognized record containing more than one authority= directive is
-      malformed (Section 5.1).
+   authority=A  REQUIRED exactly once.  The Subject Authority in A-label
+      form [RFC5891].  Compare using case-insensitive ASCII comparison
+      (Section 4.5.1 of [TRUST-FRAMEWORK]).
 
-   uri=URL  OPTIONAL.  An HTTPS URL identifying an Issuer Authorization
-      Policy document.  The URL MAY be on a different host than A.  MUST
-      use the https:// scheme and MUST NOT contain a fragment component.
+   uri=URL  OPTIONAL.  HTTPS URL of the policy.  The host can differ
+      from A.  Userinfo and fragments are prohibited.
 
-   issuer=ISSUER_URL  OPTIONAL.  An Assertion Issuer identifier
-      authorized by the Subject Authority for A.  For OAuth
-      authorization server issuer identifiers, the value MUST be an
-      absolute HTTPS URL and MUST NOT contain a query or fragment
-      component.  MAY appear multiple times within a record and across
-      records.
+   issuer=ISSUER_URL  OPTIONAL.  Issuer identifier as defined in
+      Section 4.  It can occur multiple times within and across records.
 
-   key=THUMBPRINT  OPTIONAL.  The JWK SHA-256 thumbprint [RFC7638],
-      base64url-encoded without padding, of the key that signs the
-      signed_policy of the document named by uri=. That key is the
-      Subject Authority's policy-signing key, not an Assertion Issuer's
-      assertion-signing key.
+   key=THUMBPRINT  OPTIONAL.  SHA-256 JWK thumbprint [RFC7638] of the
+      policy signing key, base64url-encoded without padding.  In a
+      record without uri=, it makes the response malformed.  Two
+      distinct thumbprints allow key rollover (Section 11).
 
-      The directive is valid only in a record that carries uri=; in any
-      other record it is malformed.  Two distinct key= values across the
-      remaining records let a Subject Authority publish an old and a new
-      key during a rollover; more than two is malformed.
+   Each record MUST contain at least one uri= or issuer=. Across the
+   records retained by Section 6, more than one distinct uri= or more
+   than two distinct key= values makes the response malformed.
 
-      When key= is present:
+   With key=, the consumer MUST require a signed_policy whose JWS header
+   includes the signing key in jwk (Section 4.1.3 of [RFC7515]).  The
+   consumer MUST verify that the key's thumbprint equals one of the
+   published values and that the signature verifies with that key.
+   Apply Section 4.1.4.  Any failure makes the policy malformed.
 
-      *  the fetched document MUST carry a signed_policy whose JWS
-         header carries the signing key in its jwk parameter ([RFC7515]
-         Section 4.1.3);
+   Each of the following records is valid on its own.  The first lists
+   an issuer inline.  The second points to the default URL and pins a
+   signing key; Appendix B.5 shows the policy it retrieves.
 
-      *  the thumbprint of that key MUST equal one of the key= values;
-         and
+   _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+       "authority=example.com;issuer=https://idp.example.net" )
 
-      *  the signature MUST verify with that key (Section 3.1).
+   _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+       "authority=example.com;"
+       "uri=https://oauth-issuer-policy.example.com"
+       "/.well-known/oauth-issuer-policy;"
+       "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
 
-      A document that fails any of these checks is malformed, and so
-      Indeterminate (Section 5.1).
+   Each of the following recognized records, shown as its TXT strings,
+   makes the response malformed for the reason in the comment before it.
 
-      A key= directive also makes the consumer process the document as
-      if the consumer's local policy required object-level integrity
-      (Section 3.1).  When key= is present, the signed JWT MUST contain
-      every decision-affecting member the consumer uses, and the
-      consumer MUST NOT use unsigned decision-affecting members that are
-      absent from it, including crit (Section 3.1).
+   ; No authority=, and whitespace does not separate directives
+   "v=oauth-issuer-policy1 issuer=https://idp.example.net"
 
-   A recognized record MUST contain at least one uri= directive or at
-   least one issuer= directive.  Recognized records containing neither
-   MUST be treated as malformed (see Section 5.1).
+   ; key= in a record without uri=
+   "v=oauth-issuer-policy1;authority=example.com;"
+   "issuer=https://idp.example.net;"
+   "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E"
 
-   A Subject Authority MUST publish records for at most one version of
-   this mechanism at a time.  This document defines only oauth-issuer-
-   policy1.
+   ; uri= is not an HTTPS URL
+   "v=oauth-issuer-policy1;authority=example.com;"
+   "uri=http://policy.example/"
 
-4.4.  HTTPS Document URL
+   ; Neither uri= nor issuer=
+   "v=oauth-issuer-policy1;authority=example.com"
 
-   The default Issuer Authorization Policy URL is:
+5.4.  HTTPS Document URL
+
+   The default URL uses the dedicated host and a well-known URI
+   [RFC8615].
 
    https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
 
-   The URL's path is a well-known URI [RFC8615], and the URL has no
-   userinfo, port, query, or fragment component.  A Subject Authority
-   whose form has no DNS-name representation cannot use the dedicated
-   host.  This document defines a DNS-name representation only for the
-   email-derived DNS domain.  Consumers fetch this URL with an HTTP GET
-   over HTTPS with TLS server authentication and interpret the response
-   body as the JSON document defined in Section 3.
+   For both the default URL and a pointer, consumers MUST use HTTPS GET
+   with TLS server authentication and MUST NOT follow redirects.  All
+   fetches follow Section 5.3 of [TRUST-FRAMEWORK].
 
-   A URL obtained from a DNS uri= directive is fetched the same way; TLS
-   authenticates the host serving that URL, not A.
+   Publishers MUST serve the policy as application/json.  Consumers MUST
+   require status 200 and that media type or a type with the +json
+   suffix, ignoring media type parameters.  The sole exception is a 304
+   meeting Section 8.2.
 
-   Every policy fetch defined here is an outbound fetch subject to
-   [TRUST-FRAMEWORK] §Outbound Fetches; see also Section 9.10.
+5.5.  HTTPS Policy Document Contract
 
-   Consumers MUST NOT follow HTTP redirects when fetching a policy, as
-   in MTA-STS ([RFC8461] Section 3.3).  A 3xx response other than a 304
-   validating a held cached policy is Indeterminate (Section 5.1).
-   Hosting the policy elsewhere is expressed only through the uri=
-   pointer, which publishes the delegation in DNS.  The response MUST
-   have HTTP status 200 and a media type of application/json or any
-   media type using the structured +json suffix.  Media type parameters
-   are ignored.  Any other status is classified per Section 5.1.
+   Consumers MUST validate the complete JSON object under Section 4, so
+   a single malformed entry invalidates the policy.
 
-4.5.  HTTPS Policy Document Contract
+   Publishers MUST limit documents to 64 KiB and 100 issuer entries.
+   Consumers MUST support at least those limits and MAY reject larger
+   policies.  They SHOULD bound JSON nesting depth.
 
-   The document fetched from the default URL or from a DNS uri= pointer
-   is the Issuer Authorization Policy defined in Section 3.  Consumers
-   MUST NOT interpret any other JSON shape as an Issuer Authorization
-   Policy.  Consumers MUST validate the complete policy as a unit: a
-   malformed entry makes the whole policy malformed, not just that
-   entry.
+6.  Lookup Procedure
 
-   The following bounds apply.  A response exceeding any bound is
-   classified per Section 5.1.
+   The Resource Authorization Server performs steps 1 and 2 once in
+   either lookup mode.  Canonical lookup continues with steps 3 and 4,
+   and HTTPS-only lookup uses Section 6.1 in their place.
 
-   *  Consumers MUST accept a policy document of at least 64 KiB and MAY
-      reject one larger.  Publishers MUST keep the document within 64
-      KiB.
+   1.  Query TXT records at _oauth-issuer-policy.{A} and identify the
+       recognized records (Section 5.3).  Classify only a complete
+       answer that has passed the DNSSEC validation in Section 9.4.
 
-   *  Consumers MUST accept at least 100 authorized_issuers entries and
-      MAY reject more.  Publishers MUST NOT publish more than 100.
+       *  NXDOMAIN, or NOERROR with no recognized records, including an
+          empty answer: the result is Negative.
 
-   *  Consumers SHOULD limit JSON nesting depth (the defined document
-      has a fixed shallow structure).
+       *  NOERROR with at least one recognized record: continue with
+          step 2.
 
-   *  Fetch timeouts follow [TRUST-FRAMEWORK] §Outbound Fetches.
+       *  Any other outcome, including SERVFAIL, REFUSED, timeout, an
+          answer still truncated or otherwise incomplete after the
+          resolver's retries, an unavailable resolution path, or an
+          answer that does not validate as Secure or Insecure: the
+          result is Indeterminate.
 
-   Consumers SHOULD send a conditional request (for example, If-None-
-   Match) when they hold a cached policy, treating a 304 response per
-   Section 5.1.  A consumer MUST NOT treat a 304 as renewing a held
-   policy unless:
+       In the Negative and Indeterminate cases, consumers MUST NOT fetch
+       over HTTPS.  Stop and apply Section 6.2.
 
-   *  the current record's uri= and key= values equal those under which
-      the held policy was retrieved and verified; and
+   2.  Split each recognized record at ; and check authority= before
+       validating other directives.  A missing or repeated authority=
+       makes the response malformed.  Discard records whose authority
+       differs from A (Section 4.5 of [TRUST-FRAMEWORK]) without further
+       validation.  If none remain, the response is malformed.
 
-   *  any signed_policy in the held policy has not expired.
+       Validate all remaining records under Section 5.3, including the
+       limits on distinct pointers and keys.  Any violation makes the
+       response malformed.  A malformed response is Indeterminate: stop
+       and apply Section 6.2.
 
-   The consumer stores those values with the cached policy.  If either
-   condition does not hold, it fetches without a conditional request.
+   3.  If any validated record contains uri=, fetch the policy
+       (Section 5.4) and apply any key= requirements.  Step 2 checks the
+       syntax of all issuer= values, but none can authorize an issuer in
+       this case, even if retrieval fails.  This ends the lookup.
 
-5.  Lookup Procedure
+   4.  Otherwise, construct a virtual policy with subject_authority
+       equal to A and one entry in authorized_issuers for each distinct
+       issuer= value.  Each entry contains only issuer.  Apply the same
+       verification rules as for HTTPS.
 
-   A Resource Authorization Server retrieves the Issuer Authorization
-   Policy for a Subject Authority A with the following steps, the
-   canonical lookup procedure of the domain_authorized_issuer Trust
-   Method.  The procedure consults only DNS and the uri= target a DNS
-   record names.  The TXT record is the Subject Authority's opt-in: its
-   absence is Negative, and no other channel is consulted.  The HTTPS-
-   only lookup mode (Section 8.2) instead fetches the policy only from
-   the dedicated policy host.  Section 8.3 covers the choice of mode.
+6.1.  HTTPS-Only Lookup
 
-   1.  Query the DNS TXT resource record set at _oauth-issuer-
-       policy.{A}. Classify the response as:
+   After steps 1 and 2 of Section 6, the Resource Authorization Server
+   MUST apply these rules to the validated records.
 
-       negative-authoritative  NXDOMAIN, or NOERROR with an empty answer
-          section or with no recognized records after parsing.
+   1.  Check for the exact opt-in in Section 5.2.  If no remaining
+       record contains the default uri=, the result is Negative and the
+       lookup stops without an HTTPS fetch: the Subject Authority has
+       not opted in to this mode.
 
-       indeterminate  SERVFAIL, REFUSED, timeout, truncation with no
-          successful retry, or any other failure that prevents a
-          definitive negative result.
+   2.  Fetch the policy at the independently constructed default URL
+       (Section 5.4) and enforce any key= directives.  Failure to
+       resolve the dedicated host is Indeterminate.
 
-       affirmative  NOERROR with at least one recognized record after
-          parsing.
+   The Resource Authorization Server MUST NOT use the TXT records to
+   supply issuers or select a host or path in this mode.  The same
+   policy validation and issuer checks apply (Section 7).
 
-   2.  If the DNS response is affirmative:
+6.2.  Failure Handling
 
-       a.  Discard recognized records whose authority= directive does
-       not match A under the Subject Authority comparison rules in
-       [TRUST-FRAMEWORK] §Subject Authority Determination.  The response
-       is malformed if any recognized record lacks an authority=
-       directive, or if all recognized records are discarded for
-       authority= mismatch.  A malformed outcome is Indeterminate
-       (Section 5.1).  Finding a record's authority= directive requires
-       only splitting the record into directives at ;. A discarded
-       record is not otherwise validated.
+   The lookup ends in one of the three states of Section 3.4 of
+   [TRUST-FRAMEWORK].  Recognized DNS records alone do not make it
+   Affirmative.
 
-       Then validate the remaining recognized records against the
-       directive rules in Section 4.3.  A malformed uri= or issuer=
-       value, a record with neither, or any other violation is
-       malformed.
-
-       b.  If any remaining record contains a uri= directive:
-
-       *  If more than one distinct uri= value is present across the
-          remaining records, treat as malformed.
-
-       *  Otherwise fetch the Issuer Authorization Policy from that URL
-          per Section 4.4.  All issuer= directives across all records
-          are ignored; step 2a has already applied their validity rules.
-          If a key= directive is present, the document is verified as
-          that directive requires.
-
-       c.  Otherwise (no uri= present), construct a virtual Issuer
-       Authorization Policy from the records.  Its subject_authority is
-       A, and its authorized_issuers has one entry for each distinct
-       issuer= value across the remaining records.  Entry order carries
-       no semantics (Section 6).  Entries have no tenant,
-       subject_identifier_formats, valid_from, or valid_until.  The
-       virtual policy is processed identically to one fetched over
-       HTTPS, except that its cache lifetime is derived from DNS TTLs
-       (Section 7).
-
-   3.  If the DNS response is negative-authoritative, the lookup is
-       Negative (Section 5.1): the Subject Authority has not published a
-       policy for this mechanism.  Consumers MUST NOT fetch the policy
-       from any HTTPS location in this case.
-
-   4.  If the DNS response is indeterminate, lookup has failed
-       (Indeterminate).  Consumers MUST NOT consult another channel,
-       since an attacker who suppresses DNS responses could otherwise
-       force the consumer onto a path the attacker has compromised
-       separately.
-
-   A Resource Authorization Server that cannot resolve DNS (resolver
-   failure, untrusted resolution path) classifies the lookup as
-   Indeterminate (Section 5.1).
-
-5.1.  Failure Handling
-
-   DAI lookup outcomes map onto the Affirmative, Negative, and
-   Indeterminate lookup states of [TRUST-FRAMEWORK] §Lookup States and
-   Fail-Closed.  Those states' requirements apply unchanged, as does the
-   prohibition on falling through to another evidence source
-   ([TRUST-FRAMEWORK] §Multiple Evidence Sources Within a Category).
-
-   +===============+==================================================+
-   | State         | DAI outcomes                                     |
-   +===============+==================================================+
-   | Affirmative   | A well-formed Issuer Authorization Policy was    |
-   |               | retrieved (inline DNS, DNS pointer plus HTTPS    |
-   |               | fetch, or the dedicated host under the HTTPS-    |
-   |               | only lookup mode), its subject_authority matches |
-   |               | A, and its structural validation succeeds; this  |
-   |               | includes a policy whose authorized_issuers array |
-   |               | is empty (explicit denial, evaluated in          |
-   |               | Section 6).  HTTPS responses, when applicable,   |
-   |               | are 200 OK with a media type of application/json |
-   |               | or a +json-suffixed type.  A 304 (Not Modified)  |
-   |               | response to a conditional request validating a   |
-   |               | held cached policy within the absolute ceiling   |
-   |               | of Section 7, under the conditions of            |
-   |               | Section 4.5, renews its freshness and is         |
-   |               | classified as the held policy's state; it does   |
-   |               | not reset the absolute cache-entry age.          |
-   +---------------+--------------------------------------------------+
-   | Negative      | Under canonical lookup, DNS negative-            |
-   |               | authoritative.  Under the HTTPS-only lookup mode |
-   |               | (Section 8.2), DNS negative-authoritative for    |
-   |               | the opt-in record.  No policy is published at    |
-   |               | the location the lookup consults.  A recognized  |
-   |               | record without the default uri= is Indeterminate |
-   |               | (Section 8.2).                                   |
-   +---------------+--------------------------------------------------+
-   | Indeterminate | Any other outcome, fail-closed by default.  See  |
-   |               | enumeration below.                               |
-   +---------------+--------------------------------------------------+
+   +=====================================+===============+============+
+   | Lookup outcome                      | State         | Effect on  |
+   |                                     |               | evaluation |
+   +=====================================+===============+============+
+   | Valid inline or HTTPS policy for A  | Affirmative   | Method     |
+   | with a matching entry               |               | satisfied  |
+   +-------------------------------------+---------------+------------+
+   | Valid policy for A with no matching | Affirmative   | Reject     |
+   | entry, including an empty           |               |            |
+   | authorized_issuers                  |               |            |
+   +-------------------------------------+---------------+------------+
+   | The TXT query at _oauth-issuer-     | Negative      | Reject     |
+   | policy.{A} returns NXDOMAIN, or     |               |            |
+   | NOERROR with no recognized records; |               |            |
+   | under HTTPS-only lookup, also valid |               |            |
+   | records without the default pointer |               |            |
+   +-------------------------------------+---------------+------------+
+   | Failed retrieval after a pointer    | Indeterminate | Discard    |
+   | change or with key= requirements    |               | the cached |
+   | the cached policy does not meet     |               | policy and |
+   |                                     |               | reject     |
+   |                                     |               | (Section   |
+   |                                     |               | 8.3)       |
+   +-------------------------------------+---------------+------------+
+   | Any other failure, including        | Indeterminate | Reject     |
+   | failure to resolve or reach the     |               | unless     |
+   | policy host                         |               | Section 8  |
+   |                                     |               | permits    |
+   |                                     |               | cached     |
+   |                                     |               | evidence   |
+   +-------------------------------------+---------------+------------+
 
                                  Table 3
 
-   The Indeterminate state covers:
+   A valid 304 retains the cached policy's state (Section 8.2).
+   Consumers MUST classify every outcome not listed as Affirmative or
+   Negative as Indeterminate.  This includes failed or malformed DNS
+   responses, failure to reach or authenticate the policy host, an
+   unacceptable HTTP response, an oversized or malformed document, an
+   authority mismatch, or failed signature checks.  Once DNS names a
+   host, even NXDOMAIN for that host or HTTP 404 or 410 is
+   Indeterminate.
 
-   *  *DNS-side*: SERVFAIL, REFUSED, timeout, truncation with no
-      successful retry.
+   Consumers MUST NOT fall back to another channel or evidence source
+   (Section 3.3 of [TRUST-FRAMEWORK]).  Neither Negative nor
+   Indeterminate satisfies the method (Section 3.4.2 of
+   [TRUST-FRAMEWORK]), and Section 8 limits any use of previously cached
+   Affirmative evidence.
 
-   *  *HTTPS transport*: TLS error, connection failure, or a policy host
-      that cannot be resolved, including a dedicated host name that does
-      not exist.
+7.  Verification
 
-   *  *HTTPS response*:
+   To evaluate domain_authorized_issuer, the Resource Authorization
+   Server MUST perform the following steps.
 
-      -  5xx;
+   1.  Use A determined under Section 4.5 of [TRUST-FRAMEWORK].  If no
+       authority can be determined, reject the assertion in step 3 of
+       Section 5.2 of [TRUST-FRAMEWORK].
 
-      -  any 4xx, including 404 and 410, since the Subject Authority
-         published a record naming the location and a missing document
-         there is not an authoritative absence;
+   2.  Retrieve the policy using the configured lookup mode
+       (Section 3.3), subject to Section 8.
 
-      -  2xx other than 200;
+   3.  Compare subject_authority with A under Section 4.5 of
+       [TRUST-FRAMEWORK].  A mismatch makes the policy malformed
+       (Section 6.2).  A virtual policy matches by construction.
 
-      -  any 3xx other than a 304 validating a held cached policy
-         (redirects are not followed, Section 4.4);
+   4.  Require at least one entry in authorized_issuers to pass all four
+       checks.  Entries are independent and unordered.
 
-      -  unsupported media type;
+       a.  Compare issuer with iss by exact, case-sensitive string
+       equality without normalization, so https://a and https://a/
+       differ.
 
-      -  a body larger than the size limit, or containing more
-         authorized_issuers entries than the consumer's entry limit
-         (Section 4.5).
+       b.  Require tenant to be absent from both the entry and the
+       assertion, or present in both with identical case-sensitive
+       values.  The latter case requires a grant profile that attests
+       the top-level tenant claim.  Consumers MUST NOT compare tenants
+       across issuers.
 
-   *  *DNS record validation*:
+       c.  Require subject_identifier_formats to list the assertion's
+       Subject Identifier format or, if the member is absent, require
+       that format to be email.
 
-      -  authority= missing from any recognized record;
+       d.  Apply each time bound that is present.  Reject an entry
+       before valid_from, except that consumers MAY allow up to five
+       minutes of clock skew at that bound.  They MUST NOT accept an
+       entry at or after valid_until, even with clock skew.
 
-      -  all recognized records discarded for authority= mismatch;
+   A valid policy with a matching entry satisfies the method.  Otherwise
+   the Resource Authorization Server rejects the assertion with the
+   error specified in Section 5.2 of [TRUST-FRAMEWORK].
 
-      -  more than one authority= in a record;
+   For example, two entries for one issuer can authorize different
+   tenants, but an assertion for one tenant cannot use the format or
+   time window of the other tenant's entry.
 
-      -  a recognized record with neither uri= nor issuer=;
+8.  Caching
 
-      -  multiple distinct uri= values;
+   Consumers MUST use a cached policy or lookup result only when it
+   satisfies the lookup mode and verification requirements of the
+   current request.  For example, a policy cached under canonical lookup
+   does not satisfy HTTPS-only lookup, and an unsigned policy does not
+   satisfy a request whose local policy requires object-level integrity.
+   How a consumer partitions its cache is an implementation choice.
 
-      -  a key= directive in a record without uri=, or more than two
-         distinct key= values;
+8.1.  Freshness
 
-      -  an empty or otherwise malformed directive.
+   Consumers MUST limit freshness to the following lifetimes, subject to
+   the caps and minimum below.
 
-   *  *HTTPS document validation*:
-
-      -  a body that is not a syntactically valid Issuer Authorization
-         Policy;
-
-      -  a subject_authority that does not match A;
-
-      -  a document that fails the verification a key= directive
-         requires.
-
-   Any outcome not explicitly mapped to Affirmative or Negative above
-   MUST be treated as Indeterminate.
-
-   The following deterministic conflict rules apply:
-
-   *  Multiple recognized TXT records containing no uri= directive merge
-      into one virtual policy whose issuer= values form an unordered set
-      (Section 5, step 2c).
-
-   *  If any remaining record contains a uri= directive, the HTTPS
-      document at the single uri= target is authoritative, and all
-      issuer= directives are ignored.  More than one distinct uri= value
-      is malformed (Section 5, step 2b).
-
-   *  Both lookup modes retrieve the same document: the HTTPS-only
-      lookup mode requires a record whose uri= is the default URL, and
-      that record directs canonical lookup to the same URL
-      (Section 4.2).
-
-   *  Multiple authorized_issuers entries for the same issuer value but
-      different tenant values are independent authorizations.  Entries
-      with tenant do not shadow entries without tenant for the same
-      issuer.
-
-   *  Only the Subject Authority computed by the extraction procedure
-      for the assertion's Subject Identifier applies.  Another Subject
-      Authority's policy cannot grant authority over that subject.
-
-   Under [TRUST-FRAMEWORK] §Fail-Closed Requirements, neither a Negative
-   nor an Indeterminate outcome satisfies the Trust Method.  A cached
-   Affirmative policy can serve during an Indeterminate live retrieval
-   only within the stale-if-error bound of Section 7.  Whether the
-   assertion is then rejected follows [TRUST-FRAMEWORK] §Multiple
-   Evidence Sources Within a Category.  An Indeterminate outcome, like a
-   policy that does not authorize the issuer, leaves the
-   subject_namespace_authorization category unsatisfied whatever other
-   methods yield.  A Negative outcome, by contrast, lets another method
-   in that category supply evidence.
-
-6.  Verification
-
-   When the domain_authorized_issuer Trust Method is evaluated, the
-   Resource Authorization Server MUST:
-
-   1.  Determine the Subject Authority from the assertion's Subject
-       Identifier per [TRUST-FRAMEWORK] §Subject Authority
-       Determination.  If no Subject Authority results, the assertion is
-       rejected ([TRUST-FRAMEWORK] §Resource Authorization Server
-       Processing, step 5c).
-
-   2.  Retrieve the Issuer Authorization Policy by applying the
-       procedure in Section 5.  Negative and Indeterminate outcomes are
-       handled per Section 5.1.
-
-   3.  Verify the policy's subject_authority matches the computed
-       Subject Authority.  (Virtual policies satisfy this by
-       construction.)
-
-   4.  Determine whether any entry in authorized_issuers matches.  An
-       entry matches when all of the following hold:
-
-       a. issuer equals the JWT iss claim under the case-sensitive
-       string comparison of Section 3.
-
-       b.  If the entry contains a tenant member, its value exactly
-       matches the assertion's top-level tenant claim (in ID-JAG,
-       [ID-JAG] §6.1) under case-sensitive string comparison.  An entry
-       with tenant does not match an assertion that lacks the tenant
-       claim.  Under any grant profile, an entry without tenant does not
-       match an assertion that carries a tenant claim.  Under a grant
-       profile that carries no tenant claim, a tenant claim in the
-       assertion is not attested, so an entry with tenant does not match
-       that assertion.
-
-       c.  If the entry contains subject_identifier_formats, the Subject
-       Identifier format of the assertion's subject is listed.
-
-       d.  If valid_from or valid_until are present, the current time is
-       within the validity window (with the skew rules of Section 3).
-
-       The Trust Method is satisfied when step 3 succeeds and at least
-       one entry matches under (a)-(d).  Entry order in
-       authorized_issuers carries no semantics: the result does not
-       depend on array order or on which matching entry a consumer
-       examines first.
-
-   If step 2 does not yield a policy, the Trust Method is not satisfied,
-   with the category-level effect stated in Section 5.1.  If the Trust
-   Method is not satisfied and, as a result, the cross-category
-   combination rule ([TRUST-FRAMEWORK] §Cross-Category Combination Rule)
-   is not met, the assertion is rejected with the error that
-   [TRUST-FRAMEWORK] §Resource Authorization Server Processing
-   specifies.
-
-   Step 4b, for a grant profile that carries tenant (such as ID-JAG):
-
-       +==================+============+==========================+
-       | Entry has tenant | Assertion  | Match                    |
-       |                  | has tenant |                          |
-       +==================+============+==========================+
-       | No               | No         | Yes                      |
-       +------------------+------------+--------------------------+
-       | No               | Yes        | No: an entry without     |
-       |                  |            | tenant is not a wildcard |
-       +------------------+------------+--------------------------+
-       | Yes              | No         | No                       |
-       +------------------+------------+--------------------------+
-       | Yes              | Yes        | Only if the values are   |
-       |                  |            | equal                    |
-       +------------------+------------+--------------------------+
+    +================+===============================================+
+    | Representation | Freshness lifetime                            |
+    +================+===============================================+
+    | Inline         | Minimum TTL of the records forming the policy |
+    +----------------+-----------------------------------------------+
+    | HTTPS, either  | Shorter of the pointer or opt-in TTL and the  |
+    | mode           | document's HTTP freshness lifetime            |
+    +----------------+-----------------------------------------------+
 
                                  Table 4
 
-6.1.  Observing Before Enforcing
+   If Section 4.2.1 of [RFC9111] yields no explicit HTTP lifetime, the
+   local default MUST NOT exceed one hour.  To reduce timing disclosure
+   (Section 10), consumers MAY apply a minimum freshness lifetime of up
+   to five minutes even when DNS or HTTP specifies less.
 
-   This document defines no mode in which a published policy is
-   evaluated without being enforced.  Under fail-closed evaluation, a
-   namespace with no policy gets no authorization from this Trust Method
-   (Section 5.1), so a first publication withdraws nothing this method
-   granted.  A mode that accepted mismatched assertions would admit more
-   issuers than publishing nothing.
+   Consumers compute the age and HTTP freshness of an HTTPS policy as a
+   private cache under [RFC9111], including the Age header field, and
+   honor its cache directives.  Consumers MUST NOT store a response
+   marked no-store.  For a response marked no-cache or must-revalidate,
+   they MUST NOT apply the minimum freshness lifetime above or the stale
+   use in Section 8.3.
 
-   A Resource Authorization Server introducing domain_authorized_issuer
-   can observe before it enforces.  While its Trust Policy does not yet
-   list the method, it evaluates the Trust Method and logs each outcome
-   with its Subject Authority, Assertion Issuer, and match result.  Only
-   listed methods are applicable ([TRUST-FRAMEWORK] §Category
-   Applicability), so observation does not affect acceptance.  The
-   Resource Authorization Server can share what it observes with
-   affected Subject Authorities out of band.  Appendix B sketches a
-   reporting mechanism.
+   Consumers MUST NOT treat a DNS result that validated as Insecure as
+   fresh for more than one hour.  Subject Authorities SHOULD publish DNS
+   records and HTTPS policies with lifetimes of at most one hour,
+   shorter during revocation.
 
-7.  Caching
+   Consumers MUST cap the age of any cached policy at 24 hours or less,
+   regardless of TTL, HTTP freshness, or revalidation.  This age runs
+   from the last full retrieval, and a 304 does not reset it.  Beyond
+   that limit consumers MUST discard the entry and fetch
+   unconditionally.  The expiry and replay rules in Section 4.1.3 apply
+   throughout.
 
-   Freshness and cache limits for the Issuer Authorization Policy:
+8.2.  Conditional Revalidation
 
-   *  *Freshness lifetime.*
+   For a cached policy, consumers SHOULD use conditional requests
+   (Section 4.3.1 of [RFC9111]).  Store the uri= and key= values used to
+   retrieve and verify it.  A consumer MUST NOT renew a policy on a 304
+   unless the current record has the same values, the policy is within
+   the absolute age limit (Section 8.1), and any signed_policy the
+   consumer processes has not expired.  Otherwise fetch unconditionally.
 
-      -  The inline form's virtual policy is fresh for the minimum TTL
-         of the records that construct it.
+   A valid 304 renews freshness (Section 4.3.4 of [RFC9111]) while
+   preserving the lookup state and the original age of the cache entry.
 
-      -  A policy fetched through a uri= pointer is fresh for the lesser
-         of the pointer record's TTL and the document's HTTP freshness
-         lifetime ([RFC9111]).
+8.3.  Replacing and Reusing a Policy
 
-      -  A policy fetched from the dedicated host under the HTTPS-only
-         lookup mode is fresh for the lesser of the opt-in record's TTL
-         and its HTTP freshness lifetime.
+   An Affirmative or Negative live result, including an explicit denial,
+   replaces the cached entry, or removes it if the result is not stored
+   (Section 8.1).  Under HTTPS-only lookup, a valid DNS response without
+   the default pointer is Negative (Section 6.1) and so replaces the
+   cached entry.  A malformed response is Indeterminate and withdraws
+   nothing.
 
-      A document for which the freshness calculation of [RFC9111]
-      Section 4.2.1 yields no explicit lifetime is fresh for a local
-      default that MUST NOT exceed 1 hour.  Consumers MUST NOT treat a
-      cached policy as fresh beyond these lifetimes, except that they
-      MAY apply a minimum freshness lifetime of up to 5 minutes even
-      when a TTL or HTTP lifetime is shorter.  That minimum coarsens the
-      timing signal discussed in Section 10.
+   A valid DNS response with recognized records also ends a cached
+   policy's use if its uri= differs from the one used to retrieve that
+   policy (Section 8.2), if it carries a uri= and the policy was built
+   from inline records, or if it carries key= values and the policy does
+   not meet the key= requirements of Section 5.3.  The consumer MUST
+   discard such a policy, even if retrieval fails.
 
-   *  *Unvalidated DNS.* Consumers MUST NOT treat a DNS result that was
-      not DNSSEC-validated as fresh for more than 1 hour, whatever its
-      TTL.  A spoofed answer chooses its own TTL (Section 9.4).  A
-      result is DNSSEC-validated only if the consumer validated it, or a
-      validating resolver that the consumer reaches over an
-      authenticated channel, such as DNS over TLS or DNS over HTTPS,
-      reported it as validated.
+   When DNS or the policy host fails or returns an unusable response, a
+   consumer MAY use a cached Affirmative policy for up to one hour after
+   freshness ends, within the absolute age limit.  Stale use is not
+   available when the Indeterminate result comes from:
 
-   *  *Steady-state lifetimes.* Subject Authorities SHOULD publish
-      records and HTTPS policies with a freshness lifetime of at most 1
-      hour, reducing it further during an active revocation.
+   *  a local limit, such as the fetch budget (Section 5.3 of
+      [TRUST-FRAMEWORK]) or a rate limit (Section 9.10);
 
-   *  *Absolute ceiling.* Consumers MUST enforce an absolute local
-      ceiling of at most 24 hours on the age of any cached policy entry,
-      regardless of TTL or Cache-Control.  A cached entry older than the
-      ceiling MUST NOT be used and MUST be re-fetched with an
-      unconditional request.
+   *  failed signature checks (Section 4.1.1) or failed DNSSEC
+      validation, including a SERVFAIL from a validating resolver, which
+      does not distinguish a validation failure from other failures
+      (Section 1 of [RFC8914]); or
 
-   *  *Stale-if-error.* When a live retrieval is Indeterminate, a
-      consumer MAY continue to use a cached Affirmative policy for at
-      most 1 hour after its freshness lifetime ended, and never past the
-      absolute ceiling.  Repeated Indeterminate retrievals do not extend
-      this window ([TRUST-FRAMEWORK] §Fail-Closed Requirements).  A
-      successful live retrieval (Affirmative or Negative) replaces the
-      cached entry.  The bound keeps an attacker who can sustain denial
-      of service against the publication channel from extending
-      revocation latency toward the absolute ceiling.
+   *  a DNS response that, as described above, discards the cached
+      policy.
 
-   *  *Negative results* SHOULD be cached, to bound lookup work under
-      load (Section 9.10).  Negative results MUST NOT be cached for
-      longer than the lesser of 1 hour and the lifetime of the DNS
-      answer that produced them.  A cache lifetime of 5 minutes is
-      RECOMMENDED for Negative results.  The lifetime of the DNS answer
-      is the negative TTL ([RFC2308]) for an NXDOMAIN or NODATA answer.
-      For an answer with records but no recognized record, it is the
-      remaining TTL of the TXT record set.  The short cap lets consumers
-      promptly see a Subject Authority's first publication and its
-      recovery from a brief publication-channel takeover.  The same cap
-      SHOULD apply to a cached explicit-denial policy (Section 3).
+   Repeated failures cannot extend this interval (Section 3.4.2 of
+   [TRUST-FRAMEWORK]).
 
-   *  Indeterminate outcomes MAY be cached for a short period to absorb
-      retry storms.  No more than 5 minutes is RECOMMENDED.  An
-      Indeterminate cache entry MUST NOT be treated as a policy and
-      never satisfies the Trust Method.
+8.4.  Other Lookup Results
 
-   After a Subject Authority removes an issuer, consumers can still
-   accept it for up to the sum of:
+   Consumers SHOULD cache Negative results to limit lookup work, but
+   MUST NOT exceed the shorter of one hour and the DNS answer's
+   lifetime.  Use the negative TTL from [RFC2308] for NXDOMAIN or NODATA
+   and the remaining TXT record set TTL for an answer with no recognized
+   records or, under HTTPS-only lookup, no default pointer.  Five
+   minutes or the remaining lifetime, if shorter, is RECOMMENDED.  The
+   same cap SHOULD apply to an explicit denial so that a new
+   authorization takes effect promptly.
 
-   *  the time for the change to reach every authoritative server;
+   Consumers MAY briefly cache Indeterminate results to limit retries.
+   At most five minutes is RECOMMENDED.  A cached failure MUST NOT serve
+   as a policy.
 
-   *  upstream cache lifetimes: recursive resolvers can serve the old
-      record for its full advertised TTL ([RFC1035] Section 4.1.3), and
-      HTTP caches the old document for its freshness lifetime; and
+8.5.  Withdrawal Latency
 
-   *  one consumer freshness lifetime plus up to 1 hour of stale-if-
-      error use, never beyond the absolute ceiling.
-
-   Steady-state lifetimes of 1 hour or less, as recommended above, keep
-   this window to a few hours.  For a signed policy on a host the
-   Subject Authority does not control, the host can also replay the
-   superseded policy until its exp, at most 24 hours after its iat
-   (Section 3.1).
-
-8.  Trust Methods
-
-   This document defines domain_authorized_issuer as a
-   subject_namespace_authorization Trust Method of [TRUST-FRAMEWORK],
-   registered in the Identity Assertion Trust Methods registry
-   ([TRUST-FRAMEWORK] §Identity Assertion Trust Methods Registry).
-
-8.1.  domain_authorized_issuer
-
-   Under the domain_authorized_issuer method, the Assertion Issuer is
-   acceptable if the Subject Authority identified by the assertion's
-   Subject Identifier authorizes that issuer to assert identities in the
-   Subject Authority's namespace.  The method uses this document's
-   publication channels (Section 4.1), lookup procedure (Section 5), and
-   verification rules (Section 6).
-
-   This Trust Method expresses authorization for either form of multi-
-   tenant Assertion Issuer:
-
-   *  *Per-tenant issuer identifiers*, such as
-      https://login.microsoftonline.com/{tenant-id}/v2.0: the case-
-      sensitive comparison of issuer with the JWT iss claim (Section 3)
-      tells tenants on the same host apart, so each authorized tenant is
-      one authorized_issuers entry.  If such an issuer also sends a
-      tenant claim, the entry carries the same tenant value (Section 6,
-      step 4b), which only the pointer form can express.
-
-   *  *Shared issuer with a tenant claim*: the
-      authorized_issuers[].tenant field binds the authorization to one
-      tenant of the shared issuer, with the security properties in
-      Section 9.9.  For example, https://accounts.shared.example serves
-      many tenants and identifies each one with the top-level tenant
-      claim of [ID-JAG] §6.1.
-
-   {
-     "method": "domain_authorized_issuer"
-   }
-
-   With no additional members, the Resource Authorization Server applies
-   the canonical lookup procedure (Section 5).  The optional lookup
-   member selects the HTTPS-only deployment variant (Section 8.2).
-
-8.2.  HTTPS-Only Deployment Variant
-
-   Some deployments will not take issuers or a policy location from DNS.
-   They can retrieve the same Issuer Authorization Policy (Section 3)
-   over HTTPS from the Subject Authority's dedicated policy host
-   (Section 4.2), with the DNS record serving as the Subject Authority's
-   opt-in.  This is a deployment variant of the DAI mechanism, not a
-   second Trust Method registered by this document.
-
-   Under this variant, the Assertion Issuer is acceptable if the Subject
-   Authority identified by the assertion's Subject Identifier publishes
-   the opt-in record and, on its dedicated policy host, an Issuer
-   Authorization Policy authorizing the Assertion Issuer.
-
-   {
-     "method": "domain_authorized_issuer",
-     "lookup": "https_only"
-   }
-
-   The lookup member is OPTIONAL.  If present, its value MUST be
-   https_only.
-
-   This variant takes no issuers or policy location from DNS.
-
-   When evaluated, the Resource Authorization Server MUST:
-
-   1.  Determine the Subject Authority A from the assertion's Subject
-       Identifier per [TRUST-FRAMEWORK] §Subject Authority
-       Determination.  If no Subject Authority results, the assertion is
-       rejected ([TRUST-FRAMEWORK] §Resource Authorization Server
-       Processing, step 5c).
-
-   2.  Query _oauth-issuer-policy.{A} and classify the response as in
-       steps 1 and 2a of Section 5; more than one distinct uri= value,
-       or more than two distinct key= values, across the remaining
-       records is malformed.  A negative-authoritative response is
-       Negative.  The Subject Authority has opted in to this mode only
-       if a remaining record carries a uri= whose value is exactly the
-       default URL (Section 4.2).  If recognized records remain but none
-       does, the outcome is Indeterminate: the Subject Authority has
-       published a policy this mode does not retrieve.  An indeterminate
-       or malformed response is Indeterminate.  The records' issuer=
-       values are not used.
-
-   3.  Fetch the Issuer Authorization Policy from the default URL
-       https://oauth-issuer-policy.{A}/.well-known/oauth-issuer-policy
-       per Section 4.4.  The Resource Authorization Server MUST NOT take
-       issuers or a policy location from the DNS records: it checks that
-       the opt-in record's uri= is the default URL rather than following
-       it.  If the opt-in record carries a key= directive, the document
-       is verified as that directive requires (Section 4.3).  Because
-       the Subject Authority has opted in, a dedicated host name that
-       does not exist (NXDOMAIN, or no address records) is Indeterminate
-       (Section 5.1).
-
-   4.  Classify HTTPS retrieval and document validation outcomes per
-       Section 5.1, which also governs Negative and Indeterminate
-       states.
-
-   5.  Verify the fetched policy and match the Assertion Issuer against
-       authorized_issuers using steps 3 and 4 of Section 6.
-
-   Compared to canonical lookup, this mode takes the TXT record's
-   issuers and policy location out of the trust path.  It also requires
-   the Subject Authority to provision the dedicated host (Section 4.2).
-   DNS integrity still matters: DNS locates the dedicated host, and its
-   TLS certificate is typically issued through DNS-based validation.
-   But an attacker must also obtain a certificate for the host, not only
-   answer a TXT query (Section 9.3).
-
-8.3.  Choosing the Lookup Mode
-
-   Within domain_authorized_issuer, a Resource Authorization Server
-   selects one lookup mode:
-
-   *  *Canonical DNS-first lookup* (Section 5) is the default.
-
-   *  *HTTPS-only lookup* (Section 8.2) is an explicit deployment
-      variant for local policy that distrusts issuers or policy
-      locations published in DNS and requires the policy itself to come
-      over TLS-authenticated HTTPS from the dedicated host.  It still
-      requires the DNS record as the opt-in.
-
-   A Trust Policy MUST NOT list more than one domain_authorized_issuer
-   object.  A Resource Authorization Server treats a policy that does as
-   listing a malformed Trust Method object ([TRUST-FRAMEWORK] §Resource
-   Authorization Server Processing, step 5a), and rejects the assertion.
-
-   Resource Authorization Servers MUST NOT evaluate both lookup modes as
-   alternatives for the same assertion.  If they did, an attacker who
-   can drive the DNS lookup to indeterminate (resolver denial of
-   service, BGP disruption) could force a fallback to HTTPS-only
-   evaluation, defeating the fail-closed property of the DNS-first
-   lookup.
+   An issuer can remain authorized for the sum of the propagation time
+   to authoritative servers, upstream DNS and HTTP cache lifetimes, and
+   the consumer's freshness and stale-use intervals.  A recursive
+   resolver can use the full advertised TTL (Section 4.1.3 of [RFC1035])
+   regardless of local caps.  A policy host can also replay an unexpired
+   signed policy to a consumer that has not accepted a newer one
+   (Section 4.1.3).
 
 9.  Security Considerations
 
-   The Issuer Authorization Policy is security-critical: its integrity
-   determines which Assertion Issuers can assert identities in the
-   Subject Authority's namespace.
-
 9.1.  Namespace Authority Bootstrap
 
-   DAI's authority binding is DNS control of the registrable domain and,
-   under the HTTPS-only lookup mode, of the dedicated policy host name
-   under it.  As in CAA [RFC8659] and MTA-STS [RFC8461], bootstrap uses
-   an explicit DNS opt-in, a dedicated policy host, and no redirects.
-   Pre-existing DNS risks apply unchanged: typosquatting, expired-domain
-   takeover, and registrar account compromise.  The registrable-domain
-   default contains subdomain-takeover impact ([TRUST-FRAMEWORK]
-   §Subject Authority Determination).  Identity binding beyond DNS
-   control (legal-entity verification) requires out-of-band mechanisms.
+   DAI relies on control of the registrable domain (Section 4.5.3 of
+   [TRUST-FRAMEWORK]), so a domain takeover or compromised registrar
+   account can change who may assert identities.  Verifying a legal
+   entity's identity requires separate evidence.
 
-   In practice, DNS control is also control of the domain's mail.
-   Whoever controls the zone can change its MX records and receive
-   password-reset and account-recovery messages for its addresses.  If
-   email-based recovery alone can take over an account at a Resource
-   Authorization Server, an attacker who controls the domain's DNS gains
-   little from this Trust Method that it did not already have.
-   [I-D.hardt-email-verification] makes the same observation about its
-   own DNS delegation.  If accounts have stronger recovery, for example
-   phishing-resistant authenticators or administrator-approved recovery,
-   DNS control alone does not take them over.  But this Trust Method
-   makes DNS control a direct route to asserting identities in the
-   namespace.
+   An operator that controls DNS can also change mail routing and
+   receive account recovery messages.  Even where account recovery
+   requires stronger evidence, DAI makes DNS control relevant to sign-
+   in, with an impact that depends on the other checks the Resource
+   Authorization Server requires.
 
 9.2.  Transport Integrity
 
-   HTTPS retrieval integrity rests on TLS server authentication of the
-   policy host; the inline DNS form rests on DNS resolution alone; the
-   pointer form rests on both.  Subject Authorities concerned about TLS
-   misissuance are encouraged to publish CAA records [RFC8659] for the
-   policy-hosting domain and to monitor Certificate Transparency logs.
+   Inline publication relies on DNS, while for a pointer DNS selects the
+   policy host and TLS authenticates that host (Section 5.4).
+   Publishers can use CAA [RFC8659] and Certificate Transparency
+   monitoring to reduce the risk of certificate misissuance.
 
 9.3.  HTTPS-Only Authority Trust Model
 
-   The HTTPS-only lookup mode (Section 8.2) substitutes TLS-server
-   authentication for DNS-published authority.  Its threat surfaces
-   differ from those of canonical DNS-first lookup:
+   With HTTPS-only lookup, changing a TXT record alone can create or
+   withdraw the opt-in or disrupt key verification, but it cannot select
+   a different host or supply authorized issuers.
 
-   *  DNS-record attacks (Section 9.4) can create or remove the opt-in,
-      or publish a key= that makes retrieval fail (Indeterminate).  They
-      cannot choose the policy or its host: the opt-in record's uri= is
-      the default URL, and its issuer= values are not used.
-
-   *  A domain that lets untrusted users claim subdomains could lose the
-      dedicated host name to an attacker ([RFC8461] Section 10.3).  Only
-      a record whose uri= is the default URL opts in, so a domain that
-      publishes only an inline record, or a pointer to another host, is
-      not exposed.  A domain that opts in has set up the dedicated host
-      itself (Section 4.2).
-
-   *  Resolution of the dedicated host still uses DNS.  A DNS redirect
-      of that host combined with TLS misissuance substitutes the policy;
-      CAA records and Certificate Transparency monitoring are the
-      primary defenses (Section 9.2).
-
-   *  The policy's integrity rests on whoever operates the dedicated
-      host (Section 9.5) unless a key= directive pins the policy's
-      signing key.
-
-   *  Because the dedicated host is a separate name, a Subject Authority
-      whose apex is on a marketing site or CDN it does not control can
-      still participate by provisioning or delegating it.
-
-   Appendix A.4 discusses the trade-off between the two lookup modes.
+   Control of the dedicated host still matters: an unclaimed subdomain
+   can expose an opted-in domain to takeover (Section 5.2).  False DNS
+   resolution combined with a fraudulent TLS certificate can substitute
+   a policy.  The host operator controls policy content unless the
+   consumer requires independent integrity protection (Section 9.5).
 
 9.4.  DNS Integrity and Compromise
 
-   An adversary who can forge DNS responses, through off-path resolver
-   spoofing, authoritative nameserver hijack, registrar account
-   compromise, BGP hijack, or recursive cache poisoning, can substitute
-   the Subject Authority's policy.  It can:
+   An altered DNS response can add an inline issuer, replace a pointer
+   and its key pin, or delay withdrawal by causing lookup failures.  A
+   forged Negative result can deny service, but cannot authorize an
+   issuer.  A poisoned resolver can repeat a false answer each time the
+   consumer refreshes, beyond the consumer's own cache limits.
 
-   *  add an attacker-controlled Assertion Issuer to the inline form;
+   Subject Authorities SHOULD sign _oauth-issuer-policy.{A} with DNSSEC.
+   Consumers MUST validate the answer to that query, including a
+   negative answer, with DNSSEC ([RFC4033], [RFC4035]), either
+   themselves or through a trusted validating resolver reached over an
+   authenticated channel, such as DNS over HTTPS or DNS over TLS
+   (Section 4.9.3 of [RFC4035]).  A Secure or Insecure answer is
+   processed.  A consumer relying on a resolver treats an answer as
+   Insecure only if that resolver validates every answer, because an
+   unset AD bit alone does not distinguish an insecure zone from an
+   unvalidated answer.  Any other validation result, including Bogus, no
+   trust anchor, or validation that is unavailable, is Indeterminate.
+   This requirement does not cover address lookups for a policy host,
+   which TLS authenticates.
 
-   *  redirect a uri= pointer; or
-
-   *  force indeterminate outcomes to benefit a cached attacker-friendly
-      policy.
-
-   For the pointer form, TLS authentication of the pointed-at host does
-   not mitigate the DNS compromise that selected that host.
-
-   Absent DNSSEC or an authenticated resolver path, the inline DNS
-   form's integrity is no stronger than the recursive resolver path
-   between consumer and authoritative server.  Deployments needing a
-   stronger guarantee SHOULD sign the zone with DNSSEC or use the
-   pointer form with the controls of [TRUST-FRAMEWORK] §Shared
-   Infrastructure and Hosted Well-Known Paths.  The inline form's
-   "common case" simplicity (Section 4.1) is an operability tradeoff,
-   not an integrity guarantee.
-
-   Required framework defenses:
-
-   *  Consumers MUST discard records whose authority= does not match the
-      queried Subject Authority.  This is the wildcard mitigation: a
-      permissive parent-zone wildcard cannot authorize subdomains
-      because consumers reject records lacking the matching authority=
-      directive.
-
-   *  Consumers MUST verify TLS for any host named by uri=.
-
-   *  Consumers MUST bound cache lifetimes (Section 7).  In the
-      consumer's own cache, a spoofed answer that was not DNSSEC-
-      validated stays fresh for at most 1 hour, and can be served for at
-      most 1 more hour while the live channel is Indeterminate.  A
-      poisoned recursive resolver can return the spoofed answer again
-      when the consumer re-queries, so this bound does not cover
-      recursive cache poisoning.
-
-   *  Consumers performing DNSSEC validation MUST treat validation
-      failure as indeterminate, not negative-authoritative, so that a
-      stripped or broken signature produces a retryable failure rather
-      than a cacheable Negative.
-
-   *  Subject Authorities SHOULD sign _oauth-issuer-policy.{A} with
-      DNSSEC.  Consumers that do not validate DNSSEC SHOULD use a
-      trustworthy resolver path (DNS over HTTPS or DNS over TLS to a
-      vetted resolver).
-
-   Forged negative answers: a negative-authoritative DNS result is
-   Negative (Section 5).  When domain_authorized_issuer is the Trust
-   Policy's only subject_namespace_authorization method, an attacker who
-   spoofs a negative answer can deny service for the namespace but
-   cannot substitute a policy.  Negative caching is capped (Section 7),
-   so the denial ends soon after the spoofing does.
-
-   When the Trust Policy also lists another namespace method, a Negative
-   lets that method supply evidence ([TRUST-FRAMEWORK] §Multiple
-   Evidence Sources Within a Category).  A spoofed negative answer can
-   then suppress a published policy that does not authorize the issuer,
-   and let the other method authorize it.  In that configuration, only a
-   consumer that authenticates the absence, for example by validating
-   DNSSEC, protects the Subject Authority's denial.  Signing the zone
-   does not help a consumer that accepts unvalidated negative answers.
-   The cache cap limits reuse of one forged answer, not an attacker who
-   keeps forging fresh ones.
-
-   Subject Authorities are encouraged to apply these operational
-   defenses:
-
-   *  registrar account lock;
-
-   *  monitoring of the record set and policy document for unexpected
-      changes;
-
-   *  cross-region and cross-resolver checks to detect localized
-      substitution; and
-
-   *  avoiding wildcard TXT records in zones participating in this
-      mechanism.
+   Consumers MUST discard records whose authority= differs from A
+   (Section 6), which prevents a wildcard carrying another domain's
+   authorization from applying to the queried namespace.  Avoid wildcard
+   TXT records and monitor for unexpected changes across resolvers.
 
 9.5.  Policy Hosts
 
-   The DNS pointer form moves rich policy from DNS into an HTTPS
-   document.  General shared-infrastructure risks (multi-tenant CDNs,
-   cache rules, dangling origins) are covered in [TRUST-FRAMEWORK]
-   §Shared Infrastructure and Hosted Well-Known Paths.  DAI-specific
-   points:
+   On a shared host, TLS can authenticate the correct host even when a
+   routing or cache error serves another customer's document.
+   Administrators SHOULD avoid shared hosting unless they control
+   routing, authenticated origin access, cache invalidation, and tenant
+   isolation.
 
-   *  The pointer target is trusted fully for the policy contents and is
-      appropriate only when the host is operated for, or otherwise
-      controlled by, the Subject Authority.
+   Both the DNS authority= and the document's subject_authority MUST
+   match the queried authority, so that a policy intended for one
+   namespace cannot be applied to another.
 
-   *  Both the DNS-side authority= directive and the JSON-side
-      subject_authority member MUST match the queried Subject Authority.
-      Each binding is published through a different control path; one
-      missing check would let a compromise of either party claim
-      arbitrary namespaces.
+   A Subject Authority using shared infrastructure it does not fully
+   control SHOULD publish a signed_policy with a key held outside that
+   infrastructure and bound through an independent channel.  For
+   example, a key= directive lets a consumer verify the policy even if
+   the hosting provider controls the HTTPS response.
 
-   *  The uri= pointer is a long-lived trust delegation.  Subject
-      Authorities SHOULD reduce DNS TTLs in advance of any planned
-      change of policy host.
-
-   *  A Subject Authority whose policy host is shared infrastructure, or
-      is operated by a provider, can publish a key= thumbprint
-      (Section 4.3).  The host then cannot alter the policy, provided
-      the Subject Authority, not the host, holds the signing key.  The
-      host can still withhold the policy.  It can also replay an older
-      signed policy whose exp has not passed, to a consumer that has not
-      accepted a newer one (Section 3.1).  The 24-hour cap on exp bounds
-      that replay.  Removing a hostile host takes a key= rotation or a
-      new uri=.
-
-   A Subject Authority that hosts its Issuer Authorization Policy on
-   shared infrastructure it does not control end to end SHOULD publish
-   signed_policy with a signing key:
-
-   *  held outside that infrastructure; and
-
-   *  resolvable through a channel independent of that infrastructure,
-      such as a key= thumbprint (Section 3.1).
-
-   Publisher-side criticality does not defend against stripping by an
-   on-path or edge attacker. crit is itself carried in the unsigned
-   document, so an attacker who can strip signed_policy can strip crit
-   with it.  A signature defeats such an attacker only if consumers
-   require the signature, through local configuration or a key=
-   directive.  Such consumers take crit from the signed JWT
-   (Section 3.1), so the attacker cannot remove a critical requirement
-   either.
-
-   A consumer configured to require signed_policy for a Subject
-   Authority:
-
-   *  MUST verify signed_policy before acting on that Subject
-      Authority's policy;
-
-   *  MUST reject a policy whose signature is missing or invalid; and
-
-   *  MUST NOT treat a valid TLS connection to a shared edge as
-      sufficient by itself.
+   An intermediary can strip both signed_policy and the outer crit, and
+   only a signature requirement established independently, through key=
+   or local policy, prevents that downgrade.  A consumer requiring a
+   signature MUST NOT accept TLS alone (Section 4.1).  The host can
+   still withhold the policy or replay an older one within the limits of
+   Section 4.1.3.
 
 9.6.  Policy Conflicts and Determinism
 
-   The lookup procedure (Section 5) resolves the common conflicts among
-   coexisting records or sources deterministically, as specified in
-   Section 5.1.  Determinism is a security property.  Two verifiers
-   reach the same conclusion about what policy, if any, applies if they:
-
-   *  receive the same DNS and HTTPS responses;
-
-   *  use the same Public Suffix List snapshot ([TRUST-FRAMEWORK]
-      §Public Suffix List Versioning); and
-
-   *  stay within the limits of Section 4.5.
-
-   An attacker with partial control of one publication channel therefore
-   cannot exploit interpretive ambiguity at the consumer.
+   Record order cannot decide which issuer to trust: Section 6 combines
+   inline issuers, gives a valid pointer precedence, and rejects
+   conflicting pointers.  Verifiers using different Public Suffix List
+   snapshots can nevertheless query different authorities (Section 4.5.2
+   of [TRUST-FRAMEWORK]).
 
 9.7.  Mechanism Limits
 
-   *  *Authentication.* The inline DNS form has no signing mechanism;
-      its authority binding is DNS control.  The pointer form relies on
-      DNS selection plus TLS to the selected policy host.
+   The Resource Authorization Server MUST NOT apply a policy outside its
+   Subject Authority's namespace.  Inline publication can express only
+   an issuer identifier, so publishers MUST use the HTTPS form for
+   tenant, format, or time restrictions, for formats other than email,
+   and for explicit denial.  An inline record with no issuer is
+   malformed.
 
-   *  *Scope.* A Resource Authorization Server MUST NOT use a matched
-      Issuer Authorization Policy to establish trust for subjects
-      outside that Subject Authority's namespace.
+9.8.  Unauthenticated Email Local-Part
 
-   *  *Inline-form features.* The inline DNS form expresses only "issuer
-      X is authorized for Subject Authority A."  Deployments needing
-      tenant, subject_identifier_formats, valid_from, valid_until, or
-      explicit denial (an empty authorized_issuers array, Section 3)
-      MUST use the pointer form.  A recognized inline record with no
-      issuer= is malformed, so the inline form cannot publish an empty
-      delegation set.  Under a grant profile that carries tenant, an
-      inline record that names a shared multi-tenant issuer authorizes
-      none of its tenants (Section 9.9).
-
-9.8.  Email Local-Part Is Not Authenticated
-
-   domain_authorized_issuer evaluates only the email's registrable
-   domain and does not authenticate the local-part.  It attests that the
-   Assertion Issuer may assert about emails in the namespace, not that
-   any specific local-part is correct.  A Resource Authorization Server
-   that normalizes local-parts (case folding, plus-address stripping,
-   alias collapsing) inherits those assumptions from the Assertion
-   Issuer.  An attacker controlling an issuer-accepted alias can then
-   land on a different normalized user.  Either disable local-part
-   normalization or verify the local-part through a mechanism outside
-   this document.  See also [TRUST-FRAMEWORK] §Scope of Namespace
-   Authorization.
+   DAI checks authority over the registrable domain but cannot establish
+   that the subject controls a particular mailbox.  Case folding,
+   stripping plus tags, or merging aliases can link the wrong account if
+   the issuer and Resource Authorization Server disagree on mailbox
+   equivalence (Section 7.4 of [TRUST-FRAMEWORK]).
 
 9.9.  Single-Issuer Multi-Tenant Identity Providers
 
-   The Shared Issuer Variant of the End-to-End Example demonstrates the
-   shared-issuer case and its tenant binding.  Security points:
+   Subject Authorities SHOULD prefer per-tenant issuer identifiers.
+   Where tenants share an issuer identifier, the Subject Authority
+   SHOULD authorize only specific (issuer, tenant) pairs.  This relies
+   on the provider isolating tenants and including tenant as required by
+   Section 6.1 of [ID-JAG].  A matching claim alone cannot establish
+   that isolation, so Subject Authorities SHOULD treat a shared-issuer
+   listing as a long-lived delegation and review the provider's tenant
+   isolation before publishing it.
 
-   *  *Shared issuers are authorized per tenant.* Under a grant profile
-      that carries tenant, an entry without tenant matches only
-      assertions that carry no tenant claim (Section 6).  Listing a
-      shared issuer without tenant, including in the inline DNS form,
-      therefore authorizes none of its tenants.  A Subject Authority
-      instead authorizes a tenant by listing the (issuer, tenant) pair.
-      Listing (issuer, tenant) pairs relies on a multi-tenant Identity
-      Provider sending the tenant claim, as [ID-JAG] §6.1 requires.  A
-      shared issuer that omits the claim anyway would again match an
-      entry without tenant, so Subject Authorities SHOULD list a shared
-      issuer only with tenant.
+   An inline record cannot match an assertion carrying tenant, even with
+   a per-tenant issuer identifier.  An issuer that omits the claim can
+   match a tenantless entry under the DAI comparison alone, although the
+   grant profile's checks still apply.
 
-   *  *Tenant-isolation dependency.* The tenant binding is a wire-format
-      expression of trust, not a cryptographic guarantee.  The Resource
-      Authorization Server checks the claim against the Subject
-      Authority's chosen tenant value but cannot verify the Identity
-      Provider's tenant isolation.  A tenant-isolation defect (cross-
-      tenant minting bug, misconfigured admin operation) defeats the
-      wire-format check.  Subject Authorities SHOULD prefer per-tenant
-      issuer identifiers where offered and treat shared-issuer listings
-      as long-lived delegations requiring due diligence on the Identity
-      Provider's tenant-isolation guarantees.
-
-   *  *Grant profiles without a tenant claim.* Under a grant profile
-      that carries no tenant claim, tenant-scoped authorization is not
-      expressible.  An entry with tenant matches no assertion, because
-      the profile does not attest the claim.  An entry without tenant
-      matches only assertions that carry no tenant claim.  But a shared
-      issuer that omits the claim under such a profile is
-      indistinguishable across its tenants, so the entry matches
-      assertions from every one of them.  A Subject Authority relying on
-      a shared multi-tenant Assertion Issuer SHOULD NOT authorize that
-      issuer for such a grant unless per-tenant issuer identifiers are
-      used.
+   If a profile does not attest tenant, DAI cannot distinguish the
+   tenants of a shared issuer, so Subject Authorities SHOULD NOT
+   authorize such a provider under that profile unless it uses per-
+   tenant issuer identifiers.
 
 9.10.  Denial of Service, Amplification, and SSRF
 
-   The domain_authorized_issuer lookup can run before the Assertion
-   Issuer is known to be trustworthy.  An attacker operating its own
-   authorization server controls the key that verifies the assertion
-   signature.  The attacker can therefore drive lookups at will,
-   creating three risks:
+   An untrusted issuer can cause DNS queries and HTTPS fetches for many
+   domains.  Consumers MUST enforce global and per-Subject-Authority
+   rate limits and bound concurrent lookups.  They can also limit the
+   number of distinct authorities queried per interval and classify
+   excess lookups as Indeterminate.
 
-   *  *Reflection/amplification and cache exhaustion.* A flood of
-      assertions with distinct Subject Authorities (email:
-      x@{random}.example) makes the Resource Authorization Server issue
-      a live DNS query per authority, plus an HTTPS fetch per uri=
-      target.  The flood turns the Resource Authorization Server into a
-      request amplifier aimed at third-party DNS and HTTPS
-      infrastructure and fills its cache with distinct-authority
-      entries.  Consumers MUST bound lookup work: enforce per-Subject-
-      Authority and global rate limits and bound concurrent outstanding
-      lookups.  Consumers SHOULD cache Negative outcomes, and MAY cache
-      Indeterminate outcomes, per Section 7.  Consumers MAY impose a
-      maximum number of distinct-authority lookups per unit time,
-      shedding load by treating excess as Indeterminate (fail-closed).
+   Consumers SHOULD prefer cached results within Section 8 and SHOULD
+   defer live lookups until after client authentication and inexpensive
+   assertion checks, including signature, audience, and expiry
+   (Section 5.2 of [TRUST-FRAMEWORK]).
 
-   *  *Server-Side Request Forgery.* Every HTTPS policy fetch resolves a
-      host the attacker may control: the uri= target named by a Subject
-      Authority under the attacker's control, or the dedicated host
-      under the HTTPS-only mode.  For the dedicated host, the attacker
-      presents an assertion in a namespace it owns and points the host's
-      A/AAAA records at an internal address.  The fetch occurs whether
-      or not the body validates, enabling blind internal probing through
-      timing and error differentials.  Every such fetch follows the
-      address, timeout, and size rules of [TRUST-FRAMEWORK] §Outbound
-      Fetches.  Redirects are not followed (Section 4.4), so the target
-      is always the host the lookup named.
-
-   *  *Cost asymmetry.* A single small assertion can cause a full
-      DNS+HTTPS round trip.  Consumers SHOULD prefer cached results.
-      Consumers SHOULD NOT perform a live lookup until the client is
-      authenticated and the assertion has passed the cheaper grant-
-      profile validation checks (signature, audience, expiry;
-      [TRUST-FRAMEWORK] §Resource Authorization Server Processing).
+   In both modes an untrusted party can control the address to which a
+   policy host resolves.  Apply the address, timeout, and size limits in
+   Section 5.3 of [TRUST-FRAMEWORK] before relying on document
+   validation.  Section 5.4 prohibits redirects.
 
 10.  Privacy Considerations
 
-   The lookup is verifier-side and per-verification, so it leaks
-   metadata in two directions, and the policy itself is public:
+   A lookup exposes the Subject Authority and timing to DNS operators,
+   and the policy host also learns the Resource Authorization Server's
+   egress address.  An employer operating the host could infer where and
+   when employees sign in, even if the request omits the full email
+   address.
 
-   *  *To the resolver path.* A DNS query for _oauth-issuer-policy.{A}
-      exposes to every resolver and on-path observer which Subject
-      Authority {A} is evaluated, and when.  It omits the full subject
-      identifier for formats such as email, but the authority plus
-      timing can reveal organizational relationships and login activity.
-      Resource Authorization Servers SHOULD use a privacy-preserving
-      resolver path (DNS over HTTPS or DNS over TLS to a vetted
-      resolver).  They SHOULD NOT perform the lookup until it is needed
-      for a concrete verification decision.
+   Resource Authorization Servers SHOULD use a privacy-preserving
+   resolver path and SHOULD NOT perform lookups until needed for a
+   specific verification decision.  Consumers SHOULD reuse policies
+   within Section 8 to reduce timing disclosure.
 
-   *  *To the Subject Authority.* For the dedicated-host and uri=
-      channels, the Subject Authority's own server, or its chosen policy
-      host, observes the Resource Authorization Server's egress IP
-      address and the timing of each fetch.  That server or host thereby
-      learns which Resource Authorization Servers the namespace's users
-      authenticate to.  The authoritative DNS operator for {A} observes
-      per-lookup timing.  An employer acting as its own Subject
-      Authority can thus obtain a near-real-time signal of where
-      employees sign in.  Caching (Section 7) is the primary mitigation:
-      it coarsens timing and collapses repeated lookups, so consumers
-      SHOULD cache to the bounds permitted rather than re-fetching per
-      verification.  A consumer that applies the minimum freshness
-      lifetime of Section 7 keeps a Subject Authority from observing
-      every sign-in through a very short TTL.
-
-   *  *Policy contents.* A published policy is public.  It reveals the
-      Subject Authority's Identity Providers, tenant identifiers, and,
-      through valid_until, when its contracts end.  Subject Authorities
-      that consider these sensitive publish only what verification
-      needs.
+   Published policies can reveal identity providers, tenant identifiers,
+   and contract end dates.  Publish only the information needed for
+   verification.
 
 11.  Operational Considerations
 
-   Publishing a DAI record makes DNS and HTTPS control a real-time input
-   to sign-in authorization.  A lapse in the record or its host can
-   block legitimate assertions, and an unauthorized change can authorize
-   an attacker.  Subject Authorities SHOULD operate the record and any
-   policy host with the same rigor as other sign-in-path infrastructure.
-   Specific guidance:
+   Publish a separate policy for each registrable domain.  Check
+   coverage for regional issuers, shared tenants, and migrations before
+   enabling enforcement.  Guest users depend on their own domain's
+   authorization.
 
-   *  *Rollout.* A namespace without a policy is Negative (Section 5.1),
-      so a first publication withdraws no acceptance that this Trust
-      Method granted.  However, at a Resource Authorization Server that
-      also lists another namespace method, the new policy becomes final
-      for the namespace ([TRUST-FRAMEWORK] §Multiple Evidence Sources
-      Within a Category).  The policy therefore needs to list every
-      issuer that method accepted.  Before publishing, check the issuer
-      list for completeness.  Forgotten regional tenants and departing
-      Identity Providers are the usual omissions, and they surface as
-      rejections at such servers.  Subject Authorities SHOULD sign the
-      zone with DNSSEC or publish via the pointer form, since every
-      published decision carries the full weight of the publication
-      channel's integrity (Section 9.4).
+   Before adding DAI to its Trust Policy, a Resource Authorization
+   Server can record lookup outcomes and match results without affecting
+   acceptance.  Once listed, the method is mandatory (Section 3.2.1 of
+   [TRUST-FRAMEWORK]), and publishers cannot waive enforcement.
 
-   *  *Change management and TTLs.* Reduce DNS TTLs before any planned
-      change to the record or uri= pointer (Section 9.5).  Choose
-      steady-state TTLs that balance propagation speed against resolver
-      load and the consumer cache bounds of Section 7.
+   Subject Authorities SHOULD lower DNS TTLs in advance of a host
+   change.  Allow time for old records and documents to expire
+   (Section 8.5).  Verify that the host serves application/json even for
+   a path without a file extension.
 
-   *  *Rotation.* To rotate an authorized issuer, publish the new
-      authorized_issuers entry alongside the old one.  Remove the old
-      entry only after the old issuer is decommissioned and caches have
-      expired.  Overlapping validity windows (valid_from/valid_until)
-      make the transition observable and bounded.
+   To change issuers, publish both entries during the transition.
+   Changing even a trailing slash in an issuer identifier requires an
+   updated policy (Section 7).
 
-   *  *Signing-key rollover.* To roll over a key=-pinned signing key,
-      first publish the new thumbprint beside the old one.  Keep signing
-      with the old key until the record carrying both thumbprints has
-      reached every authoritative server, and then for the full TTL the
-      old record advertised, plus any minimum freshness lifetime
-      consumers apply.  Recursive resolvers can serve the old record for
-      its whole TTL ([RFC1035] Section 4.1.3), whatever cap a consumer
-      places on its own cache.  Then re-sign the policy with the new
-      key, and remove the old thumbprint once cached copies of the
-      policy signed with the old key have expired.
+   To rotate a pinned policy signing key without interrupting service,
+   follow these steps.
 
-   *  *Withdrawal.* To withdraw every authorization, remove the TXT
-      record (Negative) or publish an empty authorized_issuers array
-      (explicit denial).  Deleting the policy document instead makes
-      lookups Indeterminate, so consumers can keep using a cached policy
-      within the stale-if-error bound of Section 7.
+   1.  Publish the new thumbprint alongside the old one.
 
-   *  *Monitoring and zone hygiene.* Apply the operational defenses of
-      Section 9.4, including monitoring for unexpected changes and
-      avoiding wildcard TXT records.  A wildcard with a non-matching
-      authority= causes recognized-but-discarded records and can push a
-      lookup to Indeterminate.
+   2.  Keep signing with the old key until all authoritative servers
+       publish both pins.  Then wait the full previous TTL plus any
+       minimum freshness lifetime consumers apply.
 
-   *  *Availability.* Negative and Indeterminate outcomes fail closed
-      (Section 5.1), so provision the authoritative DNS and any policy
-      host for availability.
+   3.  Sign with the new key and a later iat.  Remove the old pin after
+       cached copies signed with the old key expire.
 
-   *  *Media type.* Serve the policy document with Content-Type:
-      application/json.  Static hosts often label a file without an
-      extension application/octet-stream, which consumers treat as
-      Indeterminate (Section 5.1).
-
-   *  *Stable issuer identifiers.* Issuer comparison is octet-for-octet
-      (Section 3), so changing an issuer identifier breaks every Subject
-      Authority that lists it until each republishes.  Identity Provider
-      operators keep issuer identifiers stable and announce changes
-      ahead of time.
-
-   *  *Many domains.* Each registrable domain is a separate Subject
-      Authority (subject_authority names exactly one), so an
-      organization with many domains publishes a record, and for the
-      pointer form a document, for each.
-
-   *  *Users from other namespaces.* An assertion about a user whose
-      email is in another organization's namespace (for example, a guest
-      at partner.example signing in through the host organization's
-      Identity Provider) is accepted only if partner.example authorizes
-      that Identity Provider.  This follows from namespace authorization
-      and is not a defect.
-
-   *  *Consumer mail domains.* This Trust Method is designed for
-      organizational namespaces.  A consumer mail provider is unlikely
-      to authorize the Identity Providers its users sign in with
-      elsewhere, so under a Trust Policy whose only namespace method is
-      domain_authorized_issuer, assertions about those users are
-      rejected.
+   To withdraw all authorizations, remove the TXT records (Negative) or
+   publish an empty authorized_issuers array (explicit denial).
+   Deleting the HTTPS document produces an Indeterminate result and can
+   leave a cached policy usable under Section 8.3.
 
 12.  IANA Considerations
 
 12.1.  Well-Known URI for Issuer Authorization Policy
 
-   Registers the following well-known URI in the IANA "Well-Known URIs"
-   registry [RFC8615], for use by this document:
+   IANA is requested to register this entry in the "Well-Known URIs"
+   registry [RFC8615].
 
    URI Suffix:  oauth-issuer-policy
 
@@ -1872,33 +1075,28 @@ Table of Contents
 
    Related Information:  None
 
-   The suffix names the document rather than the consuming framework;
-   see Appendix A.2.
-
 12.2.  Underscored DNS Node Name
 
-   Registers the following entry in the IANA "Underscored and Globally
-   Scoped DNS Node Names" registry per [RFC8552] and [RFC8553], for use
-   by this document:
+   IANA is requested to register this entry in the "Underscored and
+   Globally Scoped DNS Node Names" registry [RFC8552] [RFC8553].
 
    RR Type:  TXT
 
    _NODE NAME:  _oauth-issuer-policy
 
-   Reference:  This document, Section 4.3
+   Reference:  This document, Section 5.3
 
 12.3.  Trust Method Registrations
 
-   This document registers the following entry in the Identity Assertion
-   Trust Methods registry ([TRUST-FRAMEWORK] §Identity Assertion Trust
-   Methods Registry):
+   IANA is requested to register this entry in the JWT Grant Trust
+   Methods registry (Section 10.3 of [TRUST-FRAMEWORK]).
 
    Identifier:  domain_authorized_issuer
 
-   Categories:  subject_namespace_authorization
+   Category:  subject_namespace_authorization
 
-   Parameters:  lookup (string, OPTIONAL; the value https_only selects
-      the HTTPS-only lookup mode, Section 8.2)
+   Parameters:  lookup (OPTIONAL string).  The only defined value,
+      https_only, selects Section 3.2.
 
    Change Controller:  IETF
 
@@ -1906,167 +1104,104 @@ Table of Contents
 
 12.4.  Issuer Authorization Policy Directives Registry
 
-   IANA is requested to establish a new registry titled "OAuth Issuer
-   Authorization Policy DNS Directives" under the "OAuth Parameters"
-   registry group, for the name=value directives carried in the DNS TXT
-   record (Section 4.3).
+   IANA is requested to create the "OAuth Issuer Authorization Policy
+   DNS Directives" registry in the "OAuth Parameters" group under
+   Specification Required [RFC8126].  Each entry contains a Directive
+   Name using characters from [a-z0-9_-], a Description, a Change
+   Controller, and a Reference.
 
-   Registration policy: Specification Required [RFC8126].
+   The designated expert checks name uniqueness, conformance to the
+   value production in Section 5.3, and rules for multiplicity and
+   duplicates.  A directive that narrows authorization MUST NOT be
+   registered unless its specification defines a new version token,
+   because older consumers would otherwise ignore the restriction.
 
-   Each entry contains a Directive Name (character set [a-z0-9_-]), a
-   Description, a Change Controller, and a Reference.
+   For the initial entries the Change Controller is the IETF and the
+   Reference is Section 5.3 of this document.
 
-   Designated Expert instructions: the expert verifies that:
+         +================+======================================+
+         | Directive Name | Description                          |
+         +================+======================================+
+         | v              | Version token, always first          |
+         +----------------+--------------------------------------+
+         | authority      | Subject Authority in A-label form    |
+         +----------------+--------------------------------------+
+         | uri            | HTTPS URL of the policy              |
+         +----------------+--------------------------------------+
+         | key            | Signing key thumbprint for a pointer |
+         +----------------+--------------------------------------+
+         | issuer         | Authorized Grant Issuer identifier   |
+         +----------------+--------------------------------------+
 
-   *  the directive name is unique;
-
-   *  its value syntax is specified within the ABNF value production of
-      Section 4.3 (ASCII, no ;, no whitespace); and
-
-   *  its multiplicity and duplicate-handling rules are stated.
-
-   A directive that narrows what a record authorizes, so that a consumer
-   ignoring it would accept more than the Subject Authority intended,
-   MUST NOT be registered unless its specification also defines a new
-   version token (Section 4.3).  Consumers that do not implement the
-   directive then ignore the record rather than the directive.
-
-   Initial entries:
-
-    +===========+===========================+============+===========+
-    | Directive | Description               | Change     | Reference |
-    | Name      |                           | Controller |           |
-    +===========+===========================+============+===========+
-    | v         | Version token; appears    | IETF       | This      |
-    |           | first                     |            | document  |
-    +-----------+---------------------------+------------+-----------+
-    | authority | Subject Authority this    | IETF       | This      |
-    |           | record binds (A-label)    |            | document  |
-    +-----------+---------------------------+------------+-----------+
-    | uri       | HTTPS URL of an Issuer    | IETF       | This      |
-    |           | Authorization Policy      |            | document  |
-    |           | document                  |            |           |
-    +-----------+---------------------------+------------+-----------+
-    | key       | Thumbprint of the         | IETF       | This      |
-    |           | signed_policy signing key |            | document  |
-    |           | (pointer records only)    |            |           |
-    +-----------+---------------------------+------------+-----------+
-    | issuer    | An authorized Assertion   | IETF       | This      |
-    |           | Issuer identifier         |            | document  |
-    +-----------+---------------------------+------------+-----------+
-
-                                 Table 5
+                                  Table 5
 
 12.5.  Issuer Authorization Policy Members Registry
 
-   IANA is requested to establish a new registry titled "OAuth Issuer
-   Authorization Policy Members" under the "OAuth Parameters" registry
-   group, for the JSON members of the Issuer Authorization Policy
-   document (Section 3).
+   IANA is requested to create the "OAuth Issuer Authorization Policy
+   Members" registry in the "OAuth Parameters" group under Specification
+   Required [RFC8126].  Each entry contains a Member Name, Description,
+   Decision-Affecting flag, Change Controller, and Reference.
 
-   Registration policy: Specification Required [RFC8126].
+   The designated expert checks name uniqueness, JSON type, semantics,
+   and the Decision-Affecting flag (Section 2 of [TRUST-FRAMEWORK]).
+   For decision-affecting members, the specification describes how
+   consumers that do not recognize the member behave.
 
-   Each entry contains a Member Name, a Description, whether the member
-   is decision-affecting, a Change Controller, and a Reference.
+   A member that narrows authorization MUST NOT be registered unless its
+   specification requires publishers to name it, or a top-level member
+   defined alongside it, in crit.  Section 4.3 of [TRUST-FRAMEWORK]
+   limits crit to the enclosing object, so it cannot name members inside
+   issuer entries.
 
-   Designated Expert instructions: the expert verifies that:
+   For the initial entries the Change Controller is the IETF and the
+   Reference is Section 4 of this document.  The additional reference
+   for crit is Section 4.3 of [TRUST-FRAMEWORK].
 
-   *  the member name does not collide with an existing member;
+   +============================+================+====================+
+   | Member Name                | Description    | Decision-Affecting |
+   +============================+================+====================+
+   | subject_authority          | Namespace      | Yes                |
+   |                            | covered        |                    |
+   +----------------------------+----------------+--------------------+
+   | authorized_issuers         | Array of       | Yes                |
+   |                            | issuer entries |                    |
+   +----------------------------+----------------+--------------------+
+   | issuer                     | Issuer         | Yes                |
+   |                            | identifier in  |                    |
+   |                            | an entry       |                    |
+   +----------------------------+----------------+--------------------+
+   | tenant                     | Issuer tenant  | Yes                |
+   |                            | in an entry    |                    |
+   +----------------------------+----------------+--------------------+
+   | subject_identifier_formats | Permitted      | Yes                |
+   |                            | formats in an  |                    |
+   |                            | entry          |                    |
+   +----------------------------+----------------+--------------------+
+   | valid_from                 | Inclusive      | Yes                |
+   |                            | start in an    |                    |
+   |                            | entry          |                    |
+   +----------------------------+----------------+--------------------+
+   | valid_until                | Exclusive end  | Yes                |
+   |                            | in an entry    |                    |
+   +----------------------------+----------------+--------------------+
+   | last_updated               | Publication    | No                 |
+   |                            | time           |                    |
+   +----------------------------+----------------+--------------------+
+   | signed_policy              | Signed policy  | No                 |
+   |                            | JWT            |                    |
+   +----------------------------+----------------+--------------------+
+   | crit                       | Members        | Yes                |
+   |                            | requiring      |                    |
+   |                            | processing     |                    |
+   +----------------------------+----------------+--------------------+
 
-   *  its JSON type and semantics are specified;
-
-   *  the registration states whether the member is decision-affecting
-      ([TRUST-FRAMEWORK] §Terminology); and
-
-   *  any decision-affecting member states how a consumer that does not
-      recognize it behaves.
-
-   The default is to ignore unrecognized members.  A member requiring
-   fail-closed handling uses the crit mechanism of [TRUST-FRAMEWORK]
-   §Critical Members.
-
-   A member that narrows what a policy authorizes, so that a consumer
-   ignoring it would accept more than the Subject Authority intended,
-   MUST NOT be registered unless publishers can list it, or a top-level
-   member its specification defines alongside it, in crit.  The crit
-   member does not reach members of authorized_issuers entries.
-
-   Initial entries; all are decision-affecting except last_updated and
-   signed_policy:
-
-   +==========================+===========+==========+=================+
-   |Member Name               |Description|Change    |Reference        |
-   |                          |           |Controller|                 |
-   +==========================+===========+==========+=================+
-   |subject_authority         |Subject    |IETF      |This document    |
-   |                          |Authority  |          |                 |
-   |                          |this policy|          |                 |
-   |                          |applies to |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |authorized_issuers        |Array of   |IETF      |This document    |
-   |                          |authorized |          |                 |
-   |                          |issuer     |          |                 |
-   |                          |objects    |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |issuer                    |Authorized |IETF      |This document    |
-   |                          |Assertion  |          |                 |
-   |                          |Issuer     |          |                 |
-   |                          |identifier |          |                 |
-   |                          |(within an |          |                 |
-   |                          |entry)     |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |tenant                    |Issuer-side|IETF      |This document    |
-   |                          |tenant     |          |                 |
-   |                          |identifier |          |                 |
-   |                          |(within an |          |                 |
-   |                          |entry)     |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |subject_identifier_formats|Permitted  |IETF      |This document    |
-   |                          |Subject    |          |                 |
-   |                          |Identifier |          |                 |
-   |                          |formats    |          |                 |
-   |                          |(within an |          |                 |
-   |                          |entry)     |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |valid_from                |Delegation |IETF      |This document    |
-   |                          |start time |          |                 |
-   |                          |(within an |          |                 |
-   |                          |entry)     |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |valid_until               |Delegation |IETF      |This document    |
-   |                          |end time   |          |                 |
-   |                          |(within an |          |                 |
-   |                          |entry)     |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |last_updated              |Policy     |IETF      |This document    |
-   |                          |publication|          |                 |
-   |                          |time       |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |signed_policy             |Signed JWT |IETF      |This document    |
-   |                          |of the     |          |                 |
-   |                          |policy     |          |                 |
-   |                          |members    |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-   |crit                      |Names      |IETF      |This document;   |
-   |                          |decision-  |          |[TRUST-FRAMEWORK]|
-   |                          |affecting  |          |§Critical Members|
-   |                          |members    |          |                 |
-   |                          |that a     |          |                 |
-   |                          |consumer   |          |                 |
-   |                          |has to     |          |                 |
-   |                          |understand |          |                 |
-   |                          |to process |          |                 |
-   |                          |the        |          |                 |
-   |                          |document   |          |                 |
-   +--------------------------+-----------+----------+-----------------+
-
-                                  Table 6
+                                 Table 6
 
 12.6.  Media Type Registration
 
    IANA is requested to register the following media type in the "Media
    Types" registry for the signed Issuer Authorization Policy
-   (Section 3.1).
+   (Section 4.1).
 
    Type name:  application
 
@@ -2076,16 +1211,15 @@ Table of Contents
 
    Optional parameters:  N/A
 
-   Encoding considerations:  8bit; the value is a JWT in JWS Compact
-      Serialization, a sequence of base64url-encoded values separated by
-      periods ([RFC7519] Section 10.3.1).
+   Encoding considerations:  8bit.  The value is a JWT in JWS Compact
+      Serialization (Section 10.3.1 of [RFC7519]).
 
-   Security considerations:  See Section 3.1 and Section 9 of this
+   Security considerations:  See Section 4.1 and Section 9 of this
       document.
 
    Interoperability considerations:  N/A
 
-   Published specification:  This document (Section 3.1)
+   Published specification:  This document (Section 4.1)
 
    Applications that use this media type:  Subject Authorities that sign
       Issuer Authorization Policies, and Resource Authorization Servers
@@ -2132,6 +1266,16 @@ Table of Contents
    [RFC3339]  Klyne, G. and C. Newman, "Date and Time on the Internet:
               Timestamps", RFC 3339, DOI 10.17487/RFC3339, July 2002,
               <https://www.rfc-editor.org/rfc/rfc3339>.
+
+   [RFC4033]  Arends, R., Austein, R., Larson, M., Massey, D., and S.
+              Rose, "DNS Security Introduction and Requirements",
+              RFC 4033, DOI 10.17487/RFC4033, March 2005,
+              <https://www.rfc-editor.org/rfc/rfc4033>.
+
+   [RFC4035]  Arends, R., Austein, R., Larson, M., Massey, D., and S.
+              Rose, "Protocol Modifications for the DNS Security
+              Extensions", RFC 4035, DOI 10.17487/RFC4035, March 2005,
+              <https://www.rfc-editor.org/rfc/rfc4035>.
 
    [RFC5234]  Crocker, D., Ed. and P. Overell, "Augmented BNF for Syntax
               Specifications: ABNF", STD 68, RFC 5234,
@@ -2202,42 +1346,18 @@ Table of Contents
               DOI 10.17487/RFC9493, December 2023,
               <https://www.rfc-editor.org/rfc/rfc9493>.
 
+   [RFC9864]  Jones, M.B. and O. Steele, "Fully-Specified Algorithms for
+              JSON Object Signing and Encryption (JOSE) and CBOR Object
+              Signing and Encryption (COSE)", RFC 9864,
+              DOI 10.17487/RFC9864, October 2025,
+              <https://www.rfc-editor.org/rfc/rfc9864>.
+
    [TRUST-FRAMEWORK]
-              "OAuth Identity Assertion Trust Framework",
+              "OAuth Trust Framework for JWT Authorization Grants",
               <https://datatracker.ietf.org/doc/draft-mcguinness-oauth-
               id-assertion-framework/>.
 
 13.2.  Informative References
-
-   [EDUGAIN]  GEANT, "What is eduGAIN",
-              <https://edugain.org/about-edugain/what-is-edugain/>.
-
-   [FASTFED]  OpenID Foundation, "FastFed Core 1.0",
-              <https://openid.net/specs/fastfed-core-1_0.html>.
-
-   [I-D.hardt-email-verification]
-              "Email Verification Protocol",
-              <https://datatracker.ietf.org/doc/draft-hardt-email-
-              verification/>.
-
-   [I-D.sanz-openid-dns-discovery]
-              Bertola, V. and M. Sanz, "OpenID Connect DNS-based
-              Discovery", 16 April 2018,
-              <https://datatracker.ietf.org/doc/draft-sanz-openid-dns-
-              discovery/>.
-
-   [OIDC-DISCOVERY]
-              "OpenID Connect Discovery 1.0", n.d.,
-              <https://openid.net/specs/openid-connect-discovery-
-              1_0.html>.
-
-   [OIDF-WKB] Hardt, D., "OpenID Federation Well-Known Binding 1.0", 11
-              November 2026, <https://dickhardt.github.io/well-known-
-              binding/main.html>.
-
-   [RFC7033]  Jones, P., Salgueiro, G., Jones, M., and J. Smarr,
-              "WebFinger", RFC 7033, DOI 10.17487/RFC7033, September
-              2013, <https://www.rfc-editor.org/rfc/rfc7033>.
 
    [RFC8461]  Margolis, D., Risher, M., Ramakrishnan, B., Brotman, A.,
               and J. Jones, "SMTP MTA Strict Transport Security (MTA-
@@ -2254,358 +1374,55 @@ Table of Contents
               DOI 10.17487/RFC8785, June 2020,
               <https://www.rfc-editor.org/rfc/rfc8785>.
 
-   [RFC9728]  Jones, M.B., Hunt, P., and A. Parecki, "OAuth 2.0
-              Protected Resource Metadata", RFC 9728,
-              DOI 10.17487/RFC9728, April 2025,
-              <https://www.rfc-editor.org/rfc/rfc9728>.
+   [RFC8914]  Kumari, W., Hunt, E., Arends, R., Hardaker, W., and D.
+              Lawrence, "Extended DNS Errors", RFC 8914,
+              DOI 10.17487/RFC8914, October 2020,
+              <https://www.rfc-editor.org/rfc/rfc8914>.
 
-   [RFC9989]  Herr, T., Ed. and J. Levine, Ed., "Domain-Based Message
-              Authentication, Reporting, and Conformance (DMARC)",
-              RFC 9989, DOI 10.17487/RFC9989, May 2026,
-              <https://www.rfc-editor.org/rfc/rfc9989>.
+Appendix A.  Open Issues
 
-   [RFC9990]  Brotman, A., Ed., "Domain-Based Message Authentication,
-              Reporting, and Conformance (DMARC) Aggregate Reporting",
-              RFC 9990, DOI 10.17487/RFC9990, May 2026,
-              <https://www.rfc-editor.org/rfc/rfc9990>.
+   This section is to be removed before publishing as an RFC.
 
-   [SHIBMD]   Shibboleth Consortium, "ShibMetaExt V1.0",
-              <https://shibboleth.atlassian.net/wiki/spaces/SC/
-              pages/1843887946/ShibMetaExt+V1.0>.
+   *  *Stale policies.* Should a Subject Authority be able to shorten
+      the period during which a consumer can use a stale policy after a
+      lookup failure (Section 8.3)?  See issue #6
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/6).
 
-Appendix A.  Design Rationale
+   *  *Critical DNS directives.* Could DNS records safely introduce new
+      restrictions without a new version token (Section 12.4) if
+      publishers could mark directives as critical?  See issue #90
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/90).
 
-   This appendix is non-normative.
+   *  *Audience-scoped delegations.* A compromised issuer can target any
+      server that trusts it (Section 7.4 of [TRUST-FRAMEWORK]).  How
+      could a domain restrict audiences when it cannot list every
+      recipient and grant profiles interpret aud differently?  See issue
+      #91 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/91).
 
-A.1.  Following Existing DNS Authority Patterns
+Appendix B.  End-to-End Example
 
-   DAI applies the authority-publication pattern that domain owners
-   already use for CAA [RFC8659], MTA-STS [RFC8461], SPF, DKIM, DMARC,
-   and the Email Verification Protocol [I-D.hardt-email-verification];
-   [TRUST-FRAMEWORK] §Trust Evaluation Rules states how a Resource
-   Authorization Server evaluates such evidence.  The name=value record
-   syntax is closest to DMARC's, and DMARC's experience with the
-   organizational-domain boundary informs [TRUST-FRAMEWORK] §Subject
-   Authority Determination.  DMARC has since replaced the Public Suffix
-   List with a DNS tree walk ([RFC9989]); see the Public Suffix List
-   discussion there.
+   This example illustrates canonical lookup without a federation.
 
-   Unlike CAA (deployment-time), SPF/DKIM (spam-score signal), and MTA-
-   STS (inbound mail), the _oauth-issuer-policy record is consumed
-   during user sign-in (Section 11).
+B.1.  Cast
 
-   Relationship to issuer discovery.  WebFinger [RFC7033] and OpenID
-   Connect Discovery tell a client, given a user identifier, where to
-   authenticate the user.  DAI tells a verifier, given an assertion,
-   whether its issuer is authorized for the subject's namespace.  DAI is
-   published per namespace (not per user), over a DNS channel whose
-   control establishes the authority binding, and carries authorization
-   semantics (validity windows, tenant binding, format restrictions)
-   that a discovery record does not.
+   Alice (alice@example.com) works for Acme, which controls example.com.
+   A client obtains an ID-JAG from Acme's provider,
+   https://idp.example.net, for the Resource Authorization Server at
+   https://api.resource.example.
 
-   An earlier proposal, [I-D.sanz-openid-dns-discovery], published a
-   domain's OpenID issuer in a similar DNS TXT record, also for
-   discovery.  Client-side discovery layered on DAI is out of scope
-   (Appendix B.6).
+B.2.  Publication
 
-   Relationship to federation-scoped and bilateral mechanisms.  SAML
-   federations such as InCommon constrain an Identity Provider's
-   namespaces with the scope metadata extension [SHIBMD], which
-   interfederation services such as eduGAIN [EDUGAIN] carry between
-   federations.  There, the federation operator attests scope.  DAI's
-   authorization is instead published by the namespace owner, where any
-   verifier can retrieve it.
+   Acme publishes one TXT record.
 
-   Software-as-a-service providers commonly have a customer prove
-   control of its domain with a one-time DNS challenge and then
-   configure its Identity Provider.  FastFed [FASTFED] automates such a
-   relationship, with administrator approval on both sides.  Both are
-   bilateral configuration held by the parties to one relationship, not
-   an authorization any verifier can retrieve.
-
-   Relationship to the Email Verification Protocol.  EVP
-   [I-D.hardt-email-verification] also publishes an email domain's
-   issuer in DNS: its relying party resolves _email-
-   verification.{domain} at verification time and rejects a token whose
-   iss does not match.  The two records differ in role and in scope.
-
-   In role, EVP names the issuer that verifies _control of an email
-   address_, while DAI names the issuers _authorized to assert
-   identities_ in a namespace.  A domain that uses one provider for mail
-   and another for single sign-on can rightly give different answers.
-
-   In scope, EVP allows exactly one issuer, an HTTPS origin with no
-   path, for the raw email domain and for EVP tokens only.  DAI, in
-   contrast:
-
-   *  allows several issuers with full issuer identifiers (including
-      path components);
-
-   *  binds them to tenants;
-
-   *  carries authorization constraints; and
-
-   *  normalizes to the registrable domain.
-
-   Convergence on a shared record or node name is possible future work
-   (Appendix B.5).
-
-A.2.  Why a Generic Record Name
-
-   The DNS node name, well-known URI suffix, and version token name the
-   document they locate (the Issuer Authorization Policy), not the
-   identity framework consuming it.  No member or directive is specific
-   to email or identity assertions; subject_identifier_formats
-   ([RFC9493]) expresses the subject class.  The identity-specific
-   machinery lives in [TRUST-FRAMEWORK], whose own well-known URI is
-   identity-scoped for that reason.
-
-   A future Subject Identifier format with a DNS-publishable Subject
-   Authority reuses domain_authorized_issuer and this record
-   ([TRUST-FRAMEWORK] §Subject Authority Determination), where an
-   identity-scoped name would force a second record at a second DNS
-   name.  One per-domain policy surface, extended through registered
-   members, follows the oauth-authorization-server metadata precedent.
-
-A.3.  Why First-Class Tenant Binding
-
-   Shared-issuer multi-tenant Identity Providers (Google Workspace,
-   Auth0 in some configurations, Microsoft Entra B2B in some flows) are
-   common and serve many customer tenants under one issuer URL.
-   Authorizing one without tenant binding would authorize every tenant
-   of that Identity Provider for the namespace, which is almost never
-   the intent.  An entry without tenant therefore matches only
-   assertions that carry no tenant claim.
-
-   The tenant member of an authorized_issuers[] entry binds
-   authorization to the tenant identifier in the top-level tenant claim
-   ([ID-JAG] §3.1, §6.1).  The Subject Authority's choice of tenant
-   becomes observable on the wire and verifiable per assertion.  The
-   Identity Provider's tenant isolation is still trusted (Section 9.9).
-
-   A generic claim-matching mechanism was considered instead.  First-
-   class tenant was preferred because [ID-JAG] standardizes the claim
-   name, the deployment intent is unambiguous, and the wire format is
-   simpler.
-
-A.4.  Choosing Between DNS-Published and HTTPS-Only Authority
-
-   Canonical DNS-first lookup and HTTPS-only lookup are not strictly
-   ordered by security strength; they trade different risks
-   (Section 9.2, Section 9.3).  The inline DNS form resists TLS
-   misissuance; an attacker needs DNS-write or DNSSEC-bypass capability.
-   HTTPS-only lookup resists substitution of the TXT record's issuers or
-   policy location, but a DNS redirect combined with TLS misissuance
-   defeats it.  The DNS pointer form is exposed to both.
-
-   A Subject Authority with strong DNSSEC and weak TLS-issuance controls
-   favors the inline DNS form.  A Subject Authority with strong CAA/CT
-   monitoring that prefers to keep its issuer list out of DNS favors the
-   dedicated host and HTTPS-only lookup.
-
-A.5.  Why a DNS Opt-In and a Dedicated Policy Host
-
-   Fetching a well-known URL on the Subject Authority's apex whenever
-   DNS reports no record would make every domain DAI-covered unless it
-   opted out.  An attacker who could serve content on a domain's apex
-   could then publish a policy for a domain that never adopted DAI, with
-   no DNS forgery, through:
-
-   *  a dangling address record;
-
-   *  a site builder that lets customers place files at arbitrary paths;
-      or
-
-   *  a takeover of a host the apex redirects to.
-
-   This document follows MTA-STS [RFC8461] instead.  The TXT record is
-   the opt-in in both lookup modes; for the HTTPS-only lookup mode its
-   uri= names the dedicated host's default URL, the policy lives on that
-   host, and redirects are not followed.  A host name alone is not an
-   opt-in (Section 4.2).  The cost is that a Subject Authority with no
-   control of its DNS cannot participate.  The full JSON policy remains
-   available to every Subject Authority through the uri= pointer.
-
-Appendix B.  Future Extensions
-
-   This appendix is non-normative.  It sketches deferred features that
-   future specifications may register.
-
-B.1.  Federation-Bound Issuer Authorization Policy
-
-   Where a Subject Authority is a federation Entity, a future extension
-   could authenticate the Issuer Authorization Policy on the dedicated
-   policy host through a digest in the Entity Configuration of the
-   Entity that serves it, using a mechanism such as the proposed Well-
-   Known Binding specification [OIDF-WKB].  The Subject Authority would
-   still author and publish the policy under {A}; federation would add
-   integrity protection, not move namespace authority to a trust anchor.
-   That protection depends on federation enrollment and key control
-   being independent of the domain publication channel.  Such an
-   extension would need to define:
-
-   *  Coverage of the HTTPS-only lookup mode.  Inline DNS TXT policies
-      would not be covered, and a uri= pointer only if it names the
-      default URL.
-
-   *  An exact mapping from Subject Authority {A} to Entity Identifier
-      https://oauth-issuer-policy.{A}, with no path or explicit port, as
-      [OIDF-WKB] requires of any protocol whose peer identifier is not
-      an https URL.  A binding keyed to an Entity's own well-known URIs
-      ([OIDF-WKB]) covers documents only on the Entity Identifier's
-      host, and the fixed label keeps any other subdomain Entity from
-      speaking for the registrable domain.
-
-   *  A trust-anchor parameter on domain_authorized_issuer, separate
-      from any openid_federation.trust_anchors configuration.
-
-   *  Indeterminate outcomes for a missing binding, digest mismatch, or
-      trust-chain failure, with no fallback to an unbound policy.
-
-   *  A cache lifetime bounded by the minimum of this document's caching
-      limits, the Entity Configuration's exp, and the trust chain's
-      expiry.
-
-   *  Revocation handling: overlapping old and new digests lets an
-      origin attacker replay a policy that still authorizes a revoked
-      issuer.  Emergency revocations should omit that overlap, as
-      [OIDF-WKB] specifies for any replacement that is a revocation,
-      while accounting for residual exposure from cached Entity
-      Configurations.
-
-B.2.  Critical Directives for the DNS Record Form
-
-   In the JSON document, an extension can mark a new decision-affecting
-   top-level member critical with crit (Section 3), and already-deployed
-   consumers honor it.  An extension that narrows authorized_issuers
-   entries defines a top-level member for publishers to list in crit,
-   since crit does not reach entry members (Section 12.5).
-
-   The DNS record form has no per-directive criticality mechanism.  Its
-   version token (Section 4.3) prevents misinterpretation of
-   incompatible future syntax by making unrecognized versions ignored.
-   As a result, a Subject Authority that publishes only an unrecognized
-   version is Negative to an older consumer.  A future extension that
-   needs per-directive fail-closed semantics in the DNS form would
-   define a crit= directive and its recognition rules.
-
-B.3.  Evaluation Reports
-
-   A Subject Authority learns which assertions Resource Authorization
-   Servers reject for its namespace only out of band (Section 6.1).  A
-   future extension can define aggregate reporting like DMARC's
-   [RFC9990]: a policy member naming a reporting endpoint, a report
-   format (observed issuers, match and mismatch counts, time window),
-   and delivery requirements.  It is deferred because reporting carries
-   privacy and abuse considerations that deserve their own document: a
-   reporting endpoint learns which Resource Authorization Servers a
-   namespace's users sign in to, concentrating the metadata discussed in
-   Section 10.
-
-B.4.  Audience-Scoped Delegations
-
-   An authorized_issuers entry does not limit which Resource
-   Authorization Servers accept the issuer's assertions, so a
-   compromised but listed issuer can assert the namespace's users to any
-   consumer ([TRUST-FRAMEWORK] §Scope of Namespace Authorization).  A
-   future permitted_audiences entry member would let a Subject Authority
-   bound that blast radius by enumerating or pattern-matching audiences.
-   It is deferred because audience identifiers are grant-profile-
-   specific and the open-world deployments this mechanism targets have
-   no enumerable audience set.  A design likely needs audience patterns
-   and a rule for its interaction with the assertion's aud claim.
-
-B.5.  Email Verification Protocol Bridge
-
-   The Email Verification Protocol [I-D.hardt-email-verification]
-   defines a DNS TXT record at _email-verification.{domain} whose iss=
-   value names an authorized issuer for the namespace.  A future Trust
-   Method (provisionally email_verification_dns) could let a Resource
-   Authorization Server honor those records without an _oauth-issuer-
-   policy record.  It would add:
-
-   *  a second record format;
-
-   *  a different issuer-identifier shape: a bare hostname, yielding an
-      HTTPS origin with no path; and
-
-   *  different email-domain semantics: the email's raw domain part
-      rather than the registrable domain.
-
-   It is deferred for that cost, and because
-   [I-D.hardt-email-verification] progresses on its own timeline.
-   Meanwhile, a deployment can publish both an _oauth-issuer-policy
-   record satisfying domain_authorized_issuer and its existing _email-
-   verification record for other consumers.
-
-B.6.  Assertion Issuer Discovery (Client-Side)
-
-   The same DAI records could let a client discover, before any
-   assertion exists, which Assertion Issuer is authoritative for a
-   subject identifier's namespace.  Given alice@acme.example, a client
-   can:
-
-   *  query _oauth-issuer-policy.acme.example;
-
-   *  retrieve the Issuer Authorization Policy; and
-
-   *  resolve an authorized issuer's authorization server metadata to
-      find its token endpoint.
-
-   Entry order carries no semantics, so a profiling document would
-   specify issuer selection.  The use case is deferred because:
-
-   *  It adds a second mental model: back-channel discovery versus
-      verification at token exchange.
-
-   *  Its query reveals the Subject Authority to DNS resolvers and to
-      the policy host before any user interaction, a privacy concern
-      distinct from verification.
-
-   *  It is not on the Resource Authorization Server implementer's
-      critical path.
-
-   A future specification can profile it with privacy guidance and
-   integration with OAuth Authorization Server Metadata [RFC8414] and
-   OpenID Connect Discovery [OIDC-DISCOVERY].
-
-Appendix C.  DNS-Based Domain-Authorized Issuer End-to-End Example
-
-   This appendix is non-normative.
-
-   The Subject Authority publishes a DAI record, an Assertion Issuer
-   issues an identity assertion, and the Resource Authorization Server
-   uses the record to verify that the issuer is authorized for the
-   asserted namespace.
-
-C.1.  Cast
-
-   *  *Subject Authority*, acme.example.  A small organization that owns
-      its DNS but does not operate an authorization server capable of
-      issuing identity assertions.
-
-   *  *Assertion Issuer*, https://idp.example.net.  A managed
-      authorization server service acme.example has contracted with.
-
-   *  *Resource Authorization Server*, https://api.resource.example.
-
-   *  *Client*, a backend SaaS integration.
-
-   *  *End user*, Alice (alice@acme.example).
-
-C.2.  Publication
-
-   The Subject Authority publishes a single DNS TXT record:
-
-   _oauth-issuer-policy.acme.example. IN TXT ( "v=oauth-issuer-policy1;"
-       "authority=acme.example;"
+   _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
+       "authority=example.com;"
        "issuer=https://idp.example.net" )
 
-   The quoted segments form one record (Section 4.3).  No HTTPS endpoint
-   is operated on acme.example.
-
-   The Resource Authorization Server publishes a Trust Policy that lists
-   domain_authorized_issuer with canonical lookup:
+   The Resource Authorization Server publishes the following Trust
+   Policy, in which omitting lookup selects canonical lookup.
 
    {
      "resource_authorization_server": "https://api.resource.example",
@@ -2620,12 +1437,10 @@ C.2.  Publication
      ]
    }
 
-C.3.  Issuance and Token Request
+B.3.  Issuance and Token Request
 
-   1.  The Client, configured outside DAI to use https://idp.example.net
-       for Acme users, authenticates Alice at that issuer and requests
-       an ID-JAG with audience https://api.resource.example carrying
-       Alice's email:
+   1.  The client requests an ID-JAG for Alice from the issuer
+       configured for Acme.  The JWT contains the following claims.
 
       {
         "iss": "https://idp.example.net",
@@ -2634,189 +1449,142 @@ C.3.  Issuance and Token Request
         "iat": 1780166100,
         "jti": "5a17...",
         "sub": "user-9241ab",
-        "email": "alice@acme.example",
+        "client_id": "8d0c63e1a2b4",
+        "email": "alice@example.com",
         "email_verified": true
       }
 
-   2.  The Client posts to the Resource Authorization Server's token
-       endpoint with private_key_jwt client authentication:
+   2.  The client presents the ID-JAG at the token endpoint and
+       authenticates with private_key_jwt (Section 4.4 of [ID-JAG]).
 
-      POST /token HTTP/1.1
-      Host: api.resource.example
-      Content-Type: application/x-www-form-urlencoded
+B.4.  Verification
 
-      grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
-      &assertion=eyJhbGciOiJSUzI1NiIs...
-      &client_assertion_type=
-      urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-      &client_assertion=eyJhbGciOiJFUzI1NiIs...
+   The Resource Authorization Server authenticates the client and
+   validates the ID-JAG under Section 5.2 of [TRUST-FRAMEWORK].  From
+   the verified email address it derives example.com and queries _oauth-
+   issuer-policy.example.com.
 
-       Line breaks in the request body are for display only.
+   The record's authority= matches, and with no pointer the single
+   inline entry supplies the policy.  Its issuer matches iss and neither
+   the entry nor the assertion carries tenant, so if local access checks
+   also pass, the Resource Authorization Server issues an access token.
 
-C.4.  Verification (Resource Authorization Server Side)
+B.5.  Signed Policy Variant
 
-   1.  The Resource Authorization Server validates private_key_jwt
-       client authentication, then the ID-JAG: signature (via
-       https://idp.example.net/.well-known/openid-configuration JWKS),
-       aud, exp, iat, replay protection.
-
-   2.  The Resource Authorization Server evaluates the
-       domain_authorized_issuer Trust Method.
-
-       a.  It extracts the Subject Authority from the top-level email
-       claim (with email_verified=true): acme.example.
-
-       b.  Applying the canonical lookup procedure (Section 5), it
-       queries DNS TXT at _oauth-issuer-policy.acme.example and parses
-       the record published above.
-
-       c.  The authority=acme.example directive matches and no uri= is
-       present, so it constructs a virtual policy for acme.example with
-       one authorized_issuers entry for https://idp.example.net.
-
-       d.  The ID-JAG iss value https://idp.example.net matches the
-       single entry's issuer value.  Verification succeeds.
-
-   3.  The Resource Authorization Server issues an access token in the
-       response body.
-
-C.5.  Migration Variant: Pointer Form
-
-   If acme.example later wants to express validity windows, format
-   restrictions, or tenant binding, it can switch to the pointer form
-   without changing any consumer behavior:
-
-   _oauth-issuer-policy.acme.example. IN TXT ( "v=oauth-issuer-policy1;"
-       "authority=acme.example;"
-       "uri=https://oauth-issuer-policy.acme.example"
-       "/.well-known/oauth-issuer-policy" )
-
-   and publish the richer JSON document at that URL, the default URL on
-   its dedicated policy host, which also serves Resource Authorization
-   Servers that use the HTTPS-only lookup mode:
+   To keep its hosting provider from changing the policy, Acme signs it
+   and pins the key with the second record in Section 5.3.  The JWS
+   header carries the key, whose thumbprint equals the key= value.
 
    {
-     "subject_authority": "acme.example",
+     "alg": "ES256",
+     "typ": "issuer-authorization-policy+jwt",
+     "kid": "acme-2026",
+     "jwk": {
+       "kty": "EC",
+       "crv": "P-256",
+       "x": "7QWzqIkkFOOLfZ0lb2BtDcoe3ZW5QeEBNBiGQtpo3Ec",
+       "y": "kNIkXmN-FtnaF8nNu-LrSpG6tJzaDabkcgEACiarjkQ"
+     }
+   }
+
+   The payload carries every decision-affecting member the consumer
+   uses, as key= requires (Section 4.1.4).
+
+   {
+     "iss": "example.com",
+     "subject_authority": "example.com",
      "authorized_issuers": [
        {
          "issuer": "https://idp.example.net",
-         "subject_identifier_formats": ["email"],
-         "valid_until": "2027-05-30T00:00:00Z"
-       },
-       {
-         "issuer": "https://idp-backup.example.net",
          "subject_identifier_formats": ["email"]
        }
      ],
-     "last_updated": "2026-05-29T00:00:00Z"
+     "iat": 1780160000,
+     "exp": 1780203200
    }
 
-C.6.  Shared Issuer Variant: Multi-Tenant Identity Provider
-
-   The example above uses an issuer identifier dedicated to Acme.  Some
-   Identity Providers serve every tenant under one shared issuer (for
-   example, https://accounts.shared.example) and distinguish tenants by
-   the ID-JAG top-level tenant claim ([ID-JAG] §6.1).  For these, the
-   authorized_issuers[].tenant member binds the authorization to one
-   tenant of the shared issuer.
-
-   Suppose Acme's tenant identifier at the shared issuer
-   https://accounts.shared.example is acme-corp.  Acme publishes the
-   pointer form, pointing at this JSON:
+   The document at the default URL repeats the unsigned members, which
+   match the signed values, and carries the JWT.
 
    {
-     "subject_authority": "acme.example",
+     "subject_authority": "example.com",
      "authorized_issuers": [
        {
-         "issuer": "https://accounts.shared.example",
-         "tenant": "acme-corp",
+         "issuer": "https://idp.example.net",
          "subject_identifier_formats": ["email"]
        }
      ],
-     "last_updated": "2026-05-29T00:00:00Z"
+     "signed_policy": "eyJhbGciOiJFUzI1NiIsInR5cCI6Imlzc3Vl..."
    }
 
-   Verification adds one check to the simple flow: besides matching iss,
-   the Resource Authorization Server requires the ID-JAG's top-level
-   tenant claim to equal "acme-corp".  An assertion from
-   https://accounts.shared.example with a different tenant value (or no
-   tenant) does not match this entry (Section 9.9).
+   The consumer checks that the jwk thumbprint equals the key= value,
+   verifies the signature, checks iat and exp (Section 4.1.3), and
+   evaluates the signed members (Section 7).
 
-C.7.  Failure Variants
+Appendix C.  Document History
 
-   *  A DNS SERVFAIL at _oauth-issuer-policy.acme.example is classified
-      as indeterminate (Section 5.1).  The Resource Authorization Server
-      consults no HTTPS location; it returns invalid_grant.
-
-   *  If acme.example published no TXT record, the lookup would be
-      Negative and the assertion rejected, even if a document existed at
-      the default URL on oauth-issuer-policy.acme.example: the TXT
-      record is the opt-in.
-
-   *  A wildcard record at *.acme.example, which DNS uses to answer a
-      query for _oauth-issuer-policy.acme.example when no record exists
-      at that name, would have to carry authority=acme.example to be
-      accepted.  A wildcard with a different authority= is discarded; if
-      no other recognized record remains, the response is malformed
-      (Indeterminate) and the assertion is rejected.
-
-   *  If acme.example rotates its authorized Assertion Issuer, a
-      Resource Authorization Server holding a cached virtual policy can
-      keep accepting assertions from the old issuer until its cache
-      expires.  Short DNS TTLs during rotation shorten that window, and
-      consumers enforce a local cache ceiling per Section 7.
-
-Appendix D.  Document History
-
-   This appendix is non-normative and will be removed before
-   publication.  A number in parentheses is a closed issue in the issue
-   tracker (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-   assertion-framework/issues) that this document shares with
-   [TRUST-FRAMEWORK], which holds the details of that change.
+   This non-normative appendix will be removed before publication.
+   Numbers in parentheses refer to issues and pull requests in the
+   shared tracker (https://github.com/mcguinness/draft-mcguinness-oauth-
+   id-assertion-framework/issues).
 
    -01
 
-   *  Make the DNS TXT record an explicit opt-in with no HTTPS fallback;
-      fetch HTTPS-only policies from the dedicated host oauth-issuer-
-      policy.{A}; stop following redirects (#23).
+   *  Follow the split and renames in [TRUST-FRAMEWORK].  Move signed
+      policies, the issuer-authorization-policy+jwt registration, and
+      shared-host guidance here (#21).  Adopt the Grant Issuer term and
+      the grant_issuer_trust_policy_uri metadata parameter, and limit
+      each Trust Policy to one namespace method.
 
-   *  Remove monitor mode: the mode member and mode= directive (#22).
+   *  Require DNS opt-in for both modes, use the dedicated host for
+      HTTPS-only lookup, and prohibit redirects (#23).  Remove monitor
+      mode (#22).  Make the DNS ABNF normative.  In HTTPS-only mode, a
+      valid record set without the default pointer is Negative (#34,
+      #46).  Forbid queries in OAuth issuer identifiers and userinfo in
+      pointers (#34).
 
-   *  An entry without tenant no longer matches an assertion that
-      carries tenant (#26).
+   *  Limit a published document to 100 entries and protect consumers
+      against unknown restrictions (#27), requiring a narrowing member
+      to be named in crit.  Make member syntax strict.  Require matching
+      tenants under every grant profile (#26, #34) and a valid_from
+      earlier than valid_until.  Accept every registered extraction
+      procedure whose Subject Authority is a DNS domain, and authorize
+      only email unless an entry lists other formats.
 
-   *  Allow at most one domain_authorized_issuer object per Trust Policy
-      and 100 entries per published policy, and constrain narrowing
-      extensions (#27).
+   *  Recommend Ed25519 over the deprecated EdDSA, and add key= and
+      rollover (#24).  Recommend pinning for critical signatures and
+      DNSSEC for the records (#46), and require consumers to validate
+      DNSSEC.  Reject a policy whose supplied signature a consumer
+      processes and cannot verify, or whose iat is in the future or exp
+      does not follow iat.  Require a processed signature to cover every
+      decision-affecting member.
 
-   *  Add the key= directive, which pins the signed-policy key and
-      allows rollover (#24).
+   *  Bound caching and withdrawal latency (#25), honoring HTTP no-
+      store, no-cache, and must-revalidate, acting as a private cache,
+      and keeping the 24-hour limit across 304 responses.  Limit signed
+      policies to 24 hours and retain the highest accepted iat for the
+      full replay window (#34, #46).  Require increasing issuance times.
+      Discard cached policies on withdrawal of the HTTPS-only opt-in
+      (#54), a changed pointer, or key= requirements the policy does not
+      meet, and discard an inline cache when a pointer appears.
 
-   *  Bound every cache lifetime, and state the overall revocation
-      window (#25).
+   *  Use cached evidence only where it meets the current request, and
+      define which failures allow stale use.  Evict on an Affirmative or
+      Negative result that is not stored, and classify only complete DNS
+      answers.  Cap signed-policy clock skew at five minutes and compare
+      typ as RFC 7515 specifies.
 
-   *  Define signed-policy processing and register the issuer-
-      authorization-policy+jwt media type here, moved from the framework
-      (#21).
-
-   *  Sketch a federation-bound Issuer Authorization Policy as a non-
-      normative future extension (#20).
-
-   *  Correct the relationship to the Email Verification Protocol, add
-      related mechanisms, and gloss terms borrowed from the framework
-      (#29).
-
-   *  Make the record ABNF normative, cap a signed policy's validity at
-      24 hours, apply tenant matching under every grant profile, treat a
-      record without the default uri= as Indeterminate under HTTPS-only
-      lookup, and forbid query components in OAuth issuer identifiers
-      (#34).
-
-   *  Editorial changes for readability.
+   *  Describe the Trust Method first.  Consolidate lookup,
+      verification, and failure handling, summarize lookup outcomes in a
+      table, and add DNS record and signed-policy examples.  Use example
+      namespaces with explicit public suffix rules (Section 4.5.1 of
+      [TRUST-FRAMEWORK]).  Clarify related mechanisms (#29) and present
+      future extensions as open questions.  Move the design rationale to
+      the tracker (#95).
 
    -00
 
-   *  initial draft
+   *  Initial version.
 
 Author's Address
 

@@ -916,8 +916,9 @@ a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.
 
 An Issuer Authorization Policy directly affects acceptance, and its
-method defines integrity protection; {{DAI}} relies on DNSSEC and
-TLS (Section 9 of {{DAI}}).
+method defines integrity protection; {{DAI}} defines the DNS and
+HTTPS integrity requirements for its publication channels
+(Section 9 of {{DAI}}).
 
 ## Downgrade Attacks {#downgrade}
 

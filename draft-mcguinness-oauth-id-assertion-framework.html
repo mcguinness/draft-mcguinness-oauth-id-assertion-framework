@@ -3001,68 +3001,69 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
 <a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
 <p id="appendix-C-1">This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to closed issues or pull requests in
-the same tracker as <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+Numbers in parentheses refer to issues and pull requests in the
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Bind the rules only to ID-JAG, removing the generic JWT bearer
-binding (#38). Move the OpenID Federation methods and the
-federation walkthrough to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#20, #38), which also
-defines client recognition (#32). Remove the signed Trust Policy
-and the <code>trust-policy+jwt</code> media type. Move the signed Issuer
-Authorization Policy, the <code>issuer-authorization-policy+jwt</code>
-media type, and shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.1.1">Retitle for JWT authorization grants, with ID-JAG as the only
+binding, removing the generic JWT bearer binding (#38). Rename
+the Assertion Issuer to the Grant Issuer, the metadata parameter
+<code>identity_assertion_trust_policy_uri</code> to
+<code>grant_issuer_trust_policy_uri</code>, and the registries. List what a
+binding specifies, and state how the ID-JAG binding recognizes
+an ID-JAG.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Discover the Trust Policy only through authorization server
-metadata. Remove the Protected Resource Metadata parameter and
-the well-known URI (#49). Reject a policy with any invalid
-recognized member.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Split the family. Move the OpenID Federation methods and the
+federation walkthrough to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#20, #38), which also
+defines client recognition (#32). Move the signed Issuer
+Authorization Policy, the <code>issuer-authorization-policy+jwt</code>
+media type, and shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21). Remove
+the signed Trust Policy and the <code>trust-policy+jwt</code> media type.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Define categories, their combination, and three lookup states.
-A namespace method classifies an explicit denial as Affirmative
-(#46). Prohibit published waivers (#22), allow at most one
-namespace method (#49), and prohibit fallback within it (#46).<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.3.1">Discover the Trust Policy only through authorization server
+metadata, removing the Protected Resource Metadata parameter and
+the well-known URI (#49). Reject a policy with any invalid
+recognized member.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Define five processing steps with <code>invalid_grant</code> as the default
-error in steps 1 through 4. Recommend early client authentication
-(#28) and signature verification before namespace lookups,
-never retry a failed assertion under another grant, and withhold
-trust evaluation details from every client (#34).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Revise Trust Method categories, their combination, and the three
+lookup states. A namespace method classifies an explicit denial
+as Affirmative (#46). Prohibit published waivers (#22), allow at
+most one namespace method (#49), and prohibit fallback within it
+(#46).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Limit which subject claims can be used (#34, #46). Link accounts
-by the full A-label domain, and reject domains matched only by
-the implicit PSL rule. With no namespace method, discard an
-unusable identifier and continue.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.5.1">Define five processing steps with <code>invalid_grant</code> as the default
+error in steps 1 through 4. Recommend early client
+authentication (#28) and signature verification before namespace
+lookups, never retry a failed assertion under another grant, and
+withhold trust evaluation details from every client (#34).<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Add outbound fetch limits and bind verification keys to <code>iss</code>
-(#27, #46). Recommend keeping full Subject Identifiers out of
-URLs, logs, and telemetry.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Limit which subject claims can be used (#34, #46). Link accounts
+by the full A-label domain, and reject domains matched only by
+the implicit PSL rule. With no namespace method, discard an
+unusable identifier and continue.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Refer to <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for grant validation and <code>tenant</code> (#26), and
-to <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domain processing.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.7.1">Add outbound fetch limits and bind verification keys to <code>iss</code>
+(#27, #46). Recommend keeping full Subject Identifiers out of
+URLs, logs, and telemetry.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.8">
-          <p id="appendix-C-3.8.1">Revise examples (#29), move the FAQ and future extensions to the
-tracker (#38), remove the design rationale and observability
-guidance, add <a href="#questions" class="auto internal xref">Appendix B</a>, and shorten the text.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.8.1">Relate the framework to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, which leaves trust in the
+grant issuer to the receiving server's policy. Refer to
+<span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for grant validation and <code>tenant</code> (#26), to <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span>
+and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domain processing, and to <span>[<a href="#OIDC-CORE" class="cite xref">OIDC-CORE</a>]</span> for
+<code>email_verified</code>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.9">
-          <p id="appendix-C-3.9.1">Relate the framework to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, which leaves trust in the
-grant issuer to the receiving server's policy.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.10">
-          <p id="appendix-C-3.10.1">Retitle for JWT authorization grants, with ID-JAG as the only
-binding. Rename the Assertion Issuer to the Grant Issuer, the
-metadata parameter <code>identity_assertion_trust_policy_uri</code> to
-<code>grant_issuer_trust_policy_uri</code>, and the registries, and list
-what a binding specifies.<a href="#appendix-C-3.10.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.9.1">Revise examples (#29), move the FAQ and future extensions to the
+tracker (#38), remove the design rationale and observability
+guidance, add <a href="#questions" class="auto internal xref">Appendix B</a>, and shorten the text.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

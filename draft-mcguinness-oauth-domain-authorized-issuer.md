@@ -1373,9 +1373,8 @@ Numbers in parentheses refer to issues and pull requests in the
     a table, and add DNS record and signed-policy examples. Use
     example namespaces with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
-    mechanisms (#29), outline federation binding (#20), and present
-    future extensions as open questions. Move the design rationale
-    to the tracker.
+    mechanisms (#29) and present future extensions as open questions.
+    Move the design rationale to the tracker (#95).
 
 -00
 

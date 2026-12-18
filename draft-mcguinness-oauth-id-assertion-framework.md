@@ -463,7 +463,8 @@ The client MUST reject a final response unless it has status
 200, a media type of `application/json` or a type with the `+json`
 suffix, and a parseable body within the client's size limit.
 That limit MUST allow at least 64 KiB. Clients MUST NOT act on a
-policy they cannot retrieve and validate.
+policy they cannot retrieve and validate, and proceed as if no
+policy were advertised ({{client-processing}}).
 
 ## Trust Policy Document {#trust-policy-document}
 

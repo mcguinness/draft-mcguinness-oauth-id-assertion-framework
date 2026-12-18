@@ -332,31 +332,11 @@ Reference:
 
 # OpenID Federation Walkthrough {#example-federation-walkthrough}
 
-This non-normative example adds a Trust Mark requirement to the
-policy in Section 1.1 of {{TRUST-FRAMEWORK}}. The Resource
-Authorization Server requires both federation membership and
-domain authorization for `alice@example.com`.
-
-~~~ json
-{
-  "resource_authorization_server": "https://api.resource.example",
-  "authorization_grant_profiles_supported": [
-    "urn:ietf:params:oauth:grant-profile:id-jag"
-  ],
-  "subject_identifier_formats_supported": ["email"],
-  "issuer_trust_methods": [
-    {
-      "method": "openid_federation",
-      "trust_anchors": ["https://federation.example.org"],
-      "trust_marks": [{
-        "trust_mark_type": "https://federation.example.org/tm/loa3",
-        "issuer": "https://federation.example.org"
-      }]
-    },
-    { "method": "domain_authorized_issuer" }
-  ]
-}
-~~~
+This non-normative example uses the policy in Section 1.1 of
+{{TRUST-FRAMEWORK}}, which requires both federation membership and
+domain authorization for `alice@example.com`, with the
+`openid_federation` object from {{trust-method-openid-federation}}.
+That object adds a Trust Mark requirement.
 
 The issuer's Entity Configuration names its Immediate Superior,
 key source, and Trust Mark. These excerpts omit unrelated claims
@@ -436,40 +416,6 @@ anchor, the required Trust Mark is missing, the federation keys
 fail to verify the signature, or the domain policy omits the issuer.
 A separate key set from OAuth discovery cannot override a signature
 failure.
-
-## Trust Mark Requirement Without an Issuer
-
-Suppose the same policy omits `issuer` from its Trust Mark
-requirement.
-
-~~~ json
-{
-  "method": "openid_federation",
-  "trust_anchors": ["https://federation.example.org"],
-  "trust_marks": [
-    { "trust_mark_type": "https://federation.example.org/tm/loa3" }
-  ]
-}
-~~~
-
-The trust anchor publishes this claim in its Entity Configuration.
-
-~~~ json
-{
-  "trust_mark_issuers": {
-    "https://federation.example.org/tm/loa3": [
-      "https://federation.example.org",
-      "https://assurance.example.net"
-    ]
-  }
-}
-~~~
-
-The leaf's Trust Mark qualifies because its `iss` appears in the
-array. A valid mark of that type from `https://assurance.example.net`
-also qualifies if its issuer's chain reaches the same anchor. A
-missing or empty array for this type would fail the requirement
-({{federation-members}}).
 
 # Open Issues {#questions}
 {: removeInRFC="true"}

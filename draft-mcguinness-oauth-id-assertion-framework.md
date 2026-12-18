@@ -874,8 +874,8 @@ parties that control the list and the issuer's keys ({{key-binding}}).
   (Section 5.2 of {{FEDERATION}}).
 - An issuer's metadata operator controls keys obtained through
   its `jwks_uri`.
-- A policy host named by a {{DAI}} `uri=` pointer can change the
-  list unless the Subject Authority pins the policy's signing key.
+- A policy host named by a {{DAI}} `uri=` pointer controls the
+  list it serves.
 
 From successful Trust Policy evaluation alone, the Resource
 Authorization Server MUST NOT infer any of the following.
@@ -916,8 +916,8 @@ a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.
 
 An Issuer Authorization Policy directly affects acceptance, and its
-method defines integrity protection (for example, Section 4.1 of
-{{DAI}}).
+method defines integrity protection; {{DAI}} relies on DNSSEC and
+TLS (Section 9 of {{DAI}}).
 
 ## Downgrade Attacks {#downgrade}
 

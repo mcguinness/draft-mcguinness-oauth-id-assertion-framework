@@ -171,28 +171,30 @@ metadata validation rules still apply.
 Classify the chain lookup under Section 3.4 of {{TRUST-FRAMEWORK}}.
 
 Affirmative:
-: A validated chain reaches a listed trust anchor.
+: A validated chain reaches a listed trust anchor, and every
+  retrieval the method requires succeeds.
 
 Negative:
 : Fetching the leaf's Entity Configuration returns HTTP 404 or
-  410, the leaf's chains validate but none reaches a listed anchor,
-  or every Superior in the leaf's `authority_hints` returns
+  410, every Superior in the leaf's `authority_hints` returns
   `not_found` for the leaf at its fetch endpoint (Sections 8.1.2
-  and 8.9 of {{OIDF-FEDERATION}}).
+  and 8.9 of {{OIDF-FEDERATION}}), or every path through the
+  leaf's `authority_hints` resolves and none reaches a listed
+  anchor.
 
 Indeterminate:
 : Any other failure to obtain or validate the chain, including a
-  timeout, unavailable verification key, or expired statement that
-  cannot be refreshed.
+  timeout, a path that fails to resolve or is not followed because
+  of a limit, an unavailable verification key, or an expired
+  statement that cannot be refreshed.
 
 Only an Affirmative chain can satisfy the method. A chain can
 remain Affirmative while the method fails, for example if the leaf
 lacks a permitted Entity Type, no key verifies the signature, or
 no valid Trust Mark meets a requirement.
 
-Even when a validated chain reaches a listed trust anchor, the lookup
-is Indeterminate if no qualifying key source is available, the key
-binding cannot be verified, or a required retrieval fails.
+The lookup is Indeterminate if no qualifying key source is available,
+the key binding cannot be verified, or a required retrieval fails.
 Such retrievals include keys, a Trust Mark Issuer's chain, and any
 Trust Mark Status response the server relies on. Section 5.3 of
 {{TRUST-FRAMEWORK}} limits all fetches, including those for Entity
@@ -211,9 +213,12 @@ of {{OIDF-FEDERATION}}), or any cached Entity Statement or key set
 more than 24 hours after its own retrieval. Building a chain from
 cached statements does not restart that period. No Indeterminate
 outcome permits stale use, and an Indeterminate lookup never extends
-these limits (Section 3.4.2 of {{TRUST-FRAMEWORK}}). A Negative
-result ends use of any cached chain and key set for the leaf, and of
-any cached Entity Statement whose `sub` is the leaf.
+these limits (Section 3.4.2 of {{TRUST-FRAMEWORK}}). An HTTP 404 or
+410 for the leaf's Entity Configuration, or `not_found` from every
+Superior, ends use of any cached chain and key set for the leaf, and
+of any cached Entity Statement whose `sub` is the leaf. A Negative
+result because no chain reaches a listed anchor applies only to the
+policy being evaluated.
 
 Whenever the server revalidates a chain, it MUST revalidate
 each Trust Mark it relies on. For a Trust Mark without `exp`, this

@@ -47,10 +47,7 @@ normative:
   RFC9864:
   RFC4033:
   RFC4035:
-  ID-JAG:
-    title: "Identity Assertion JWT Authorization Grant"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
-    date: false
+  ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
   TRUST-FRAMEWORK:
     title: "OAuth Trust Framework for JWT Authorization Grants"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-id-assertion-framework/
@@ -552,8 +549,10 @@ and 4, and HTTPS-only lookup uses
    In the Negative and Indeterminate cases, consumers MUST NOT fetch
    over HTTPS. Stop and apply {{dii-failures}}.
 
-2. Split each recognized record at `;` and check `authority=`
-   before validating other directives. A missing or repeated
+2. Split each recognized record at `;` into directives, removing
+   optional whitespace and comparing names without regard to ASCII
+   case ({{dii-dns-record}}), and check `authority=` before
+   validating other directives. A missing or repeated
    `authority=` makes the response malformed. Discard records
    whose authority differs from `A` (Section 4.5 of
    {{TRUST-FRAMEWORK}}) without further validation. If none
@@ -773,9 +772,10 @@ denial so that a new authorization takes effect promptly.
 Consumers MAY briefly cache Indeterminate results to limit retries.
 At most five minutes is RECOMMENDED. A cached failure MUST NOT
 serve as a policy. Consumers MUST NOT cache an Indeterminate result
-caused by a per-request limit, such as the fetch budget (Section 5.3
-of {{TRUST-FRAMEWORK}}), for use by other requests, because the
-requester can exhaust that limit before the lookup.
+caused by a local limit, such as the fetch budget (Section 5.3 of
+{{TRUST-FRAMEWORK}}) or a rate limit ({{dos-ssrf}}), for use by
+other requests, because a requester can exhaust that limit before
+the lookup.
 
 ## Withdrawal Latency {#withdrawal-latency}
 
@@ -1334,25 +1334,30 @@ Numbers in parentheses refer to issues and pull requests in the
 
   * Follow the split and renames in {{TRUST-FRAMEWORK}}. Move signed
     policies, the `issuer-authorization-policy+jwt` registration,
-    and shared-host guidance here (#21). Adopt the Grant Issuer term,
-    and limit each Trust Policy to one namespace method.
+    and shared-host guidance here (#21), relaxing the shared-host
+    requirement for signed policies to a recommendation. Adopt the
+    Grant Issuer term, and limit each Trust Policy to one namespace
+    method.
   * Require DNS opt-in for both modes, use the dedicated host for
     HTTPS-only lookup, and prohibit redirects (#23). Remove monitor
     mode (#22). Make the DNS ABNF normative. In HTTPS-only mode, a
     valid record set without the default pointer is Negative (#34,
-    #46). Forbid queries in OAuth issuer identifiers and userinfo in
-    pointers (#34).
+    #46). After a DNS pointer, HTTP 404 or 410 is Indeterminate
+    rather than Negative. Forbid queries in OAuth issuer identifiers
+    and userinfo in pointers (#34).
   * Limit a published document to 100 entries and protect consumers
     against unknown restrictions (#27), requiring a narrowing member
     to be named in `crit`. Make member syntax strict. Require
-    matching tenants under every grant profile (#26, #34) and a
-    `valid_from` earlier than `valid_until`. Accept every registered
+    matching tenants under every grant profile (#26, #34), so an
+    entry without `tenant` matches only an assertion without it, and
+    a `valid_from` earlier than `valid_until`. Accept every registered
     extraction procedure whose Subject Authority is a DNS domain,
     and authorize only `email` unless an entry lists other formats.
   * Recommend `Ed25519` over the deprecated `EdDSA`, and add `key=`
     and rollover (#24). Recommend pinning for critical signatures
-    and DNSSEC for the records (#46), and require consumers to
-    validate DNSSEC. Reject a policy whose supplied signature a
+    (#46), and require consumers to validate DNSSEC, processing
+    Secure and Insecure answers, including a `key=` pin from an
+    Insecure answer. Reject a policy whose supplied signature a
     consumer processes and cannot verify, or whose `iat` is in the
     future or `exp` does not follow `iat`. Require a processed
     signature to cover every decision-affecting member.
@@ -1364,9 +1369,14 @@ Numbers in parentheses refer to issues and pull requests in the
     Require increasing issuance times. Discard cached policies on
     withdrawal of the HTTPS-only opt-in (#54), a changed pointer, or
     `key=` requirements the policy does not meet, and discard an
-    inline cache when a pointer appears.
-  * Use cached evidence only where it meets the current request, and
-    define which failures allow stale use. Evict on an Affirmative or
+    inline cache when a pointer appears. Allow a minimum freshness
+    lifetime of up to five minutes.
+  * Allow stale use for up to one hour after freshness ends, rather
+    than only of a fresh cached policy, use cached evidence only
+    where it meets the current request, and define which failures
+    allow stale use. Do not share an Indeterminate result caused by
+    a local limit. Replace the general determinism requirement with
+    specific selection and conflict rules. Evict on an Affirmative or
     Negative result that is not stored, and classify only complete
     DNS answers. Cap signed-policy clock skew at five minutes and
     compare `typ` as RFC 7515 specifies.
@@ -1374,9 +1384,10 @@ Numbers in parentheses refer to issues and pull requests in the
     verification, and failure handling, summarize lookup outcomes in
     a table, and add DNS record and signed-policy examples. Use
     example namespaces with explicit public suffix rules
-    (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Clarify related
-    mechanisms (#29) and present future extensions as open questions.
-    Move the design rationale to the tracker (#95).
+    (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design rationale
+    and the related-mechanism comparison (#29) to the tracker (#95),
+    and the future extensions to the tracker, keeping three open
+    questions.
 
 -00
 

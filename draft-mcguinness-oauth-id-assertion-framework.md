@@ -29,6 +29,7 @@ author:
 
 normative:
   RFC6749:
+  RFC7515:
   RFC7519:
   RFC7523:
   RFC8414:
@@ -37,10 +38,7 @@ normative:
   RFC9700:
   RFC9111:
   RFC8126:
-  ID-JAG:
-    title: "Identity Assertion JWT Authorization Grant"
-    target: https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/
-    date: false
+  ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
   PSL:
     title: "Public Suffix List Format and Formal Algorithm"
     target: https://github.com/publicsuffix/list/wiki/Format
@@ -462,7 +460,8 @@ The client MUST reject a final response unless it has status
 200, a media type of `application/json` or a type with the `+json`
 suffix, and a parseable body within the client's size limit.
 That limit MUST allow at least 64 KiB. Clients MUST NOT act on a
-policy they cannot retrieve and validate.
+policy they cannot retrieve and validate, and proceed as if no
+policy were advertised ({{client-processing}}).
 
 ## Trust Policy Document {#trust-policy-document}
 
@@ -581,8 +580,9 @@ extraction failure.
 For `alice@sales.example.com`, the Subject Authority is
 `example.com`, while account linking retains `sales.example.com`.
 
-For the `email` format ({{Section 3.2.2 of RFC9493}}), consumers
-MUST apply the following steps to the top-level `email` claim.
+For the `email` format ({{Section 3.2.2 of RFC9493}}), the Resource
+Authorization Server MUST apply the following steps to the top-level
+`email` claim.
 If any step fails, the identifier is invalid, but the claim still
 counts as present for the format check in step 2 of {{rasp}}.
 
@@ -607,7 +607,7 @@ Compare A-labels using case-insensitive ASCII comparison.
 
 Different PSL snapshots can select different authorities for the
 same address. Consumers SHOULD use a snapshot no older than 30 days.
-Verifiers that need identical results SHOULD agree on a snapshot.
+Parties that need identical results SHOULD agree on a snapshot.
 
 ### Subdomain Authority {#subdomain-authority}
 
@@ -808,8 +808,9 @@ under different grant profiles identify the same subject.
 The profile identifier is `urn:ietf:params:oauth:grant-profile:id-jag`.
 The Resource Authorization Server recognizes an ID-JAG by its `typ`
 header parameter value, `oauth-id-jag+jwt` (Section 3.1 of
-{{ID-JAG}}). Section 4.4 of {{ID-JAG}} governs the token request and
-assertion validation. For the issuer trust check in Section 4.4.1 of
+{{ID-JAG}}), compared as specified in {{Section 4.1.9 of RFC7515}}.
+Section 4.4 of {{ID-JAG}} governs the token request and assertion
+validation. For the issuer trust check in Section 4.4.1 of
 {{ID-JAG}}, the Resource Authorization Server applies
 {{key-binding}}, locating `jwks_uri` under Section 7.1 of
 {{ID-JAG}}, and the Trust Methods in step 4 of {{rasp}}.
@@ -908,7 +909,9 @@ withdrawal does not revoke outstanding assertions or tokens
 ## Policy Document Integrity {#integrity}
 
 The Resource Authorization Server MUST serve its Trust Policy
-over HTTPS with TLS server authentication. Substitution can mislead
+over HTTPS with TLS server authentication and the media type
+`application/json`, and SHOULD keep it within the 64 KiB that every
+client accepts ({{metadata-publication}}). Substitution can mislead
 a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.
 
@@ -1174,14 +1177,22 @@ Numbers in parentheses refer to issues and pull requests in the
   * Discover the Trust Policy only through authorization server
     metadata, removing the Protected Resource Metadata parameter and
     the well-known URI (#49). Reject a policy with any invalid
-    recognized member.
-  * Revise Trust Method categories, their combination, and the three
-    lookup states. A namespace method classifies an explicit denial
-    as Affirmative (#46). Prohibit published waivers (#22), allow at
-    most one namespace method (#49), and prohibit fallback within it
-    (#46).
+    recognized member. Keep client redirects within the advertised
+    URI's origin, and serve the policy as JSON within 64 KiB.
+  * Replace the Authority Delegation Model and its terms (Authority
+    Holder, Delegate, Delegation Artifact, Validator, Bounded
+    Transitivity) with Trust Method categories. Revise their
+    combination and the three lookup states. A namespace method
+    classifies an explicit denial as Affirmative (#46). Prohibit
+    published waivers (#22), allow at most one namespace method
+    (#49), and prohibit fallback within it (#46), where -00
+    prohibited fallback for every category; issuer authentication
+    accepts any listed source. Require Trust Method specifications
+    to define evidence lifetimes and stale use.
   * Define five processing steps with `invalid_grant` as the default
-    error in steps 1 through 4. Recommend early client
+    error in steps 1 through 4, unless the grant profile, a listed
+    category, or the failed method specifies another. Recommend early
+    client
     authentication (#28) and signature verification before namespace
     lookups, never retry a failed assertion under another grant, and
     withhold trust evaluation details from every client (#34). Make
@@ -1193,7 +1204,9 @@ Numbers in parentheses refer to issues and pull requests in the
     authorization for access that depends on a namespace.
   * Add outbound fetch limits and bind verification keys to `iss`
     (#27, #46). Recommend keeping full Subject Identifiers out of
-    URLs, logs, and telemetry.
+    URLs, logs, and telemetry. Remove the requirement that
+    deployments needing synchronous revocation use token revocation,
+    introspection, or short assertion lifetimes.
   * Relate the framework to {{RFC10092}}, which leaves trust in the
     grant issuer to the receiving server's policy. Refer to
     {{ID-JAG}} for grant validation and `tenant` (#26), to {{UTS46}}

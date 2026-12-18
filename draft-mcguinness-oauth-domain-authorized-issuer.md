@@ -1087,10 +1087,12 @@ Numbers in parentheses refer to issues and pull requests in the
 
 -01
 
-  * Take signed policies, the `issuer-authorization-policy+jwt`
-    registration, and shared-host guidance from {{TRUST-FRAMEWORK}}
-    (#21), making shared-host signing a recommendation. Follow the
-    framework's renames and its one-namespace-method limit.
+  * Take shared-host guidance from {{TRUST-FRAMEWORK}} (#21). Leave
+    the signed policies that -00 of {{TRUST-FRAMEWORK}} defined, and
+    `issuer-authorization-policy+jwt`, to a future extension (#96),
+    and reserve `key=` so a response carrying it is Indeterminate.
+    Follow the framework's renames and its one-namespace-method
+    limit.
   * Require DNS opt-in in both modes, the dedicated host for
     HTTPS-only lookup, and no redirects (#23). Remove monitor mode
     (#22) and make the DNS ABNF normative. A valid HTTPS-only record
@@ -1103,31 +1105,24 @@ Numbers in parentheses refer to issues and pull requests in the
     matches only assertions without one. Require `valid_from` before
     `valid_until`. Accept extraction procedures with a DNS-domain
     Subject Authority, authorizing only `email` by default.
-  * Recommend `Ed25519` over `EdDSA`, add `key=` with rollover (#24),
-    and recommend pinning (#46). Require DNSSEC validation; a `key=`
-    pin from an Insecure answer is now accepted, where -00 required a
-    DNSSEC-signed key. Reject an unverifiable processed signature, a
-    future `iat`, or an `exp` not after `iat`, and require signatures
-    to cover every decision-affecting member.
+  * Require DNSSEC validation, processing Secure and Insecure answers
+    (#46).
   * Bound caching and withdrawal latency (#25) as a private HTTP cache
     honoring `no-store`, `no-cache`, and `must-revalidate`, with the
     24-hour limit kept across 304 responses and an optional five-minute
-    minimum freshness. Limit signed policies to 24 hours, with rising
-    issuance times and the highest accepted `iat` kept for the replay
-    window (#34, #46). Discard a cached policy when the HTTPS-only
-    opt-in is withdrawn (#54), the pointer changes, `key=` is unmet,
-    or a pointer replaces inline records.
+    minimum freshness. Discard a cached policy when the HTTPS-only
+    opt-in is withdrawn (#54), the pointer changes, `key=` appears, or
+    a pointer replaces inline records.
   * Allow stale use for up to one hour after freshness on defined
     failures, where -00 allowed only a fresh cached policy. Use cached
     evidence only for a matching request, never share an
     Indeterminate result caused by a local limit, and evict on an
     unstored Affirmative or Negative result. Replace the general
     determinism requirement with specific rules. Classify only
-    complete DNS answers, cap signed-policy clock skew at five
-    minutes, and compare `typ` as RFC 7515 specifies.
+    complete DNS answers.
   * Put the Trust Method first, consolidate lookup, verification, and
     failure handling, and add an outcome table and DNS record and
-    signed-policy examples with explicit public suffix rules
+    shared-issuer examples with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design rationale
     and related-mechanism comparison (#29) to the tracker (#95), and
     all future extensions but three open questions.

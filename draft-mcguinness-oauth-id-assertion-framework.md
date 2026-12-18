@@ -1167,10 +1167,10 @@ Numbers in parentheses refer to issues and pull requests in the
     `identity_assertion_trust_policy_uri` to
     `grant_issuer_trust_policy_uri`, and the registries.
   * Move `openid_federation` and its walkthrough to {{FEDERATION}}
-    (#20, #38), and signed Issuer Authorization Policies,
-    `issuer-authorization-policy+jwt`, and shared hosting guidance to
-    {{DAI}} (#21). Remove the signed Trust Policy and
-    `trust-policy+jwt`.
+    (#20, #38), and shared hosting guidance to {{DAI}} (#21). Remove
+    signed policies and their `trust-policy+jwt` and
+    `issuer-authorization-policy+jwt` media types, leaving them to a
+    future extension (#96).
   * Discover the Trust Policy only through authorization server
     metadata, dropping the Protected Resource Metadata parameter and
     the well-known URI (#49). Serve it as JSON within 64 KiB, keep

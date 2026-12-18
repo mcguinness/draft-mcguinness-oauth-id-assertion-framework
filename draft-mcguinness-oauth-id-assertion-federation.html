@@ -1252,10 +1252,13 @@ defines the <code>client_recognition</code> category and the
             <p id="section-toc.1-1.12.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-client-recognition-walkthro" class="internal xref">Client Recognition Walkthrough</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
-            <p id="section-toc.1-1.14.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.14.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-E" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -2127,6 +2130,10 @@ Issuer Trust Policy Members registry (Section 10.4 of
         <dd>
 <span class="refTitle">"OAuth Client ID Metadata Document"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/">https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="I-D.shankarlingam-oauth-agent-dns-link">[I-D.shankarlingam-oauth-agent-dns-link]</dt>
+        <dd>
+<span class="refTitle">"Linking an Agent's DNS Name to its OAuth Client"</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/">https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="OIDF-WKB">[OIDF-WKB]</dt>
       <dd>
 <span class="refAuthor">Hardt, D.</span>, <span class="refTitle">"OpenID Federation Well-Known Binding 1.0 - Draft 00"</span>, <time datetime="2026-12-07" class="refDate">7 December 2026</time>, <span>&lt;<a href="https://openid.net/specs/openid-federation-well-known-binding-1_0.html">https://openid.net/specs/openid-federation-well-known-binding-1_0.html</a>&gt;</span>. </dd>
@@ -2412,26 +2419,60 @@ including those that merely name a registered client or use an
 <code>https</code> identifier.<a href="#appendix-B-14" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="document-history">
+<div id="questions">
 <section id="appendix-C">
-      <h2 id="name-document-history">
-<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+      <h2 id="name-open-issues">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
       </h2>
-<p id="appendix-C-1">This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to issues and pull requests in the
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
-<p id="appendix-C-2">-00<a href="#appendix-C-2" class="pilcrow">¶</a></p>
+<p id="appendix-C-1">This section is to be removed before publishing as an RFC.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Initial version, split from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> (#38), with the
+<li class="normal" id="appendix-C-2.1">
+          <p id="appendix-C-2.1.1"><strong>Client recognition beyond federation.</strong> Should the definitions
+of <code>client_recognition</code> and <code>client_trust_methods</code> move to
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> so other methods can use them without
+depending on federation? What evidence could identify a client
+named by DNS, as in <span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, or
+a client whose registered <code>client_id</code> differs from its federation
+Entity Identifier (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47">issue #47</a>.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-2.2">
+          <p id="appendix-C-2.2.1"><strong>Issuer-supplied trust chains.</strong> Should the server ignore a
+<code>trust_chain</code> header in a grant or validate the supplied chain
+with the same age limit as a chain in a client assertion
+(<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">issue #77</a>.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-2.3">
+          <p id="appendix-C-2.3.1"><strong>Trust Mark revocation.</strong> When revalidating a chain, should the
+server check a Trust Mark Issuer's published status endpoint even
+for a Trust Mark with an <code>exp</code> claim
+(<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78">issue #78</a>.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
+</section>
+</div>
+<div id="document-history">
+<section id="appendix-D">
+      <h2 id="name-document-history">
+<a href="#appendix-D" class="section-number selfRef">Appendix D. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+      </h2>
+<p id="appendix-D-1">This non-normative appendix will be removed before publication.
+Numbers in parentheses refer to issues and pull requests in the
+<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-D-1" class="pilcrow">¶</a></p>
+<p id="appendix-D-2">-00<a href="#appendix-D-2" class="pilcrow">¶</a></p>
+<ul class="normal">
+<li class="normal" id="appendix-D-3.1">
+          <p id="appendix-D-3.1.1">Initial version, split from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> (#38), with the
 OpenID Federation methods and walkthrough, updated for OpenID
-Federation 1.1 (#20), and client recognition (#32).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+Federation 1.1 (#20), and client recognition (#32).<a href="#appendix-D-3.1.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
 </div>
 <div id="authors-addresses">
-<section id="appendix-D">
+<section id="appendix-E">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>

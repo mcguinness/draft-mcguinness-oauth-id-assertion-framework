@@ -123,7 +123,7 @@ Table of Contents
      11.1.  Normative References
      11.2.  Informative References
    Appendix A.  Agent Platform Walkthrough
-   Appendix B.  Open Questions
+   Appendix B.  Open Issues
    Appendix C.  Document History
    Author's Address
 
@@ -1218,11 +1218,6 @@ Table of Contents
               <https://datatracker.ietf.org/doc/draft-carleton-workload-
               authz-grant/>.
 
-   [I-D.shankarlingam-oauth-agent-dns-link]
-              "Linking an Agent's DNS Name to its OAuth Client",
-              <https://datatracker.ietf.org/doc/draft-shankarlingam-
-              oauth-agent-dns-link/>.
-
    [NOAUTH]   Descope, "nOAuth: How Microsoft OAuth Misconfiguration Can
               Lead to Full Account Takeover", 20 June 2023,
               <https://www.descope.com/blog/post/noauth>.
@@ -1298,82 +1293,48 @@ Appendix A.  Agent Platform Walkthrough
    audience fails the namespace check even if its signature verifies,
    and the tool provider returns invalid_grant.
 
-Appendix B.  Open Questions
+Appendix B.  Open Issues
 
-   Issue numbers refer to the shared tracker
-   (https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
-   framework/issues).
+   This section is to be removed before publishing as an RFC.
 
-   +===================+===============================================+
-   | Topic             | Question                                      |
-   +===================+===============================================+
-   | Multiple grant    | How can a server advertise trust              |
-   | profiles          | requirements per grant profile without        |
-   |                   | letting an issuer bypass a required           |
-   |                   | category?  For example, Workload              |
-   |                   | Authorization Grants                          |
-   |                   | [I-D.carleton-workload-authz-grant] carry     |
-   |                   | no namespace-bound identifier and need no     |
-   |                   | client authentication, so one policy          |
-   |                   | cannot require namespace or client methods    |
-   |                   | for ID-JAG and also cover them.  A binding    |
-   |                   | for that profile would also make step 2 of    |
-   |                   | Section 5.2 reject its grants at any          |
-   |                   | server whose policy omits the profile.        |
-   +-------------------+-----------------------------------------------+
-   | Identifier-scoped | Should a Trust Policy be able to require      |
-   | requirements      | namespace authorization for use of an         |
-   |                   | identifier without requiring it for           |
-   |                   | acceptance of the assertion?  For example,    |
-   |                   | a server might require domain                 |
-   |                   | authorization to link accounts by email       |
-   |                   | while recognizing existing accounts by iss    |
-   |                   | and sub.  Section 5.2.1 permits this when     |
-   |                   | the policy lists no namespace method, but     |
-   |                   | the policy cannot advertise it.               |
-   +-------------------+-----------------------------------------------+
-   | Mixed deployments | When could bilateral configuration cover a    |
-   | (#14)             | missing policy without overriding a           |
-   |                   | suppressed denial?                            |
-   +-------------------+-----------------------------------------------+
-   | Issuer trust and  | Under what conditions can a satisfied         |
-   | registration      | Trust Policy establish the issuer trust       |
-   |                   | that Section 2.1 of [ID-JAG] assumes for      |
-   |                   | SSO and subject resolution, or a grant        |
-   |                   | profile's issuer registration, such as in     |
-   |                   | Section 6 of                                  |
-   |                   | [I-D.carleton-workload-authz-grant]?          |
-   +-------------------+-----------------------------------------------+
-   | Client            | Should this document define the               |
-   | recognition       | client_recognition category and               |
-   | placement (#47)   | client_trust_methods member, so that a        |
-   |                   | client method without federation does not     |
-   |                   | depend on [FEDERATION]?                       |
-   +-------------------+-----------------------------------------------+
-   | Client            | What evidence identifies a client named by    |
-   | recognition       | DNS, as in                                    |
-   | methods (#47)     | [I-D.shankarlingam-oauth-agent-dns-link],     |
-   |                   | or one whose registered client_id differs     |
-   |                   | from its federation Entity Identifier?        |
-   +-------------------+-----------------------------------------------+
-   | Transient         | Can a retry signal avoid revealing the        |
-   | failures          | trust decision?                               |
-   +-------------------+-----------------------------------------------+
-   | Outbound fetches  | Do 20 fetches suffice with both federation    |
-   |                   | chains uncached?                              |
-   +-------------------+-----------------------------------------------+
-   | Domain boundaries | How can publishers and servers agree on a     |
-   |                   | PSL snapshot when a domain changes status?    |
-   +-------------------+-----------------------------------------------+
-   | Organizational    | Should the Subject Authority come from the    |
-   | domain            | PSL or from a DNS tree walk, which DMARC      |
-   |                   | now uses (Section 4.10 of [RFC9989])?         |
-   +-------------------+-----------------------------------------------+
-   | Terminology       | Would a shorter name for the Grant Issuer     |
-   |                   | Trust Policy clarify who publishes it?        |
-   +-------------------+-----------------------------------------------+
+   *  *Grant profiles.* How can a server advertise different
+      requirements for ID-JAG and Workload Authorization Grants
+      [I-D.carleton-workload-authz-grant] without letting an issuer
+      bypass a required category by switching profiles (Section 3.2.1)?
+      Consider a server that also accepts JWT grants outside the Trust
+      Policy, such as a grant from the same issuer without the ID-JAG
+      typ value (Section 5.2).  See issue #81
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/81).
 
-                                  Table 5
+   *  *Identifier-scoped requirements.* Should a Trust Policy be able to
+      require namespace authorization only when a server uses an
+      identifier (Section 5.2.1)?  For example, a server could require
+      it to link accounts by email but recognize a returning user
+      without an email address.  See issue #82
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/82).
+
+   *  *Issuer trust and registration.* When can satisfying a Trust
+      Policy establish the trust assumed for single sign-on (Section 2.1
+      of [ID-JAG]) or replace issuer registration (Section 6 of
+      [I-D.carleton-workload-authz-grant])?  See issue #83
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/83).
+
+   *  *Mixed deployments.* When can a server rely on bilateral
+      configuration without letting an attacker bypass a domain's denial
+      by suppressing its policy?  Does the namespace method need to
+      authenticate the policy's absence?  See issue #14
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/14).
+
+   *  *Namespace boundaries.* Should verifiers agree on namespace
+      boundaries by sharing a Public Suffix List snapshot
+      (Section 4.5.2) or by using a DNS tree walk like the one DMARC
+      uses (Section 4.10 of [RFC9989])?  See issue #5
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/5).
 
 Appendix C.  Document History
 

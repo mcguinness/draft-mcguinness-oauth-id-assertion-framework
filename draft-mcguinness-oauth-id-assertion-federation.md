@@ -291,8 +291,7 @@ The security considerations of {{TRUST-FRAMEWORK}} and
 A compromised trust anchor key can introduce a replacement
 immediately. The rollover procedure in Section 11.2 of
 {{OIDF-FEDERATION}} has no mandatory hold-down period. Routine
-rollover alone cannot recover from such a compromise (Section 7.3
-of {{TRUST-FRAMEWORK}}).
+rollover alone cannot recover from such a compromise.
 
 Resource Authorization Servers SHOULD obtain trust anchor keys
 through an independent channel when the Federation Operator

@@ -2,7 +2,7 @@
 title: "OAuth Trust Framework for JWT Authorization Grants"
 abbrev: "JWT Grant Trust Framework"
 docname: draft-mcguinness-oauth-id-assertion-framework-latest
-date: 2026-11-24
+date: 2026-12-18
 category: std
 submissiontype: IETF
 v: 3

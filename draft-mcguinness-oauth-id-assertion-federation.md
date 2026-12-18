@@ -224,9 +224,9 @@ policy being evaluated.
 Whenever the server revalidates a chain, it MUST revalidate
 each Trust Mark it relies on. For a Trust Mark without `exp`, this
 includes checking the issuer's Trust Mark Status endpoint if
-published (Section 8.4 of {{OIDF-FEDERATION}}), where any status
-other than `active` fails the requirement. A Trust Mark cannot be
-used past its own `exp`.
+published (Section 8.4 of {{OIDF-FEDERATION}}). A Trust Mark whose
+status is not `active` cannot satisfy a requirement, and a Trust
+Mark cannot be used past its own `exp`.
 
 # The `openid_federation` Trust Method {#trust-method-openid-federation}
 

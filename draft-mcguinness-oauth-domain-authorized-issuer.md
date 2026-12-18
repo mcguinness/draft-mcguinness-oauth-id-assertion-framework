@@ -918,7 +918,10 @@ The designated expert checks name uniqueness, conformance to the
 `value` production in {{dii-dns-record}}, and rules for multiplicity
 and duplicates. A directive that narrows authorization MUST NOT be
 registered unless its specification defines a new version token,
-because older consumers would otherwise ignore the restriction.
+because older consumers would otherwise ignore the restriction. The
+reserved `key` directive is the exception: consumers of this version
+treat it as Indeterminate ({{dii-dns-record}}), so an extension can
+define it under the same version token.
 
 For the initial entries the Change Controller is the IETF and the
 Reference is {{dii-dns-record}} of this document.

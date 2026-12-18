@@ -919,9 +919,10 @@ The designated expert checks name uniqueness, conformance to the
 and duplicates. A directive that narrows authorization MUST NOT be
 registered unless its specification defines a new version token,
 because older consumers would otherwise ignore the restriction. The
-reserved `key` directive is the exception: consumers of this version
-treat it as Indeterminate ({{dii-dns-record}}), so an extension can
-define it under the same version token.
+reserved `key` directive is an exception because consumers
+implementing this specification treat it as Indeterminate
+({{dii-dns-record}}). An extension defining `key` needs to account
+for earlier implementations that ignore it.
 
 For the initial entries the Change Controller is the IETF and the
 Reference is {{dii-dns-record}} of this document.

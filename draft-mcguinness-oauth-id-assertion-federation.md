@@ -878,11 +878,12 @@ including those that merely name a registered client or use an
 
 # Document History
 
-Remove this non-normative appendix before publication.
-Issue numbers refer to the
+This non-normative appendix will be removed before publication.
+Numbers in parentheses refer to issues and pull requests in the
 [shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
 
 -00
 
-  * Initial version, split from {{TRUST-FRAMEWORK}} (#38), with
-    client recognition (#32) and OpenID Federation 1.1 support (#20).
+  * Initial version, split from {{TRUST-FRAMEWORK}} (#38), with the
+    OpenID Federation methods and walkthrough, updated for OpenID
+    Federation 1.1 (#20), and client recognition (#32).

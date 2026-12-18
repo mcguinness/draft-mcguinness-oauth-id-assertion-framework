@@ -32,10 +32,6 @@ normative:
   RFC5234:
   RFC5891:
   RFC7405:
-  RFC7515:
-  RFC7519:
-  RFC7638:
-  RFC8725:
   RFC8414:
   RFC8126:
   RFC8552:
@@ -44,7 +40,6 @@ normative:
   RFC9493:
   RFC9111:
   RFC2308:
-  RFC9864:
   RFC4033:
   RFC4035:
   ID-JAG: I-D.ietf-oauth-identity-assertion-authz-grant
@@ -56,7 +51,6 @@ normative:
 informative:
   RFC8461:
   RFC8659:
-  RFC8785:
   RFC8914:
 
 ---
@@ -194,24 +188,15 @@ DNS records to the same model.
   This member does not affect authorization, but a value that is not
   a date-time still makes the policy malformed.
 
-`signed_policy`
-: OPTIONAL. String containing a signed JWT ({{signed-policy}}). A
-  consumer that does not process it checks only that it is a string.
-
 `crit`
 : OPTIONAL. Nonempty array of member names processed under
-  Section 4.3 of {{TRUST-FRAMEWORK}}. Publishers using `crit`
-  MUST include it in the outer document and, when `signed_policy`
-  is present, include the same array in the JWT. The outer copy
-  reaches consumers that do not process signatures.
+  Section 4.3 of {{TRUST-FRAMEWORK}}.
 
 Consumers MUST reject the whole policy as malformed if a required
 member is missing, a recognized member has the wrong type or
 violates a constraint, or a member name occurs twice in the policy
-object, an issuer object, or a processed `signed_policy` payload.
-Consumers MUST ignore unknown members unless named in `crit`.
-{{signed-policy}} specifies when to process the JWT. Date-time
-members use the `date-time` production of
+object or an issuer object. Consumers MUST ignore unknown members
+unless named in `crit`. Date-time members use the `date-time` production of
 {{Section 5.6 of RFC3339}}, which permits a lowercase `t` and `z`.
 
 Each object in `authorized_issuers` describes one authorization,
@@ -256,111 +241,13 @@ start of 2027, and the second issuer can act only for one tenant.
     },
     {
       "issuer": "https://accounts.shared.example",
-      "tenant": "example.com",
+      "tenant": "acme-corp",
       "subject_identifier_formats": ["email"]
     }
   ],
   "last_updated": "2026-05-01T00:00:00Z"
 }
 ~~~
-
-## Signed Policy {#signed-policy}
-
-A `signed_policy` protects the members it carries as claims, but
-the outer document still contains `subject_authority` and
-`authorized_issuers`. A consumer that processes the JWT requires it
-to carry every decision-affecting member the consumer uses
-(Section 2 of {{TRUST-FRAMEWORK}}), so a processed signature always
-covers the full decision.
-
-### When to Verify {#when-to-verify}
-
-A consumer MUST establish the verification key independently of
-the channel that delivered the policy, using either a `key=` pin
-({{dii-dns-record}}) or a key configured out of band for the
-Subject Authority.
-
-| Case | Consumer behavior |
-|-|-|
-| `key=` is published, `signed_policy` is listed in `crit`, or local policy requires object-level integrity | Require a JWT and an acceptable key, verify the JWT, and require full coverage ({{policy-integrity}}) |
-| Otherwise, a JWT is supplied and the consumer has an acceptable key | Verify the JWT and require full coverage |
-| Otherwise | Ignore any JWT and evaluate the unsigned members, with no protection against tampering or replay by the policy host |
-
-A publisher listing `signed_policy` in `crit` SHOULD also publish
-`key=`.
-
-Consumers MUST reject the policy as malformed if required
-verification is unavailable or a required signature is missing.
-When processing a JWT, consumers MUST reject the policy as
-malformed if the key is unacceptable, the signature is invalid,
-or any required check below fails ({{dii-failures}}).
-
-### Signature and Claims {#policy-claims}
-
-The `signed_policy` value is a JWT {{RFC7519}} in JWS Compact
-Serialization {{RFC7515}} subject to {{RFC8725}}. The signer
-MUST use an asymmetric signature and set the `typ` header
-parameter to `issuer-authorization-policy+jwt`
-({{Section 3.11 of RFC8725}}). Consumers MUST reject the policy as
-malformed if `typ`, compared as specified in
-{{Section 4.1.9 of RFC7515}}, is not `issuer-authorization-policy+jwt`
-or `alg` is not an asymmetric signature algorithm. Implementations
-MUST support ES256 and SHOULD support Ed25519 {{RFC9864}} and
-ES384. They MAY
-support RS256 with keys of at least 2048 bits. The header SHOULD
-include `kid`.
-The payload SHOULD NOT contain a nested `signed_policy`.
-
-The JWT MUST contain `subject_authority`, `iss`, `iat`, and `exp`.
-The `iss` claim identifies the party attesting to the policy.
-Consumers MUST verify the signature and bind that party to the
-Subject Authority as follows.
-
-- With `key=`, verification under a pinned key establishes the
-  binding, and no further constraint on `iss` applies.
-- Otherwise, require `iss` to equal `subject_authority` or identify
-  a signer that local policy establishes as controlled by the
-  Subject Authority.
-
-Consumers MUST NOT infer signing authority from the signer's
-presence in `authorized_issuers` alone.
-
-### Replay Protection {#policy-replay}
-
-For each Subject Authority, signers MUST give each new
-`signed_policy` an `iat` later than that of every previous policy,
-including across signing key changes.
-
-Consumers processing a signed policy, including a cached one
-during stale use, MUST reject it if it has expired, if `iat` is
-later than the current time plus their clock-skew allowance, if
-`exp` is not later than `iat`, or if `exp` exceeds `iat` by more
-than 24 hours. Any clock-skew allowance for `iat` or `exp` is at
-most five minutes.
-
-For each Subject Authority, consumers MUST retain the highest
-accepted `iat` until 24 hours after that value plus any clock-skew
-allowance applied to `exp`. Until then, they MUST reject any
-earlier `iat`, even after evicting the policy. Retaining the
-value only until that JWT expires would allow replay of an
-older, longer-lived policy.
-
-### Combining Signed and Unsigned Members {#policy-integrity}
-
-When processing a JWT, consumers MUST use the signed values and
-reject any conflict with the outer document. Compare parsed JSON
-values, ignoring object member order and insignificant whitespace
-but not array order (see {{RFC8785}}).
-
-A processed JWT carries the whole decision. Consumers MUST verify
-it before acting on the policy and MUST NOT use unsigned
-decision-affecting members. A recognized decision-affecting member
-needed for evaluation that the JWT omits, including an outer `crit`
-with no signed counterpart, makes the policy malformed. Consumers
-apply the signed `crit` even if the outer copy was removed. The JWT
-can omit members that do not affect the decision, such as
-`last_updated`, and their outer values are validated as
-{{dii-document}} specifies.
 
 # Publication
 
@@ -390,8 +277,8 @@ pointer or an inline record opts in.
 A Subject Authority that lets others claim subdomains SHOULD
 reserve `oauth-issuer-policy` ({{Section 10.3 of RFC8461}}).
 It can delegate this host to a provider without giving the provider
-control of its web origin, and pinning a key limits the provider's
-authority ({{third-party-policy-hosts}}).
+control of its web origin, although the provider then controls the
+policy's content ({{third-party-policy-hosts}}).
 
 ## DNS Record {#dii-dns-record}
 
@@ -442,27 +329,20 @@ conform to the grammar. A repeated `v=` is malformed.
 : OPTIONAL. Issuer identifier as defined in {{dii-document}}.
   It can occur multiple times within and across records.
 
-`key=THUMBPRINT`
-: OPTIONAL. SHA-256 JWK thumbprint {{RFC7638}} of the policy
-  signing key, base64url-encoded without padding. In a record
-  without `uri=`, it makes the response malformed. Two distinct
-  thumbprints allow key rollover ({{operational}}).
+`key=VALUE`
+: Reserved for an extension that authenticates the policy with a
+  pinned signing key. A consumer that does not implement such an
+  extension MUST treat a response whose retained records contain
+  `key=` as Indeterminate and discard any cached policy
+  ({{dii-lookup}}, {{cache-replacement}}).
 
 Each record MUST contain at least one `uri=` or `issuer=`.
 Across the records retained by {{dii-lookup}}, more than one
-distinct `uri=` or more than two distinct `key=` values makes
-the response malformed.
-
-With `key=`, the consumer MUST require a `signed_policy` whose
-JWS header includes the signing key in `jwk`
-({{Section 4.1.3 of RFC7515}}). The consumer MUST verify that
-the key's thumbprint equals one of the published values and that
-the signature verifies with that key. Apply {{policy-integrity}}.
-Any failure makes the policy malformed.
+distinct `uri=` makes the response malformed.
 
 Each of the following records is valid on its own. The first lists
-an issuer inline. The second points to the default URL and pins a
-signing key; {{signed-policy-variant}} shows the policy it retrieves.
+an issuer inline. The second points to the default URL;
+{{shared-issuer-variant}} shows a policy it can retrieve.
 
 ~~~
 _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
@@ -471,8 +351,7 @@ _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
 _oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
     "authority=example.com;"
     "uri=https://oauth-issuer-policy.example.com"
-    "/.well-known/oauth-issuer-policy;"
-    "key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E" )
+    "/.well-known/oauth-issuer-policy" )
 ~~~
 
 Each of the following recognized records, shown as its TXT
@@ -482,11 +361,6 @@ before it.
 ~~~
 ; No authority=, and whitespace does not separate directives
 "v=oauth-issuer-policy1 issuer=https://idp.example.net"
-
-; key= in a record without uri=
-"v=oauth-issuer-policy1;authority=example.com;"
-"issuer=https://idp.example.net;"
-"key=edTtaRn0U9IUV_8JHoog9xXMF4W-462Fytjp7VGod4E"
 
 ; uri= is not an HTTPS URL
 "v=oauth-issuer-policy1;authority=example.com;"
@@ -558,13 +432,19 @@ and 4, and HTTPS-only lookup uses
    {{TRUST-FRAMEWORK}}) without further validation. If none
    remain, the response is malformed.
 
+   If any remaining record contains `key=` and the consumer does
+   not implement an extension that defines it, the result is
+   Indeterminate. Discard any cached policy for `A` and stop
+   without an HTTPS fetch. This check precedes the validation
+   below.
+
    Validate all remaining records under {{dii-dns-record}},
-   including the limits on distinct pointers and keys. Any
+   including the limit on distinct pointers. Any
    violation makes the response malformed. A malformed response
    is Indeterminate: stop and apply {{dii-failures}}.
 
 3. If any validated record contains `uri=`, fetch the policy
-   ({{dii-https-url}}) and apply any `key=` requirements. Step 2
+   ({{dii-https-url}}). Step 2
    checks the syntax of all `issuer=` values, but none can
    authorize an issuer in this case, even if retrieval fails.
    This ends the lookup.
@@ -584,8 +464,8 @@ Server MUST apply these rules to the validated records.
    Negative and the lookup stops without an HTTPS fetch: the
    Subject Authority has not opted in to this mode.
 2. Fetch the policy at the independently constructed default URL
-   ({{dii-https-url}}) and enforce any `key=` directives. Failure
-   to resolve the dedicated host is Indeterminate.
+   ({{dii-https-url}}). Failure to resolve the dedicated host is
+   Indeterminate.
 
 The Resource Authorization Server MUST NOT use the TXT records
 to supply issuers or select a host or path in this mode. The same
@@ -602,7 +482,7 @@ Affirmative.
 | Valid inline or HTTPS policy for `A` with a matching entry | Affirmative | Method satisfied |
 | Valid policy for `A` with no matching entry, including an empty `authorized_issuers` | Affirmative | Reject |
 | The TXT query at `_oauth-issuer-policy.{A}` returns NXDOMAIN, or NOERROR with no recognized records; under HTTPS-only lookup, also valid records without the default pointer | Negative | Reject |
-| Failed retrieval after a pointer change or with `key=` requirements the cached policy does not meet | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
+| Failed retrieval after a pointer change, or records containing `key=` | Indeterminate | Discard the cached policy and reject ({{cache-replacement}}) |
 | Any other failure, including failure to resolve or reach the policy host | Indeterminate | Reject unless {{dii-caching}} permits cached evidence |
 
 A valid 304 retains the cached policy's state
@@ -610,8 +490,8 @@ A valid 304 retains the cached policy's state
 outcome not listed as Affirmative or Negative as Indeterminate.
 This includes failed or malformed DNS responses, failure to reach
 or authenticate the policy host, an unacceptable HTTP response, an
-oversized or malformed document, an authority mismatch, or failed
-signature checks. Once DNS names a host, even NXDOMAIN for that
+oversized or malformed document, or an authority mismatch. Once
+DNS names a host, even NXDOMAIN for that
 host or HTTP 404 or 410 is Indeterminate.
 
 Consumers MUST NOT fall back to another channel or evidence source
@@ -671,9 +551,7 @@ time window of the other tenant's entry.
 Consumers MUST use a cached policy or lookup result only when it
 satisfies the lookup mode and verification requirements of the
 current request. For example, a policy cached under canonical
-lookup does not satisfy HTTPS-only lookup, and an unsigned policy
-does not satisfy a request whose local policy requires object-level
-integrity. How a consumer partitions its cache is an implementation
+lookup does not satisfy HTTPS-only lookup. How a consumer partitions its cache is an implementation
 choice.
 
 ## Freshness {#freshness}
@@ -708,18 +586,15 @@ Consumers MUST cap the age of any cached policy at 24 hours or
 less, regardless of TTL, HTTP freshness, or revalidation. This age
 runs from the last full retrieval, and a 304 does not reset it.
 Beyond that limit consumers MUST discard the entry and fetch
-unconditionally. The expiry and replay rules in {{policy-replay}}
-apply throughout.
+unconditionally.
 
 ## Conditional Revalidation {#conditional-revalidation}
 
 For a cached policy, consumers SHOULD use conditional requests
-({{Section 4.3.1 of RFC9111}}). Store the `uri=` and `key=` values
-used to retrieve and verify it. A consumer MUST NOT renew a policy
-on a 304 unless the current record has the same values, the policy
-is within the absolute age limit ({{freshness}}), and any
-`signed_policy` the consumer processes has not expired. Otherwise
-fetch unconditionally.
+({{Section 4.3.1 of RFC9111}}). Store the `uri=` value used to
+retrieve it. A consumer MUST NOT renew a policy on a 304 unless the
+current record has the same `uri=` and the policy is within the
+absolute age limit ({{freshness}}). Otherwise fetch unconditionally.
 
 A valid 304 renews freshness ({{Section 4.3.4 of RFC9111}}) while
 preserving the lookup state and the original age of the cache entry.
@@ -731,15 +606,16 @@ denial, replaces the cached entry, or removes it if the result is
 not stored ({{freshness}}). Under HTTPS-only lookup, a valid DNS
 response without the default pointer is Negative
 ({{https-only-lookup}}) and so replaces the cached entry. A
-malformed response is Indeterminate and withdraws nothing.
+malformed response without `key=` is Indeterminate and withdraws
+nothing.
 
 A valid DNS response with recognized records also ends a cached
 policy's use if its `uri=` differs from the one used to retrieve
 that policy ({{conditional-revalidation}}), if it carries a `uri=`
-and the policy was built from inline records, or if it carries `key=`
-values and the policy does not meet the `key=` requirements of
-{{dii-dns-record}}. The consumer MUST discard such a policy, even if
-retrieval fails.
+and the policy was built from inline records. A response whose
+retained records contain `key=` ends it as well, even if the rest of
+the response is malformed ({{dii-lookup}}). The consumer MUST
+discard such a policy, even if retrieval fails.
 
 When DNS or the policy host fails or returns an unusable response,
 a consumer MAY use a cached Affirmative policy for up to one hour
@@ -748,8 +624,8 @@ not available when the Indeterminate result comes from:
 
 - a local limit, such as the fetch budget (Section 5.3 of
   {{TRUST-FRAMEWORK}}) or a rate limit ({{dos-ssrf}});
-- failed signature checks ({{when-to-verify}}) or failed DNSSEC
-  validation, including a SERVFAIL from a validating resolver,
+- failed DNSSEC validation, including a SERVFAIL from a validating
+  resolver,
   which does not distinguish a validation failure from other
   failures ({{Section 1 of RFC8914}}); or
 - a DNS response that, as described above, discards the cached
@@ -783,9 +659,7 @@ An issuer can remain authorized for the sum of the propagation
 time to authoritative servers, upstream DNS and HTTP cache lifetimes,
 and the consumer's freshness and stale-use intervals. A recursive
 resolver can use the full advertised TTL ({{Section 4.1.3 of RFC1035}})
-regardless of local caps. A policy host can also replay an unexpired
-signed policy to a consumer that has not accepted a newer one
-({{policy-replay}}).
+regardless of local caps.
 
 # Security Considerations {#dii-security}
 
@@ -812,20 +686,19 @@ monitoring to reduce the risk of certificate misissuance.
 ## HTTPS-Only Authority Trust Model {#https-only-trust-model}
 
 With HTTPS-only lookup, changing a TXT record alone can create or
-withdraw the opt-in or disrupt key verification, but it cannot
-select a different host or supply authorized issuers.
+withdraw the opt-in, but it cannot select a different host or
+supply authorized issuers.
 
 Control of the dedicated host still matters: an unclaimed subdomain
 can expose an opted-in domain to takeover ({{dedicated-policy-host}}).
 False DNS resolution combined with a fraudulent TLS certificate
 can substitute a policy. The host operator controls policy content
-unless the consumer requires independent integrity protection
 ({{third-party-policy-hosts}}).
 
 ## DNS Integrity and Compromise {#dns-integrity-and-compromise}
 
-An altered DNS response can add an inline issuer, replace a pointer
-and its key pin, or delay withdrawal by causing lookup failures.
+An altered DNS response can add an inline issuer, replace a
+pointer, or delay withdrawal by causing lookup failures.
 A forged Negative result can deny service, but cannot authorize an
 issuer. A poisoned resolver can repeat a false answer each time the
 consumer refreshes, beyond the consumer's own cache limits.
@@ -862,18 +735,10 @@ Both the DNS `authority=` and the document's `subject_authority`
 MUST match the queried authority, so that a policy intended for
 one namespace cannot be applied to another.
 
-A Subject Authority using shared infrastructure it does not fully
-control SHOULD publish a `signed_policy` with a key held outside
-that infrastructure and bound through an independent channel.
-For example, a `key=` directive lets a consumer verify the policy
-even if the hosting provider controls the HTTPS response.
-
-An intermediary can strip both `signed_policy` and the outer
-`crit`, and only a signature requirement established independently,
-through `key=` or local policy, prevents that downgrade. A consumer
-requiring a signature MUST NOT accept TLS alone ({{signed-policy}}).
-The host can still withhold the policy or replay an older one
-within the limits of {{policy-replay}}.
+This document defines no object-level integrity for the policy, so
+whoever operates the policy host controls its content and can
+change, withhold, or replace it. A Subject Authority that delegates
+its policy host delegates that control.
 
 ## Policy Conflicts and Determinism {#policy-conflicts}
 
@@ -978,16 +843,6 @@ To change issuers, publish both entries during the transition.
 Changing even a trailing slash in an issuer identifier requires
 an updated policy ({{dii-verification}}).
 
-To rotate a pinned policy signing key without interrupting service,
-follow these steps.
-
-1. Publish the new thumbprint alongside the old one.
-2. Keep signing with the old key until all authoritative servers
-   publish both pins. Then wait the full previous TTL plus any
-   minimum freshness lifetime consumers apply.
-3. Sign with the new key and a later `iat`. Remove the old pin
-   after cached copies signed with the old key expire.
-
 To withdraw all authorizations, remove the TXT records (Negative)
 or publish an empty `authorized_issuers` array (explicit denial).
 Deleting the HTTPS document produces an Indeterminate result and
@@ -1072,7 +927,7 @@ Reference is {{dii-dns-record}} of this document.
 | `v` | Version token, always first |
 | `authority` | Subject Authority in A-label form |
 | `uri` | HTTPS URL of the policy |
-| `key` | Signing key thumbprint for a pointer |
+| `key` | Reserved for a signed-policy extension |
 | `issuer` | Authorized Grant Issuer identifier |
 
 ## OAuth Issuer Authorization Policy Members Registry {#iana-dii-members}
@@ -1108,65 +963,7 @@ reference for `crit` is Section 4.3 of {{TRUST-FRAMEWORK}}.
 | `valid_from` | Inclusive start in an entry | Yes |
 | `valid_until` | Exclusive end in an entry | Yes |
 | `last_updated` | Publication time | No |
-| `signed_policy` | Signed policy JWT | No |
 | `crit` | Members requiring processing | Yes |
-
-## Media Type Registration {#iana-dii-media-type}
-
-IANA is requested to register the following media type in the "Media
-Types" registry for the signed Issuer Authorization Policy
-({{signed-policy}}).
-
-Type name:
-: `application`
-
-Subtype name:
-: `issuer-authorization-policy+jwt`
-
-Required parameters:
-: N/A
-
-Optional parameters:
-: N/A
-
-Encoding considerations:
-: 8bit. The value is a JWT in JWS Compact Serialization
-  ({{Section 10.3.1 of RFC7519}}).
-
-Security considerations:
-: See {{signed-policy}} and {{dii-security}} of this document.
-
-Interoperability considerations:
-: N/A
-
-Published specification:
-: This document ({{signed-policy}})
-
-Applications that use this media type:
-: Subject Authorities that sign Issuer Authorization Policies, and
-  Resource Authorization Servers that verify them
-
-Fragment identifier considerations:
-: N/A
-
-Additional information:
-: Deprecated alias names for this type: N/A; Magic number(s): N/A;
-  File extension(s): N/A; Macintosh file type code(s): N/A
-
-Person and email address to contact for further information:
-: Karl McGuinness, public@karlmcguinness.com
-
-Intended usage:
-: COMMON
-
-Restrictions on usage:
-: none
-
-Author:
-: Karl McGuinness
-
-Change controller:
-: IETF
 
 --- back
 
@@ -1264,65 +1061,31 @@ neither the entry nor the assertion carries `tenant`, so if local
 access checks also pass, the Resource Authorization Server issues
 an access token.
 
-## Signed Policy Variant {#signed-policy-variant}
+## Shared Issuer Variant {#shared-issuer-variant}
 
-To keep its hosting provider from changing the policy, Acme signs
-it and pins the key with the second record in {{dii-dns-record}}.
-The JWS header carries the key, whose thumbprint equals the `key=`
-value.
-
-~~~ json
-{
-  "alg": "ES256",
-  "typ": "issuer-authorization-policy+jwt",
-  "kid": "acme-2026",
-  "jwk": {
-    "kty": "EC",
-    "crv": "P-256",
-    "x": "7QWzqIkkFOOLfZ0lb2BtDcoe3ZW5QeEBNBiGQtpo3Ec",
-    "y": "kNIkXmN-FtnaF8nNu-LrSpG6tJzaDabkcgEACiarjkQ"
-  }
-}
-~~~
-
-The payload carries every decision-affecting member the consumer
-uses, as `key=` requires ({{policy-integrity}}).
-
-~~~ json
-{
-  "iss": "example.com",
-  "subject_authority": "example.com",
-  "authorized_issuers": [
-    {
-      "issuer": "https://idp.example.net",
-      "subject_identifier_formats": ["email"]
-    }
-  ],
-  "iat": 1780160000,
-  "exp": 1780203200
-}
-~~~
-
-The document at the default URL repeats the unsigned members, which
-match the signed values, and carries the JWT.
+Suppose Acme instead uses `https://accounts.shared.example`, which
+serves many tenants. An inline record cannot match an assertion
+carrying `tenant`, so Acme publishes the pointer record in
+{{dii-dns-record}} and serves a policy at the default URL that
+authorizes only its own tenant.
 
 ~~~ json
 {
   "subject_authority": "example.com",
   "authorized_issuers": [
     {
-      "issuer": "https://idp.example.net",
+      "issuer": "https://accounts.shared.example",
+      "tenant": "acme-corp",
       "subject_identifier_formats": ["email"]
     }
-  ],
-  "signed_policy": "eyJhbGciOiJFUzI1NiIsInR5cCI6Imlzc3Vl..."
+  ]
 }
 ~~~
 
-The consumer checks that the `jwk` thumbprint equals the `key=`
-value, verifies the signature, checks `iat` and `exp`
-({{policy-replay}}), and evaluates the signed members
-({{dii-verification}}).
+The assertion matches only if `iss` identifies the shared issuer
+and the top-level `tenant` claim equals `acme-corp`. An assertion
+from another tenant of the same issuer, or one without `tenant`,
+fails ({{dii-multi-tenant}}).
 
 # Document History
 
@@ -1332,10 +1095,12 @@ Numbers in parentheses refer to issues and pull requests in the
 
 -01
 
-  * Take signed policies, the `issuer-authorization-policy+jwt`
-    registration, and shared-host guidance from {{TRUST-FRAMEWORK}}
-    (#21), making shared-host signing a recommendation. Follow the
-    framework's renames and its one-namespace-method limit.
+  * Take shared-host guidance from {{TRUST-FRAMEWORK}} (#21). Leave
+    the signed policies that -00 of {{TRUST-FRAMEWORK}} defined, and
+    `issuer-authorization-policy+jwt`, to a future extension (#96),
+    and reserve `key=` so a response carrying it is Indeterminate.
+    Follow the framework's renames and its one-namespace-method
+    limit.
   * Require DNS opt-in in both modes, the dedicated host for
     HTTPS-only lookup, and no redirects (#23). Remove monitor mode
     (#22) and make the DNS ABNF normative. A valid HTTPS-only record
@@ -1348,31 +1113,24 @@ Numbers in parentheses refer to issues and pull requests in the
     matches only assertions without one. Require `valid_from` before
     `valid_until`. Accept extraction procedures with a DNS-domain
     Subject Authority, authorizing only `email` by default.
-  * Recommend `Ed25519` over `EdDSA`, add `key=` with rollover (#24),
-    and recommend pinning (#46). Require DNSSEC validation; a `key=`
-    pin from an Insecure answer is now accepted, where -00 required a
-    DNSSEC-signed key. Reject an unverifiable processed signature, a
-    future `iat`, or an `exp` not after `iat`, and require signatures
-    to cover every decision-affecting member.
+  * Require DNSSEC validation, processing Secure and Insecure answers
+    (#46).
   * Bound caching and withdrawal latency (#25) as a private HTTP cache
     honoring `no-store`, `no-cache`, and `must-revalidate`, with the
     24-hour limit kept across 304 responses and an optional five-minute
-    minimum freshness. Limit signed policies to 24 hours, with rising
-    issuance times and the highest accepted `iat` kept for the replay
-    window (#34, #46). Discard a cached policy when the HTTPS-only
-    opt-in is withdrawn (#54), the pointer changes, `key=` is unmet,
-    or a pointer replaces inline records.
+    minimum freshness. Discard a cached policy when the HTTPS-only
+    opt-in is withdrawn (#54), the pointer changes, `key=` appears, or
+    a pointer replaces inline records.
   * Allow stale use for up to one hour after freshness on defined
     failures, where -00 allowed only a fresh cached policy. Use cached
     evidence only for a matching request, never share an
     Indeterminate result caused by a local limit, and evict on an
     unstored Affirmative or Negative result. Replace the general
     determinism requirement with specific rules. Classify only
-    complete DNS answers, cap signed-policy clock skew at five
-    minutes, and compare `typ` as RFC 7515 specifies.
+    complete DNS answers.
   * Put the Trust Method first, consolidate lookup, verification, and
     failure handling, and add an outcome table and DNS record and
-    signed-policy examples with explicit public suffix rules
+    shared-issuer examples with explicit public suffix rules
     (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design rationale
     and related-mechanism comparison (#29) to the tracker (#95), and
     all future extensions but three open questions.

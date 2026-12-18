@@ -291,8 +291,7 @@ Consumer:
 Decision-affecting member:
 : A policy member that can affect acceptance of an assertion.
   Registered members are decision-affecting unless their registration
-  says otherwise or they serve only to record publication time or
-  carry a signature over other members.
+  says otherwise or they serve only to record publication time.
 
 # Trust Model {#delegation-model}
 
@@ -874,8 +873,8 @@ parties that control the list and the issuer's keys ({{key-binding}}).
   (Section 5.2 of {{FEDERATION}}).
 - An issuer's metadata operator controls keys obtained through
   its `jwks_uri`.
-- A policy host named by a {{DAI}} `uri=` pointer can change the
-  list unless the Subject Authority pins the policy's signing key.
+- A policy host named by a {{DAI}} `uri=` pointer controls the
+  list it serves.
 
 From successful Trust Policy evaluation alone, the Resource
 Authorization Server MUST NOT infer any of the following.
@@ -916,8 +915,9 @@ a client choosing an issuer, but the Resource Authorization Server
 enforces its own copy.
 
 An Issuer Authorization Policy directly affects acceptance, and its
-method defines integrity protection (for example, Section 4.1 of
-{{DAI}}).
+method defines integrity protection; {{DAI}} defines the DNS and
+HTTPS integrity requirements for its publication channels
+(Section 9 of {{DAI}}).
 
 ## Downgrade Attacks {#downgrade}
 
@@ -1167,10 +1167,10 @@ Numbers in parentheses refer to issues and pull requests in the
     `identity_assertion_trust_policy_uri` to
     `grant_issuer_trust_policy_uri`, and the registries.
   * Move `openid_federation` and its walkthrough to {{FEDERATION}}
-    (#20, #38), and signed Issuer Authorization Policies,
-    `issuer-authorization-policy+jwt`, and shared hosting guidance to
-    {{DAI}} (#21). Remove the signed Trust Policy and
-    `trust-policy+jwt`.
+    (#20, #38), and shared hosting guidance to {{DAI}} (#21). Remove
+    signed policies and their `trust-policy+jwt` and
+    `issuer-authorization-policy+jwt` media types, leaving them to a
+    future extension (#96).
   * Discover the Trust Policy only through authorization server
     metadata, dropping the Protected Resource Metadata parameter and
     the well-known URI (#49). Serve it as JSON within 64 KiB, keep

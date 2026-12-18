@@ -49,6 +49,9 @@ jobs:
       with:
         make: releases
         token: ${{ github.token }}
+      env:
+        # Build and upload only the tag that triggered this run.
+        MAKEFLAGS: ${{ github.ref_type == 'tag' && format('draft_releases={0}', github.ref_name) || '' }}
 
     - name: "Upload to Datatracker"
       uses: martinthomson/i-d-template@v1
@@ -57,6 +60,7 @@ jobs:
       env:
         UPLOAD_EMAIL: ${{ inputs.email }}
         GITHUB_STEP: upload
+        MAKEFLAGS: ${{ github.ref_type == 'tag' && format('draft_releases={0}', github.ref_name) || '' }}
 
     - name: "Archive Submitted Drafts"
       uses: actions/upload-artifact@v6

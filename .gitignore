@@ -22,3 +22,7 @@ draft-mcguinness-oauth-identity-assertion-trust-framework.xml
 package-lock.json
 report.xml
 !requirements.txt
+
+# Local draft review notes
+/DESIGN-critique.md
+/REVIEW-*.md

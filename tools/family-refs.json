@@ -1,0 +1,47 @@
+{
+  "DAI": {
+    "10": "Privacy Considerations",
+    "4.1": "Signed Policy",
+    "5.4": "HTTPS Document URL",
+    "8": "Caching",
+    "9": "Security Considerations",
+    "9.8": "Unauthenticated Email Local-Part",
+    "9.9": "Single-Issuer Multi-Tenant Identity Providers",
+    "7": "Verification"
+  },
+  "FEDERATION": {
+    "3.2": "Chain Requirements",
+    "4": "The openid_federation Trust Method",
+    "5.1": "Trust Anchor Key Rollover",
+    "5.2": "Key Substitution by a Superior"
+  },
+  "TRUST-FRAMEWORK": {
+    "1.1": "Overview",
+    "10.2": "JWT Grant Trust Method Categories Registry",
+    "10.3": "JWT Grant Trust Methods Registry",
+    "10.4": "Grant Issuer Trust Policy Members Registry",
+    "10.5": "Subject Authority Extraction Procedures Registry",
+    "2": "Terminology",
+    "3": "Trust Model",
+    "3.1": "Trust Method Categories",
+    "3.2": "Cross-Category Combination Rule",
+    "3.2.1": "Category Applicability",
+    "3.3": "Multiple Evidence Sources Within a Category",
+    "3.4": "Lookup States and Fail-Closed",
+    "3.4.2": "Fail-Closed Requirements",
+    "4.1": "Metadata Publication",
+    "4.2": "Trust Policy Document",
+    "4.3": "Critical Members",
+    "4.4": "Trust Methods",
+    "4.4.2": "Requirements on Trust Method Specifications",
+    "4.5": "Subject Authority Determination",
+    "4.5.1": "Email Extraction",
+    "4.5.2": "Public Suffix List Versioning",
+    "4.5.3": "Subdomain Authority",
+    "5.1": "Client Processing",
+    "5.2": "Resource Authorization Server Processing",
+    "5.3": "Outbound Fetches",
+    "7.3": "Evidence Source Compromise",
+    "7.4": "Scope of Namespace Authorization"
+  }
+}

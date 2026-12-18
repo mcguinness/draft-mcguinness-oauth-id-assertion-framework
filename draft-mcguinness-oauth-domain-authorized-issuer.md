@@ -1246,21 +1246,7 @@ Policy, in which omitting `lookup` selects canonical lookup.
    ~~~
 
 2. The client presents the ID-JAG at the token endpoint and
-   authenticates with `private_key_jwt`.
-
-   ~~~ http
-   POST /token HTTP/1.1
-   Host: api.resource.example
-   Content-Type: application/x-www-form-urlencoded
-
-   grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer
-   &assertion=eyJhbGciOiJSUzI1NiIs...
-   &client_assertion_type=
-   urn:ietf:params:oauth:client-assertion-type:jwt-bearer
-   &client_assertion=eyJhbGciOiJFUzI1NiIs...
-   ~~~
-
-   Line breaks in the request body are for display only.
+   authenticates with `private_key_jwt` (Section 4.4 of {{ID-JAG}}).
 
 ## Verification
 
@@ -1274,63 +1260,6 @@ inline entry supplies the policy. Its issuer matches `iss` and
 neither the entry nor the assertion carries `tenant`, so if local
 access checks also pass, the Resource Authorization Server issues
 an access token.
-
-## Migration Variant: Pointer Form
-
-To add a backup issuer and limit the original authorization in
-time, Acme replaces its inline record with a pointer.
-
-~~~
-_oauth-issuer-policy.example.com. IN TXT ( "v=oauth-issuer-policy1;"
-    "authority=example.com;"
-    "uri=https://oauth-issuer-policy.example.com"
-    "/.well-known/oauth-issuer-policy" )
-~~~
-
-Acme serves the following document at the default URL, which both
-lookup modes now reach.
-
-~~~ json
-{
-  "subject_authority": "example.com",
-  "authorized_issuers": [
-    {
-      "issuer": "https://idp.example.net",
-      "subject_identifier_formats": ["email"],
-      "valid_until": "2027-05-30T00:00:00Z"
-    },
-    {
-      "issuer": "https://idp-backup.example.net",
-      "subject_identifier_formats": ["email"]
-    }
-  ],
-  "last_updated": "2026-05-29T00:00:00Z"
-}
-~~~
-
-## Shared Issuer Variant: Multi-Tenant Identity Provider
-
-Suppose Acme instead uses `https://accounts.shared.example`,
-which serves many tenants. Acme publishes a pointer to a policy
-authorizing only its tenant, `acme-corp`.
-
-~~~ json
-{
-  "subject_authority": "example.com",
-  "authorized_issuers": [
-    {
-      "issuer": "https://accounts.shared.example",
-      "tenant": "acme-corp",
-      "subject_identifier_formats": ["email"]
-    }
-  ],
-  "last_updated": "2026-05-29T00:00:00Z"
-}
-~~~
-
-The assertion matches only if `iss` identifies the shared issuer
-and the top-level `tenant` claim equals `acme-corp`. A different or
-missing tenant fails ({{dii-multi-tenant}}).
 
 ## Signed Policy Variant {#signed-policy-variant}
 
@@ -1391,19 +1320,6 @@ The consumer checks that the `jwk` thumbprint equals the `key=`
 value, verifies the signature, checks `iat` and `exp`
 ({{policy-replay}}), and evaluates the signed members
 ({{dii-verification}}).
-
-## Failure Variants
-
-Assuming no usable cached policy, DAI fails in each case, and the
-Resource Authorization Server returns `invalid_grant`.
-
-- No TXT record yields Negative, even with a document at the
-  default URL.
-- DNS SERVFAIL yields Indeterminate, and the consumer tries no
-  HTTPS location.
-- A wildcard answer from `*.example.com` with a different
-  `authority=` is discarded. If no recognized record remains
-  after filtering, the result is Indeterminate.
 
 # Document History
 

@@ -194,8 +194,7 @@ binding.
 - {{DAI}} defines `domain_authorized_issuer` and how a domain owner
   publishes an Issuer Authorization Policy using DNS and optionally
   HTTPS. {{example-agent-platform}} uses this method alone.
-- {{FEDERATION}} defines `openid_federation` for issuers and
-  `openid_federation_client` for clients presenting assertions.
+- {{FEDERATION}} defines `openid_federation` for issuers.
 
 The `email` format covers users, and other formats can cover
 workloads and agents ({{iana-authority-registry}}). Authorization to assert
@@ -322,9 +321,8 @@ Policy MUST NOT list more than one namespace method object, and a
 second object makes the policy malformed (step 1 of {{rasp}}).
 
 Other specifications can register categories
-({{iana-trust-method-categories-registry}}), as {{FEDERATION}}
-does with `client_recognition` for the client presenting the
-assertion.
+({{iana-trust-method-categories-registry}}), for example one that
+evaluates the client presenting the assertion.
 
 ## Cross-Category Combination Rule {#combination-rule}
 
@@ -425,7 +423,7 @@ Trust Policy in its authorization server metadata {{RFC8414}}.
 
 Selection never depends on the assertion. It depends on
 authenticated request properties, such as the client, only as an
-extension specifies, for example Section 5.3 of {{FEDERATION}}.
+extension specifies.
 When policies vary by client, the Resource Authorization Server
 publishes the policy for clients with no prior relationship. It
 applies its own configuration rather than retrieving the published
@@ -508,10 +506,8 @@ MUST reject the document as malformed in any of these cases.
   process.
 
 Names refer only to the enclosing object, and each SHOULD name a
-member present in that object. For example, Section 5.2 of
-{{FEDERATION}} requires `crit` to name `client_trust_methods`
-when present. Other policy documents can adopt these rules, as
-{{DAI}} does.
+member present in that object. Other policy documents can adopt
+these rules, as {{DAI}} does.
 
 ## Trust Methods {#trust-methods}
 
@@ -686,9 +682,7 @@ SHOULD complete any required client authentication before step 2.
 For the same reason, it SHOULD complete signature verification
 before retrieving evidence for a namespace method whenever it can.
 Category specifications define source selection, timing, and error
-precedence: when the policy lists client methods, for example,
-Section 5.3 of {{FEDERATION}} requires client authentication and
-recognition between steps 1 and 2.
+precedence.
 
 For rejection in steps 1 through 4, the Resource Authorization
 Server MUST return `invalid_grant` ({{Section 5.2 of RFC6749}})
@@ -849,7 +843,7 @@ policy selection ({{category-applicability}}).
 
 Compromise of a domain registration, policy host, or federation
 signing key can make false evidence appear authentic. See Section 9
-of {{DAI}} for DNS and HTTPS defenses and Section 7.1 of
+of {{DAI}} for DNS and HTTPS defenses and Section 5.1 of
 {{FEDERATION}} for trust anchor key rollover.
 
 ## Scope of Namespace Authorization {#scope-of-namespace-authorization}
@@ -860,7 +854,7 @@ Resource Authorization Server also relies on the
 parties that control the list and the issuer's keys ({{key-binding}}).
 
 - A federation superior can supply the issuer's key source
-  (Section 7.2 of {{FEDERATION}}).
+  (Section 5.2 of {{FEDERATION}}).
 - An issuer's metadata operator controls keys obtained through
   its `jwks_uri`.
 - A policy host named by a {{DAI}} `uri=` pointer can change the
@@ -1156,12 +1150,12 @@ Numbers in parentheses refer to issues and pull requests in the
     `grant_issuer_trust_policy_uri`, and the registries. List what a
     binding specifies, and state how the ID-JAG binding recognizes
     an ID-JAG.
-  * Split the family. Move the OpenID Federation methods and the
-    federation walkthrough to {{FEDERATION}} (#20, #38), which also
-    defines client recognition (#32). Move the signed Issuer
-    Authorization Policy, the `issuer-authorization-policy+jwt`
-    media type, and shared hosting guidance to {{DAI}} (#21). Remove
-    the signed Trust Policy and the `trust-policy+jwt` media type.
+  * Split the family. Move the `openid_federation` method and the
+    federation walkthrough to {{FEDERATION}} (#20, #38). Move the
+    signed Issuer Authorization Policy, the
+    `issuer-authorization-policy+jwt` media type, and shared hosting
+    guidance to {{DAI}} (#21). Remove the signed Trust Policy and the
+    `trust-policy+jwt` media type.
   * Discover the Trust Policy only through authorization server
     metadata, removing the Protected Resource Metadata parameter and
     the well-known URI (#49). Reject a policy with any invalid

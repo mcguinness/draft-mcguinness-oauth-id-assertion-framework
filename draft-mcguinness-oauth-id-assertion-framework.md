@@ -1116,16 +1116,10 @@ Please discuss these questions on the OAuth mailing list
 How can a server advertise different requirements for ID-JAG and
 Workload Authorization Grants {{I-D.carleton-workload-authz-grant}}
 without letting an issuer bypass a required category by switching
-profiles ({{category-applicability}})?
+profiles ({{category-applicability}})? Consider a server that also
+accepts JWT grants outside the Trust Policy, such as a grant from
+the same issuer without the ID-JAG `typ` value ({{rasp}}).
 [Issue #81](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/81)
-
-## Grants Outside the Trust Policy
-{: toc="exclude"}
-
-If a server accepts other JWT grants from the same issuer, which
-safeguards should apply when a grant lacks the ID-JAG `typ` value
-({{rasp}})?
-[Issue #75](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/75)
 
 ## Identifier-Scoped Requirements
 {: toc="exclude"}
@@ -1149,60 +1143,16 @@ registration (Section 6 of {{I-D.carleton-workload-authz-grant}})?
 
 When can a server rely on bilateral configuration without letting
 an attacker bypass a domain's denial by suppressing its policy?
+Does the namespace method need to authenticate the policy's absence?
 [Issue #14](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14)
 
-## Issuer Verification Keys
+## Namespace Boundaries
 {: toc="exclude"}
 
-Should only Trust Methods that evaluate the Grant Issuer be able
-to authenticate a source of issuer keys ({{key-binding}}), even
-when the issuer and client are the same entity?
-[Issue #76](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/76)
-
-## Client Recognition
-{: toc="exclude"}
-
-Should the definitions of `client_recognition` and
-`client_trust_methods` move from {{FEDERATION}} to this framework
-so other client recognition methods can use them directly?
-[Issue #84](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/84)
-
-## Transient Failures
-{: toc="exclude"}
-
-How can a server tell a client when to retry a failed request
-without disclosing the trust decision ({{rasp}})?
-[Issue #85](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/85)
-
-## Outbound Fetch Limit
-{: toc="exclude"}
-
-Is the recommended limit of 20 fetches ({{outbound-fetches}})
-sufficient when the server needs to retrieve both the issuer's
-and the client's federation chains?
-[Issue #86](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/86)
-
-## Public Suffix List Updates
-{: toc="exclude"}
-
-How can publishers and verifiers agree on a Public Suffix List
-snapshot when a change would yield different Subject Authorities
-for the same address ({{psl-versioning}})?
-[Issue #87](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/87)
-
-## Organizational Domain
-{: toc="exclude"}
-
-Should email extraction use the Public Suffix List or a DNS tree
-walk like the one DMARC uses (Section 4.10 of {{RFC9989}})?
+Should verifiers agree on namespace boundaries by sharing a
+Public Suffix List snapshot ({{psl-versioning}}) or by using a DNS
+tree walk like the one DMARC uses (Section 4.10 of {{RFC9989}})?
 [Issue #5](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5)
-
-## Policy Name
-{: toc="exclude"}
-
-Would a shorter name for the Grant Issuer Trust Policy make it
-clearer that the Resource Authorization Server publishes it?
-[Issue #88](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/88)
 
 # Document History
 

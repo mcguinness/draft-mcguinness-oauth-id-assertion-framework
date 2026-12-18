@@ -283,9 +283,12 @@ Issuer Authorization Policy:
   format, publication channel, and integrity protection.
 
 Consumer:
-: A party that processes either policy. Unless stated otherwise,
-  consumer requirements apply both to clients discovering a policy
-  and to Resource Authorization Servers evaluating assertions.
+: A party that processes a Trust Policy or an Issuer Authorization
+  Policy. Requirements on processing a policy bind every consumer
+  that processes it. A client choosing an issuer
+  ({{client-processing}}) need not evaluate Trust Method evidence,
+  and its choice is advisory, because the Resource Authorization
+  Server evaluates each assertion under its own copy ({{integrity}}).
 
 Decision-affecting member:
 : A policy member that can affect acceptance of an assertion.
@@ -622,16 +625,20 @@ the Resource Authorization Server enforces its own configuration.
 To select a Grant Issuer, the client follows these steps.
 
 1. Discover the Resource Authorization Server's metadata {{RFC8414}}.
-2. Check that `authorization_grant_profiles_supported` lists the
-   desired profile (Section 7.2 of {{ID-JAG}}).
+2. If the metadata includes `authorization_grant_profiles_supported`,
+   check that it lists the desired profile (Section 7.2 of {{ID-JAG}}).
 3. Retrieve the advertised Trust Policy ({{metadata-publication}})
    and check that its `authorization_grant_profiles_supported` lists
    the desired profile.
-4. Determine whether an available issuer can satisfy the policy
-   ({{combination-rule}}).
+4. Choose an issuer that the client expects to satisfy the policy
+   ({{combination-rule}}). The client might not know the subject's
+   namespace before authentication, so this choice is advisory.
 5. Check that the issuer can supply any required Subject Identifier
    in a format the policy accepts.
 6. Request the assertion from that issuer.
+
+If the metadata has no `grant_issuer_trust_policy_uri`, the client
+skips steps 3 through 5 and chooses an issuer by configuration.
 
 The policy does not guarantee acceptance of any particular assertion.
 
@@ -729,6 +736,13 @@ Whenever it links an account by email, the Resource Authorization
 Server MUST use the address with its full A-label domain
 ({{email-extraction}}), because substituting the registrable domain
 can link the wrong account.
+
+Namespace authorization for an earlier assertion does not carry
+over. If access depends on a particular namespace, the Resource
+Authorization Server MUST NOT grant that access unless namespace
+authorization for the current assertion,
+under the Trust Policy or the local policy rule above, covers that
+namespace.
 
 ## Outbound Fetches {#outbound-fetches}
 
@@ -878,9 +892,8 @@ Authorization Server MUST NOT infer any of the following.
 
 Equal `iss` and `sub` values also do not show that the subject still
 belongs to the namespace under which an account was established.
-When access depends on that namespace, the Resource Authorization
-Server checks that the current assertion's namespace authorization
-covers it.
+{{subject-use}} therefore requires current namespace authorization
+when access depends on that namespace.
 
 For example, `aud_sub` could name an unrelated account even when
 `email` passes the namespace check ({{subject-use}}). A compromised
@@ -1171,11 +1184,13 @@ Numbers in parentheses refer to issues and pull requests in the
     error in steps 1 through 4. Recommend early client
     authentication (#28) and signature verification before namespace
     lookups, never retry a failed assertion under another grant, and
-    withhold trust evaluation details from every client (#34).
+    withhold trust evaluation details from every client (#34). Make
+    a client's evaluation of a policy advisory.
   * Limit which subject claims can be used (#34, #46). Link accounts
     by the full A-label domain, and reject domains matched only by
     the implicit PSL rule. With no namespace method, discard an
-    unusable identifier and continue.
+    unusable identifier and continue. Require current namespace
+    authorization for access that depends on a namespace.
   * Add outbound fetch limits and bind verification keys to `iss`
     (#27, #46). Recommend keeping full Subject Identifiers out of
     URLs, logs, and telemetry.

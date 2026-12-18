@@ -1357,7 +1357,7 @@ owner of a DNS domain.<a href="#section-abstract-1" class="pilcrow">¶</a></p>
             <p id="section-toc.1-1.12.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-agent-platform-walkthrough" class="internal xref">Agent Platform Walkthrough</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-open-questions" class="internal xref">Open Questions</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
             <p id="section-toc.1-1.14.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
@@ -2929,71 +2929,51 @@ verifies, and the tool provider returns <code>invalid_grant</code>.<a href="#app
 </div>
 <div id="questions">
 <section id="appendix-B">
-      <h2 id="name-open-questions">
-<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-open-questions" class="section-name selfRef">Open Questions</a>
+      <h2 id="name-open-issues">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
       </h2>
 <p id="appendix-B-1">This section is to be removed before publishing as an RFC.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<p id="appendix-B-2">Please discuss these questions on the OAuth mailing list
-(oauth@ietf.org). Each question links to its GitHub issue.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
-<div id="requirements-by-grant-profile">
-<section id="appendix-B.1">
-        <h3 id="name-requirements-by-grant-profi">
-<a href="#appendix-B.1" class="section-number selfRef">B.1. </a><a href="#name-requirements-by-grant-profi" class="section-name selfRef">Requirements by Grant Profile</a>
-        </h3>
-<p id="appendix-B.1-1">How can a server advertise different requirements for ID-JAG and
-Workload Authorization Grants <span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span>
-without letting an issuer bypass a required category by switching
-profiles (<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>)? Consider a server that also
-accepts JWT grants outside the Trust Policy, such as a grant from
-the same issuer without the ID-JAG <code>typ</code> value (<a href="#rasp" class="auto internal xref">Section 5.2</a>).
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/81">Issue #81</a><a href="#appendix-B.1-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="identifier-scoped-requirements">
-<section id="appendix-B.2">
-        <h3 id="name-identifier-scoped-requireme">
-<a href="#appendix-B.2" class="section-number selfRef">B.2. </a><a href="#name-identifier-scoped-requireme" class="section-name selfRef">Identifier-Scoped Requirements</a>
-        </h3>
-<p id="appendix-B.2-1">Should a Trust Policy be able to require namespace authorization
-only when a server uses an identifier (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>)? For
-example, a server could require it to link accounts by email but
-recognize a returning user without an email address.
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/82">Issue #82</a><a href="#appendix-B.2-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="issuer-trust-and-registration">
-<section id="appendix-B.3">
-        <h3 id="name-issuer-trust-and-registrati">
-<a href="#appendix-B.3" class="section-number selfRef">B.3. </a><a href="#name-issuer-trust-and-registrati" class="section-name selfRef">Issuer Trust and Registration</a>
-        </h3>
-<p id="appendix-B.3-1">When can satisfying a Trust Policy establish the trust assumed
-for single sign-on (Section 2.1 of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>) or replace issuer
-registration (Section 6 of <span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/83">Issue #83</a><a href="#appendix-B.3-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="mixed-deployments">
-<section id="appendix-B.4">
-        <h3 id="name-mixed-deployments">
-<a href="#appendix-B.4" class="section-number selfRef">B.4. </a><a href="#name-mixed-deployments" class="section-name selfRef">Mixed Deployments</a>
-        </h3>
-<p id="appendix-B.4-1">When can a server rely on bilateral configuration without letting
-an attacker bypass a domain's denial by suppressing its policy?
-Does the namespace method need to authenticate the policy's absence?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14">Issue #14</a><a href="#appendix-B.4-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="namespace-boundaries">
-<section id="appendix-B.5">
-        <h3 id="name-namespace-boundaries">
-<a href="#appendix-B.5" class="section-number selfRef">B.5. </a><a href="#name-namespace-boundaries" class="section-name selfRef">Namespace Boundaries</a>
-        </h3>
-<p id="appendix-B.5-1">Should verifiers agree on namespace boundaries by sharing a
-Public Suffix List snapshot (<a href="#psl-versioning" class="auto internal xref">Section 4.5.2</a>) or by using a DNS
-tree walk like the one DMARC uses (Section 4.10 of <span>[<a href="#RFC9989" class="cite xref">RFC9989</a>]</span>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5">Issue #5</a><a href="#appendix-B.5-1" class="pilcrow">¶</a></p>
-</section>
-</div>
+<ul class="normal">
+<li class="normal" id="appendix-B-2.1">
+          <p id="appendix-B-2.1.1"><strong>Grant profiles.</strong> How can a server advertise different
+requirements for ID-JAG and Workload Authorization Grants
+<span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span> without letting an issuer
+bypass a required category by switching profiles
+(<a href="#category-applicability" class="auto internal xref">Section 3.2.1</a>)? Consider a server that also accepts
+JWT grants outside the Trust Policy, such as a grant from the same
+issuer without the ID-JAG <code>typ</code> value (<a href="#rasp" class="auto internal xref">Section 5.2</a>).
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/81">issue #81</a>.<a href="#appendix-B-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-2.2">
+          <p id="appendix-B-2.2.1"><strong>Identifier-scoped requirements.</strong> Should a Trust Policy be able
+to require namespace authorization only when a server uses an
+identifier (<a href="#subject-use" class="auto internal xref">Section 5.2.1</a>)? For example, a server could require
+it to link accounts by email but recognize a returning user
+without an email address.
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/82">issue #82</a>.<a href="#appendix-B-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-2.3">
+          <p id="appendix-B-2.3.1"><strong>Issuer trust and registration.</strong> When can satisfying a Trust
+Policy establish the trust assumed for single sign-on (Section 2.1
+of <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span>) or replace issuer registration (Section 6 of
+<span>[<a href="#I-D.carleton-workload-authz-grant" class="cite xref">I-D.carleton-workload-authz-grant</a>]</span>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/83">issue #83</a>.<a href="#appendix-B-2.3.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-2.4">
+          <p id="appendix-B-2.4.1"><strong>Mixed deployments.</strong> When can a server rely on bilateral
+configuration without letting an attacker bypass a domain's denial
+by suppressing its policy? Does the namespace method need to
+authenticate the policy's absence?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14">issue #14</a>.<a href="#appendix-B-2.4.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-B-2.5">
+          <p id="appendix-B-2.5.1"><strong>Namespace boundaries.</strong> Should verifiers agree on namespace
+boundaries by sharing a Public Suffix List snapshot
+(<a href="#psl-versioning" class="auto internal xref">Section 4.5.2</a>) or by using a DNS tree walk like the one
+DMARC uses (Section 4.10 of <span>[<a href="#RFC9989" class="cite xref">RFC9989</a>]</span>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5">issue #5</a>.<a href="#appendix-B-2.5.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
 </section>
 </div>
 <div id="document-history">

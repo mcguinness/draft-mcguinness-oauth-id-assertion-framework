@@ -1252,7 +1252,7 @@ defines the <code>client_recognition</code> category and the
             <p id="section-toc.1-1.12.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-client-recognition-walkthro" class="internal xref">Client Recognition Walkthrough</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-questions" class="internal xref">Open Questions</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-open-issues" class="internal xref">Open Issues</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
             <p id="section-toc.1-1.14.1"><a href="#appendix-D" class="auto internal xref">Appendix D</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
@@ -2421,49 +2421,36 @@ including those that merely name a registered client or use an
 </div>
 <div id="questions">
 <section id="appendix-C">
-      <h2 id="name-open-questions">
-<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-questions" class="section-name selfRef">Open Questions</a>
+      <h2 id="name-open-issues">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-open-issues" class="section-name selfRef">Open Issues</a>
       </h2>
 <p id="appendix-C-1">This section is to be removed before publishing as an RFC.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
-<p id="appendix-C-2">Please discuss these questions on the OAuth mailing list
-(oauth@ietf.org). Each question links to its GitHub issue.<a href="#appendix-C-2" class="pilcrow">¶</a></p>
-<div id="client-recognition-beyond-federation">
-<section id="appendix-C.1">
-        <h3 id="name-client-recognition-beyond-f">
-<a href="#appendix-C.1" class="section-number selfRef">C.1. </a><a href="#name-client-recognition-beyond-f" class="section-name selfRef">Client Recognition Beyond Federation</a>
-        </h3>
-<p id="appendix-C.1-1">Should the definitions of <code>client_recognition</code> and
-<code>client_trust_methods</code> move to <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> so other methods
-can use them without depending on federation?<a href="#appendix-C.1-1" class="pilcrow">¶</a></p>
-<p id="appendix-C.1-2">What evidence could identify a client named by DNS, as in
-<span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, or a client whose
-registered <code>client_id</code> differs from its federation Entity
-Identifier (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47">Issue #47</a><a href="#appendix-C.1-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="issuer-supplied-trust-chains">
-<section id="appendix-C.2">
-        <h3 id="name-issuer-supplied-trust-chain">
-<a href="#appendix-C.2" class="section-number selfRef">C.2. </a><a href="#name-issuer-supplied-trust-chain" class="section-name selfRef">Issuer-Supplied Trust Chains</a>
-        </h3>
-<p id="appendix-C.2-1">Should the server ignore a <code>trust_chain</code> header in a grant or
-validate the supplied chain with the same age limit as a chain
-in a client assertion (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">Issue #77</a><a href="#appendix-C.2-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="trust-mark-revocation">
-<section id="appendix-C.3">
-        <h3 id="name-trust-mark-revocation">
-<a href="#appendix-C.3" class="section-number selfRef">C.3. </a><a href="#name-trust-mark-revocation" class="section-name selfRef">Trust Mark Revocation</a>
-        </h3>
-<p id="appendix-C.3-1">When revalidating a chain, should the server check a Trust Mark
-Issuer's published status endpoint even for a Trust Mark with an
-<code>exp</code> claim (<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>)?
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78">Issue #78</a><a href="#appendix-C.3-1" class="pilcrow">¶</a></p>
-</section>
-</div>
+<ul class="normal">
+<li class="normal" id="appendix-C-2.1">
+          <p id="appendix-C-2.1.1"><strong>Client recognition beyond federation.</strong> Should the definitions
+of <code>client_recognition</code> and <code>client_trust_methods</code> move to
+<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> so other methods can use them without
+depending on federation? What evidence could identify a client
+named by DNS, as in <span>[<a href="#I-D.shankarlingam-oauth-agent-dns-link" class="cite xref">I-D.shankarlingam-oauth-agent-dns-link</a>]</span>, or
+a client whose registered <code>client_id</code> differs from its federation
+Entity Identifier (<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47">issue #47</a>.<a href="#appendix-C-2.1.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-2.2">
+          <p id="appendix-C-2.2.1"><strong>Issuer-supplied trust chains.</strong> Should the server ignore a
+<code>trust_chain</code> header in a grant or validate the supplied chain
+with the same age limit as a chain in a client assertion
+(<a href="#trust-method-openid-federation-client" class="auto internal xref">Section 5.4</a>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77">issue #77</a>.<a href="#appendix-C-2.2.1" class="pilcrow">¶</a></p>
+</li>
+        <li class="normal" id="appendix-C-2.3">
+          <p id="appendix-C-2.3.1"><strong>Trust Mark revocation.</strong> When revalidating a chain, should the
+server check a Trust Mark Issuer's published status endpoint even
+for a Trust Mark with an <code>exp</code> claim
+(<a href="#federation-lookup-states" class="auto internal xref">Section 3.3</a>)?
+See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78">issue #78</a>.<a href="#appendix-C-2.3.1" class="pilcrow">¶</a></p>
+</li>
+      </ul>
 </section>
 </div>
 <div id="document-history">

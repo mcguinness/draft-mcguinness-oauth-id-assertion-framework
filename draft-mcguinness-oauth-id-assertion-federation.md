@@ -63,6 +63,10 @@ informative:
     title: "OAuth Domain-Authorized Issuer Trust Method"
     target: https://datatracker.ietf.org/doc/draft-mcguinness-oauth-domain-authorized-issuer/
     date: false
+  I-D.shankarlingam-oauth-agent-dns-link:
+    title: "Linking an Agent's DNS Name to its OAuth Client"
+    target: https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/
+    date: false
   I-D.ietf-oauth-client-id-metadata-document:
     title: "OAuth Client ID Metadata Document"
     target: https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/
@@ -875,6 +879,30 @@ with opaque identifiers receive a policy without
 registration. All other requests use the default policy above,
 including those that merely name a registered client or use an
 `https` identifier.
+
+# Open Issues {#questions}
+{: removeInRFC="true"}
+
+- **Client recognition beyond federation.** Should the definitions
+  of `client_recognition` and `client_trust_methods` move to
+  {{TRUST-FRAMEWORK}} so other methods can use them without
+  depending on federation? What evidence could identify a client
+  named by DNS, as in {{I-D.shankarlingam-oauth-agent-dns-link}}, or
+  a client whose registered `client_id` differs from its federation
+  Entity Identifier ({{trust-method-openid-federation-client}})?
+  See [issue #47](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/47).
+
+- **Issuer-supplied trust chains.** Should the server ignore a
+  `trust_chain` header in a grant or validate the supplied chain
+  with the same age limit as a chain in a client assertion
+  ({{trust-method-openid-federation-client}})?
+  See [issue #77](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/77).
+
+- **Trust Mark revocation.** When revalidating a chain, should the
+  server check a Trust Mark Issuer's published status endpoint even
+  for a Trust Mark with an `exp` claim
+  ({{federation-lookup-states}})?
+  See [issue #78](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/78).
 
 # Document History
 

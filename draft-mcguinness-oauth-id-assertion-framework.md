@@ -80,10 +80,6 @@ informative:
     title: "Workload Authorization Grant"
     target: https://datatracker.ietf.org/doc/draft-carleton-workload-authz-grant/
     date: false
-  I-D.shankarlingam-oauth-agent-dns-link:
-    title: "Linking an Agent's DNS Name to its OAuth Client"
-    target: https://datatracker.ietf.org/doc/draft-shankarlingam-oauth-agent-dns-link/
-    date: false
   RFC10092:
   NOAUTH:
     title: "nOAuth: How Microsoft OAuth Misconfiguration Can Lead to Full Account Takeover"
@@ -1108,24 +1104,42 @@ An assertion from `https://attacker.example` for the same address
 and audience fails the namespace check even if its signature
 verifies, and the tool provider returns `invalid_grant`.
 
-# Open Questions {#questions}
+# Open Issues {#questions}
+{: removeInRFC="true"}
 
-Issue numbers refer to the
-[shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
+- **Grant profiles.** How can a server advertise different
+  requirements for ID-JAG and Workload Authorization Grants
+  {{I-D.carleton-workload-authz-grant}} without letting an issuer
+  bypass a required category by switching profiles
+  ({{category-applicability}})? Consider a server that also accepts
+  JWT grants outside the Trust Policy, such as a grant from the same
+  issuer without the ID-JAG `typ` value ({{rasp}}).
+  See [issue #81](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/81).
 
-| Topic | Question |
-|-|-|
-| Multiple grant profiles | How can a server advertise trust requirements per grant profile without letting an issuer bypass a required category? For example, Workload Authorization Grants {{I-D.carleton-workload-authz-grant}} carry no namespace-bound identifier and need no client authentication, so one policy cannot require namespace or client methods for ID-JAG and also cover them. A binding for that profile would also make step 2 of {{rasp}} reject its grants at any server whose policy omits the profile. |
-| Identifier-scoped requirements | Should a Trust Policy be able to require namespace authorization for use of an identifier without requiring it for acceptance of the assertion? For example, a server might require domain authorization to link accounts by email while recognizing existing accounts by `iss` and `sub`. {{subject-use}} permits this when the policy lists no namespace method, but the policy cannot advertise it. |
-| Mixed deployments (#14) | When could bilateral configuration cover a missing policy without overriding a suppressed denial? |
-| Issuer trust and registration | Under what conditions can a satisfied Trust Policy establish the issuer trust that Section 2.1 of {{ID-JAG}} assumes for SSO and subject resolution, or a grant profile's issuer registration, such as in Section 6 of {{I-D.carleton-workload-authz-grant}}? |
-| Client recognition placement (#47) | Should this document define the `client_recognition` category and `client_trust_methods` member, so that a client method without federation does not depend on {{FEDERATION}}? |
-| Client recognition methods (#47) | What evidence identifies a client named by DNS, as in {{I-D.shankarlingam-oauth-agent-dns-link}}, or one whose registered `client_id` differs from its federation Entity Identifier? |
-| Transient failures | Can a retry signal avoid revealing the trust decision? |
-| Outbound fetches | Do 20 fetches suffice with both federation chains uncached? |
-| Domain boundaries | How can publishers and servers agree on a PSL snapshot when a domain changes status? |
-| Organizational domain | Should the Subject Authority come from the PSL or from a DNS tree walk, which DMARC now uses (Section 4.10 of {{RFC9989}})? |
-| Terminology | Would a shorter name for the Grant Issuer Trust Policy clarify who publishes it? |
+- **Identifier-scoped requirements.** Should a Trust Policy be able
+  to require namespace authorization only when a server uses an
+  identifier ({{subject-use}})? For example, a server could require
+  it to link accounts by email but recognize a returning user
+  without an email address.
+  See [issue #82](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/82).
+
+- **Issuer trust and registration.** When can satisfying a Trust
+  Policy establish the trust assumed for single sign-on (Section 2.1
+  of {{ID-JAG}}) or replace issuer registration (Section 6 of
+  {{I-D.carleton-workload-authz-grant}})?
+  See [issue #83](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/83).
+
+- **Mixed deployments.** When can a server rely on bilateral
+  configuration without letting an attacker bypass a domain's denial
+  by suppressing its policy? Does the namespace method need to
+  authenticate the policy's absence?
+  See [issue #14](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/14).
+
+- **Namespace boundaries.** Should verifiers agree on namespace
+  boundaries by sharing a Public Suffix List snapshot
+  ({{psl-versioning}}) or by using a DNS tree walk like the one
+  DMARC uses (Section 4.10 of {{RFC9989}})?
+  See [issue #5](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/5).
 
 # Document History
 

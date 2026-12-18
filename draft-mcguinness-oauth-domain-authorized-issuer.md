@@ -57,16 +57,8 @@ normative:
     date: false
 
 informative:
-  OIDF-WKB:
-    title: "OpenID Federation Well-Known Binding 1.0 - Draft 00"
-    target: https://openid.net/specs/openid-federation-well-known-binding-1_0.html
-    date: 2026-12-07
-    author:
-      - name: Dick Hardt
-        ins: D. Hardt
   RFC7033:
   RFC9989:
-  RFC9990:
   RFC8461:
   RFC8659:
   RFC8785:
@@ -1272,50 +1264,25 @@ for a domain that never adopted DAI. Requiring the TXT record
 makes adoption explicit. A separate host lets an organization
 operate its policy independently of its public website.
 
-# Future Extensions {#future-extensions}
+# Open Issues {#future-extensions}
+{: removeInRFC="true"}
 
-These questions are open, and none of the extensions below is part
-of the lookup or verification procedure.
+- **Stale policies.** Should a Subject Authority be able to shorten
+  the period during which a consumer can use a stale policy after a
+  lookup failure ({{cache-replacement}})?
+  See [issue #6](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/6).
 
-## Federation-Bound Issuer Authorization Policy
+- **Critical DNS directives.** Could DNS records safely introduce
+  new restrictions without a new version token
+  ({{iana-dii-directives}}) if publishers could mark directives as
+  critical?
+  See [issue #90](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/90).
 
-Could a federation Entity Configuration authenticate the dedicated
-host's policy using a digest such as {{OIDF-WKB}}? A binding would
-need independent control of federation keys, a mapping from domain
-to entity, and rules for cache expiry and emergency revocation.
-
-## Critical Directives for the DNS Record Form {#crit-dns-form}
-
-A new version token protects older consumers from unknown
-restrictions ({{iana-dii-directives}}). Would critical directives
-within a version justify an additional recognition rule?
-
-## Evaluation Reports
-
-Could aggregate reports like {{RFC9990}} help a domain owner
-diagnose rejections without revealing where users sign in
-({{privacy}})?
-
-## Audience-Scoped Delegations
-
-A compromised issuer can target any Resource Authorization Server
-that trusts it (Section 7.4 of {{TRUST-FRAMEWORK}}). How could a
-domain restrict audiences when it cannot enumerate recipients and
-grant profiles interpret `aud` differently?
-
-## Email Verification Protocol Bridge {#email-verification-protocol-bridge}
-
-Could a separate method use `_email-verification` records safely?
-{{I-D.hardt-email-verification}} uses the email domain directly
-and names one issuer origin, whereas DAI uses the registrable
-domain and allows several issuers with paths and tenant
-restrictions.
-
-## Grant Issuer Discovery (Client-Side) {#assertion-issuer-discovery-client-side}
-
-How would a client choose among unordered entries? A discovery
-procedure would also need to address disclosure of the user's
-domain before authentication.
+- **Audience-scoped delegations.** A compromised issuer can target
+  any server that trusts it (Section 7.4 of {{TRUST-FRAMEWORK}}).
+  How could a domain restrict audiences when it cannot list every
+  recipient and grant profiles interpret `aud` differently?
+  See [issue #91](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/91).
 
 # End-to-End Example
 

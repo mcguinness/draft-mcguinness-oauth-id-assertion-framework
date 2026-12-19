@@ -3015,59 +3015,51 @@ Assertion Issuer to the Grant Issuer,
 <code>grant_issuer_trust_policy_uri</code>, and the registries.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Move <code>openid_federation</code> and its walkthrough to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>
-(#20, #38), and shared hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21). Remove
-signed policies and their <code>trust-policy+jwt</code> and
-<code>issuer-authorization-policy+jwt</code> media types, leaving them to a
-future extension (#96).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Move <code>openid_federation</code> to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#20, #38) and shared
+hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21). Remove signed policies and
+their media types, <code>trust-policy+jwt</code> and
+<code>issuer-authorization-policy+jwt</code> (#96).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
           <p id="appendix-C-3.3.1">Discover the Trust Policy only through authorization server
-metadata, dropping the Protected Resource Metadata parameter and
-the well-known URI (#49). Serve it as JSON within 64 KiB, keep
-client redirects within the advertised origin, and reject any
-invalid recognized member.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+metadata, removing the Protected Resource Metadata parameter and
+the well-known URI (#49). Serve it as JSON within 64 KiB, limit
+client redirects to the advertised origin, and reject invalid
+recognized members.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Replace the Authority Delegation Model and its terms with Trust
-Method categories, a combination rule, and three lookup states,
-in which an explicit denial is Affirmative (#46). Assign each
-method exactly one category, where -00 allowed several. Prohibit
-published waivers (#22). Allow one namespace method (#49) with no
-fallback within it (#46); -00 prohibited fallback in every
-category. Require methods to define evidence lifetimes and stale
-use.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Replace the Authority Delegation Model with Trust Method
+categories, one per method where -00 allowed several, a
+combination rule, and three lookup states in which an explicit
+denial is Affirmative (#46). Prohibit published waivers (#22).
+Allow one namespace method (#49) with no fallback within it
+(#46), where -00 barred fallback in every category. Methods
+define evidence lifetimes and stale use.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
           <p id="appendix-C-3.5.1">Define five processing steps, with <code>invalid_grant</code> as the
-default error in steps 1 through 4 unless the profile, a
-category, or a method specifies another. Recommend early client
+overridable default for steps 1 through 4. Recommend early client
 authentication (#28) and signature verification before namespace
-lookups. Never retry a rejected assertion under another grant,
-withhold evaluation details (#34), and treat a client's policy
-evaluation as advisory.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+lookups, never retry under another grant, and withhold evaluation
+details (#34). A client's policy evaluation is advisory.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Limit usable subject claims (#34, #46): link accounts by the full
-A-label address, reject matches by the implicit PSL rule, discard
-an unusable identifier when no namespace method is listed, and
-require current namespace authorization for namespace-dependent
-access.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Restrict usable subject claims (#34, #46): link by the full
+A-label address, reject implicit-PSL matches, discard unusable
+identifiers when no namespace method is listed, and require
+current namespace authorization for namespace-dependent access.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.7">
           <p id="appendix-C-3.7.1">Add outbound fetch limits and bind keys to <code>iss</code> (#27, #46). Keep
 Subject Identifiers out of URLs, logs, and telemetry. Drop the -00
-requirement for synchronous revocation.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+synchronous-revocation requirement.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.8">
-          <p id="appendix-C-3.8.1">Relate the framework to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>. Cite <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for grant
-validation and <code>tenant</code> (#26), <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domains,
-and <span>[<a href="#OIDC-CORE" class="cite xref">OIDC-CORE</a>]</span> for <code>email_verified</code>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.9">
-          <p id="appendix-C-3.9.1">Revise examples (#29), move the FAQ and future extensions to the
-tracker (#38), remove the design rationale and observability
-guidance, and add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.9.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.8.1">Relate to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, and cite <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for validation and
+<code>tenant</code> (#26), <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domains, and
+<span>[<a href="#OIDC-CORE" class="cite xref">OIDC-CORE</a>]</span> for <code>email_verified</code>. Revise examples (#29), move
+the FAQ, future extensions, and design rationale to the tracker
+(#38), drop observability guidance, and add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

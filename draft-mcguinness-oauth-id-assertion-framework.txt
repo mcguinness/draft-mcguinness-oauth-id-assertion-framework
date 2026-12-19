@@ -1372,51 +1372,45 @@ Appendix C.  Document History
       identity_assertion_trust_policy_uri to
       grant_issuer_trust_policy_uri, and the registries.
 
-   *  Move openid_federation and its walkthrough to [FEDERATION] (#20,
-      #38), and shared hosting guidance to [DAI] (#21).  Remove signed
-      policies and their trust-policy+jwt and issuer-authorization-
-      policy+jwt media types, leaving them to a future extension (#96).
+   *  Move openid_federation to [FEDERATION] (#20, #38) and shared
+      hosting guidance to [DAI] (#21).  Remove signed policies and their
+      media types, trust-policy+jwt and issuer-authorization-policy+jwt
+      (#96).
 
    *  Discover the Trust Policy only through authorization server
-      metadata, dropping the Protected Resource Metadata parameter and
-      the well-known URI (#49).  Serve it as JSON within 64 KiB, keep
-      client redirects within the advertised origin, and reject any
-      invalid recognized member.
+      metadata, removing the Protected Resource Metadata parameter and
+      the well-known URI (#49).  Serve it as JSON within 64 KiB, limit
+      client redirects to the advertised origin, and reject invalid
+      recognized members.
 
-   *  Replace the Authority Delegation Model and its terms with Trust
-      Method categories, a combination rule, and three lookup states, in
-      which an explicit denial is Affirmative (#46).  Assign each method
-      exactly one category, where -00 allowed several.  Prohibit
-      published waivers (#22).  Allow one namespace method (#49) with no
-      fallback within it (#46); -00 prohibited fallback in every
-      category.  Require methods to define evidence lifetimes and stale
-      use.
+   *  Replace the Authority Delegation Model with Trust Method
+      categories, one per method where -00 allowed several, a
+      combination rule, and three lookup states in which an explicit
+      denial is Affirmative (#46).  Prohibit published waivers (#22).
+      Allow one namespace method (#49) with no fallback within it (#46),
+      where -00 barred fallback in every category.  Methods define
+      evidence lifetimes and stale use.
 
-   *  Define five processing steps, with invalid_grant as the default
-      error in steps 1 through 4 unless the profile, a category, or a
-      method specifies another.  Recommend early client authentication
-      (#28) and signature verification before namespace lookups.  Never
-      retry a rejected assertion under another grant, withhold
-      evaluation details (#34), and treat a client's policy evaluation
-      as advisory.
+   *  Define five processing steps, with invalid_grant as the
+      overridable default for steps 1 through 4.  Recommend early client
+      authentication (#28) and signature verification before namespace
+      lookups, never retry under another grant, and withhold evaluation
+      details (#34).  A client's policy evaluation is advisory.
 
-   *  Limit usable subject claims (#34, #46): link accounts by the full
-      A-label address, reject matches by the implicit PSL rule, discard
-      an unusable identifier when no namespace method is listed, and
-      require current namespace authorization for namespace-dependent
-      access.
+   *  Restrict usable subject claims (#34, #46): link by the full
+      A-label address, reject implicit-PSL matches, discard unusable
+      identifiers when no namespace method is listed, and require
+      current namespace authorization for namespace-dependent access.
 
    *  Add outbound fetch limits and bind keys to iss (#27, #46).  Keep
       Subject Identifiers out of URLs, logs, and telemetry.  Drop the
-      -00 requirement for synchronous revocation.
+      -00 synchronous-revocation requirement.
 
-   *  Relate the framework to [RFC10092].  Cite [ID-JAG] for grant
-      validation and tenant (#26), [UTS46] and [PSL] for domains, and
-      [OIDC-CORE] for email_verified.
-
-   *  Revise examples (#29), move the FAQ and future extensions to the
-      tracker (#38), remove the design rationale and observability
-      guidance, and add Appendix B.
+   *  Relate to [RFC10092], and cite [ID-JAG] for validation and tenant
+      (#26), [UTS46] and [PSL] for domains, and [OIDC-CORE] for
+      email_verified.  Revise examples (#29), move the FAQ, future
+      extensions, and design rationale to the tracker (#38), drop
+      observability guidance, and add Appendix B.
 
    -00
 

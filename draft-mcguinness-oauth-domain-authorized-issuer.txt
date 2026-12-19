@@ -1287,55 +1287,41 @@ B.5.  Shared Issuer Variant
 
 Appendix C.  Document History
 
-   This non-normative appendix will be removed before publication.
-   Numbers in parentheses refer to issues and pull requests in the
-   shared tracker (https://github.com/mcguinness/draft-mcguinness-oauth-
-   id-assertion-framework/issues).
+   This appendix will be removed before publication as an RFC.
 
    -01
 
-   *  Take shared-host guidance from [TRUST-FRAMEWORK] (#21).  Remove
-      the -00 signed_policy member and key rules, leaving signed
-      policies and issuer-authorization-policy+jwt to an extension
-      (#96), and reserve key=, which makes a response Indeterminate.
-      Follow the framework's renames and one-namespace-method limit.
+   *  Require DNS opt-in for both lookup modes.  Remove automatic HTTPS
+      fallback.  For https_only, require an exact pointer to the
+      dedicated host.  Prohibit redirects and compare uri= values octet
+      for octet (PR #106 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-assertion-framework/pull/106)).
 
-   *  Require DNS opt-in for both modes, the dedicated host for HTTPS-
-      only lookup, and no redirects (#23).  Remove monitor mode (#22),
-      make the DNS ABNF normative, and compare uri= octet for octet.  An
-      HTTPS-only record set without the default pointer is Negative
-      (#34, #46), and HTTP 404 or 410 after a pointer is now
-      Indeterminate, not Negative.  Forbid queries in issuer identifiers
-      and userinfo in pointers (#34).
+   *  Require DNSSEC validation (PR #67 (https://github.com/mcguinness/
+      draft-mcguinness-oauth-id-assertion-framework/pull/67)).  Accept
+      Secure and Insecure answers.
 
-   *  Cap documents at 100 entries, require crit for narrowing members
-      (#27), and make member syntax strict.  Match tenants under every
-      profile (#26, #34): an entry without tenant now matches only
-      assertions without one.  Require valid_from before valid_until.
-      Accept DNS-domain extraction procedures, with email the default.
+   *  Remove monitor mode and signed_policy.  Reserve key= for a future
+      extension.  An unsupported key= for the queried authority stops
+      lookup and invalidates the cached policy (PR #104
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/pull/104)).
 
-   *  Require DNSSEC validation, processing Secure and Insecure answers
-      (#46).
+   *  Require tenant to match in both presence and value (PR #35
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/pull/35)).  Limit HTTPS policies to 100 issuer
+      entries and tighten member validation.
 
-   *  Cache as a private HTTP cache honoring no-store, no-cache, and
-      must-revalidate, within a 24-hour age limit that a 304 does not
-      reset, and allow a five-minute minimum freshness (#25).  Discard a
-      cached policy on withdrawal of the HTTPS-only opt-in (#54), a
-      pointer change, key=, or a pointer replacing inline records.
+   *  Classify HTTP 404 and 410 after a DNS pointer as Indeterminate (PR
+      #15 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/pull/15)).  Treat withdrawal of HTTPS-only
+      opt-in as Negative.
 
-   *  Allow stale use for one hour after freshness on defined failures,
-      where -00 allowed only a fresh cached policy.  Use cached evidence
-      only for a matching request, never share an Indeterminate result
-      caused by a local limit, and evict on an unstored Affirmative or
-      Negative result.  Replace the general determinism requirement with
-      specific rules, and classify only complete DNS answers.
-
-   *  Restructure around the Trust Method with an outcome table, DNS
-      record examples, and a revised shared-issuer example, using
-      explicit public suffix rules (Section 4.5.1 of [TRUST-FRAMEWORK]).
-      Move the design rationale and related-mechanism comparison (#29)
-      to the tracker (#95), and all but three future extensions, which
-      remain as open questions.
+   *  Cap cached policy age at 24 hours across revalidations.  Permit up
+      to one hour of stale use on specified failures.  Discard cached
+      policies on pointer changes or withdrawal (PR #54
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/pull/54)).
 
    -00
 

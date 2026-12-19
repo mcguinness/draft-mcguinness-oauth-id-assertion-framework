@@ -3002,64 +3002,38 @@ See <a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-f
       <h2 id="name-document-history">
 <a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
-<p id="appendix-C-1">This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to issues and pull requests in the
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-1">This appendix will be removed before publication as an RFC.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Generalize to JWT authorization grants with ID-JAG as the only
-binding (#38), and define what a binding specifies. Rename the
-Assertion Issuer to the Grant Issuer,
-<code>identity_assertion_trust_policy_uri</code> to
-<code>grant_issuer_trust_policy_uri</code>, and the registries.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.1.1">Generalize the framework to JWT authorization grants. Remove
+the generic <span>[<a href="#RFC7523" class="cite xref">RFC7523</a>]</span> binding, leaving <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> as the only
+binding defined here (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/44">PR #44</a>).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Move <code>openid_federation</code> to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span> (#20, #38) and shared
-hosting guidance to <span>[<a href="#DAI" class="cite xref">DAI</a>]</span> (#21). Remove signed policies and
-their media types, <code>trust-policy+jwt</code> and
-<code>issuer-authorization-policy+jwt</code> (#96).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Rename <code>identity_assertion_trust_policy_uri</code> to
+<code>grant_issuer_trust_policy_uri</code> (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/72">PR #72</a>).
+Discover Trust Policies only through authorization server
+metadata.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Discover the Trust Policy only through authorization server
-metadata, removing the Protected Resource Metadata parameter and
-the well-known URI (#49). Serve it as JSON within 64 KiB, limit
-client redirects to the advertised origin, and reject invalid
-recognized members.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.3.1">Remove signed policies and their media types (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/104">PR #104</a>).
+Move <code>openid_federation</code> to <span>[<a href="#FEDERATION" class="cite xref">FEDERATION</a>]</span>.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Replace the Authority Delegation Model with Trust Method
-categories, one per method where -00 allowed several, a
-combination rule, and three lookup states in which an explicit
-denial is Affirmative (#46). Prohibit published waivers (#22).
-Allow one namespace method (#49) with no fallback within it
-(#46), where -00 barred fallback in every category. Methods
-define evidence lifetimes and stale use.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Assign each Trust Method to one category. Permit at most one
+namespace method, prohibit fallback within it, and classify
+explicit namespace denials as Affirmative evidence (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/46">PR #46</a>).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Define five processing steps, with <code>invalid_grant</code> as the
-overridable default for steps 1 through 4. Recommend early client
-authentication (#28) and signature verification before namespace
-lookups, never retry under another grant, and withhold evaluation
-details (#34). A client's policy evaluation is advisory.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.5.1">Bind verification keys to <code>iss</code>, limit outbound fetches, and
+prohibit retrying rejected assertions under another grant.
+Default to <code>invalid_grant</code> for rejections in steps 1 through 4 (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15">PR #15</a>).<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Restrict usable subject claims (#34, #46): link by the full
-A-label address, reject implicit-PSL matches, discard unusable
-identifiers when no namespace method is listed, and require
-current namespace authorization for namespace-dependent access.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Add outbound fetch limits and bind keys to <code>iss</code> (#27, #46). Keep
-Subject Identifiers out of URLs, logs, and telemetry. Drop the -00
-synchronous-revocation requirement.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.8">
-          <p id="appendix-C-3.8.1">Relate to <span>[<a href="#RFC10092" class="cite xref">RFC10092</a>]</span>, and cite <span>[<a href="#ID-JAG" class="cite xref">ID-JAG</a>]</span> for validation and
-<code>tenant</code> (#26), <span>[<a href="#UTS46" class="cite xref">UTS46</a>]</span> and <span>[<a href="#PSL" class="cite xref">PSL</a>]</span> for domains, and
-<span>[<a href="#OIDC-CORE" class="cite xref">OIDC-CORE</a>]</span> for <code>email_verified</code>. Revise examples (#29), move
-the FAQ, future extensions, and design rationale to the tracker
-(#38), drop observability guidance, and add <a href="#questions" class="auto internal xref">Appendix B</a>.<a href="#appendix-C-3.8.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Restrict the use of subject identifiers. Require the full email
+domain for account linking and current namespace authorization
+for access that depends on that namespace (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/101">PR #101</a>).<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

@@ -2929,60 +2929,37 @@ which DAI does not provide.<a href="#appendix-B.5-3" class="pilcrow">¶</a></p>
       <h2 id="name-document-history">
 <a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
       </h2>
-<p id="appendix-C-1">This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to issues and pull requests in the
-<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues">shared tracker</a>.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-1">This appendix will be removed before publication as an RFC.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <p id="appendix-C-2">-01<a href="#appendix-C-2" class="pilcrow">¶</a></p>
 <ul class="normal">
 <li class="normal" id="appendix-C-3.1">
-          <p id="appendix-C-3.1.1">Take shared-host guidance from <span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span> (#21). Remove
-the -00 <code>signed_policy</code> member and key rules, leaving signed
-policies and <code>issuer-authorization-policy+jwt</code> to an extension
-(#96), and reserve <code>key=</code>, which makes a response Indeterminate.
-Follow the framework's renames and one-namespace-method limit.<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.1.1">Require DNS opt-in for both lookup modes. Remove automatic
+HTTPS fallback. For <code>https_only</code>, require an exact pointer to
+the dedicated host. Prohibit redirects and compare <code>uri=</code>
+values octet for octet (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/106">PR #106</a>).<a href="#appendix-C-3.1.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.2">
-          <p id="appendix-C-3.2.1">Require DNS opt-in for both modes, the dedicated host for
-HTTPS-only lookup, and no redirects (#23). Remove monitor mode
-(#22), make the DNS ABNF normative, and compare <code>uri=</code> octet for
-octet. An HTTPS-only record set without the default pointer is
-Negative (#34, #46), and HTTP 404 or 410 after a pointer is now
-Indeterminate, not Negative. Forbid queries in issuer identifiers
-and userinfo in pointers (#34).<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.2.1">Require DNSSEC validation (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/67">PR #67</a>).
+Accept Secure and Insecure answers.<a href="#appendix-C-3.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.3">
-          <p id="appendix-C-3.3.1">Cap documents at 100 entries, require <code>crit</code> for narrowing members
-(#27), and make member syntax strict. Match tenants under every
-profile (#26, #34): an entry without <code>tenant</code> now matches only
-assertions without one. Require <code>valid_from</code> before <code>valid_until</code>.
-Accept DNS-domain extraction procedures, with <code>email</code> the default.<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.3.1">Remove monitor mode and <code>signed_policy</code>. Reserve <code>key=</code> for
+a future extension. An unsupported <code>key=</code> for the queried
+authority stops lookup and invalidates the cached policy (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/104">PR #104</a>).<a href="#appendix-C-3.3.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.4">
-          <p id="appendix-C-3.4.1">Require DNSSEC validation, processing Secure and Insecure answers
-(#46).<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.4.1">Require <code>tenant</code> to match in both presence and value (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/35">PR #35</a>).
+Limit HTTPS policies to 100 issuer entries and tighten member
+validation.<a href="#appendix-C-3.4.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.5">
-          <p id="appendix-C-3.5.1">Cache as a private HTTP cache honoring <code>no-store</code>, <code>no-cache</code>, and
-<code>must-revalidate</code>, within a 24-hour age limit that a 304 does not
-reset, and allow a five-minute minimum freshness (#25). Discard a
-cached policy on withdrawal of the HTTPS-only opt-in (#54), a
-pointer change, <code>key=</code>, or a pointer replacing inline records.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.5.1">Classify HTTP 404 and 410 after a DNS pointer as Indeterminate (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15">PR #15</a>).
+Treat withdrawal of HTTPS-only opt-in as Negative.<a href="#appendix-C-3.5.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="appendix-C-3.6">
-          <p id="appendix-C-3.6.1">Allow stale use for one hour after freshness on defined failures,
-where -00 allowed only a fresh cached policy. Use cached evidence
-only for a matching request, never share an Indeterminate result
-caused by a local limit, and evict on an unstored Affirmative or
-Negative result. Replace the general determinism requirement with
-specific rules, and classify only complete DNS answers.<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
-</li>
-        <li class="normal" id="appendix-C-3.7">
-          <p id="appendix-C-3.7.1">Restructure around the Trust Method with an outcome table, DNS
-record examples, and a revised shared-issuer example, using
-explicit public suffix rules (Section 4.5.1 of
-<span>[<a href="#TRUST-FRAMEWORK" class="cite xref">TRUST-FRAMEWORK</a>]</span>). Move the design rationale and
-related-mechanism comparison (#29) to the tracker (#95), and all
-but three future extensions, which remain as open questions.<a href="#appendix-C-3.7.1" class="pilcrow">¶</a></p>
+          <p id="appendix-C-3.6.1">Cap cached policy age at 24 hours across revalidations.
+Permit up to one hour of stale use on specified failures.
+Discard cached policies on pointer changes or withdrawal (<a href="https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/54">PR #54</a>).<a href="#appendix-C-3.6.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 <p id="appendix-C-4">-00<a href="#appendix-C-4" class="pilcrow">¶</a></p>

@@ -1107,46 +1107,41 @@ Numbers in parentheses refer to issues and pull requests in the
 -01
 
   * Take shared-host guidance from {{TRUST-FRAMEWORK}} (#21). Remove
-    the -00 `signed_policy` member and its key-resolution rules,
-    leaving signed policies and `issuer-authorization-policy+jwt` to a
-    future extension (#96), and reserve `key=` so a response carrying
-    it is Indeterminate.
-    Follow the framework's renames and its one-namespace-method
-    limit.
-  * Require DNS opt-in in both modes, the dedicated host for
+    the -00 `signed_policy` member and key rules, leaving signed
+    policies and `issuer-authorization-policy+jwt` to an extension
+    (#96), and reserve `key=`, which makes a response Indeterminate.
+    Follow the framework's renames and one-namespace-method limit.
+  * Require DNS opt-in for both modes, the dedicated host for
     HTTPS-only lookup, and no redirects (#23). Remove monitor mode
-    (#22) and make the DNS ABNF normative. A valid HTTPS-only record
-    set without the default pointer is Negative (#34, #46). HTTP 404
-    or 410 after a pointer is now Indeterminate, not Negative. Forbid
-    queries in issuer identifiers and userinfo in pointers (#34).
-  * Cap documents at 100 entries, require `crit` for narrowing
-    members (#27), and make member syntax strict. Match tenants under
-    every grant profile (#26, #34), so an entry without `tenant` now
-    matches only assertions without one. Require `valid_from` before
-    `valid_until`. Accept extraction procedures with a DNS-domain
-    Subject Authority, authorizing only `email` by default.
+    (#22), make the DNS ABNF normative, and compare `uri=` octet for
+    octet. An HTTPS-only record set without the default pointer is
+    Negative (#34, #46), and HTTP 404 or 410 after a pointer is now
+    Indeterminate, not Negative. Forbid queries in issuer identifiers
+    and userinfo in pointers (#34).
+  * Cap documents at 100 entries, require `crit` for narrowing members
+    (#27), and make member syntax strict. Match tenants under every
+    profile (#26, #34): an entry without `tenant` now matches only
+    assertions without one. Require `valid_from` before `valid_until`.
+    Accept DNS-domain extraction procedures, with `email` the default.
   * Require DNSSEC validation, processing Secure and Insecure answers
     (#46).
-  * Bound caching and withdrawal latency (#25) as a private HTTP cache
-    honoring `no-store`, `no-cache`, and `must-revalidate`, with the
-    24-hour limit kept across 304 responses and an optional five-minute
-    minimum freshness. Discard a cached policy when the HTTPS-only
-    opt-in is withdrawn (#54), the pointer changes, `key=` appears, or
-    a pointer replaces inline records.
-  * Allow stale use for up to one hour after freshness on defined
-    failures, where -00 allowed only a fresh cached policy. Use cached
-    evidence only for a matching request, never share an
-    Indeterminate result caused by a local limit, and evict on an
-    unstored Affirmative or Negative result. Replace the general
-    determinism requirement with specific rules. Classify only
-    complete DNS answers.
-  * Put the Trust Method first, consolidate lookup, verification, and
-    failure handling, add an outcome table and DNS record examples,
-    and revise the shared-issuer example, using explicit public suffix
-    rules (Section 4.5.1 of {{TRUST-FRAMEWORK}}). Move the design
-    rationale and related-mechanism comparison (#29) to the tracker
-    (#95), and all but three future extensions, which are now open
-    questions.
+  * Cache as a private HTTP cache honoring `no-store`, `no-cache`, and
+    `must-revalidate`, within a 24-hour age limit that a 304 does not
+    reset, and allow a five-minute minimum freshness (#25). Discard a
+    cached policy on withdrawal of the HTTPS-only opt-in (#54), a
+    pointer change, `key=`, or a pointer replacing inline records.
+  * Allow stale use for one hour after freshness on defined failures,
+    where -00 allowed only a fresh cached policy. Use cached evidence
+    only for a matching request, never share an Indeterminate result
+    caused by a local limit, and evict on an unstored Affirmative or
+    Negative result. Replace the general determinism requirement with
+    specific rules, and classify only complete DNS answers.
+  * Restructure around the Trust Method with an outcome table, DNS
+    record examples, and a revised shared-issuer example, using
+    explicit public suffix rules (Section 4.5.1 of
+    {{TRUST-FRAMEWORK}}). Move the design rationale and
+    related-mechanism comparison (#29) to the tracker (#95), and all
+    but three future extensions, which remain as open questions.
 
 -00
 

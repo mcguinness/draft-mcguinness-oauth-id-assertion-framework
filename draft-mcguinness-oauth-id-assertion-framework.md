@@ -1160,50 +1160,27 @@ verifies, and the tool provider returns `invalid_grant`.
 
 # Document History
 
-This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to issues and pull requests in the
-[shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
+This appendix will be removed before publication as an RFC.
 
 -01
 
-  * Generalize to JWT authorization grants with ID-JAG as the only
-    binding (#38), and define what a binding specifies. Rename the
-    Assertion Issuer to the Grant Issuer,
-    `identity_assertion_trust_policy_uri` to
-    `grant_issuer_trust_policy_uri`, and the registries.
-  * Move `openid_federation` to {{FEDERATION}} (#20, #38) and shared
-    hosting guidance to {{DAI}} (#21). Remove signed policies and
-    their media types, `trust-policy+jwt` and
-    `issuer-authorization-policy+jwt` (#96).
-  * Discover the Trust Policy only through authorization server
-    metadata, removing the Protected Resource Metadata parameter and
-    the well-known URI (#49). Serve it as JSON within 64 KiB, limit
-    client redirects to the advertised origin, and reject invalid
-    recognized members.
-  * Replace the Authority Delegation Model with Trust Method
-    categories, one per method where -00 allowed several, a
-    combination rule, and three lookup states in which an explicit
-    denial is Affirmative (#46). Prohibit published waivers (#22).
-    Allow one namespace method (#49) with no fallback within it
-    (#46), where -00 barred fallback in every category. Methods
-    define evidence lifetimes and stale use.
-  * Define five processing steps, with `invalid_grant` as the
-    overridable default for steps 1 through 4. Recommend early client
-    authentication (#28) and signature verification before namespace
-    lookups, never retry under another grant, and withhold evaluation
-    details (#34). A client's policy evaluation is advisory.
-  * Restrict usable subject claims (#34, #46): link by the full
-    A-label address, reject implicit-PSL matches, discard unusable
-    identifiers when no namespace method is listed, and require
-    current namespace authorization for namespace-dependent access.
-  * Add outbound fetch limits and bind keys to `iss` (#27, #46). Keep
-    Subject Identifiers out of URLs, logs, and telemetry. Drop the -00
-    synchronous-revocation requirement.
-  * Relate to {{RFC10092}}, and cite {{ID-JAG}} for validation and
-    `tenant` (#26), {{UTS46}} and {{PSL}} for domains, and
-    {{OIDC-CORE}} for `email_verified`. Revise examples (#29), move
-    the FAQ, future extensions, and design rationale to the tracker
-    (#38), drop observability guidance, and add {{questions}}.
+  * Generalize the framework to JWT authorization grants. Remove
+    the generic {{RFC7523}} binding, leaving {{ID-JAG}} as the only
+    binding defined here.
+  * Rename `identity_assertion_trust_policy_uri` to
+    `grant_issuer_trust_policy_uri`. Discover Trust Policies only
+    through authorization server metadata.
+  * Remove signed policies and their media types. Move
+    `openid_federation` to {{FEDERATION}}.
+  * Assign each Trust Method to one category. Permit at most one
+    namespace method, prohibit fallback within it, and classify
+    explicit namespace denials as Affirmative evidence.
+  * Bind verification keys to `iss`, limit outbound fetches, and
+    prohibit retrying rejected assertions under another grant.
+    Default to `invalid_grant` for rejections in steps 1 through 4.
+  * Restrict the use of subject identifiers. Require the full email
+    domain for account linking and current namespace authorization
+    for access that depends on that namespace.
 
 -00
 

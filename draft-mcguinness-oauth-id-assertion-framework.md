@@ -1167,14 +1167,14 @@ This appendix will be removed before publication as an RFC.
   * Generalize the framework to JWT authorization grants. Remove
     the generic {{RFC7523}} binding, leaving {{ID-JAG}} as the only
     binding defined here.
-    See [issue #38][gh38] and [PR #44][gh44].
+    See [PR #44][gh44].
   * Rename `identity_assertion_trust_policy_uri` to
     `grant_issuer_trust_policy_uri`. Discover Trust Policies only
     through authorization server metadata.
-    See [PR #72][gh72] and [PR #49][gh49].
+    See [PR #72][gh72].
   * Remove signed policies and their media types. Move
     `openid_federation` to {{FEDERATION}}.
-    See [PR #104][gh104] and [PR #40][gh40].
+    See [PR #104][gh104].
   * Assign each Trust Method to one category. Permit at most one
     namespace method, prohibit fallback within it, and classify
     explicit namespace denials as Affirmative evidence.
@@ -1182,24 +1182,19 @@ This appendix will be removed before publication as an RFC.
   * Bind verification keys to `iss`, limit outbound fetches, and
     prohibit retrying rejected assertions under another grant.
     Default to `invalid_grant` for rejections in steps 1 through 4.
-    See [issue #27][gh27] and [issue #28][gh28].
+    See [PR #15][gh15].
   * Restrict the use of subject identifiers. Require the full email
     domain for account linking and current namespace authorization
     for access that depends on that namespace.
-    See [issue #34][gh34] and [PR #101][gh101].
+    See [PR #101][gh101].
 
 -00
 
   * Initial version.
 
-[gh27]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/27
-[gh28]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/28
-[gh34]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/34
-[gh38]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/38
-[gh40]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/40
+[gh15]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15
 [gh44]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/44
 [gh46]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/46
-[gh49]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/49
 [gh72]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/72
 [gh101]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/101
 [gh104]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/104

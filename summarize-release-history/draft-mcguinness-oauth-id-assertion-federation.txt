@@ -518,9 +518,7 @@ Appendix C.  Document History
    *  Initial version.  Move openid_federation from [TRUST-FRAMEWORK]
       and update it for OpenID Federation 1.1.  See PR #40
       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/pull/40) and issue #20
-      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/issues/20).
+      assertion-framework/pull/40).
 
 Author's Address
 

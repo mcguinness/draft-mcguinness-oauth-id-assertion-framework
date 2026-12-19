@@ -1365,25 +1365,19 @@ Appendix C.  Document History
 
    *  Generalize the framework to JWT authorization grants.  Remove the
       generic [RFC7523] binding, leaving [ID-JAG] as the only binding
-      defined here.  See issue #38 (https://github.com/mcguinness/draft-
-      mcguinness-oauth-id-assertion-framework/issues/38) and PR #44
-      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/pull/44).
+      defined here.  See PR #44 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-assertion-framework/pull/44).
 
    *  Rename identity_assertion_trust_policy_uri to
       grant_issuer_trust_policy_uri.  Discover Trust Policies only
       through authorization server metadata.  See PR #72
       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/pull/72) and PR #49
-      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/pull/49).
+      assertion-framework/pull/72).
 
    *  Remove signed policies and their media types.  Move
       openid_federation to [FEDERATION].  See PR #104
       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/pull/104) and PR #40
-      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/pull/40).
+      assertion-framework/pull/104).
 
    *  Assign each Trust Method to one category.  Permit at most one
       namespace method, prohibit fallback within it, and classify
@@ -1394,16 +1388,12 @@ Appendix C.  Document History
    *  Bind verification keys to iss, limit outbound fetches, and
       prohibit retrying rejected assertions under another grant.
       Default to invalid_grant for rejections in steps 1 through 4.  See
-      issue #27 (https://github.com/mcguinness/draft-mcguinness-oauth-
-      id-assertion-framework/issues/27) and issue #28
-      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/issues/28).
+      PR #15 (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/pull/15).
 
    *  Restrict the use of subject identifiers.  Require the full email
       domain for account linking and current namespace authorization for
-      access that depends on that namespace.  See issue #34
-      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
-      assertion-framework/issues/34) and PR #101
+      access that depends on that namespace.  See PR #101
       (https://github.com/mcguinness/draft-mcguinness-oauth-id-
       assertion-framework/pull/101).
 

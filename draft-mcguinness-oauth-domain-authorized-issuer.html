@@ -1696,7 +1696,10 @@ conform to the grammar. A repeated <code>v=</code> is malformed.<a href="#sectio
 <dt id="section-5.3-6.3"><code>uri=URL</code></dt>
           <dd style="margin-left: 1.5em" id="section-5.3-6.4">
             <p id="section-5.3-6.4.1"><span class="bcp14">OPTIONAL</span>. HTTPS URL of the policy. The host can differ from <code>A</code>.
-Userinfo and fragments are prohibited.<a href="#section-5.3-6.4.1" class="pilcrow">¶</a></p>
+Userinfo and fragments are prohibited. Compare <code>uri=</code> values
+octet for octet without URI normalization, including when
+detecting conflicting pointers and when revalidating or
+replacing a cached policy.<a href="#section-5.3-6.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-5.3-6.5"><code>issuer=ISSUER_URL</code></dt>

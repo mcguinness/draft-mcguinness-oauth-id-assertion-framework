@@ -1696,7 +1696,9 @@ payload.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
 </div>
 <p id="appendix-A-6">The JWT names the leaf in <code>sub</code>, the required issuer in <code>iss</code>, and
 the same Trust Mark type as the policy and the enclosing entry
-(<a href="#federation-chain-requirements" class="auto internal xref">Section 3.2</a>).<a href="#appendix-A-6" class="pilcrow">¶</a></p>
+(<a href="#federation-chain-requirements" class="auto internal xref">Section 3.2</a>). Here the trust anchor itself
+issued the Trust Mark. The server verifies the signature with the
+anchor's trusted Federation Entity Key identified by the JWT's <code>kid</code>.<a href="#appendix-A-6" class="pilcrow">¶</a></p>
 <p id="appendix-A-7">The intermediate's Subordinate Statement constrains <code>issuer</code> and
 requires <code>jwks_uri</code> (Section 6.1 of <span>[<a href="#OIDF-FEDERATION" class="cite xref">OIDF-FEDERATION</a>]</span>).<a href="#appendix-A-7" class="pilcrow">¶</a></p>
 <div class="lang-json sourcecode" id="appendix-A-8">

@@ -467,7 +467,4 @@ This appendix will be removed before publication as an RFC.
 -00
 
   * Initial version. Move `openid_federation` from
-    {{TRUST-FRAMEWORK}} and update it for OpenID Federation 1.1.
-    See [PR #40][gh40].
-
-[gh40]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/40
+    {{TRUST-FRAMEWORK}} and update it for OpenID Federation 1.1 ([PR #40](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/40)).

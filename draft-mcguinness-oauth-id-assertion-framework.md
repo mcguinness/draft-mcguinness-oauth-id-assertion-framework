@@ -1166,35 +1166,23 @@ This appendix will be removed before publication as an RFC.
 
   * Generalize the framework to JWT authorization grants. Remove
     the generic {{RFC7523}} binding, leaving {{ID-JAG}} as the only
-    binding defined here.
-    See [PR #44][gh44].
+    binding defined here ([PR #44](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/44)).
   * Rename `identity_assertion_trust_policy_uri` to
-    `grant_issuer_trust_policy_uri`. Discover Trust Policies only
-    through authorization server metadata.
-    See [PR #72][gh72].
-  * Remove signed policies and their media types. Move
-    `openid_federation` to {{FEDERATION}}.
-    See [PR #104][gh104].
+    `grant_issuer_trust_policy_uri` ([PR #72](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/72)).
+    Discover Trust Policies only through authorization server
+    metadata.
+  * Remove signed policies and their media types ([PR #104](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/104)).
+    Move `openid_federation` to {{FEDERATION}}.
   * Assign each Trust Method to one category. Permit at most one
     namespace method, prohibit fallback within it, and classify
-    explicit namespace denials as Affirmative evidence.
-    See [PR #46][gh46].
+    explicit namespace denials as Affirmative evidence ([PR #46](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/46)).
   * Bind verification keys to `iss`, limit outbound fetches, and
     prohibit retrying rejected assertions under another grant.
-    Default to `invalid_grant` for rejections in steps 1 through 4.
-    See [PR #15][gh15].
+    Default to `invalid_grant` for rejections in steps 1 through 4 ([PR #15](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15)).
   * Restrict the use of subject identifiers. Require the full email
     domain for account linking and current namespace authorization
-    for access that depends on that namespace.
-    See [PR #101][gh101].
+    for access that depends on that namespace ([PR #101](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/101)).
 
 -00
 
   * Initial version.
-
-[gh15]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15
-[gh44]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/44
-[gh46]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/46
-[gh72]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/72
-[gh101]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/101
-[gh104]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/104

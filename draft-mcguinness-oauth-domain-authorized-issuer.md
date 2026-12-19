@@ -1107,33 +1107,21 @@ This appendix will be removed before publication as an RFC.
   * Require DNS opt-in for both lookup modes. Remove automatic
     HTTPS fallback. For `https_only`, require an exact pointer to
     the dedicated host. Prohibit redirects and compare `uri=`
-    values octet for octet.
-    See [PR #106][gh106].
-  * Require DNSSEC validation. Accept Secure and Insecure answers.
-    See [PR #67][gh67].
+    values octet for octet ([PR #106](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/106)).
+  * Require DNSSEC validation ([PR #67](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/67)).
+    Accept Secure and Insecure answers.
   * Remove monitor mode and `signed_policy`. Reserve `key=` for
     a future extension. An unsupported `key=` for the queried
-    authority stops lookup and invalidates the cached policy.
-    See [PR #104][gh104].
-  * Require `tenant` to match in both presence and value. Limit
-    HTTPS policies to 100 issuer entries and tighten member
+    authority stops lookup and invalidates the cached policy ([PR #104](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/104)).
+  * Require `tenant` to match in both presence and value ([PR #35](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/35)).
+    Limit HTTPS policies to 100 issuer entries and tighten member
     validation.
-    See [PR #35][gh35].
-  * Classify HTTP 404 and 410 after a DNS pointer as Indeterminate.
+  * Classify HTTP 404 and 410 after a DNS pointer as Indeterminate ([PR #15](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15)).
     Treat withdrawal of HTTPS-only opt-in as Negative.
-    See [PR #15][gh15].
   * Cap cached policy age at 24 hours across revalidations.
     Permit up to one hour of stale use on specified failures.
-    Discard cached policies on pointer changes or withdrawal.
-    See [PR #54][gh54].
+    Discard cached policies on pointer changes or withdrawal ([PR #54](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/54)).
 
 -00
 
   * Initial version.
-
-[gh15]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15
-[gh35]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/35
-[gh54]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/54
-[gh67]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/67
-[gh104]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/104
-[gh106]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/106

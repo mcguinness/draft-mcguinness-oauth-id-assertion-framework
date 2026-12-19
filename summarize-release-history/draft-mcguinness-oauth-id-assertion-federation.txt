@@ -1,0 +1,525 @@
+
+
+
+
+Web Authorization Protocol                                 K. McGuinness
+Internet-Draft                                               Independent
+Intended status: Standards Track                        18 December 2026
+Expires: 21 June 2027
+
+
+      OpenID Federation Trust Method for JWT Authorization Grants
+         draft-mcguinness-oauth-id-assertion-federation-latest
+
+Abstract
+
+   This document defines the openid_federation Trust Method, which
+   extends the OAuth Trust Framework for JWT Authorization Grants.  A
+   Resource Authorization Server uses it to authenticate the Grant
+   Issuer of an assertion through an OpenID Federation trust chain, the
+   key source that chain identifies, and any Trust Marks its Trust
+   Policy requires.
+
+Discussion Venues
+
+   This note is to be removed before publishing as an RFC.
+
+   Discussion of this document takes place on the Web Authorization
+   Protocol Working Group mailing list (oauth@ietf.org), which is
+   archived at https://mailarchive.ietf.org/arch/browse/oauth/.
+
+   Source for this draft and an issue tracker can be found at
+   https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-
+   framework.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 21 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction
+   2.  Conventions and Terminology
+   3.  Federation Checks
+     3.1.  Parameters
+     3.2.  Chain Requirements
+     3.3.  Lookup States and Caching
+   4.  The openid_federation Trust Method
+   5.  Security Considerations
+     5.1.  Trust Anchor Key Rollover
+     5.2.  Key Substitution by a Superior
+     5.3.  Withdrawal Latency
+   6.  Privacy Considerations
+   7.  IANA Considerations
+   8.  References
+     8.1.  Normative References
+     8.2.  Informative References
+   Appendix A.  OpenID Federation Walkthrough
+   Appendix B.  Open Issues
+   Appendix C.  Document History
+   Author's Address
+
+1.  Introduction
+
+   A client presents an Identity Assertion JWT Authorization Grant (ID-
+   JAG) [ID-JAG] for alice@example.com.  The Resource Authorization
+   Server needs to know whether the Grant Issuer that signed it belongs
+   to an ecosystem the server recognizes, and which keys it can trust
+   for that signature.
+
+   This document defines openid_federation, a Trust Method that extends
+   the OAuth Trust Framework for JWT Authorization Grants
+   [TRUST-FRAMEWORK].  It uses OpenID Federation [OIDF-FEDERATION] to
+   authenticate the Grant Issuer (Section 4).  It checks a trust chain
+   to a listed trust anchor, verifies any Trust Marks the policy
+   requires (Section 3), and uses the resulting metadata to identify the
+   issuer's verification key source.  It does not establish the issuer's
+   authority over example.com.  A namespace method such as [DAI] can
+   establish that authority.
+
+   Appendix A illustrates the method.
+
+2.  Conventions and Terminology
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in
+   BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+   This document uses the terminology of Section 2 of [TRUST-FRAMEWORK]
+   and of [OIDF-FEDERATION].
+
+3.  Federation Checks
+
+   The method evaluates a federation Entity called the leaf, the Grant
+   Issuer (Section 4).
+
+   Process jwks, jwks_uri, and signed_jwks_uri in the leaf's policy-
+   applied metadata under Section 5.2.1 of [OIDF-FEDERATION].  For
+   jwks_uri, the chain authenticates the URI.  The JWK Set itself relies
+   on HTTPS unless separately bound (Section 4).
+
+3.1.  Parameters
+
+   The method takes these parameters in addition to method.
+
+   trust_anchors  REQUIRED.  Nonempty array of strings, each a trust
+      anchor Entity Identifier.  The Resource Authorization Server
+      obtains each anchor's initial public keys securely out of band
+      (Section 4 of [OIDF-FEDERATION]).  The anchor's Entity
+      Configuration alone cannot establish trust.  A chain to an anchor
+      whose keys the server lacks is Indeterminate.  See Section 5.1 for
+      key changes.
+
+   trust_marks  OPTIONAL.  Nonempty array of requirement objects with
+      these members.
+
+      trust_mark_type  REQUIRED.  String identifying the Trust Mark
+         type.
+
+      issuer  OPTIONAL.  String containing the Trust Mark Issuer's
+         Entity Identifier.  If present, only a Trust Mark whose JWT has
+         that iss value qualifies.  If absent, the Trust Mark JWT's iss
+         MUST appear in the terminal trust anchor's trust_mark_issuers
+         array for this type.  A missing or empty array then fails the
+         requirement.  This narrows Section 3.1.2 of [OIDF-FEDERATION],
+         which permits any issuer for an empty array.
+
+   The Trust Policy governs enforcement.  A Resource Authorization
+   Server that also advertises Trust Mark requirements in discovery
+   metadata SHOULD keep them consistent with the policy.
+
+3.2.  Chain Requirements
+
+   Follow [OIDF-FEDERATION] for chain validation (Section 10.2),
+   metadata policy resolution (Section 6.1), and Trust Mark validation
+   (Section 7.3).  The Resource Authorization Server MUST verify that a
+   single chain satisfies all the checks below and the method's own
+   requirements.  It cannot combine metadata, keys, or Trust Marks from
+   different leaf chains.
+
+   *  *Trust anchor.* The terminal trust anchor's Entity Identifier MUST
+      exactly match a trust_anchors entry.  Failure to build a chain to
+      one listed anchor does not preclude trying another (Section 3.3 of
+      [TRUST-FRAMEWORK]).
+
+   *  *Trust Marks.* For each trust_marks requirement, at least one
+      Trust Mark in the leaf's Entity Configuration MUST validate and
+      meet the issuer rule in Section 3.1.  The JWT's trust_mark_type
+      MUST match both the enclosing entry and the requirement.  Before
+      validating the Trust Mark, the server MUST establish trust in its
+      issuer through a chain to the same trust anchor as the leaf.
+
+   An object in the leaf's policy-applied metadata declares the
+   corresponding Entity Type, even if empty.  The applicable federation
+   metadata validation rules still apply.
+
+3.3.  Lookup States and Caching
+
+   Classify the chain lookup under Section 3.4 of [TRUST-FRAMEWORK].
+
+   Affirmative:  A validated chain reaches a listed trust anchor, and
+      every retrieval the method requires succeeds.
+
+   Negative:  Fetching the leaf's Entity Configuration returns HTTP 404
+      or 410, every Superior in the leaf's authority_hints returns
+      not_found for the leaf at its fetch endpoint (Sections 8.1.2 and
+      8.9 of [OIDF-FEDERATION]), or every path through the leaf's
+      authority_hints resolves and none reaches a listed anchor.
+
+   Indeterminate:  Any other failure to obtain or validate the chain,
+      including a timeout, a path that fails to resolve or is not
+      followed because of a limit, an unavailable verification key, or
+      an expired statement that cannot be refreshed.
+
+   A chain that satisfies all requirements of this method is sufficient.
+   Failure to resolve another candidate chain does not invalidate that
+   result (Section 3.2).
+
+   Only an Affirmative chain can satisfy the method.  A chain can remain
+   Affirmative while the method fails, for example if the leaf lacks a
+   permitted Entity Type, no key verifies the signature, or no valid
+   Trust Mark meets a requirement.
+
+   The lookup is Indeterminate if no qualifying key source is available,
+   the key binding cannot be verified, or a required retrieval fails.
+   Such retrievals include keys, a Trust Mark Issuer's chain, and any
+   Trust Mark Status response the server relies on.  Section 5.3 of
+   [TRUST-FRAMEWORK] limits all fetches, including those for Entity
+   Configurations and statements reached through authority_hints.
+
+   The server resolves the chain before it can verify the assertion's
+   signature, so the unverified iss and the leaf's authority_hints
+   select these fetches.  The server MUST limit the number of
+   authority_hints it follows and MUST apply a global rate limit to
+   chain resolution (see Section 18.1 of [OIDF-FEDERATION]).
+
+   Cache Entity Statements only until their own exp, subject to the
+   Resource Authorization Server's local cache limit.  The server MUST
+   NOT use a cached chain past its earliest exp (Section 10.4 of
+   [OIDF-FEDERATION]), or any cached Entity Statement or key set more
+   than 24 hours after its own retrieval.  Building a chain from cached
+   statements does not restart that period.  No Indeterminate outcome
+   permits stale use, and an Indeterminate lookup never extends these
+   limits (Section 3.4.2 of [TRUST-FRAMEWORK]).  An HTTP 404 or 410 for
+   the leaf's Entity Configuration, or not_found from every Superior,
+   ends use of any cached chain and key set for the leaf, and of any
+   cached Entity Statement whose sub is the leaf.  A Negative result
+   because no chain reaches a listed anchor applies only to the policy
+   being evaluated.
+
+   Whenever the server revalidates a chain, it MUST revalidate each
+   Trust Mark it relies on.  For a Trust Mark without exp, this includes
+   checking the issuer's Trust Mark Status endpoint if published
+   (Section 8.4 of [OIDF-FEDERATION]).  A Trust Mark whose status is not
+   active cannot satisfy a requirement, and a Trust Mark cannot be used
+   past its own exp.
+
+4.  The openid_federation Trust Method
+
+   For openid_federation, the leaf is the Grant Issuer.  Its Entity
+   Identifier is the assertion's iss value (Section 2 of
+   [TRUST-FRAMEWORK]).  The method applies Section 3 with the parameters
+   in Section 3.1.
+
+   {
+     "method": "openid_federation",
+     "trust_anchors": ["https://federation.example.org"],
+     "trust_marks": [
+       {
+         "trust_mark_type": "https://federation.example.org/tm/loa3",
+         "issuer": "https://federation.example.org"
+       }
+     ]
+   }
+
+   The leaf's policy-applied metadata MUST declare openid_provider or
+   oauth_authorization_server (Sections 5.1.2 and 5.1.3 of
+   [OIDF-FEDERATION-CONNECT]).
+
+   The Resource Authorization Server MUST verify the assertion's
+   signature with a key from a source bound to the leaf through the
+   validated chain.  Select the key source as follows.
+
+   1.  If either Entity Type supplies a key source in the policy-applied
+       metadata, use only sources from that metadata (Section 3).  When
+       both types supply sources, either is eligible (Section 5.2).
+       Failure to retrieve or validate a source MUST NOT trigger
+       fallback to an extension.
+
+   2.  If neither type supplies a source, the server can use an
+       extension of this method.  Extensions MAY define additional
+       sources bound to the leaf through the validated chain.
+
+   The server MUST NOT use any other JWK Set. An attacker who controls
+   the issuer's [RFC8414] metadata could otherwise substitute an unbound
+   jwks_uri.  If no qualifying source is available or its binding cannot
+   be verified, the outcome is Indeterminate (Section 3.3).
+
+   *Well-Known Binding.* An optional extension, [OIDF-WKB], binds a
+   well-known document and its referenced JWK Set by digests in the
+   leaf's Entity Configuration.  It can serve as the step 2 extension,
+   letting an [RFC8414] authorization server bind its existing JWK Set
+   when neither Entity Type supplies a key source.  If the server
+   applies this binding to a jwks_uri in the federation metadata, a
+   failed binding invalidates that key source.
+
+   Federation metadata_policy does not constrain members carried only in
+   a digest-bound document.  A Superior can require a member such as
+   jwks_uri in the Entity Type metadata by marking it essential
+   (Section 6.1.3.1.7 of [OIDF-FEDERATION]).  Step 1 then governs key
+   selection.
+
+   For a missing Trust Mark, the server returns the error specified in
+   Section 5.2 of [TRUST-FRAMEWORK].  The trust_mark_required response
+   in Section 8.4 of [OIDF-WKB] would disclose the missing types to the
+   client.
+
+5.  Security Considerations
+
+   The security considerations of [TRUST-FRAMEWORK] and
+   [OIDF-FEDERATION] apply.
+
+5.1.  Trust Anchor Key Rollover
+
+   A compromised trust anchor key can introduce a replacement
+   immediately.  The rollover procedure in Section 11.2 of
+   [OIDF-FEDERATION] has no mandatory hold-down period.  Routine
+   rollover alone cannot recover from such a compromise.
+
+   Resource Authorization Servers SHOULD obtain trust anchor keys
+   through an independent channel when the Federation Operator provides
+   one (Section 11.3 of [OIDF-FEDERATION]).
+
+5.2.  Key Substitution by a Superior
+
+   An Immediate Superior can supply a leaf's metadata (Section 3.1.1 of
+   [OIDF-FEDERATION]).  A compromised intermediate or trust anchor can
+   therefore substitute keys and impersonate an issuer beneath it.  If a
+   domain already authorizes the issuer, both issuer authentication and
+   namespace authorization can succeed despite the substitution
+   (Section 7.4 of [TRUST-FRAMEWORK]).
+
+   A Superior restricting an issuer's key source needs to constrain both
+   openid_provider and oauth_authorization_server metadata.  Otherwise
+   the leaf can supply an unconstrained source through the other type
+   (Section 4).
+
+5.3.  Withdrawal Latency
+
+   A cached chain or key set can delay detection of an issuer's removal
+   from the federation, or of a key change, until the limits in
+   Section 3.3 end it, at most 24 hours after retrieval.  Removal does
+   not revoke assertions or tokens already accepted.
+
+6.  Privacy Considerations
+
+   The privacy considerations of [TRUST-FRAMEWORK] and [OIDF-FEDERATION]
+   apply.
+
+7.  IANA Considerations
+
+   IANA is requested to register the following entry in the JWT Grant
+   Trust Methods registry (Section 10.3 of [TRUST-FRAMEWORK]).
+
+   Identifier:  openid_federation
+
+   Category:  issuer_authentication
+
+   Parameters:  trust_anchors (REQUIRED array of strings) and
+      trust_marks (OPTIONAL array of objects), defined in Section 3.1
+
+   Change Controller:  IETF
+
+   Reference:  Section 4 of this document
+
+8.  References
+
+8.1.  Normative References
+
+   [OIDF-FEDERATION]
+              "OpenID Federation 1.1", 5 May 2026,
+              <https://openid.net/specs/openid-federation-1_1.html>.
+
+   [OIDF-FEDERATION-CONNECT]
+              "OpenID Federation for OpenID Connect 1.1", 5 May 2026,
+              <https://openid.net/specs/openid-federation-connect-
+              1_1.html>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119,
+              DOI 10.17487/RFC2119, March 1997,
+              <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, DOI 10.17487/RFC8174,
+              May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+   [TRUST-FRAMEWORK]
+              "OAuth Trust Framework for JWT Authorization Grants",
+              <https://datatracker.ietf.org/doc/draft-mcguinness-oauth-
+              id-assertion-framework/>.
+
+8.2.  Informative References
+
+   [DAI]      "OAuth Domain-Authorized Issuer Trust Method",
+              <https://datatracker.ietf.org/doc/draft-mcguinness-oauth-
+              domain-authorized-issuer/>.
+
+   [ID-JAG]   Parecki, A., McGuinness, K., and B. Campbell, "Identity
+              Assertion JWT Authorization Grant", Work in Progress,
+              Internet-Draft, draft-ietf-oauth-identity-assertion-authz-
+              grant-06, 30 October 2026,
+              <https://datatracker.ietf.org/doc/html/draft-ietf-oauth-
+              identity-assertion-authz-grant-06>.
+
+   [OIDF-WKB] Hardt, D., "OpenID Federation Well-Known Binding 1.0 -
+              Draft 00", 7 December 2026, <https://openid.net/specs/
+              openid-federation-well-known-binding-1_0.html>.
+
+   [RFC8414]  Jones, M., Sakimura, N., and J. Bradley, "OAuth 2.0
+              Authorization Server Metadata", RFC 8414,
+              DOI 10.17487/RFC8414, June 2018,
+              <https://www.rfc-editor.org/rfc/rfc8414>.
+
+Appendix A.  OpenID Federation Walkthrough
+
+   This non-normative example uses the policy in Section 1.1 of
+   [TRUST-FRAMEWORK], which requires both federation membership and
+   domain authorization for alice@example.com, with the
+   openid_federation object from Section 4.  That object adds a Trust
+   Mark requirement.
+
+   The issuer's Entity Configuration names its Immediate Superior, key
+   source, and Trust Mark.  These excerpts omit unrelated claims and
+   abbreviate signed values.
+
+   {
+     "iss": "https://idp.example.com",
+     "sub": "https://idp.example.com",
+     "authority_hints": ["https://sector.example.org"],
+     "metadata": {
+       "openid_provider": {
+         "issuer": "https://idp.example.com",
+         "jwks_uri": "https://idp.example.com/jwks"
+       }
+     },
+     "trust_marks": [
+       {
+         "trust_mark_type": "https://federation.example.org/tm/loa3",
+         "trust_mark": "eyJ...(JWT signed by federation.example.org)"
+       }
+     ]
+   }
+
+   The trust_mark JWT has typ set to trust-mark+jwt and this payload.
+
+   {
+     "iss": "https://federation.example.org",
+     "sub": "https://idp.example.com",
+     "trust_mark_type": "https://federation.example.org/tm/loa3",
+     "iat": 1790236800,
+     "exp": 1821772800
+   }
+
+   The JWT names the leaf in sub, the required issuer in iss, and the
+   same Trust Mark type as the policy and the enclosing entry
+   (Section 3.2).  Here the trust anchor itself issued the Trust Mark.
+   The server verifies the signature with the anchor's trusted
+   Federation Entity Key identified by the JWT's kid.
+
+   The intermediate's Subordinate Statement constrains issuer and
+   requires jwks_uri (Section 6.1 of [OIDF-FEDERATION]).
+
+   {
+     "iss": "https://sector.example.org",
+     "sub": "https://idp.example.com",
+     "metadata_policy": {
+       "openid_provider": {
+         "issuer": { "value": "https://idp.example.com" },
+         "jwks_uri": { "essential": true }
+       }
+     }
+   }
+
+   *Verification.* An ID-JAG from https://idp.example.com contains email
+   set to alice@example.com and email_verified set to true.  The
+   Resource Authorization Server performs these checks.
+
+   1.  Validate the issuer's chain through https://sector.example.org to
+       https://federation.example.org.  Apply the metadata policy and
+       validate the required Trust Mark.
+
+   2.  Verify the ID-JAG signature using the JWK Set at the jwks_uri in
+       the resulting openid_provider metadata (Section 4).
+
+   3.  Check that the policy published by example.com authorizes
+       https://idp.example.com under [DAI].
+
+   Both categories pass.  If the remaining grant and local access checks
+   succeed, the server issues an access token.
+
+   The server returns invalid_grant if no chain reaches the listed
+   anchor, the required Trust Mark is missing, the federation keys fail
+   to verify the signature, or the domain policy omits the issuer.  A
+   separate key set from OAuth discovery cannot override a signature
+   failure.
+
+Appendix B.  Open Issues
+
+   This section is to be removed before publishing as an RFC.
+
+   *  *Issuer-supplied trust chains.* Should the server ignore a
+      trust_chain header in a grant or validate the supplied chain only
+      if every Entity Statement was issued within the preceding 24
+      hours?  See issue #77 (https://github.com/mcguinness/draft-
+      mcguinness-oauth-id-assertion-framework/issues/77).
+
+   *  *Trust Mark revocation.* When revalidating a chain, should the
+      server check a Trust Mark Issuer's published status endpoint even
+      for a Trust Mark with an exp claim (Section 3.3)?  See issue #78
+      (https://github.com/mcguinness/draft-mcguinness-oauth-id-
+      assertion-framework/issues/78).
+
+Appendix C.  Document History
+
+   This appendix will be removed before publication as an RFC.
+
+   -00
+
+   *  Initial version.  Move openid_federation from [TRUST-FRAMEWORK]
+      and update it for OpenID Federation 1.1.
+
+Author's Address
+
+   Karl McGuinness
+   Independent
+   Email: public@karlmcguinness.com

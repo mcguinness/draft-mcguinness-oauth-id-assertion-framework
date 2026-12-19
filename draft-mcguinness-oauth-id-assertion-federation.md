@@ -462,13 +462,9 @@ failure.
 
 # Document History
 
-This non-normative appendix will be removed before publication.
-Numbers in parentheses refer to issues and pull requests in the
-[shared tracker](https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues).
+This appendix will be removed before publication as an RFC.
 
 -00
 
-  * Initial version: the `openid_federation` method and walkthrough
-    from {{TRUST-FRAMEWORK}} (#38), updated for OpenID Federation 1.1
-    (#20). Client recognition (#32) is left to a separate document
-    (#47).
+  * Initial version. Move `openid_federation` from
+    {{TRUST-FRAMEWORK}} and update it for OpenID Federation 1.1.

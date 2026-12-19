@@ -1108,19 +1108,36 @@ This appendix will be removed before publication as an RFC.
     HTTPS fallback. For `https_only`, require an exact pointer to
     the dedicated host. Prohibit redirects and compare `uri=`
     values octet for octet.
+    See [issue #23][gh23] and [PR #106][gh106].
   * Require DNSSEC validation. Accept Secure and Insecure answers.
+    See [PR #67][gh67].
   * Remove monitor mode and `signed_policy`. Reserve `key=` for
     a future extension. An unsupported `key=` for the queried
     authority stops lookup and invalidates the cached policy.
+    See [issue #22][gh22] and [issue #96][gh96].
   * Require `tenant` to match in both presence and value. Limit
     HTTPS policies to 100 issuer entries and tighten member
     validation.
+    See [issue #26][gh26] and [issue #27][gh27].
   * Classify HTTP 404 and 410 after a DNS pointer as Indeterminate.
     Treat withdrawal of HTTPS-only opt-in as Negative.
+    See [PR #15][gh15] and [PR #67][gh67].
   * Cap cached policy age at 24 hours across revalidations.
     Permit up to one hour of stale use on specified failures.
     Discard cached policies on pointer changes or withdrawal.
+    See [issue #25][gh25] and [PR #54][gh54].
 
 -00
 
   * Initial version.
+
+[gh15]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/15
+[gh22]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/22
+[gh23]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/23
+[gh25]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/25
+[gh26]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/26
+[gh27]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/27
+[gh54]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/54
+[gh67]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/67
+[gh96]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/issues/96
+[gh106]: https://github.com/mcguinness/draft-mcguinness-oauth-id-assertion-framework/pull/106

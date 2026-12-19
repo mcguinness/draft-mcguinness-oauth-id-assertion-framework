@@ -403,7 +403,9 @@ payload.
 
 The JWT names the leaf in `sub`, the required issuer in `iss`, and
 the same Trust Mark type as the policy and the enclosing entry
-({{federation-chain-requirements}}).
+({{federation-chain-requirements}}). Here the trust anchor itself
+issued the Trust Mark. The server verifies the signature with the
+anchor's trusted Federation Entity Key identified by the JWT's `kid`.
 
 The intermediate's Subordinate Statement constrains `issuer` and
 requires `jwks_uri` (Section 6.1 of {{OIDF-FEDERATION}}).

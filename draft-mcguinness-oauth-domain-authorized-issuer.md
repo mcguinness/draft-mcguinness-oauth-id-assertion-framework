@@ -323,7 +323,10 @@ conform to the grammar. A repeated `v=` is malformed.
 
 `uri=URL`
 : OPTIONAL. HTTPS URL of the policy. The host can differ from `A`.
-  Userinfo and fragments are prohibited.
+  Userinfo and fragments are prohibited. Compare `uri=` values
+  octet for octet without URI normalization, including when
+  detecting conflicting pointers and when revalidating or
+  replacing a cached policy.
 
 `issuer=ISSUER_URL`
 : OPTIONAL. Issuer identifier as defined in {{dii-document}}.

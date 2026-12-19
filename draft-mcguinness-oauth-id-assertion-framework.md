@@ -422,9 +422,10 @@ Trust Policy in its authorization server metadata {{RFC8414}}.
 `grant_issuer_trust_policy_uri`
 : OPTIONAL. HTTPS URI of the Trust Policy document.
 
-Selection never depends on the assertion. It depends on
-authenticated request properties, such as the client, only as an
-extension specifies.
+The Resource Authorization Server selects the Trust Policy
+independently of the assertion. It uses authenticated request
+properties, such as the client's identity, to select the policy
+only as an extension specifies.
 When policies vary by client, the Resource Authorization Server
 publishes the policy for clients with no prior relationship. It
 applies its own configuration rather than retrieving the published
